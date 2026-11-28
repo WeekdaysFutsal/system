@@ -23,7 +23,7 @@ function courtMs(s, c) { const ms = sessMatches(s.date); return nC(s) === 2 ? ms
 const recTeams = n => n >= 22 ? 4 : n >= 13 ? 3 : 2; // 인원 기준 추천 팀 수 (팀당 5~7명)
 const PAIRS = [['A', 'B'], ['B', 'C'], ['C', 'A']];
 const STAGES = [['apply', '신청'], ['captain', '주장'], ['draft', '드래프트'], ['trade', '밸런스 조정'], ['notice', '공지'], ['match', '경기']];
-const APP_VERSION = '0.5.0';
+const APP_VERSION = '0.5.1';
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 }; // 전후반 6분 · GK 교체(하프타임) 3초 · 쉬는 시간 없음
 const PALETTE = CFG.colors || [{ name: 'BLUE', color: '#1E46C8' }, { name: 'BLACK', color: '#16181C' }, { name: 'RED', color: '#D7263D' }, { name: 'WHITE', color: '#F2F3F5' }, { name: 'YELLOW', color: '#F5C518' }, { name: 'GREEN', color: '#1E9E57' }];
 const NEUTRAL = { A: '#5B6573', B: '#8A939E', C: '#B3BAC4', D: '#4A5260' };
@@ -1398,6 +1398,7 @@ function viewSheet() {
   h += `<div class="row" style="margin-top:14px"><button class="btn" data-act="closesheet">닫기</button></div></div></div>`; return h;
 }
 const CHANGELOG = [
+  ['0.5.1','2026.11.29',['12월 1일부터 25일까지 크리스마스 테마가 자동으로 켜져요: 한밤 남색 배경에 눈이 내리고, 상단 전구 줄 · 눈 쌓인 경기 카드 · 아래쪽 눈 덮인 전나무 언덕, 버튼은 크리스마스 레드 · D-day는 초록과 금색 별','12월 26일이 되면 원래 테마로 돌아가요']],
   ['0.5.0','2026.11.29',['경기 운영자는 이제 자동으로 신청되지 않아요. 신청을 다 받은 뒤(마감 후) 운영진이 참가자 중에서 지정해요','0순위는 직접 신청한 구장 예약자뿐이에요 (경기 운영자 0순위 없음)','[운영진] 경기 추가 화면에서 경기 운영자 칸을 뺐어요. 팀·도우미 지정 단계에서 참가자 이름을 눌러 골라요 · 신청 마감 전에는 운영자를 정할 수 없어요','이미 신청이 열린 경기(12월 3일 등)는 예전 규칙 그대로예요']],
   ['0.4.99','2026.11.19',['경기 결과의 경기별 득점자 옆에 득점 시간이 나와요 (예: 홍길동 4\u2019, 11\u2019 · 경기 시작부터 몇 분째에 넣었는지)']],
   ['0.4.98','2026.11.18',['[운영진] 운영모드 경기 진행 단계의 “경기 시간 설정 · 관리”를 “경기 설정 · 관리”로 바꿨어요: 바꾸기를 누르면 경기모드와 같은 설정 창에서 경기 수·전반·하프타임·후반을 정해요']],
