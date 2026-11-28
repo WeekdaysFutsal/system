@@ -23,7 +23,7 @@ function courtMs(s, c) { const ms = sessMatches(s.date); return nC(s) === 2 ? ms
 const recTeams = n => n >= 22 ? 4 : n >= 13 ? 3 : 2; // 인원 기준 추천 팀 수 (팀당 5~7명)
 const PAIRS = [['A', 'B'], ['B', 'C'], ['C', 'A']];
 const STAGES = [['apply', '신청'], ['captain', '주장'], ['draft', '드래프트'], ['trade', '밸런스 조정'], ['notice', '공지'], ['match', '경기']];
-const APP_VERSION = '0.4.99';
+const APP_VERSION = '0.5.0';
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 }; // 전후반 6분 · GK 교체(하프타임) 3초 · 쉬는 시간 없음
 const PALETTE = CFG.colors || [{ name: 'BLUE', color: '#1E46C8' }, { name: 'BLACK', color: '#16181C' }, { name: 'RED', color: '#D7263D' }, { name: 'WHITE', color: '#F2F3F5' }, { name: 'YELLOW', color: '#F5C518' }, { name: 'GREEN', color: '#1E9E57' }];
 const NEUTRAL = { A: '#5B6573', B: '#8A939E', C: '#B3BAC4', D: '#4A5260' };
@@ -1002,7 +1002,7 @@ function vCaptain(s) {
     `<div class="nt-opts">${OPT.map(([v, tt, d]) => `<button class="nt-opt ${cur === v ? 'on' : ''}" data-act="nteams" data-v="${v}" aria-pressed="${cur === v}" ${ad ? '' : 'disabled'}><span class="ntc">${['#2F5BEA', '#E5483B', '#F2F4F7', '#F5C400'].slice(0, v).map(c => `<i style="background:${c}"></i>`).join('')}</span><b>${tt}${v === rec ? '<i>추천</i>' : ''}</b><small>${d}</small></button>`).join('')}</div>`);
   const nOp = (s.ops || []).filter(p => p && S.players[p]).length;
   const opsCard = nC(s) === 2 ? card(2, 'hc-ops', '구장 2면 운영', '4팀은 두 구장에서 동시에 경기해요. 구장마다 경기 운영자(정산 0원)와 구장 예약자(사례금)를 1명씩 정해요', nOp >= 2, `운영자 ${Math.min(nOp, 2)}/2`, courtSec(s).replace(/<div class="hp-hd">.*?<\/div>/, ''))
-    : card(2, 'hc-ops', '경기 운영자', '따로 신청하지 않아도 0순위로 자동 신청되고, 운영비 정산에서 0원이에요', nOp > 0, nOp ? `${nOp}명` : '미지정',
+    : card(2, 'hc-ops', '경기 운영자', '신청을 다 받은 뒤 참가자 중에서 정해요. 운영비 정산에서 0원이에요', nOp > 0, nOp ? `${nOp}명` : '미지정',
       `<div class="hc-row"><span class="hc-names ${nOp ? '' : 'muted'}">${idsToNames(s.ops) || '아직 지정하지 않았어요'}</span>${S.admin ? `<button class="btn sm" data-act="staffedit" data-id="${sid}" data-v="ops">${nOp ? '변경' : '지정'}</button>` : ''}</div>`);
   const nCap = TK(s).filter(k => s.captains?.[k]).length;
   const capCard = card(3, 'hc-cap', '주장', '카드를 눌러 팀마다 주장을 정해요. 주장은 드래프트에서 팀 색과 선수를 골라요', nCap === nT(s), `${nCap}/${nT(s)}`,
@@ -1367,10 +1367,10 @@ function viewSheet() {
   else if (sh.type === 'parkladder') h += parkLadderSheet(sh.sid);
   else if (sh.type === 'changelog') h += `<h4>업데이트 내용</h4>${sh.fresh ? `<p class="cl-new">🎉 ${APP_VERSION} 버전으로 업데이트됐어요</p>` : ''}<div class="cl">${CHANGELOG.map(([v, d, items], i) => `<section class="${i === 0 ? 'cur' : ''}"><div class="cl-hd"><b>${v}</b><small>${d}</small>${v === APP_VERSION ? '<em>현재</em>' : ''}</div><ul>${items.map(t => `<li>${esc(t)}</li>`).join('')}</ul></section>`).join('')}</div>`;
   else if (sh.type === 'staffedit') { const ss = S.sessions[sh.sid];
-    h += `<h4>${fmtDate(sh.sid)} ${sh.only === 'p0' ? '구장 예약자' : sh.only === 'ops' ? '경기 운영자' : '예약자 · 운영자'}${ib(`구장 예약자는 직접 참가 신청을 하면 0순위가 돼요(신청하지 않으면 명단에 나오지 않아요). 경기 운영자는 따로 신청하지 않아도 0순위로 자동 신청돼요. 여러 명은 쉼표로 구분해요.`)}</h4><div class="panel">
+    h += `<h4>${fmtDate(sh.sid)} ${sh.only === 'p0' ? '구장 예약자' : sh.only === 'ops' ? '경기 운영자' : '예약자 · 운영자'}${ib(`구장 예약자는 직접 참가 신청을 하면 0순위가 돼요(신청하지 않으면 명단에 나오지 않아요). 경기 운영자는 신청을 다 받은 뒤 참가자 중에서 정해요(자동 신청·0순위 없음). 여러 명은 쉼표로 구분해요.`)}</h4><div class="panel">
        <div class="field" ${sh.only === 'ops' ? 'hidden' : ''}><label>구장 예약자<input id="se-res" class="inp" type="text" list="mem-list2" value="${esc(idsToNames(ss.p0))}"></label></div>
-       <div class="field" ${sh.only === 'p0' ? 'hidden' : ''}><label>경기 운영자<input id="se-ops" class="inp" type="text" list="mem-list2" value="${esc(idsToNames(ss.ops))}"></label></div>
-      <datalist id="mem-list2">${memberNames().map(n => `<option value="${esc(n)}">`).join('')}</datalist></div><div class="row" style="margin-top:12px"><button class="btn primary" data-act="staffsave">저장</button></div>` }
+       <div class="field" ${sh.only === 'p0' ? 'hidden' : ''}>${opsLocked(ss) ? `<span>경기 운영자</span><p class="note" style="margin:4px 0 0">신청 마감(${fmtDT(ss.applyClose)}) 뒤에 참가자 중에서 정해요.</p><input id="se-ops" type="hidden" value="${esc(idsToNames(ss.ops))}">` : `<label>경기 운영자<input id="se-ops" class="inp" type="text" list="ops-list2" value="${esc(idsToNames(ss.ops))}" placeholder="참가자 중에서 골라요"></label>${opsPickChips(ss)}`}</div>
+      <datalist id="ops-list2">${opsPool(ss).map(p => `<option value="${esc(pname(p))}">`).join('')}</datalist><datalist id="mem-list2">${memberNames().map(n => `<option value="${esc(n)}">`).join('')}</datalist></div>${sh.only === 'ops' && opsLocked(ss) ? '' : `<div class="row" style="margin-top:12px"><button class="btn primary" data-act="staffsave">저장</button></div>`}` }
   else if (sh.type === 'appname') { const names = memberNames();
     h += `<h4>신청 순번 확보 완료! 🎉${ib(`이름과 비밀번호 4자리로 로그인하면 신청이 확정돼요. 팀 명단에 쓰이는 이름 그대로 적어 주세요.`)}</h4><div class="panel">${myPid() ? `<div class="field"><span>이름</span><b>${esc(pname(myPid()))}</b></div>` : loginFields('an', S.me)}${parkFields(S.sessions[sh.sid], myPid())}</div><div class="row" style="margin-top:12px"><button class="btn primary" data-act="appnamego">${myPid() ? '신청 확정' : '로그인하고 신청 확정'}</button></div>${ibm(`지금 닫아도 순번은 유지돼요. 나중에 홈의 "이름 입력하기"로 입력할 수 있어요.`)}` }
   else if (sh.type === 'colorpick') { const s = cur(); const cur0 = s.teams?.[sh.k]?.colorName;
@@ -1398,6 +1398,7 @@ function viewSheet() {
   h += `<div class="row" style="margin-top:14px"><button class="btn" data-act="closesheet">닫기</button></div></div></div>`; return h;
 }
 const CHANGELOG = [
+  ['0.5.0','2026.11.29',['경기 운영자는 이제 자동으로 신청되지 않아요. 신청을 다 받은 뒤(마감 후) 운영진이 참가자 중에서 지정해요','0순위는 직접 신청한 구장 예약자뿐이에요 (경기 운영자 0순위 없음)','[운영진] 경기 추가 화면에서 경기 운영자 칸을 뺐어요. 팀·도우미 지정 단계에서 참가자 이름을 눌러 골라요 · 신청 마감 전에는 운영자를 정할 수 없어요','이미 신청이 열린 경기(12월 3일 등)는 예전 규칙 그대로예요']],
   ['0.4.99','2026.11.19',['경기 결과의 경기별 득점자 옆에 득점 시간이 나와요 (예: 홍길동 4\u2019, 11\u2019 · 경기 시작부터 몇 분째에 넣었는지)']],
   ['0.4.98','2026.11.18',['[운영진] 운영모드 경기 진행 단계의 “경기 시간 설정 · 관리”를 “경기 설정 · 관리”로 바꿨어요: 바꾸기를 누르면 경기모드와 같은 설정 창에서 경기 수·전반·하프타임·후반을 정해요']],
   ['0.4.97','2026.11.18',['[경기모드] 첫 경기 시작 전 경기 화면 맨 위에 “오늘 경기 설정”이 나와요: 경기 수 · 전반/후반 시간 · 하프타임을 한 화면에서 그날그날 정하고 시작해요 (기본: 3팀 9경기 · 전후반 6분 · 하프타임 3초)','[경기모드] 경기를 시작한 뒤에도 “⚙ 경기 수·시간”으로 남은 경기 수와 시간을 바꿀 수 있어요 (이미 한 경기는 그대로)','[경기모드] 3팀 경기도 경기 수(3~15경기)를 정할 수 있어요']],
@@ -2256,7 +2257,7 @@ function viewApplicants() { const s = cur(); const me = myPid(); const base = is
     return `<tr class="aphd in"><td colspan="${cols}">✅ 선발 ${sel.length}명</td></tr>${sel.map(tr).join('')}${wt.length ? `<tr class="apcut"><td colspan="${cols}"><span>✂ 여기까지 선발 · 아래는 대기</span></td></tr><tr class="aphd wt"><td colspan="${cols}">⏳ 대기 ${wt.length}명 <small>선발자가 취소하면 순서대로 올라가요</small></td></tr>${wt.map(tr).join('')}` : ''}` })()) : `<tr><td colspan="${cols}" class="empty">아직 신청자가 없어요.</td></tr>`}
   ${off.length ? `<tr class="offhd"><td colspan="${cols}">취소 ${off.length}명</td></tr>${off.map(x => `<tr class="offrow"><td class="num">-</td><td class="nm">${esc(pname(x.pid))}${x.pid === me ? '<i class="metag">나</i>' : ''}</td><td class="num muted">${fmtTSh(x.t)}</td>${base ? '<td></td>' : ''}<td>${x.k === 'late' ? '<b class="t3">마감 후 취소</b>' : s.cancelW?.[x.pid] ? '<b class="muted">대기 취소</b>' : '<b class="muted">취소</b>'}</td></tr>`).join('')}` : ''}
   </tbody></table></div>
-  ${ibm(`${base ? '순위: 0순위 구장 예약자·경기 운영자 → 1순위 직전 용산 경기 미참여 → 2순위 그 외 선착순 → 3순위 직전 경기(구장 상관없이) 마감 후 취소자. 1순위는 다른 구장 경기를 따지지 않아요. 같은 순위 안에서는 신청 순서대로 선발돼요. ' : '이 구장은 신청한 순서대로 선발하되, 직전 경기(구장 상관없이)에서 마감 후 취소한 사람은 맨 뒤로 밀려요. '}신청 시각은 서버에 도착한 시각이에요. 취소한 시각은 이 버전부터 기록돼요.`)}</div>` }
+  ${ibm(`${base ? '순위: 0순위 구장 예약자(직접 신청한 경우) → 1순위 직전 용산 경기 미참여 → 2순위 그 외 선착순 → 3순위 직전 경기(구장 상관없이) 마감 후 취소자. 1순위는 다른 구장 경기를 따지지 않아요. 같은 순위 안에서는 신청 순서대로 선발돼요. ' : '이 구장은 신청한 순서대로 선발하되, 직전 경기(구장 상관없이)에서 마감 후 취소한 사람은 맨 뒤로 밀려요. '}신청 시각은 서버에 도착한 시각이에요. 취소한 시각은 이 버전부터 기록돼요.`)}</div>` }
 /* ───────── admin views ───────── */
 async function deleteSessionBy(sid) { if (!confirm(fmtDate(sid) + ' 경기를 통째로 지울까요? 신청자, 경기 기록도 함께 지워지고 되돌릴 수 없어요.')) return;
   const ok = await w(async () => { const evs = new Set(Object.entries(S.events).filter(([, ev]) => ev.session === sid).map(([eid]) => eid)), mts = new Set(sessMatches(sid).map(m => m.id));
@@ -2309,7 +2310,7 @@ function calSheet() {
   <div class="field"><label>장소</label>${venuePicker(f.venueCustom ? (f.venue || '__custom') : f.venue, 'data-in="calfvenue"', 'data-in="calf" data-f="venue" id="calf-venue"')}</div>
   <div class="field"><label>회차 ${c.sel.length > 1 ? '(첫 경기, 이후 날짜 순으로 +1)' : ''}<input class="inp w-num" type="number" min="1" placeholder="${c.sel.length ? '이전 회차가 없어요' : '날짜를 먼저 고르세요'}" value="${f.no || ''}" data-in="calf" data-f="no" data-noauto="1"></label><span class="note" style="margin:0">${f.noAuto !== false && f.no ? '이전 회차에 이어서 자동으로 넣었어요. 고칠 수 있어요.' : ''}</span></div>
   <div class="field"><label>구장 예약자 (신청하면 0순위)<input class="inp" type="text" list="mem-list" placeholder="이름 (여러 명은 쉼표로)" value="${esc(f.res || '')}" data-in="calf" data-f="res"></label></div>
-  <div class="field"><label>경기 운영자 (0순위, 자동 신청)<input class="inp" type="text" list="mem-list" placeholder="이름 (여러 명은 쉼표로)" value="${esc(f.ops || '')}" data-in="calf" data-f="ops"></label></div>
+  <p class="note" style="margin:-2px 0 10px">경기 운영자는 신청을 다 받은 뒤 ‘팀·도우미 지정’ 단계에서 참가자 중에서 정해요.</p>
   <datalist id="mem-list">${memberNames().map(n => `<option value="${esc(n)}">`).join('')}</datalist>
   ${feeFields({ fee: f.fee, paid: !!f.paid, reward: f.reward, attr: f => `data-in="calf" data-f="${f}"`, hasRes: true })}
   <div class="field"><span>신청 오픈</span><div class="offs">경기 <input class="inp w-num" type="number" min="0" max="30" value="${f.openD}" data-in="calf" data-f="openD">일 전 <input class="inp" type="time" value="${esc(f.openT)}" data-in="calf" data-f="openT"></div></div>
@@ -2351,7 +2352,7 @@ async function fillNos() { const ids = Object.keys(S.sessions).sort(); let n = 0
 const numOf = v => { const r = String(v ?? '').replace(/[^\d]/g, ''); return r === '' ? null : +r };
 function feeInit(f, res) { const fee = numOf(f.fee) || 0, rw = numOf(f.reward); const settle = {}; if (fee) settle.fee = fee; if (rw != null) settle.reward = rw; if (f.paid && res[0]) settle.payout = { [res[0]]: { done: true, amt: fee, at: Date.now(), by: S.me || '운영진', paidAt: null } }; return Object.keys(settle).length ? { settle } : {} }
 async function addSessions() {
-  const c = S.cal; const f = c.f; let n = 0; const res = await namesToIds(f.res), ops = await namesToIds(f.ops); const sorted = c.sel.slice().sort(); let no0 = +f.no || 0;
+  const c = S.cal; const f = c.f; let n = 0; const res = await namesToIds(f.res), ops = []; const sorted = c.sel.slice().sort(); let no0 = +f.no || 0;
   const ok = await w(async () => { for (const sid of c.sel.slice().sort()) { if (S.sessions[sid]) continue;
     await S.store.set(sp(sid), { date: sid, time: f.time || DEFAULTS.time, venue: f.venue || DEFAULTS.venue, evpw: '', notice: DEFAULTS.notice || '', capacity: +f.capacity || 18,
       applyOpen: shiftDate(sid, +f.openD || 0, f.openT), applyClose: shiftDate(sid, +f.closeD || 0, f.closeT),
@@ -2731,8 +2732,13 @@ function appsOf(s) { const qa = queueApps(s); if (qa.length) { const base = Arra
 function appsOf0(s) { if (Array.isArray(s.apps)) { const seen = new Set(); return s.apps.filter(a => a && typeof a === 'object').map((a, i) => ({ a, i })).sort((x, y) => ((x.a.at || 0) - (y.a.at || 0)) || (x.i - y.i)).map(x => x.a).filter(a => { if (!a.pid) return true; if (seen.has(a.pid)) return false; seen.add(a.pid); return true }).map((a, i) => ({ a, i })).sort((x, y) => { const O = s.appOrder; if (!Array.isArray(O) || !O.length) return x.i - y.i; const rx = O.indexOf(x.a.k), ry = O.indexOf(y.a.k); return (rx < 0 ? O.length + x.i : rx) - (ry < 0 ? O.length + y.i : ry) }).map(x => x.a) } return [...(s.applicants || []), ...(s.waitlist || [])].map((pid, i) => ({ k: 'L' + i, pid, at: 0 })) }
 // The Base(용산) 경기는 순위를 따로 매겨요: 1순위(미참여)·3순위(마감 후 취소)는 '직전 용산 경기' 기준
 function prevSessionId(s) { const ids = Object.keys(S.sessions).filter(id => id < s.date && (!isBase(s) || isBase(S.sessions[id]))).sort().reverse(); return ids.find(id => KEYS.some(k => teamPlayers(S.sessions[id], k).length)) || null }
-function staffSet(s) { return new Set([...(s.p0 || []), ...(s.ops || [])]) } // 0순위: 그 경기의 구장 예약자·경기 운영자만 (팀 운영진은 해당 없음)
-function autoIds(s) { return [...new Set([...(s.ops || [])])].filter(id => S.players[id]) } // 구장 예약자는 직접 신청해야 0순위(0.21.17)
+// 0.5.0부터 경기 운영자는 신청을 다 받은 뒤(마감 후) 참가자 중에서 운영진이 지정해요 → 자동 신청·0순위 없음. 그 전에 신청이 열린 경기는 예전 규칙(운영자 자동 0순위) 그대로
+const OPS_RULE_AT = '2026-11-29T00:00'; function opsAuto(s) { return !!(s && s.applyOpen && s.applyOpen < OPS_RULE_AT) }
+function opsLocked(s) { return !opsAuto(s) && s.stage === 'apply' && !!s.applyClose && nowS() < dt(s.applyClose).getTime() } // 신청 마감 전에는 경기 운영자를 정하지 않아요
+function staffSet(s) { return new Set([...(s.p0 || []), ...(opsAuto(s) ? s.ops || [] : [])]) } // 0순위: 그 경기의 구장 예약자(직접 신청 시)만 (예전 경기는 경기 운영자도)
+function autoIds(s) { return opsAuto(s) ? [...new Set([...(s.ops || [])])].filter(id => S.players[id]) : [] } // 구장 예약자는 직접 신청해야 0순위(0.21.17)
+function opsPool(s) { const L = s.stage === 'apply' && hasApps(s) ? classify(s).sel.map(r => r.pid) : (s.applicants || []); return [...new Set(L)].filter(p => p && S.players[p]) }
+function opsPickChips(s) { const P = opsPool(s); if (!P.length) return ''; const on = new Set(s.ops || []); return `<div class="opchips" role="group" aria-label="참가자에서 고르기">${P.map(p => `<button type="button" class="chip ${on.has(p) ? 'on' : ''}" data-act="opspick" data-id="${p}" aria-pressed="${on.has(p)}">${esc(pname(p))}</button>`).join('')}</div>` }
 function roleOf(s, id) { return (s.p0 || []).includes(id) ? '구장 예약자' : (s.ops || []).includes(id) ? '경기 운영자' : '' }
 async function namesToIds(txt) { const out = []; for (const nm of (txt || '').split(/[,，、\n]+/).map(x => x.trim()).filter(Boolean)) { const id = await ensurePlayer(nm); if (id && !out.includes(id)) out.push(id) } return out }
 function idsToNames(ids) { return (ids || []).map(id => S.players[id]?.name).filter(Boolean).join(', ') }
@@ -2746,7 +2752,7 @@ function classify0(s) {
   const rows = [...autos, ...apps.map((a, i) => { const t0 = !base ? (a.pid && late.has(a.pid) ? 3 : 2) : a.tier != null ? a.tier : !a.pid ? 2 : staff.has(a.pid) ? 0 : late.has(a.pid) ? 3 : (played && !played.has(a.pid)) ? 1 : 2; const o = ov[a.k]; const has = base && [0, 1, 2, 3].includes(o); return { ...a, n: i + 1, tier0: t0, tierOv: has, tier: has ? o : t0 } })];
   const lp = prevAnyId(s); const fd = id => id ? `${+id.slice(5, 7)}/${+id.slice(8, 10)}` : '';
   const why0 = r => { if (r.auto) return '이 경기 경기 운영자라 자동으로 신청되고 0순위예요.'; if (!base) return r.pid && late.has(r.pid) ? `직전 경기(${fd(lp)})에서 신청 마감 후 취소해서 맨 뒤로 밀렸어요.` : '이 구장은 순위 없이 신청한 순서대로 선발해요.';
-    if (!r.pid) return '이름을 아직 넣지 않아 선착순(2순위)으로 봐요.'; if (staff.has(r.pid)) return (s.p0 || []).includes(r.pid) ? '이 경기 구장 예약자라 0순위예요. 정원과 상관없이 선발돼요.' : '이 경기 경기 운영자라 0순위예요. 정원과 상관없이 선발돼요.';
+    if (!r.pid) return '이름을 아직 넣지 않아 선착순(2순위)으로 봐요.'; if (staff.has(r.pid)) return (s.p0 || []).includes(r.pid) ? '이 경기 구장 예약자이고 직접 신청해서 0순위예요. 정원과 상관없이 선발돼요.' : '이 경기 경기 운영자라 0순위예요. 정원과 상관없이 선발돼요.';
     if (late.has(r.pid)) return `직전 경기(${fd(lp)})에서 신청 마감 후 취소해서 3순위(맨 뒤)예요.`; if (!prev) return '직전 용산 경기 기록이 없어 선착순(2순위)이에요.';
     return played.has(r.pid) ? `직전 용산 경기(${fd(prev)})에 참가해서 선착순(2순위)이에요.` : `직전 용산 경기(${fd(prev)})에 참가하지 않아 1순위예요.` };
   rows.forEach(r => { r.why0 = why0(r); r.why = r.tierOv ? `운영진이 ${TIER[r.tier]}로 직접 정했어요. (자동 계산이면 ${TIER[r.tier0]}: ${r.why0})` : r.why0 });
@@ -3019,7 +3025,7 @@ async function cancelApp(sid, pid, key, byAdmin, force) {
   if (ok) markCancel();
   if (ok) { const s2 = S.sessions[sid]; if (!byAdmin && pid && isBase(s) && autoIds(s2 || s).includes(pid)) toast(`신청은 취소했지만 ${roleOf(s2 || s, pid)}(이)라 자동 참가로 남아 있어요. 운영진에게 해제를 요청해 주세요.`); else toast(force ? '삭제했어요.' : penal ? '취소했어요. 마감 후 취소로 기록됐어요.' : '취소했어요.') }
 }
-const TIER_DESC = ['구장 예약자·경기 운영자급, 정원과 상관없이 선발', '직전 용산 경기 미참여자', '그 외 선착순', '직전 경기(구장 상관없이) 마감 후 취소자'];
+const TIER_DESC = ['직접 신청한 구장 예약자, 정원과 상관없이 선발', '직전 용산 경기 미참여자', '그 외 선착순', '직전 경기(구장 상관없이) 마감 후 취소자'];
 function tierSheet(sh) { const ss = S.sessions[sh.sid]; const r = ss && classify(ss).rows.find(x => x.k === sh.k); if (!r) return '<h4>순위 변경</h4><p>신청자를 찾지 못했어요. 이미 삭제됐을 수 있어요.</p>';
   return `<h4>순위 변경 · ${r.pid ? esc(pname(r.pid)) : '이름 입력 대기'}</h4><p class="tier-why">💡 ${esc(r.why0)}</p><p>지금 ${TIER[r.tier]}${r.tierOv ? ' (직접 지정)' : ''} · 자동 계산이면 ${TIER[r.tier0]}예요. 바꾸면 선발·대기가 바로 다시 계산돼요.</p><div class="tierpick">${[0, 1, 2, 3].map(t => `<button class="btn${r.tier === t ? ' primary' : ''}" data-act="tierpick" data-v="${t}"><b class="t${t}">${TIER[t]}</b><small>${TIER_DESC[t]}</small></button>`).join('')}</div>${r.tierOv ? '<div class="row" style="margin-top:12px"><button class="btn block" data-act="tierpick" data-v="auto">↺ 자동 계산으로 되돌리기</button></div>' : ''}` }
 // 신청접수 표: 아래 버튼 줄까지 한 화면에 보이도록 표 높이를 맞춰요(제목 줄은 고정)
@@ -4212,6 +4218,7 @@ document.addEventListener('click', async e => {
       if (!Object.keys(up).length) { S.sheet = null; S.feeDraft = null; render(); break }
       if (await w(() => S.store.update(sp(id), up), '구장 예약비 · 사례금을 저장했어요.')) { S.sheet = null; S.feeDraft = null; render() } break }
     case 'staffedit': if (!needAdmin()) break; S.sheet = { type: 'staffedit', sid: id, only: el.dataset.v || null }; render(); break;
+    case 'opspick': { const inp = document.getElementById('se-ops'); if (!inp) break; const nm = pname(id); const L = inp.value.split(/[,，、\n]+/).map(x => x.trim()).filter(Boolean); const i = L.indexOf(nm); i >= 0 ? L.splice(i, 1) : L.push(nm); inp.value = L.join(', '); el.classList.toggle('on', i < 0); el.setAttribute('aria-pressed', String(i < 0)); break }
     case 'staffsave': { const sid = S.sheet.sid; const res = await namesToIds(document.getElementById('se-res').value), ops = await namesToIds(document.getElementById('se-ops').value);
       if (await w(() => S.store.update(sp(sid), { p0: res, ops }), '저장했어요.')) { S.sheet = null; render() } break }
     case 'appname': { const ss = S.sessions[id]; const a = ss && myApp(ss); if (a) { S.sheet = { type: 'appname', sid: id, key: a.k }; render() } break }

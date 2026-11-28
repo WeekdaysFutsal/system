@@ -2317,3 +2317,5 @@ button.mm-pptag{border:1px solid rgba(255,255,255,.3);cursor:pointer;font:inheri
 :root{--cssv:"0.4.98"}
 .grow .gmin{font-style:normal;font-family:var(--latin);font-size:11px;font-weight:700;color:var(--muted);margin-left:4px;letter-spacing:.2px;white-space:nowrap}
 :root{--cssv:"0.4.99"}
+[hidden]{display:none!important}.opchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;max-height:200px;overflow:auto}.opchips .chip{min-height:34px;padding:0 11px;font-size:13px;white-space:nowrap}.opchips .chip.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700}
+:root{--cssv:"0.5.0"}
