@@ -2354,4 +2354,5 @@ html.xmas body::after{display:none}html.xmas body:has(.homefit)::after{display:b
 .ms-nums b i{font-style:normal;font-size:.5em;margin-left:1px}
 .win-days span{display:inline-flex;gap:4px;align-items:baseline}.win-days span b{font-weight:800;font-size:12px}.win-days span.w1{border-color:var(--accent)!important;color:var(--accent)!important}
 .att-tbl tr.win-sep td{font-size:12px;color:var(--muted);background:var(--surface2);padding:8px;text-align:left;font-weight:700}
-:root{--cssv:"0.5.2"}
+.att-tbl td.wn{font-size:13px;color:var(--muted);white-space:nowrap}.att-tbl td.wn span:first-child{color:var(--ink);font-weight:700}.win-days span em{font-style:normal;font-size:11px;opacity:.8}
+:root{--cssv:"0.5.3"}

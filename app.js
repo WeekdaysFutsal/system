@@ -23,7 +23,7 @@ function courtMs(s, c) { const ms = sessMatches(s.date); return nC(s) === 2 ? ms
 const recTeams = n => n >= 22 ? 4 : n >= 13 ? 3 : 2; // 인원 기준 추천 팀 수 (팀당 5~7명)
 const PAIRS = [['A', 'B'], ['B', 'C'], ['C', 'A']];
 const STAGES = [['apply', '신청'], ['captain', '주장'], ['draft', '드래프트'], ['trade', '밸런스 조정'], ['notice', '공지'], ['match', '경기']];
-const APP_VERSION = '0.5.2';
+const APP_VERSION = '0.5.3';
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 }; // 전후반 6분 · GK 교체(하프타임) 3초 · 쉬는 시간 없음
 const PALETTE = CFG.colors || [{ name: 'BLUE', color: '#1E46C8' }, { name: 'BLACK', color: '#16181C' }, { name: 'RED', color: '#D7263D' }, { name: 'WHITE', color: '#F2F3F5' }, { name: 'YELLOW', color: '#F5C518' }, { name: 'GREEN', color: '#1E9E57' }];
 const NEUTRAL = { A: '#5B6573', B: '#8A939E', C: '#B3BAC4', D: '#4A5260' };
@@ -1398,6 +1398,7 @@ function viewSheet() {
   h += `<div class="row" style="margin-top:14px"><button class="btn" data-act="closesheet">닫기</button></div></div></div>`; return h;
 }
 const CHANGELOG = [
+  ['0.5.3','2026.11.30',['개인 승률을 개인 승점으로 바꿨어요: 경기일마다 팀 순위로 1위 3점 · 2위 1점 · 3위 0점 (2팀으로 한 날은 1위 3점 · 2위 0점), 공동 순위는 같은 점수','승점 합계로 순위를 매기고, 같으면 1위 횟수 → 경기일당 평균 승점 순이에요 · 이름을 누르면 날짜별 순위와 받은 승점이 보여요','내 정보 시즌 기록의 승률도 승점으로 바꿨어요']],
   ['0.5.2','2026.11.30',['기록실에 개인 승률을 추가했어요: 경기를 끝까지 마친 날 우리 팀이 그날 1위(공동 1위 포함)면 1승, 승률 = 1위 한 날 ÷ 뛴 경기일','전체 · 올해 · 최근 3개월로 볼 수 있고, 이름을 누르면 날짜별 팀 순위가 보여요 · 3경기일 미만은 순위에서 빼고 아래에 따로 보여요','내 정보 시즌 기록에 승률을 추가하고, 팀 우승 횟수가 0으로만 나오던 문제를 고쳤어요']],
   ['0.5.1','2026.11.29',['12월 1일부터 25일까지 크리스마스 테마가 자동으로 켜져요: 한밤 남색 배경에 눈이 내리고, 상단 전구 줄 · 눈 쌓인 경기 카드 · 아래쪽 눈 덮인 전나무 언덕, 버튼은 크리스마스 레드 · D-day는 초록과 금색 별','12월 26일이 되면 원래 테마로 돌아가요']],
   ['0.5.0','2026.11.29',['경기 운영자는 이제 자동으로 신청되지 않아요. 신청을 다 받은 뒤(마감 후) 운영진이 참가자 중에서 지정해요','0순위는 직접 신청한 구장 예약자뿐이에요 (경기 운영자 0순위 없음)','[운영진] 경기 추가 화면에서 경기 운영자 칸을 뺐어요. 팀·도우미 지정 단계에서 참가자 이름을 눌러 골라요 · 신청 마감 전에는 운영자를 정할 수 없어요','이미 신청이 열린 경기(12월 3일 등)는 예전 규칙 그대로예요']],
@@ -1881,7 +1882,7 @@ function mySeason() { const me = myPid(); if (!me || !S.players[me]) return ''; 
   const ring = `<svg class="ms-ring" viewBox="0 0 120 120" role="img" aria-label="${pct == null ? '출석 기록 없음' : `출석률 ${pct}%`}"><circle cx="60" cy="60" r="48" fill="none" stroke="var(--line)" stroke-width="14"/>${pct ? `<circle cx="60" cy="60" r="48" fill="none" stroke="var(--accent)" stroke-width="14" stroke-linecap="round" stroke-dasharray="${(C * rate).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 60 60)"/>` : ''}<text x="60" y="64" text-anchor="middle">${pct == null ? '-' : pct + '%'}</text><text x="60" y="84" text-anchor="middle" class="s">${at ? `출석 ${an}/${at}` : '출석'}</text></svg>`;
   const num = (v, l, hl) => `<div><b class="${hl ? 'hl' : ''}">${v}</b><small>${l}</small></div>`;
   const form = G.slice(0, 5).reverse();
-  return `<div class="panel ms-card">${ring}<div class="ms-nums">${num(P.g || 0, '골')}${num(P.wins || 0, '팀 우승', true)}${num(WR ? Math.round(WR.rate * 100) + '<i>%</i>' : '-', '승률')}</div></div>
+  return `<div class="panel ms-card">${ring}<div class="ms-nums">${num(P.g || 0, '골')}${num(P.wins || 0, '팀 우승', true)}${num(WR ? WR.pts : '-', '승점')}</div></div>
   ${form.length ? `<div class="panel ms-form"><span>최근 ${form.length}경기 팀 순위</span><div>${form.map(x => `<i class="r${x.rk || 0}" title="${fmtDate(x.id)} ${x.rk || '-'}위">${x.rk || '-'}</i>`).join('')}</div></div>` : ''}
   ${G.length ? `<div class="panel tblwrap ms-tbl"><table><thead><tr><th class="l">날짜</th><th class="l">팀</th><th>순위</th><th>골</th></tr></thead><tbody>${G.slice(0, 12).map(x => `<tr><td class="l num">${md(x.id)}</td><td class="l"><span class="teamcell">${bib(x.color)}${esc(x.name)}</span></td><td>${x.rk ? x.rk + '위' : '-'}</td><td><b>${x.g || '-'}</b></td></tr>`).join('')}</tbody></table></div>` : ''}` }
 function viewSettings() { const TABS = [['me', '내 정보'], ['ops', '운영'], ['sync', '기록 시트'], ['design', '꾸미기'], ['practice', '연습·샘플']]; const cur = TABS.some(x => x[0] === S.setv) ? S.setv : 'me';
@@ -2228,29 +2229,28 @@ function viewAttendance() { const per = S.attPer || 'all'; const { ids, rows, to
       ${op ? `<tr class="att-open"><td colspan="5">${r.dates.length ? `<div class="att-dates">${r.dates.slice().reverse().map(id => `<span>${md(id)}</span>`).join('')}</div>` : '<span class="muted">출석한 경기가 없어요.</span>'}</td></tr>` : ''}` }).join('')}</tbody></table></div>
     ${ibm(`팀에 들어가 경기를 뛴 날을 출석으로 세요. 이름을 누르면 출석한 날짜를 볼 수 있어요. 출석률은 이 기간의 끝난 경기 수 대비예요.`)}</div>`;
   return h }
-/* 개인 승률: 경기를 끝까지 마친 날 중 우리 팀이 그날 1위(공동 1위 포함)를 한 날의 비율 */
-const WIN_MIN = 3; // 이 경기일 수 미만이면 순위에서 빼고 아래에 따로 보여요
+/* 개인 승점: 경기를 끝까지 마친 날마다 내가 뛴 팀의 그날 순위로 승점을 받아요. 3팀 이상 1위 3 · 2위 1 · 그 아래 0 / 2팀 1위 3 · 2위 0 (공동 순위는 같은 점수) */
+function dayPts(rk, nt) { return rk === 1 ? 3 : rk === 2 && nt >= 3 ? 1 : 0 }
 function winRows(period) { const t = today(); let cut = ''; if (period === 'year') cut = t.slice(0, 4) + '-01-01'; else if (period === '3m') { const d = new Date(); d.setMonth(d.getMonth() - 3); cut = `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}` }
   const ids = Object.keys(S.sessions).filter(id => id >= cut && id <= t && isComplete(id)).sort(); const m = {};
-  ids.forEach(sid => { const s = S.sessions[sid]; const st = standings(sid); KEYS.forEach(k => { const rk = (st.find(r => r.k === k) || {}).rank; teamPlayers(s, k).forEach(pid => { if (!S.players[pid]) return; const r = m[pid] ??= { id: pid, n: 0, w: 0, days: [] }; r.n++; if (rk === 1) r.w++; r.days.push({ sid, rk: rk || 0, tn: team(s, k).name }) }) }) });
-  const rows = Object.values(m).map(r => ({ ...r, rate: r.n ? r.w / r.n : 0, ok: r.n >= WIN_MIN }));
-  rows.sort((x, y) => (y.ok - x.ok) || (y.rate - x.rate) || (y.w - x.w) || (y.n - x.n) || pname(x.id).localeCompare(pname(y.id), 'ko'));
-  let rk = 0, pv = null; rows.forEach((r, i) => { if (!r.ok) { r.rank = 0; return } const key = r.rate + '/' + r.w; if (key !== pv) { rk = i + 1; pv = key } r.rank = rk }); return { ids, rows } }
-function viewWinRate() { const per = S.winPer || 'all'; const { ids, rows } = winRows(per); const me = myPid(); const pct = r => Math.round(r.rate * 100); const md = id => { const [, mm, dd] = id.split('-'); return `${+mm}.${+dd}` };
-  let h = `<div class="att win"><div class="att-hd"><div><b>개인 승률</b><small>끝난 경기일 ${ids.length}회 기준 · 그날 우리 팀 1위 = 승</small></div><div class="seg att-seg">${[['all', '전체'], ['year', '올해'], ['3m', '최근 3개월']].map(([k, n]) => `<button role="tab" data-act="winper" data-k="${k}" aria-selected="${per === k}">${n}</button>`).join('')}</div></div>`;
+  ids.forEach(sid => { const s = S.sessions[sid]; const st = standings(sid); const ks = KEYS.filter(k => teamPlayers(s, k).length); const nt = ks.length; ks.forEach(k => { const rk = (st.find(r => r.k === k) || {}).rank || 0; const pt = dayPts(rk, nt); teamPlayers(s, k).forEach(pid => { if (!S.players[pid]) return; const r = m[pid] ??= { id: pid, n: 0, pts: 0, r1: 0, r2: 0, days: [] }; r.n++; r.pts += pt; if (rk === 1) r.r1++; else if (rk === 2) r.r2++; r.days.push({ sid, rk, pt, nt, tn: team(s, k).name }) }) }) });
+  const rows = Object.values(m).map(r => ({ ...r, avg: r.n ? r.pts / r.n : 0 }));
+  rows.sort((x, y) => (y.pts - x.pts) || (y.r1 - x.r1) || (y.avg - x.avg) || pname(x.id).localeCompare(pname(y.id), 'ko'));
+  let rk = 0, pv = null; rows.forEach((r, i) => { const key = r.pts + '/' + r.r1 + '/' + r.avg; if (key !== pv) { rk = i + 1; pv = key } r.rank = rk }); return { ids, rows } }
+function viewWinRate() { const per = S.winPer || 'all'; const { ids, rows } = winRows(per); const me = myPid(); const md = id => { const [, mm, dd] = id.split('-'); return `${+mm}.${+dd}` };
+  const top = Math.max(1, ...rows.map(r => r.pts)); const bw = r => Math.round(r.avg / 3 * 100); const av = r => r.avg.toFixed(1);
+  let h = `<div class="att win"><div class="att-hd"><div><b>개인 승점</b><small>끝난 경기일 ${ids.length}회 기준 · 1위 3점 · 2위 1점 (2팀이면 2위 0점)</small></div><div class="seg att-seg">${[['all', '전체'], ['year', '올해'], ['3m', '최근 3개월']].map(([k, n]) => `<button role="tab" data-act="winper" data-k="${k}" aria-selected="${per === k}">${n}</button>`).join('')}</div></div>`;
   if (!rows.length) return h + `<div class="panel"><p class="empty">이 기간에 끝난 경기가 없어요.</p></div></div>`;
   const mine = rows.find(r => r.id === me);
-  if (mine) h += `<div class="att-me"><div class="am-top"><span>나의 승률</span><b>${mine.w}<small>/${mine.n}경기일</small></b><em>${pct(mine)}%</em></div><div class="att-bar big"><i style="width:${pct(mine)}%"></i></div><div class="am-sub">${mine.ok ? `전체 ${rows.filter(r => r.ok).length}명 중 ${mine.rank}위` : `${WIN_MIN}경기일 이상 뛰면 순위에 들어가요`}</div></div>`;
-  const row = r => { const op = S.winOpen === r.id; return `<tr class="${r.id === me ? 'me' : ''} ${r.ok ? '' : 'zero'}" data-act="winopen" data-id="${r.id}"><td class="ark">${r.ok ? r.rank : '-'}</td><td class="l nm"><b>${esc(pname(r.id))}</b>${r.id === me ? '<i class="metag">나</i>' : ''}</td><td class="num"><b>${r.w}</b><small class="muted">/${r.n}</small></td><td class="l"><div class="att-rate"><div class="att-bar"><i style="width:${pct(r)}%"></i></div><span>${pct(r)}%</span></div></td></tr>
-    ${op ? `<tr class="att-open"><td colspan="4"><div class="att-dates win-days">${r.days.slice().reverse().map(d => `<span class="${d.rk === 1 ? 'w1' : ''}" title="${esc(d.tn)}">${md(d.sid)} <b>${d.rk ? d.rk + '위' : '-'}</b></span>`).join('')}</div></td></tr>` : ''}` };
-  const A = rows.filter(r => r.ok), B = rows.filter(r => !r.ok);
-  h += `<div class="panel tblwrap"><table class="att-tbl"><thead><tr><th>순위</th><th class="l">이름</th><th>1위/경기일</th><th class="l">승률</th></tr></thead><tbody>${A.map(row).join('')}
-    ${B.length ? `<tr class="win-sep"><td colspan="4">${WIN_MIN}경기일 미만 · 순위 제외 ${B.length}명</td></tr>${B.map(row).join('')}` : ''}</tbody></table></div>
-    ${ibm(`경기를 끝까지 마친 날마다, 내가 뛴 팀이 그날 팀 순위 1위(공동 1위 포함)면 1승으로 세요. 승률 = 1위 한 날 ÷ 뛴 경기일. 이름을 누르면 날짜별 팀 순위를 볼 수 있어요. ${WIN_MIN}경기일 미만은 순위에서 빼요.`)}</div>`;
+  if (mine) h += `<div class="att-me"><div class="am-top"><span>나의 승점</span><b>${mine.pts}<small>점 · ${mine.n}경기일</small></b><em>${mine.rank}위</em></div><div class="att-bar big"><i style="width:${bw(mine)}%"></i></div><div class="am-sub">1위 ${mine.r1}회 · 2위 ${mine.r2}회 · 경기일당 평균 ${av(mine)}점 · 전체 ${rows.length}명 중 ${mine.rank}위</div></div>`;
+  const row = r => { const op = S.winOpen === r.id; return `<tr class="${r.id === me ? 'me' : ''}" data-act="winopen" data-id="${r.id}"><td class="ark">${r.rank}</td><td class="l nm"><b>${esc(pname(r.id))}</b>${r.id === me ? '<i class="metag">나</i>' : ''}</td><td class="num"><b>${r.pts}</b></td><td class="num wn"><span>${r.r1}</span>/<span>${r.r2}</span>/<span>${r.n}</span></td><td class="l"><div class="att-rate"><div class="att-bar"><i style="width:${bw(r)}%"></i></div><span>${av(r)}</span></div></td></tr>
+    ${op ? `<tr class="att-open"><td colspan="5"><div class="att-dates win-days">${r.days.slice().reverse().map(d => `<span class="${d.rk === 1 ? 'w1' : ''}" title="${esc(d.tn)} · ${d.nt}팀">${md(d.sid)} <b>${d.rk ? d.rk + '위' : '-'}</b> <em>+${d.pt}</em></span>`).join('')}</div></td></tr>` : ''}` };
+  h += `<div class="panel tblwrap"><table class="att-tbl"><thead><tr><th>순위</th><th class="l">이름</th><th>승점</th><th>1위/2위/경기일</th><th class="l">평균</th></tr></thead><tbody>${rows.map(row).join('')}</tbody></table></div>
+    ${ibm(`경기를 끝까지 마친 날마다 내가 뛴 팀의 그날 순위로 승점을 받아요. 3팀 이상이면 1위 3점 · 2위 1점 · 3위 이하 0점, 2팀이면 1위 3점 · 2위 0점이에요. 공동 순위는 같은 점수를 받아요. 승점이 같으면 1위를 많이 한 사람, 그다음 경기일당 평균 승점이 높은 사람이 앞이에요. 이름을 누르면 날짜별 순위와 승점을 볼 수 있어요.`)}</div>`;
   return h }
 /* 화면 상단 하위 메뉴 (모든 화면 공통 모양) */
 function subnav(items, cur, act) { return `<nav class="subnav" role="tablist">${items.map(([k, n]) => `<button role="tab" data-act="${act}" data-k="${k}" aria-selected="${cur === k}">${n}</button>`).join('')}</nav>` }
-function viewResults() { const rv = ['att', 'win'].includes(S.resv) ? S.resv : 'res'; const tg = subnav([['res', '경기 결과'], ['att', '출석 현황'], ['win', '개인 승률']], rv, 'resv');
+function viewResults() { const rv = ['att', 'win'].includes(S.resv) ? S.resv : 'res'; const tg = subnav([['res', '경기 결과'], ['att', '출석 현황'], ['win', '개인 승점']], rv, 'resv');
   const lk = canOp() && sheetView() ? `<div class="reslink">${sheetLink('linkbtn')}</div>` : ''; if (rv === 'att') return tg + lk + viewAttendance(); if (rv === 'win') return tg + viewWinRate(); return tg + lk + viewResults0() }
 function viewResults0() {
   const ids = pastSids(); if (!ids.length) return `<div class="panel"><p class="empty">아직 끝난 경기가 없어요.</p></div>`;
