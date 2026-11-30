@@ -23,7 +23,7 @@ function courtMs(s, c) { const ms = sessMatches(s.date); return nC(s) === 2 ? ms
 const recTeams = n => n >= 22 ? 4 : n >= 13 ? 3 : 2; // 인원 기준 추천 팀 수 (팀당 5~7명)
 const PAIRS = [['A', 'B'], ['B', 'C'], ['C', 'A']];
 const STAGES = [['apply', '신청'], ['captain', '주장'], ['draft', '드래프트'], ['trade', '밸런스 조정'], ['notice', '공지'], ['match', '경기']];
-const APP_VERSION = '0.5.11';
+const APP_VERSION = '0.5.12';
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 }; // 전후반 6분 · GK 교체(하프타임) 3초 · 쉬는 시간 없음
 const PALETTE = CFG.colors || [{ name: 'BLUE', color: '#1E46C8' }, { name: 'BLACK', color: '#16181C' }, { name: 'RED', color: '#D7263D' }, { name: 'WHITE', color: '#F2F3F5' }, { name: 'YELLOW', color: '#F5C518' }, { name: 'GREEN', color: '#1E9E57' }];
 const NEUTRAL = { A: '#5B6573', B: '#8A939E', C: '#B3BAC4', D: '#4A5260' };
@@ -1399,6 +1399,7 @@ function viewSheet() {
   h += `<div class="row" style="margin-top:14px"><button class="btn" data-act="closesheet">닫기</button></div></div></div>`; return h;
 }
 const CHANGELOG = [
+  ['0.5.12','2026.11.30',['개인 승점 · 승률 · 득점 순위는 앱 사용을 시작한 9월 22일 이후 경기만 세요','경기 수는 내가 참가한 경기 수예요 (개인 승점과 득점 순위가 같아요) · 득점 순위는 경기당 골, 승점은 경기당 평균 승점']],
   ['0.5.11','2026.11.30',['개인 승점 · 승률 · 득점 순위의 경기 수를 앱으로 경기를 진행해 기록한 경기만 세요. 엑셀·시트로 결과를 올린 예전 경기는 득점자가 있어도 빠져요']],
   ['0.5.10','2026.11.30',['개인 승점 · 승률 · 득점 순위 모두 득점자 기록이 있는 경기일만 세요 (득점자 없이 결과만 올린 예전 경기는 빠져요)','개인 승점도 경기일 대신 경기 수(내 팀이 뛴 게임 수)로 보여요: 3점/1점/0점/경기 수 · 득점 순위의 경기 수와 같아요']],
   ['0.5.9','2026.11.30',['득점 순위의 경기 수를 골 기록이 처음 있는 날부터 세요 (그 전 경기는 골 기록이 없어서 빼요)']],
@@ -1408,7 +1409,7 @@ const CHANGELOG = [
   ['0.5.5','2026.11.30',['개인 승점 순위표의 1위/2위/경기일 칸을 3점/1점/0점/경기일로 바꿨어요 (받은 승점별 경기일 수)']],
   ['0.5.4','2026.11.30',['[운영진] 설정 › 운영에서 기록실 개인 순위 방식을 승점 · 승률 중에서 고를 수 있어요 (기본 승점). 고른 방식이 기록실 탭과 내 정보 시즌 기록에 모든 회원에게 같이 적용돼요']],
   ['0.5.3','2026.11.30',['개인 승률을 개인 승점으로 바꿨어요: 경기일마다 팀 순위로 1위 3점 · 2위 1점 · 3위 0점 (2팀으로 한 날은 1위 3점 · 2위 0점), 공동 순위는 같은 점수','승점 합계로 순위를 매기고, 같으면 1위 횟수 → 경기일당 평균 승점 순이에요 · 이름을 누르면 날짜별 순위와 받은 승점이 보여요','내 정보 시즌 기록의 승률도 승점으로 바꿨어요']],
-  ['0.5.2','2026.11.30',['기록실에 개인 승률을 추가했어요: 경기를 끝까지 마친 날 우리 팀이 그날 1위(공동 1위 포함)면 1승, 승률 = 1위 한 날 ÷ 뛴 경기일','전체 · 올해 · 최근 3개월로 볼 수 있고, 이름을 누르면 날짜별 팀 순위가 보여요 · 3경기일 미만은 순위에서 빼고 아래에 따로 보여요','내 정보 시즌 기록에 승률을 추가하고, 팀 우승 횟수가 0으로만 나오던 문제를 고쳤어요']],
+  ['0.5.2','2026.11.30',['기록실에 개인 승률을 추가했어요: 경기를 끝까지 마친 날 우리 팀이 그날 1위(공동 1위 포함)면 1승, 승률 = 1위 한 경기 ÷ 참가한 경기 수','전체 · 올해 · 최근 3개월로 볼 수 있고, 이름을 누르면 날짜별 팀 순위가 보여요 · 3경기일 미만은 순위에서 빼고 아래에 따로 보여요','내 정보 시즌 기록에 승률을 추가하고, 팀 우승 횟수가 0으로만 나오던 문제를 고쳤어요']],
   ['0.5.1','2026.11.29',['12월 1일부터 25일까지 크리스마스 테마가 자동으로 켜져요: 한밤 남색 배경에 눈이 내리고, 상단 전구 줄 · 눈 쌓인 경기 카드 · 아래쪽 눈 덮인 전나무 언덕, 버튼은 크리스마스 레드 · D-day는 초록과 금색 별','12월 26일이 되면 원래 테마로 돌아가요']],
   ['0.5.0','2026.11.29',['경기 운영자는 이제 자동으로 신청되지 않아요. 신청을 다 받은 뒤(마감 후) 운영진이 참가자 중에서 지정해요','0순위는 직접 신청한 구장 예약자뿐이에요 (경기 운영자 0순위 없음)','[운영진] 경기 추가 화면에서 경기 운영자 칸을 뺐어요. 팀·도우미 지정 단계에서 참가자 이름을 눌러 골라요 · 신청 마감 전에는 운영자를 정할 수 없어요','이미 신청이 열린 경기(12월 3일 등)는 예전 규칙 그대로예요']],
   ['0.4.99','2026.11.19',['경기 결과의 경기별 득점자 옆에 득점 시간이 나와요 (예: 홍길동 4\u2019, 11\u2019 · 경기 시작부터 몇 분째에 넣었는지)']],
@@ -1901,7 +1902,7 @@ function viewSettings() { const TABS = [['me', '내 정보'], ['ops', '운영'],
   </div><div class="setsec" ${sx('sync')}>${sheetCard()}${rcptCard()}${ytCard()}
   </div><div class="setsec" ${sx('me')}><h2>휘슬</h2><div class="panel pad"><button class="btn block" data-act="whistle">${S.whistle ? '🔊 이 폰에서 휘슬 켜짐' : '🔇 이 폰에서 휘슬 꺼짐'}</button>${ibm(`웹에서는 휘슬이 울리려면 경기 화면을 켜 두어야 해요.`)}</div>
     </div><div class="setsec" ${sx('ops')}>${S.admin ? `<h2>서비스 상태</h2><div class="panel pad"><div class="betarow"><div><b>${betaOn() ? '🧪 베타테스트 중' : '✅ 정식 서비스'}</b>${ib(betaOn() ? '운영진이 신청자 순번을 바꿀 수 있어요(카톡 투표 결과 반영용).' : '신청 순번은 서버 도착 시각으로만 정해지고, 바꿀 수 없어요.')}</div><button class="btn ${betaOn() ? 'primary' : ''}" data-act="betatoggle">${betaOn() ? '정식 오픈하기' : '베타로 되돌리기'}</button></div></div>` : ''}
-    </div><div class="setsec" ${sx('ops')}>${S.admin ? `<h2>기록실 개인 순위 방식${ib(`고른 방식으로 기록실 개인 순위 탭과 내 정보 시즌 기록이 바뀌어요. 모든 회원에게 같이 적용돼요.`)}</h2><div class="panel pad"><div class="rk-mode" role="radiogroup" aria-label="개인 순위 방식">${[['pts', '승점', '1위 3점 · 2위 1점 · 3위 0점<br>2팀이면 2위 0점 · 승점 합계로 순위'], ['rate', '승률', '그날 우리 팀 1위 = 1승<br>1위 한 날 ÷ 뛴 경기일 · 3경기일 미만 제외']].map(([k, n, d]) => `<button class="${rankMode() === k ? 'on' : ''}" data-act="rankmode" data-v="${k}" role="radio" aria-checked="${rankMode() === k}"><b>${n}</b><small>${d}</small></button>`).join('')}</div></div>` : ''}
+    </div><div class="setsec" ${sx('ops')}>${S.admin ? `<h2>기록실 개인 순위 방식${ib(`고른 방식으로 기록실 개인 순위 탭과 내 정보 시즌 기록이 바뀌어요. 모든 회원에게 같이 적용돼요.`)}</h2><div class="panel pad"><div class="rk-mode" role="radiogroup" aria-label="개인 순위 방식">${[['pts', '승점', '1위 3점 · 2위 1점 · 3위 0점<br>2팀이면 2위 0점 · 승점 합계로 순위'], ['rate', '승률', '그날 우리 팀 1위 = 1승<br>1위 한 경기 ÷ 참가한 경기 · 3경기 미만 제외']].map(([k, n, d]) => `<button class="${rankMode() === k ? 'on' : ''}" data-act="rankmode" data-v="${k}" role="radio" aria-checked="${rankMode() === k}"><b>${n}</b><small>${d}</small></button>`).join('')}</div></div>` : ''}
     </div><div class="setsec" ${sx('ops')}>${S.admin ? `<h2>운영비 정산 규칙</h2><div class="panel pad stl-cfg">${(() => { const cf = stlCfg(); return STL_CFG.map(([k, l, d]) => `<label class="stl-f"><span><b>${l}</b>${ib(d)}</span><span class="stl-m"><input class="inp" inputmode="numeric" data-in="stlcfg" data-k="${k}" value="${(+cf[k] || 0).toLocaleString('ko-KR')}" aria-label="${l}"><em>원</em></span></label>`).join('') + [['bank', '입금 은행', '예: 카카오뱅크'], ['acct', '계좌번호', '예: 3333-01-1234567'], ['holder', '예금주', '예: 박종현']].map(([k, l, ph]) => `<label class="stl-f"><span><b>${l}</b>${k === 'bank' ? ib('정산 공지 이미지와 안내문에 나와요') : ''}</span><input class="inp stl-t" type="text" data-in="stlcfgt" data-k="${k}" value="${esc(cf[k] || '')}" placeholder="${ph}" aria-label="${l}"></label>`).join('') + `<div class="stl-f"><span><b>벌금 쓰임</b><small>보태면 구장 사용료에서 먼저 빼고 나눠요</small></span><span class="stl-seg" role="group">${[[true, '운영비에 보태기'], [false, '회비로 적립']].map(([v, t]) => `<button class="${!!cf.penUse === v ? 'on' : ''}" data-act="stlpen" data-v="${v ? 1 : 0}" aria-pressed="${!!cf.penUse === v}">${t}</button>`).join('')}</span></div><p class="note" style="margin-bottom:0">예) ${[13180, 13260].map(x => `${wn(x)} → ${wn(stlRound(x, +cf.unit || 0, +cf.cut || 0))}`).join(' · ')}</p>` })()}</div>` : ''}
   </div><div class="setsec" ${sx('design')}>${S.admin ? (() => { const L = bootBgs(); const VG = 'linear-gradient(rgba(0,0,0,.62),rgba(0,0,0,.62))';
     return `<h2>로딩 화면 배경${ib(`최대 5장 · 앱을 열 때마다 무작위로 보여요`)}</h2><div class="panel pad"><div class="bggrid">${Array.from({ length: 5 }, (_, i) => { const x = L[i];
@@ -2241,9 +2242,10 @@ function viewAttendance() { const per = S.attPer || 'all'; const { ids, rows, to
   return h }
 /* 개인 승률: 경기를 끝까지 마친 날 중 우리 팀이 그날 1위(공동 1위 포함)를 한 날의 비율 */
 const WIN_MIN = 3; // 이 경기일 수 미만이면 순위에서 빼고 아래에 따로 보여요
-/* 기록실 개인 순위(승률·승점·득점) 공통: 앱으로 경기를 진행해 기록한 날만 세요 (엑셀·시트로 결과만 올린 예전 경기와 연습 샘플은 빼요) */
+/* 기록실 개인 순위(승률·승점·득점) 공통: 앱 사용을 시작한 2026-09-22 이후 끝난 경기만 세요. 경기 수 = 그 사람이 참가한 경기(경기일) 수 */
+const APP_START = '2026-09-22';
 function recSids(period) { const t = today(); let cut = ''; if (period === 'year') cut = t.slice(0, 4) + '-01-01'; else if (period === '3m') { const d = new Date(); d.setMonth(d.getMonth() - 3); cut = `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}` }
-  return Object.keys(S.sessions).filter(id => id >= cut && id <= t && isComplete(id) && appRecorded(id)).sort() }
+  return Object.keys(S.sessions).filter(id => id >= cut && id <= t && id >= APP_START && isComplete(id)).sort() }
 function appRecorded(sid) { const s = S.sessions[sid]; if (!s || s.imported) return false; return sessEvents(s).some(e => !/^(imp|smp)/.test(e.id)) } // 경기 진행 화면에서 골을 기록한 경기일
 function teamGames(sid, k) { return sessMatches(sid).filter(x => x.status === 'done' && (x.home === k || x.away === k)).length } // 그날 그 팀이 뛴 경기 수
 function rateRows(period) {
@@ -2253,16 +2255,16 @@ function rateRows(period) {
   rows.sort((x, y) => (y.ok - x.ok) || (y.rate - x.rate) || (y.w - x.w) || (y.n - x.n) || pname(x.id).localeCompare(pname(y.id), 'ko'));
   let rk = 0, pv = null; rows.forEach((r, i) => { if (!r.ok) { r.rank = 0; return } const key = r.rate + '/' + r.w; if (key !== pv) { rk = i + 1; pv = key } r.rank = rk }); return { ids, rows } }
 function viewRateRank() { const per = S.winPer || 'all'; const { ids, rows } = rateRows(per); const me = myPid(); const pct = r => Math.round(r.rate * 100); const md = id => { const [, mm, dd] = id.split('-'); return `${+mm}.${+dd}` };
-  let h = `<div class="att win"><div class="att-hd"><div><b>개인 승률</b><small>앱 기록 경기일 ${ids.length}일 기준 · 그날 우리 팀 1위 = 승</small></div><div class="seg att-seg">${[['all', '전체'], ['year', '올해'], ['3m', '최근 3개월']].map(([k, n]) => `<button role="tab" data-act="winper" data-k="${k}" aria-selected="${per === k}">${n}</button>`).join('')}</div></div>`;
+  let h = `<div class="att win"><div class="att-hd"><div><b>개인 승률</b><small>9월 22일 이후 경기 ${ids.length}회 기준 · 그날 우리 팀 1위 = 승</small></div><div class="seg att-seg">${[['all', '전체'], ['year', '올해'], ['3m', '최근 3개월']].map(([k, n]) => `<button role="tab" data-act="winper" data-k="${k}" aria-selected="${per === k}">${n}</button>`).join('')}</div></div>`;
   if (!rows.length) return h + `<div class="panel"><p class="empty">이 기간에 끝난 경기가 없어요.</p></div></div>`;
   const mine = rows.find(r => r.id === me);
-  if (mine) h += `<div class="att-me"><div class="am-top"><span>나의 승률</span><b>${mine.w}<small>/${mine.n}경기일</small></b><em>${pct(mine)}%</em></div><div class="att-bar big"><i style="width:${pct(mine)}%"></i></div><div class="am-sub">${mine.ok ? `전체 ${rows.filter(r => r.ok).length}명 중 ${mine.rank}위` : `${WIN_MIN}경기일 이상 뛰면 순위에 들어가요`}</div></div>`;
+  if (mine) h += `<div class="att-me"><div class="am-top"><span>나의 승률</span><b>${mine.w}<small>/${mine.n}경기</small></b><em>${pct(mine)}%</em></div><div class="att-bar big"><i style="width:${pct(mine)}%"></i></div><div class="am-sub">${mine.ok ? `전체 ${rows.filter(r => r.ok).length}명 중 ${mine.rank}위` : `${WIN_MIN}경기 이상 뛰면 순위에 들어가요`}</div></div>`;
   const row = r => { const op = S.winOpen === r.id; return `<tr class="${r.id === me ? 'me' : ''} ${r.ok ? '' : 'zero'}" data-act="winopen" data-id="${r.id}"><td class="ark">${r.ok ? r.rank : '-'}</td><td class="l nm"><b>${esc(pname(r.id))}</b>${r.id === me ? '<i class="metag">나</i>' : ''}</td><td class="num"><b>${r.w}</b><small class="muted">/${r.n}</small></td><td class="l"><div class="att-rate"><div class="att-bar"><i style="width:${pct(r)}%"></i></div><span>${pct(r)}%</span></div></td></tr>
     ${op ? `<tr class="att-open"><td colspan="4"><div class="att-dates win-days">${r.days.slice().reverse().map(d => `<span class="${d.rk === 1 ? 'w1' : ''}" title="${esc(d.tn)}">${md(d.sid)} <b>${d.rk ? d.rk + '위' : '-'}</b></span>`).join('')}</div></td></tr>` : ''}` };
   const A = rows.filter(r => r.ok), B = rows.filter(r => !r.ok);
-  h += `<div class="panel tblwrap"><table class="att-tbl"><thead><tr><th>순위</th><th class="l">이름</th><th>1위/경기일</th><th class="l">승률</th></tr></thead><tbody>${A.map(row).join('')}
-    ${B.length ? `<tr class="win-sep"><td colspan="4">${WIN_MIN}경기일 미만 · 순위 제외 ${B.length}명</td></tr>${B.map(row).join('')}` : ''}</tbody></table></div>
-    ${ibm(`앱으로 경기를 진행해 기록한 날마다, 내가 뛴 팀이 그날 팀 순위 1위(공동 1위 포함)면 1승으로 세요. 승률 = 1위 한 날 ÷ 뛴 경기일. 이름을 누르면 날짜별 팀 순위를 볼 수 있어요. ${WIN_MIN}경기일 미만은 순위에서 빼요.`)}</div>`;
+  h += `<div class="panel tblwrap"><table class="att-tbl"><thead><tr><th>순위</th><th class="l">이름</th><th>1위/경기 수</th><th class="l">승률</th></tr></thead><tbody>${A.map(row).join('')}
+    ${B.length ? `<tr class="win-sep"><td colspan="4">${WIN_MIN}경기 미만 · 순위 제외 ${B.length}명</td></tr>${B.map(row).join('')}` : ''}</tbody></table></div>
+    ${ibm(`앱 사용을 시작한 9월 22일 이후 경기마다, 내가 뛴 팀이 그날 팀 순위 1위(공동 1위 포함)면 1승으로 세요. 승률 = 1위 한 경기 ÷ 참가한 경기 수. 이름을 누르면 날짜별 팀 순위를 볼 수 있어요. ${WIN_MIN}경기 미만은 순위에서 빼요.`)}</div>`;
   return h }
 /* 개인 승점: 경기를 끝까지 마친 날마다 내가 뛴 팀의 그날 순위로 승점을 받아요. 3팀 이상 1위 3 · 2위 1 · 그 아래 0 / 2팀 1위 3 · 2위 0 (공동 순위는 같은 점수) */
 function dayPts(rk, nt) { return rk === 1 ? 3 : rk === 2 && nt >= 3 ? 1 : 0 }
@@ -2274,31 +2276,31 @@ function winRows(period) {
   let rk = 0, pv = null; rows.forEach((r, i) => { const key = r.pts + '/' + r.r1 + '/' + r.avg; if (key !== pv) { rk = i + 1; pv = key } r.rank = rk }); return { ids, rows } }
 function viewWinRate() { if (rankMode() === 'rate') return viewRateRank(); const per = S.winPer || 'all'; const { ids, rows } = winRows(per); const me = myPid(); const md = id => { const [, mm, dd] = id.split('-'); return `${+mm}.${+dd}` };
   const top = Math.max(1, ...rows.map(r => r.pts)); const bw = r => Math.round(r.avg / 3 * 100); const av = r => r.avg.toFixed(1);
-  let h = `<div class="att win"><div class="att-hd"><div><b>개인 승점</b><small>앱 기록 경기일 ${ids.length}일 기준 · 1위 3점 · 2위 1점</small></div><div class="seg att-seg">${[['all', '전체'], ['year', '올해'], ['3m', '최근 3개월']].map(([k, n]) => `<button role="tab" data-act="winper" data-k="${k}" aria-selected="${per === k}">${n}</button>`).join('')}</div></div>`;
+  let h = `<div class="att win"><div class="att-hd"><div><b>개인 승점</b><small>9월 22일 이후 경기 ${ids.length}회 기준 · 1위 3점 · 2위 1점</small></div><div class="seg att-seg">${[['all', '전체'], ['year', '올해'], ['3m', '최근 3개월']].map(([k, n]) => `<button role="tab" data-act="winper" data-k="${k}" aria-selected="${per === k}">${n}</button>`).join('')}</div></div>`;
   if (!rows.length) return h + `<div class="panel"><p class="empty">이 기간에 끝난 경기가 없어요.</p></div></div>`;
   const mine = rows.find(r => r.id === me);
-  if (mine) h += `<div class="att-me"><div class="am-top"><span>나의 승점</span><b>${mine.pts}<small>점 · ${mine.gn}경기</small></b><em>${mine.rank}위<small>/${rows.length}명</small></em></div><div class="att-bar big"><i style="width:${bw(mine)}%"></i></div><div class="am-sub">3점 ${mine.c3}회 · 1점 ${mine.c1}회 · 0점 ${mine.c0}회 · 하루 평균 ${av(mine)}점</div></div>`;
-  const row = r => { const op = S.winOpen === r.id; return `<tr class="${r.id === me ? 'me' : ''}" data-act="winopen" data-id="${r.id}"><td class="ark">${r.rank}</td><td class="l nm"><b>${esc(pname(r.id))}</b>${r.id === me ? '<i class="metag">나</i>' : ''}</td><td class="num"><b>${r.pts}</b></td><td class="num wn"><span>${r.c3}</span>/<span>${r.c1}</span>/<span>${r.c0}</span>/<span>${r.gn}</span></td><td class="l"><div class="att-rate"><div class="att-bar"><i style="width:${bw(r)}%"></i></div><span>${av(r)}</span></div></td></tr>
+  if (mine) h += `<div class="att-me"><div class="am-top"><span>나의 승점</span><b>${mine.pts}<small>점 · ${mine.n}경기</small></b><em>${mine.rank}위<small>/${rows.length}명</small></em></div><div class="att-bar big"><i style="width:${bw(mine)}%"></i></div><div class="am-sub">3점 ${mine.c3}회 · 1점 ${mine.c1}회 · 0점 ${mine.c0}회 · 경기당 평균 ${av(mine)}점</div></div>`;
+  const row = r => { const op = S.winOpen === r.id; return `<tr class="${r.id === me ? 'me' : ''}" data-act="winopen" data-id="${r.id}"><td class="ark">${r.rank}</td><td class="l nm"><b>${esc(pname(r.id))}</b>${r.id === me ? '<i class="metag">나</i>' : ''}</td><td class="num"><b>${r.pts}</b></td><td class="num wn"><span>${r.c3}</span>/<span>${r.c1}</span>/<span>${r.c0}</span>/<span>${r.n}</span></td><td class="l"><div class="att-rate"><div class="att-bar"><i style="width:${bw(r)}%"></i></div><span>${av(r)}</span></div></td></tr>
     ${op ? `<tr class="att-open"><td colspan="5"><div class="att-dates win-days">${r.days.slice().reverse().map(d => `<span class="${d.rk === 1 ? 'w1' : ''}" title="${esc(d.tn)} · ${d.nt}팀">${md(d.sid)} <b>${d.rk ? d.rk + '위' : '-'}</b> <em>+${d.pt}</em></span>`).join('')}</div></td></tr>` : ''}` };
-  h += `<div class="panel tblwrap"><table class="att-tbl"><thead><tr><th>순위</th><th class="l">이름</th><th>승점</th><th>3점/1점/0점/경기 수</th><th class="l">일평균</th></tr></thead><tbody>${rows.map(row).join('')}</tbody></table></div>
-    ${ibm(`앱으로 경기를 진행해 기록한 날마다 내가 뛴 팀의 그날 순위로 승점을 받아요. 경기 수는 그날들에 내 팀이 뛴 경기(게임) 수예요. 3팀 이상이면 1위 3점 · 2위 1점 · 3위 이하 0점, 2팀이면 1위 3점 · 2위 0점이에요. 공동 순위는 같은 점수를 받아요. 승점이 같으면 1위를 많이 한 사람, 그다음 경기일당 평균 승점이 높은 사람이 앞이에요. 이름을 누르면 날짜별 순위와 승점을 볼 수 있어요.`)}</div>`;
+  h += `<div class="panel tblwrap"><table class="att-tbl"><thead><tr><th>순위</th><th class="l">이름</th><th>승점</th><th>3점/1점/0점/경기 수</th><th class="l">평균</th></tr></thead><tbody>${rows.map(row).join('')}</tbody></table></div>
+    ${ibm(`앱 사용을 시작한 9월 22일 이후 경기마다 내가 뛴 팀의 그날 순위로 승점을 받아요. 경기 수는 내가 참가한 경기 수예요. 3팀 이상이면 1위 3점 · 2위 1점 · 3위 이하 0점, 2팀이면 1위 3점 · 2위 0점이에요. 공동 순위는 같은 점수를 받아요. 승점이 같으면 1위를 많이 한 사람, 그다음 경기당 평균 승점이 높은 사람이 앞이에요. 이름을 누르면 날짜별 순위와 승점을 볼 수 있어요.`)}</div>`;
   return h }
 /* 개인 득점 순위: 경기 기록의 골(자책골 제외) 합계. 경기 수 = 내 팀이 뛴 끝난 경기(게임) 수. 같으면 경기당 골이 높은 순 */
 function goalRows(period) {
   const sids = recSids(period); const m = {}; const g = id => m[id] ??= { id, g: 0, a: 0, n: 0, days: {} };
-  sids.forEach(sid => { const s = S.sessions[sid]; KEYS.forEach(k => { const gn = teamGames(sid, k); if (gn) teamPlayers(s, k).forEach(pid => { if (S.players[pid]) g(pid).n += gn }) }); sessEvents(s).forEach(e => { if (e.og) return; if (e.scorer && S.players[e.scorer]) { const r = g(e.scorer); r.g++; r.days[sid] = (r.days[sid] || 0) + 1 } if (e.assist && S.players[e.assist]) g(e.assist).a++ }) });
+  sids.forEach(sid => { const s = S.sessions[sid]; KEYS.forEach(k => teamPlayers(s, k).forEach(pid => { if (S.players[pid]) g(pid).n++ })); sessEvents(s).forEach(e => { if (e.og) return; if (e.scorer && S.players[e.scorer]) { const r = g(e.scorer); r.g++; r.days[sid] = (r.days[sid] || 0) + 1 } if (e.assist && S.players[e.assist]) g(e.assist).a++ }) });
   const rows = Object.values(m).filter(r => r.g).map(r => ({ ...r, gpd: r.n ? r.g / r.n : 0 }));
   rows.sort((x, y) => (y.g - x.g) || (y.gpd - x.gpd) || pname(x.id).localeCompare(pname(y.id), 'ko'));
   let rk = 0, pv = null; rows.forEach((r, i) => { const key = r.g + '/' + r.gpd; if (key !== pv) { rk = i + 1; pv = key } r.rank = rk }); return { sids, rows } }
 function viewGoalRank() { const per = S.goalPer || 'all'; const { sids, rows } = goalRows(per); const me = myPid(); const md = id => { const [, mm, dd] = id.split('-'); return `${+mm}.${+dd}` };
-  let h = `<div class="att win"><div class="att-hd"><div><b>득점 순위</b><small>앱 기록 경기일 ${sids.length}일 기준 · 자책골 제외</small></div><div class="seg att-seg">${[['all', '전체'], ['year', '올해'], ['3m', '최근 3개월']].map(([k, n]) => `<button role="tab" data-act="goalper" data-k="${k}" aria-selected="${per === k}">${n}</button>`).join('')}</div></div>`;
+  let h = `<div class="att win"><div class="att-hd"><div><b>득점 순위</b><small>9월 22일 이후 경기 ${sids.length}회 기준 · 자책골 제외</small></div><div class="seg att-seg">${[['all', '전체'], ['year', '올해'], ['3m', '최근 3개월']].map(([k, n]) => `<button role="tab" data-act="goalper" data-k="${k}" aria-selected="${per === k}">${n}</button>`).join('')}</div></div>`;
   if (!rows.length) return h + `<div class="panel"><p class="empty">이 기간에 기록된 골이 없어요.</p></div></div>`;
   const top = Math.max(1, ...rows.map(r => r.g)), topd = Math.max(.1, ...rows.map(r => r.gpd)); const mine = rows.find(r => r.id === me);
   if (mine) h += `<div class="att-me"><div class="am-top"><span>나의 득점</span><b>${mine.g}<small>골</small></b><em>${mine.rank}위<small>/${rows.length}명</small></em></div><div class="att-bar big"><i style="width:${Math.round(mine.g / top * 100)}%"></i></div><div class="am-sub">${mine.n}경기 · 경기당 ${mine.gpd.toFixed(2)}골</div></div>`;
   const row = r => { const op = S.goalOpen === r.id; const ds = Object.entries(r.days).sort((a, b) => b[0].localeCompare(a[0])); return `<tr class="${r.id === me ? 'me' : ''} ${r.g ? '' : 'zero'}" data-act="goalopen" data-id="${r.id}"><td class="ark">${r.rank}</td><td class="l nm"><b>${esc(pname(r.id))}</b>${r.id === me ? '<i class="metag">나</i>' : ''}</td><td class="num"><b>${r.g}</b></td><td class="num muted">${r.n}</td><td class="l"><div class="att-rate"><div class="att-bar"><i style="width:${Math.round(r.gpd / topd * 100)}%"></i></div><span>${r.gpd.toFixed(2)}</span></div></td></tr>
     ${op ? `<tr class="att-open"><td colspan="5"><div class="att-dates win-days">${ds.map(([d, n]) => `<span class="w1">${md(d)} <b>${n}골</b></span>`).join('')}</div></td></tr>` : ''}` };
   h += `<div class="panel tblwrap"><table class="att-tbl"><thead><tr><th>순위</th><th class="l">이름</th><th>골</th><th>경기 수</th><th class="l">경기당</th></tr></thead><tbody>${rows.map(row).join('')}</tbody></table></div>
-    ${ibm(`경기 진행 화면에서 기록한 골을 세요. 자책골은 빼요. 앱으로 경기를 진행해 기록한 날만 세고, 경기 수는 그날들에 내 팀이 뛴 경기(게임) 수예요. 개인 승점의 경기 수와 같아요. 골이 같으면 경기당 골이 높은 사람이 앞이에요. 이름을 누르면 날짜별 골을 볼 수 있어요.`)}</div>`;
+    ${ibm(`경기 진행 화면에서 기록한 골을 세요. 자책골은 빼요. 앱 사용을 시작한 9월 22일 이후 경기만 세요. 경기 수는 내가 참가한 경기 수로, 개인 승점의 경기 수와 같아요. 골이 같으면 경기당 골이 높은 사람이 앞이에요. 이름을 누르면 날짜별 골을 볼 수 있어요.`)}</div>`;
   return h }
 /* 화면 상단 하위 메뉴 (모든 화면 공통 모양) */
 function subnav(items, cur, act) { return `<nav class="subnav" role="tablist">${items.map(([k, n]) => `<button role="tab" data-act="${act}" data-k="${k}" aria-selected="${cur === k}">${n}</button>`).join('')}</nav>` }
