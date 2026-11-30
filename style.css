@@ -2359,4 +2359,4 @@ html.xmas body::after{display:none}html.xmas body:has(.homefit)::after{display:b
 @media(max-width:420px){.rk-mode{grid-template-columns:1fr}}
 .att-tbl td.wn span:nth-child(2){color:var(--ink)}
 .att-me .am-top em small{font-size:.42em;font-weight:700;opacity:.65;margin-left:2px}
-:root{--cssv:"0.5.12"}
+:root{--cssv:"0.5.13"}

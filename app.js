@@ -23,7 +23,7 @@ function courtMs(s, c) { const ms = sessMatches(s.date); return nC(s) === 2 ? ms
 const recTeams = n => n >= 22 ? 4 : n >= 13 ? 3 : 2; // 인원 기준 추천 팀 수 (팀당 5~7명)
 const PAIRS = [['A', 'B'], ['B', 'C'], ['C', 'A']];
 const STAGES = [['apply', '신청'], ['captain', '주장'], ['draft', '드래프트'], ['trade', '밸런스 조정'], ['notice', '공지'], ['match', '경기']];
-const APP_VERSION = '0.5.12';
+const APP_VERSION = '0.5.13';
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 }; // 전후반 6분 · GK 교체(하프타임) 3초 · 쉬는 시간 없음
 const PALETTE = CFG.colors || [{ name: 'BLUE', color: '#1E46C8' }, { name: 'BLACK', color: '#16181C' }, { name: 'RED', color: '#D7263D' }, { name: 'WHITE', color: '#F2F3F5' }, { name: 'YELLOW', color: '#F5C518' }, { name: 'GREEN', color: '#1E9E57' }];
 const NEUTRAL = { A: '#5B6573', B: '#8A939E', C: '#B3BAC4', D: '#4A5260' };
@@ -1399,6 +1399,7 @@ function viewSheet() {
   h += `<div class="row" style="margin-top:14px"><button class="btn" data-act="closesheet">닫기</button></div></div></div>`; return h;
 }
 const CHANGELOG = [
+  ['0.5.13','2026.11.30',['기록실의 출석 현황 · 개인 승점(승률) · 득점 순위에서 게스트를 뺐어요']],
   ['0.5.12','2026.11.30',['개인 승점 · 승률 · 득점 순위는 앱 사용을 시작한 9월 22일 이후 경기만 세요','경기 수는 내가 참가한 경기 수예요 (개인 승점과 득점 순위가 같아요) · 득점 순위는 경기당 골, 승점은 경기당 평균 승점']],
   ['0.5.11','2026.11.30',['개인 승점 · 승률 · 득점 순위의 경기 수를 앱으로 경기를 진행해 기록한 경기만 세요. 엑셀·시트로 결과를 올린 예전 경기는 득점자가 있어도 빠져요']],
   ['0.5.10','2026.11.30',['개인 승점 · 승률 · 득점 순위 모두 득점자 기록이 있는 경기일만 세요 (득점자 없이 결과만 올린 예전 경기는 빠져요)','개인 승점도 경기일 대신 경기 수(내 팀이 뛴 게임 수)로 보여요: 3점/1점/0점/경기 수 · 득점 순위의 경기 수와 같아요']],
@@ -2165,10 +2166,10 @@ function attEntries(period) { const t = today(); const up = attUp().dates || {};
   if (period === 'year') ids = ids.filter(id => id.startsWith(t.slice(0, 4)));
   else if (period === '3m') { const d = new Date(); d.setMonth(d.getMonth() - 3); const cut = `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`; ids = ids.filter(id => id >= cut) }
   return { ids, E } }
-function attRows(period) { const { ids, E } = attEntries(period); const m = {}; ids.forEach(id => E[id].forEach(p => (m[p] ??= []).push(id)));
+function attRows(period, noGuest) { const { ids, E } = attEntries(period); const m = {}; ids.forEach(id => E[id].forEach(p => (m[p] ??= []).push(id)));
   const up = attUp(); const useBase = period === 'all'; const base = useBase ? (up.base || {}) : {}; const total = ids.length + (useBase ? (+up.baseTotal || 0) : 0);
   const pids = new Set([...Object.keys(m), ...Object.keys(base).filter(p => S.players[p]), ...Object.keys(S.players).filter(id => !['guest', 'dormant', 'left', 'expelled'].includes(mstatus(S.players[id])))]);
-  const rows = [...pids].filter(id => S.players[id]).map(id => { const a = m[id] || []; const b = +base[id] || 0; let st = 0; for (let i = ids.length - 1; i >= 0 && a.includes(ids[i]); i--) st++; const n = a.length + b;
+  const rows = [...pids].filter(id => S.players[id] && !(noGuest && mstatus(S.players[id]) === 'guest')).map(id => { const a = m[id] || []; const b = +base[id] || 0; let st = 0; for (let i = ids.length - 1; i >= 0 && a.includes(ids[i]); i--) st++; const n = a.length + b;
     return { id, n, base: b, rate: total ? Math.min(1, n / total) : 0, last: a[a.length - 1] || '', dates: a, streak: st, guest: mstatus(S.players[id]) === 'guest' } });
   rows.sort((x, y) => y.n - x.n || (y.last > x.last ? 1 : y.last < x.last ? -1 : 0) || pname(x.id).localeCompare(pname(y.id), 'ko'));
   let rk = 0, prev = -1; rows.forEach((r, i) => { if (r.n !== prev) { rk = i + 1; prev = r.n } r.rank = rk }); return { ids, rows, total } }
@@ -2225,7 +2226,7 @@ function attPersonSheet(id) { const { rows, total } = attRows('all'); const r = 
   return `<h4>${esc(pname(id))} 출석 현황</h4><div class="att-me"><div class="am-top"><span>전체 출석</span><b>${r.n}<small>/${total}경기</small></b><em>${Math.round(r.rate * 100)}%</em></div><div class="att-bar big"><i style="width:${Math.round(r.rate * 100)}%"></i></div>
     <div class="am-sub">${r.last ? `최근 출석 ${fmtDate(r.last)}` : '날짜가 있는 출석 기록이 없어요'}${r.streak > 1 ? ` · 🔥 ${r.streak}경기 연속` : ''}${r.base ? ` · 이전 기록 ${r.base}회 포함` : ''}</div></div>
     ${r.dates.length ? `<b class="dk">참석한 경기 ${r.dates.length}회</b><div class="att-dates list">${r.dates.slice().reverse().map(d => `<span>${md(d)}</span>`).join('')}</div>` : ''}` }
-function viewAttendance() { const per = S.attPer || 'all'; const { ids, rows, total } = attRows(per); const me = myPid(); const mine = rows.find(r => r.id === me);
+function viewAttendance() { const per = S.attPer || 'all'; const { ids, rows, total } = attRows(per, true); const me = myPid(); const mine = rows.find(r => r.id === me);
   const pct = r => Math.round(r.rate * 100); const md = id => { const [, mm, dd] = id.split('-'); return `${+mm}.${+dd}` };
   let h = `<div class="att"><div class="att-hd"><div><b>출석 현황</b><small>끝난 경기 ${total}회 기준${total !== ids.length ? ` (올린 기록 포함)` : ''}</small></div><div class="seg att-seg">${[['all', '전체'], ['year', '올해'], ['3m', '최근 3개월']].map(([k, n]) => `<button role="tab" data-act="attper" data-k="${k}" aria-selected="${per === k}">${n}</button>`).join('')}</div></div>`;
   if (S.admin) h += `<div class="att-pub ${attPublic() ? 'on' : ''}"><div><b>${attPublic() ? '👀 회원에게 출석 현황 공개 중' : '🔒 출석 현황 비공개'}</b><small>${attPublic() ? '회원도 모든 사람의 출석 순위를 볼 수 있어요.' : '회원은 자기 출석 기록만 볼 수 있어요.'}</small></div><button class="tgl ${attPublic() ? 'on' : ''}" data-act="attpub" role="switch" aria-checked="${attPublic()}" aria-label="회원에게 출석 현황 공개"><i></i></button></div><div class="row att-adm"><button class="btn sm" data-act="attimp">⬆ 지난 출석 기록 올리기</button>${sheetLink()}</div>${sheetUrl() && S.sheetRec && !(S.sheetRec.attendance || []).length ? '<p class="notice warn">기록 시트에 아직 출석 기록이 없어요. 설정 → 기록 시트 연동에서 ‘지금까지 기록 모두 시트로 옮기기’를 누르거나, 출석부 엑셀을 다시 올려 주세요.</p>' : ''}`;
@@ -2247,10 +2248,11 @@ const APP_START = '2026-09-22';
 function recSids(period) { const t = today(); let cut = ''; if (period === 'year') cut = t.slice(0, 4) + '-01-01'; else if (period === '3m') { const d = new Date(); d.setMonth(d.getMonth() - 3); cut = `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}` }
   return Object.keys(S.sessions).filter(id => id >= cut && id <= t && id >= APP_START && isComplete(id)).sort() }
 function appRecorded(sid) { const s = S.sessions[sid]; if (!s || s.imported) return false; return sessEvents(s).some(e => !/^(imp|smp)/.test(e.id)) } // 경기 진행 화면에서 골을 기록한 경기일
+const isGuest = id => mstatus(S.players[id]) === 'guest'; // 게스트는 기록실 개인 기록(출석·승점·승률·득점)에서 빼요
 function teamGames(sid, k) { return sessMatches(sid).filter(x => x.status === 'done' && (x.home === k || x.away === k)).length } // 그날 그 팀이 뛴 경기 수
 function rateRows(period) {
   const ids = recSids(period); const m = {};
-  ids.forEach(sid => { const s = S.sessions[sid]; const st = standings(sid); KEYS.forEach(k => { const rk = (st.find(r => r.k === k) || {}).rank; teamPlayers(s, k).forEach(pid => { if (!S.players[pid]) return; const r = m[pid] ??= { id: pid, n: 0, w: 0, days: [] }; r.n++; if (rk === 1) r.w++; r.days.push({ sid, rk: rk || 0, tn: team(s, k).name }) }) }) });
+  ids.forEach(sid => { const s = S.sessions[sid]; const st = standings(sid); KEYS.forEach(k => { const rk = (st.find(r => r.k === k) || {}).rank; teamPlayers(s, k).forEach(pid => { if (!S.players[pid] || isGuest(pid)) return; const r = m[pid] ??= { id: pid, n: 0, w: 0, days: [] }; r.n++; if (rk === 1) r.w++; r.days.push({ sid, rk: rk || 0, tn: team(s, k).name }) }) }) });
   const rows = Object.values(m).map(r => ({ ...r, rate: r.n ? r.w / r.n : 0, ok: r.n >= WIN_MIN }));
   rows.sort((x, y) => (y.ok - x.ok) || (y.rate - x.rate) || (y.w - x.w) || (y.n - x.n) || pname(x.id).localeCompare(pname(y.id), 'ko'));
   let rk = 0, pv = null; rows.forEach((r, i) => { if (!r.ok) { r.rank = 0; return } const key = r.rate + '/' + r.w; if (key !== pv) { rk = i + 1; pv = key } r.rank = rk }); return { ids, rows } }
@@ -2270,7 +2272,7 @@ function viewRateRank() { const per = S.winPer || 'all'; const { ids, rows } = r
 function dayPts(rk, nt) { return rk === 1 ? 3 : rk === 2 && nt >= 3 ? 1 : 0 }
 function winRows(period) {
   const ids = recSids(period); const m = {};
-  ids.forEach(sid => { const s = S.sessions[sid]; const st = standings(sid); const ks = KEYS.filter(k => teamPlayers(s, k).length); const nt = ks.length; ks.forEach(k => { const rk = (st.find(r => r.k === k) || {}).rank || 0; const pt = dayPts(rk, nt); const gn = teamGames(sid, k); teamPlayers(s, k).forEach(pid => { if (!S.players[pid]) return; const r = m[pid] ??= { id: pid, n: 0, gn: 0, pts: 0, r1: 0, r2: 0, c3: 0, c1: 0, c0: 0, days: [] }; r.n++; r.gn += gn; r.pts += pt; if (rk === 1) r.r1++; else if (rk === 2) r.r2++; if (pt === 3) r.c3++; else if (pt === 1) r.c1++; else r.c0++; r.days.push({ sid, rk, pt, nt, tn: team(s, k).name }) }) }) });
+  ids.forEach(sid => { const s = S.sessions[sid]; const st = standings(sid); const ks = KEYS.filter(k => teamPlayers(s, k).length); const nt = ks.length; ks.forEach(k => { const rk = (st.find(r => r.k === k) || {}).rank || 0; const pt = dayPts(rk, nt); const gn = teamGames(sid, k); teamPlayers(s, k).forEach(pid => { if (!S.players[pid] || isGuest(pid)) return; const r = m[pid] ??= { id: pid, n: 0, gn: 0, pts: 0, r1: 0, r2: 0, c3: 0, c1: 0, c0: 0, days: [] }; r.n++; r.gn += gn; r.pts += pt; if (rk === 1) r.r1++; else if (rk === 2) r.r2++; if (pt === 3) r.c3++; else if (pt === 1) r.c1++; else r.c0++; r.days.push({ sid, rk, pt, nt, tn: team(s, k).name }) }) }) });
   const rows = Object.values(m).map(r => ({ ...r, avg: r.n ? r.pts / r.n : 0 }));
   rows.sort((x, y) => (y.pts - x.pts) || (y.r1 - x.r1) || (y.avg - x.avg) || pname(x.id).localeCompare(pname(y.id), 'ko'));
   let rk = 0, pv = null; rows.forEach((r, i) => { const key = r.pts + '/' + r.r1 + '/' + r.avg; if (key !== pv) { rk = i + 1; pv = key } r.rank = rk }); return { ids, rows } }
@@ -2288,7 +2290,7 @@ function viewWinRate() { if (rankMode() === 'rate') return viewRateRank(); const
 /* 개인 득점 순위: 경기 기록의 골(자책골 제외) 합계. 경기 수 = 내 팀이 뛴 끝난 경기(게임) 수. 같으면 경기당 골이 높은 순 */
 function goalRows(period) {
   const sids = recSids(period); const m = {}; const g = id => m[id] ??= { id, g: 0, a: 0, n: 0, days: {} };
-  sids.forEach(sid => { const s = S.sessions[sid]; KEYS.forEach(k => teamPlayers(s, k).forEach(pid => { if (S.players[pid]) g(pid).n++ })); sessEvents(s).forEach(e => { if (e.og) return; if (e.scorer && S.players[e.scorer]) { const r = g(e.scorer); r.g++; r.days[sid] = (r.days[sid] || 0) + 1 } if (e.assist && S.players[e.assist]) g(e.assist).a++ }) });
+  sids.forEach(sid => { const s = S.sessions[sid]; KEYS.forEach(k => teamPlayers(s, k).forEach(pid => { if (S.players[pid] && !isGuest(pid)) g(pid).n++ })); sessEvents(s).forEach(e => { if (e.og) return; if (e.scorer && S.players[e.scorer] && !isGuest(e.scorer)) { const r = g(e.scorer); r.g++; r.days[sid] = (r.days[sid] || 0) + 1 } if (e.assist && S.players[e.assist]) g(e.assist).a++ }) });
   const rows = Object.values(m).filter(r => r.g).map(r => ({ ...r, gpd: r.n ? r.g / r.n : 0 }));
   rows.sort((x, y) => (y.g - x.g) || (y.gpd - x.gpd) || pname(x.id).localeCompare(pname(y.id), 'ko'));
   let rk = 0, pv = null; rows.forEach((r, i) => { const key = r.g + '/' + r.gpd; if (key !== pv) { rk = i + 1; pv = key } r.rank = rk }); return { sids, rows } }
