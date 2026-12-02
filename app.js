@@ -23,7 +23,7 @@ function courtMs(s, c) { const ms = sessMatches(s.date); return nC(s) === 2 ? ms
 const recTeams = n => n >= 22 ? 4 : n >= 13 ? 3 : 2; // 인원 기준 추천 팀 수 (팀당 5~7명)
 const PAIRS = [['A', 'B'], ['B', 'C'], ['C', 'A']];
 const STAGES = [['apply', '신청'], ['captain', '주장'], ['draft', '드래프트'], ['trade', '밸런스 조정'], ['notice', '공지'], ['match', '경기']];
-const APP_VERSION = '0.5.15';
+const APP_VERSION = '0.5.16';
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 }; // 전후반 6분 · GK 교체(하프타임) 3초 · 쉬는 시간 없음
 const PALETTE = CFG.colors || [{ name: 'BLUE', color: '#1E46C8' }, { name: 'BLACK', color: '#16181C' }, { name: 'RED', color: '#D7263D' }, { name: 'WHITE', color: '#F2F3F5' }, { name: 'YELLOW', color: '#F5C518' }, { name: 'GREEN', color: '#1E9E57' }];
 const NEUTRAL = { A: '#5B6573', B: '#8A939E', C: '#B3BAC4', D: '#4A5260' };
@@ -287,6 +287,8 @@ function teamPlayers(s, k) {
   let ps; if (s.teams?.[k]?.players?.length && s.draftStatus === 'done') ps = s.teams[k].players; else ps = [s.captains?.[k], ...(s.picks || []).filter(x => x.t === k).map(x => x.p)].filter(Boolean);
   if (ps.length < 2) return ps; const cap = s.captains?.[k] && ps.includes(s.captains[k]) ? s.captains[k] : ps[0]; return [cap, ...byName(ps.filter(x => x !== cap))];
 }
+// 드래프트 화면용: 주장을 뺀 팀원을 뽑은 순서대로 (교체 등으로 픽 기록에 없는 사람은 뒤에 가나다순)
+function pickOrder(s, k) { const mem = teamPlayers(s, k).slice(1); const set = new Set(mem); const L = (s.picks || []).filter(x => x.t === k && set.has(x.p)).map(x => x.p).filter((p, i, a) => a.indexOf(p) === i); return [...L, ...byName(mem.filter(p => !L.includes(p)))] }
 function captainOf(s, k) { return s?.captains?.[k] || null }
 
 /* ───────── match logic ───────── */
@@ -1077,7 +1079,7 @@ function ladderSVG(s) {
 function seatHTML(s, k, ph) {
   const cap = s.captains?.[k]; const t = team(s, k); const o = (s.order || []).indexOf(k); const inRoom = !!s.room?.[k]?.in;
   const turn = ph === 'draft' && !allIn(s) && (s.picks || []).length < draftTotal(s) && pickTeamAt(s, (s.picks || []).length) === k; const cturn = ph === 'color' && !t.picked && inRoom; const me = myTeam(s) === k;
-  const ps = byName(teamPlayers(s, k).slice(1));
+  const ps = pickOrder(s, k);
   return `<div class="seat ${t.picked ? 'picked' : ''} ${turn || cturn ? 'onturn' : ''} ${turn ? 'balltgt' : ''} ${me ? 'me' : ''} ${inkOn(t.color) === '#131C2B' ? 'light' : ''}" data-k="${k}" style="--tc:${t.color};--ti:${inkOn(t.color)}">
     ${bubbleFor(m => m.team === k)}
     <div class="sv2 shd"><div class="snm">${orderDecided(s) && o >= 0 && ph !== 'ladder' && ph !== 'cards' ? `<em class="ord2">${o + 1}</em>` : ''}<b>${esc(pname(cap) || '미정')}</b><i class="dot ${inRoom ? 'on' : ''}" title="${inRoom ? '입장' : '대기'}"></i>${me ? '<span class="meb">나</span>' : ''}</div>
@@ -1399,6 +1401,7 @@ function viewSheet() {
   h += `<div class="row" style="margin-top:14px"><button class="btn" data-act="closesheet">닫기</button></div></div></div>`; return h;
 }
 const CHANGELOG = [
+  ['0.5.16','2026.12.02',['드래프트 화면의 팀원은 뽑은 순서대로 보여요. 팀 현황 · 경기 진행 등 다른 화면은 주장 다음 가나다순이에요']],
   ['0.5.15','2026.12.02',['용산 순위 계산에서 직전 용산 경기가 아직 진행 전이어도 인원이 확정(신청 마감·확정)됐으면 그 명단을 기준으로 해요 (예: 12/8 순위는 12/3 확정 명단 기준)']],
   ['0.5.14','2026.11.30',['시즌은 매년 1월 1일에 새로 시작해요. 기록실 출석 현황 · 개인 승점(승률) · 득점 순위를 전체/올해/최근 3개월 대신 시즌(연도) 드롭다운으로 골라 봐요 (기본은 올해 시즌)','내 정보의 시즌 기록(출석률 · 골 · 팀 우승 · 승점)도 올해 시즌 기준이에요']],
   ['0.5.13','2026.11.30',['기록실의 출석 현황 · 개인 승점(승률) · 득점 순위에서 게스트를 뺐어요']],
