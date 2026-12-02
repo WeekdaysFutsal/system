@@ -23,7 +23,7 @@ function courtMs(s, c) { const ms = sessMatches(s.date); return nC(s) === 2 ? ms
 const recTeams = n => n >= 22 ? 4 : n >= 13 ? 3 : 2; // 인원 기준 추천 팀 수 (팀당 5~7명)
 const PAIRS = [['A', 'B'], ['B', 'C'], ['C', 'A']];
 const STAGES = [['apply', '신청'], ['captain', '주장'], ['draft', '드래프트'], ['trade', '밸런스 조정'], ['notice', '공지'], ['match', '경기']];
-const APP_VERSION = '0.5.14';
+const APP_VERSION = '0.5.15';
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 }; // 전후반 6분 · GK 교체(하프타임) 3초 · 쉬는 시간 없음
 const PALETTE = CFG.colors || [{ name: 'BLUE', color: '#1E46C8' }, { name: 'BLACK', color: '#16181C' }, { name: 'RED', color: '#D7263D' }, { name: 'WHITE', color: '#F2F3F5' }, { name: 'YELLOW', color: '#F5C518' }, { name: 'GREEN', color: '#1E9E57' }];
 const NEUTRAL = { A: '#5B6573', B: '#8A939E', C: '#B3BAC4', D: '#4A5260' };
@@ -1399,6 +1399,7 @@ function viewSheet() {
   h += `<div class="row" style="margin-top:14px"><button class="btn" data-act="closesheet">닫기</button></div></div></div>`; return h;
 }
 const CHANGELOG = [
+  ['0.5.15','2026.12.02',['용산 순위 계산에서 직전 용산 경기가 아직 진행 전이어도 인원이 확정(신청 마감·확정)됐으면 그 명단을 기준으로 해요 (예: 12/8 순위는 12/3 확정 명단 기준)']],
   ['0.5.14','2026.11.30',['시즌은 매년 1월 1일에 새로 시작해요. 기록실 출석 현황 · 개인 승점(승률) · 득점 순위를 전체/올해/최근 3개월 대신 시즌(연도) 드롭다운으로 골라 봐요 (기본은 올해 시즌)','내 정보의 시즌 기록(출석률 · 골 · 팀 우승 · 승점)도 올해 시즌 기준이에요']],
   ['0.5.13','2026.11.30',['기록실의 출석 현황 · 개인 승점(승률) · 득점 순위에서 게스트를 뺐어요']],
   ['0.5.12','2026.11.30',['개인 승점 · 승률 · 득점 순위는 앱 사용을 시작한 9월 22일 이후 경기만 세요','경기 수는 내가 참가한 경기 수예요 (개인 승점과 득점 순위가 같아요) · 득점 순위는 경기당 골, 승점은 경기당 평균 승점']],
@@ -2814,7 +2815,10 @@ function ensureQueues() { if (!S.store) return; S.qUn ??= {}; S.q ??= {}; const 
 function appsOf(s) { const qa = queueApps(s); if (qa.length) { const base = Array.isArray(s.apps) ? s.apps : appsOf0(s); return appsOf0({ ...s, apps: [...base, ...qa] }) } return appsOf0(s) }
 function appsOf0(s) { if (Array.isArray(s.apps)) { const seen = new Set(); return s.apps.filter(a => a && typeof a === 'object').map((a, i) => ({ a, i })).sort((x, y) => ((x.a.at || 0) - (y.a.at || 0)) || (x.i - y.i)).map(x => x.a).filter(a => { if (!a.pid) return true; if (seen.has(a.pid)) return false; seen.add(a.pid); return true }).map((a, i) => ({ a, i })).sort((x, y) => { const O = s.appOrder; if (!Array.isArray(O) || !O.length) return x.i - y.i; const rx = O.indexOf(x.a.k), ry = O.indexOf(y.a.k); return (rx < 0 ? O.length + x.i : rx) - (ry < 0 ? O.length + y.i : ry) }).map(x => x.a) } return [...(s.applicants || []), ...(s.waitlist || [])].map((pid, i) => ({ k: 'L' + i, pid, at: 0 })) }
 // The Base(용산) 경기는 순위를 따로 매겨요: 1순위(미참여)·3순위(마감 후 취소)는 '직전 용산 경기' 기준
-function prevSessionId(s) { const ids = Object.keys(S.sessions).filter(id => id < s.date && (!isBase(s) || isBase(S.sessions[id]))).sort().reverse(); return ids.find(id => KEYS.some(k => teamPlayers(S.sessions[id], k).length)) || null }
+// 순위용 이전 경기 명단: 팀이 짜였으면 팀 명단, 아직 경기 전이어도 인원이 확정(신청 마감·확정)됐으면 그 명단을 써요
+function rosterOf(id) { const x = S.sessions[id]; if (!x) return []; const tp = KEYS.flatMap(k => teamPlayers(x, k)); if (tp.length) return tp; if ((x.applicants || []).length) return x.applicants.filter(p => S.players[p]);
+  if (x.stage === 'apply' && x.applyClose && nowS() >= dt(x.applyClose).getTime() && hasApps(x)) { try { return classify(x).sel.map(r => r.pid) } catch { } } return [] }
+function prevSessionId(s) { const ids = Object.keys(S.sessions).filter(id => id < s.date && (!isBase(s) || isBase(S.sessions[id]))).sort().reverse(); return ids.find(id => rosterOf(id).length) || null }
 // 0.5.0부터 경기 운영자는 신청을 다 받은 뒤(마감 후) 참가자 중에서 운영진이 지정해요 → 자동 신청·0순위 없음. 그 전에 신청이 열린 경기는 예전 규칙(운영자 자동 0순위) 그대로
 const OPS_RULE_AT = '2026-11-29T00:00'; function opsAuto(s) { return !!(s && s.applyOpen && s.applyOpen < OPS_RULE_AT) }
 function opsLocked(s) { return !opsAuto(s) && s.stage === 'apply' && !!s.applyClose && nowS() < dt(s.applyClose).getTime() } // 신청 마감 전에는 경기 운영자를 정하지 않아요
@@ -2828,7 +2832,7 @@ function idsToNames(ids) { return (ids || []).map(id => S.players[id]?.name).fil
 const CL_CACHE = new WeakMap();
 function classify(s) { const key = S.q?.[s?.date]; const c = s && CL_CACHE.get(s); if (c && c.q === key && c.p === S.players && c.ss === S.sessions && c.m === S.matches) return c.r; const r = classify0(s); if (s) CL_CACHE.set(s, { q: key, p: S.players, ss: S.sessions, m: S.matches, r }); return r }
 function classify0(s) {
-  const apps = appsOf(s); const prev = prevSessionId(s); const played = prev ? new Set(KEYS.flatMap(k => teamPlayers(S.sessions[prev], k))) : null; const staff = staffSet(s); const late = lateSet(s);
+  const apps = appsOf(s); const prev = prevSessionId(s); const played = prev ? new Set(rosterOf(prev)) : null; const staff = staffSet(s); const late = lateSet(s);
   const base = isBase(s); const applied = new Set(apps.map(a => a.pid).filter(Boolean));
   const autos = (base ? autoIds(s) : []).filter(id => !applied.has(id)).map(id => ({ k: 'auto-' + id, pid: id, auto: true, n: 0, tier: 0 }));
   const ov = (base && s.tierOv) || {};

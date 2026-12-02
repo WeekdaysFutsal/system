@@ -2360,4 +2360,4 @@ html.xmas body::after{display:none}html.xmas body:has(.homefit)::after{display:b
 .att-tbl td.wn span:nth-child(2){color:var(--ink)}
 .att-me .am-top em small{font-size:.42em;font-weight:700;opacity:.65;margin-left:2px}
 .season-sel{display:inline-flex;flex:0 0 auto}.season-sel select{min-width:132px;height:42px;padding:0 36px 0 14px;font-weight:800;font-size:15px;border-radius:12px;appearance:none;-webkit-appearance:none;background:var(--surface2) url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2712%27 height=%278%27%3E%3Cpath d=%27M1 1l5 5 5-5%27 stroke=%27%23999%27 stroke-width=%272%27 fill=%27none%27/%3E%3C/svg%3E") no-repeat right 14px center;cursor:pointer}
-:root{--cssv:"0.5.14"}
+:root{--cssv:"0.5.15"}
