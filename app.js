@@ -23,7 +23,7 @@ function courtMs(s, c) { const ms = sessMatches(s.date); return nC(s) === 2 ? ms
 const recTeams = n => n >= 22 ? 4 : n >= 13 ? 3 : 2; // 인원 기준 추천 팀 수 (팀당 5~7명)
 const PAIRS = [['A', 'B'], ['B', 'C'], ['C', 'A']];
 const STAGES = [['apply', '신청'], ['captain', '주장'], ['draft', '드래프트'], ['trade', '밸런스 조정'], ['notice', '공지'], ['match', '경기']];
-const APP_VERSION = '0.5.22';
+const APP_VERSION = '0.5.23';
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 }; // 전후반 6분 · GK 교체(하프타임) 3초 · 쉬는 시간 없음
 const PALETTE = CFG.colors || [{ name: 'BLUE', color: '#1E46C8' }, { name: 'BLACK', color: '#16181C' }, { name: 'RED', color: '#D7263D' }, { name: 'WHITE', color: '#F2F3F5' }, { name: 'YELLOW', color: '#F5C518' }, { name: 'GREEN', color: '#1E9E57' }];
 const NEUTRAL = { A: '#5B6573', B: '#8A939E', C: '#B3BAC4', D: '#4A5260' };
@@ -1205,11 +1205,17 @@ async function resetOrder() {
   const s = cur(); if ((s.picks || []).length) { toast('이미 지명이 시작돼서 순번을 다시 정할 수 없어요.'); return }
   if (await w(() => S.store.update(sp(S.sid), { ladder: null, cardgame: null, draftStatus: 'ready', order: [...TK(cur())], picks: [], pending: null }))) sysChat('순번을 다시 정해요.');
 }
+// 드래프트가 시작되면(사다리로 순번이 정해지면) 마스터 계정과 박종현 회원에게 알림을 보내요. 같은 경기는 한 번만
+const DRAFT_WATCH = () => [MASTER_PID, findPlayer('박종현')].filter(Boolean);
+async function draftStartPush(s) { try { if (!s?.date || s.draftPushAt) return; const pids = DRAFT_WATCH(); if (!pids.length) return;
+  await queuePush({ type: 'notice', title: '👑 드래프트 시작', body: `${fmtDate(s.date)} 경기 드래프트가 시작됐어요. (${TK(s).map(k => team(s, k).name).join(' · ')})`, target: 'pids', pids, sid: s.date });
+  await S.store.update(sp(s.date), { draftPushAt: Date.now() }) } catch (e) { console.warn('draft push', e) } }
 async function runLadder() {
   const s = cur(); if (!allPicked(s)) { toast('팀 색을 먼저 모두 정해 주세요.'); return }
   if (joinedCount(s) < TK(s).length && !confirm('아직 모든 주장이 입장하지 않았어요. 그래도 사다리를 탈까요?')) return;
   const L = makeLadder(TK(s).length); const order = ladderOrder(L);
   if (await w(() => S.store.update(sp(S.sid), { ladder: L, order, cardgame: null, draftStatus: 'live', picks: [], pending: null }))) {
+    draftStartPush(s);
     setTimeout(() => sysChat(`사다리 결과: ${order.map((k, i) => `${i + 1}번 ${team(s, k).name}(${pname(s.captains[k])})`).join(', ')}. 1순위부터 팀원을 골라요!`), LADDER_MS) }
 }
 async function setPending(pid) {
@@ -1401,6 +1407,7 @@ function viewSheet() {
   h += `<div class="row" style="margin-top:14px"><button class="btn" data-act="closesheet">닫기</button></div></div></div>`; return h;
 }
 const CHANGELOG = [
+  ['0.5.23','2026.12.02',['드래프트가 시작되면(사다리로 순번이 정해지면) 마스터 계정과 박종현 회원에게 알림이 가요 (경기마다 한 번)']],
   ['0.5.22','2026.12.02',['드래프트 화면(모바일 · PC · 운영모드)에서도 크리스마스 언덕 · 나무가 배경으로 보여요 · 아래 채팅창에 가리지 않게 채팅창 바로 위에 깔려요']],
   ['0.5.21','2026.12.02',['크리스마스 언덕 · 나무를 다시 배경으로 돌렸어요: 모든 화면(운영모드 포함)에서 카드와 버튼 뒤에 깔리고, 맨 아래까지 내리면 보여요']],
   ['0.5.20','2026.12.02',['크리스마스 테마의 눈 덮인 언덕 · 나무가 운영모드를 포함한 모든 화면 아래쪽에 낮게 깔려요 (눌러도 아래 버튼이 그대로 눌리고, 맨 아래 내용은 여백을 둬서 가려지지 않아요)']],

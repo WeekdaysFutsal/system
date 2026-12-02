@@ -2376,4 +2376,4 @@ html.xmas .dmroot>*{position:relative;z-index:1}
 html.xmas body.dm-on::after{display:none!important}
 html.xmas body:has(.chatdock)::after{bottom:calc(58px + env(safe-area-inset-bottom,0px) + var(--dockh,170px))!important}
 @media(min-width:900px){html.xmas body:has(.chatdock)::after{bottom:var(--dockh,170px)!important}}
-:root{--cssv:"0.5.22"}
+:root{--cssv:"0.5.23"}
