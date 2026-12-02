@@ -23,7 +23,7 @@ function courtMs(s, c) { const ms = sessMatches(s.date); return nC(s) === 2 ? ms
 const recTeams = n => n >= 22 ? 4 : n >= 13 ? 3 : 2; // 인원 기준 추천 팀 수 (팀당 5~7명)
 const PAIRS = [['A', 'B'], ['B', 'C'], ['C', 'A']];
 const STAGES = [['apply', '신청'], ['captain', '주장'], ['draft', '드래프트'], ['trade', '밸런스 조정'], ['notice', '공지'], ['match', '경기']];
-const APP_VERSION = '0.5.24';
+const APP_VERSION = '0.5.25';
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 }; // 전후반 6분 · GK 교체(하프타임) 3초 · 쉬는 시간 없음
 const PALETTE = CFG.colors || [{ name: 'BLUE', color: '#1E46C8' }, { name: 'BLACK', color: '#16181C' }, { name: 'RED', color: '#D7263D' }, { name: 'WHITE', color: '#F2F3F5' }, { name: 'YELLOW', color: '#F5C518' }, { name: 'GREEN', color: '#1E9E57' }];
 const NEUTRAL = { A: '#5B6573', B: '#8A939E', C: '#B3BAC4', D: '#4A5260' };
@@ -74,8 +74,12 @@ async function firebaseStore(cfg) {
   const [{ initializeApp }, F, A] = await Promise.all([import(base + 'firebase-app.js'), import(base + 'firebase-firestore.js'), import(base + 'firebase-auth.js')]);
   const app = initializeApp(cfg); S.fbApp = app;
   await A.signInAnonymously(A.getAuth(app));
-  let db; try { db = F.initializeFirestore(app, { experimentalAutoDetectLongPolling: true, ignoreUndefinedProperties: true, ...(F.persistentLocalCache ? { localCache: F.persistentLocalCache() } : {}) }) } catch { try { db = F.initializeFirestore(app, { experimentalAutoDetectLongPolling: true, ignoreUndefinedProperties: true }) } catch { db = F.getFirestore(app) } }
+  let db; try { db = F.initializeFirestore(app, { experimentalAutoDetectLongPolling: true, ignoreUndefinedProperties: true, ...(F.persistentLocalCache ? { localCache: F.persistentLocalCache(F.persistentMultipleTabManager ? { tabManager: F.persistentMultipleTabManager() } : undefined) } : {}) }) } catch { try { db = F.initializeFirestore(app, { experimentalAutoDetectLongPolling: true, ignoreUndefinedProperties: true }) } catch { db = F.getFirestore(app) } }
   const ref = p => F.doc(db, p);
+  // 휴대폰이 잠들었다 깨거나 오래 켜 둔 화면에서 서버 연결이 멈춘 채로 남으면 저장이 계속 '서버 응답이 늦어요'로 실패해요 → 연결을 끊었다 다시 붙여요 (새로고침과 같은 효과)
+  let rcAt = 0; async function reconnect() { if (Date.now() - rcAt < 3000) return; rcAt = Date.now(); try { await F.disableNetwork(db); await F.enableNetwork(db) } catch (e) { console.warn('reconnect', e) } }
+  let hidAt = 0; document.addEventListener('visibilitychange', () => { if (document.hidden) hidAt = Date.now(); else if (hidAt && Date.now() - hidAt > 30000) reconnect() });
+  addEventListener('online', () => reconnect());
   return {
     kind: 'live',
     watchCol(p, cb, opt, onErr) {
@@ -94,7 +98,9 @@ async function firebaseStore(cfg) {
     query: async (p, where) => { const sn = await F.getDocs(F.query(F.collection(db, p), ...where.map(w => F.where(w[0], w[1], w[2])))); return sn.docs.map(d => ({ id: d.id, ...d.data() })) },
     patch: (p, ops) => { const u = {}; Object.entries(ops.set || {}).forEach(([k, v]) => u[k] = v); Object.entries(ops.union || {}).forEach(([k, v]) => u[k] = F.arrayUnion(...v)); Object.entries(ops.remove || {}).forEach(([k, v]) => { if (v.length) u[k] = F.arrayRemove(...v) }); return F.updateDoc(ref(p), u) },
     txn: async (p, fn) => { for (let i = 0; ; i++) { try { return await withTimeout(F.runTransaction(db, async t => { const r = ref(p); const s = await t.get(r); const nd = fn(s.exists() ? s.data() : null); if (nd == null) throw new Error('aborted'); t.set(r, nd) }, { maxAttempts: 8 }), 8000) }
-      catch (e) { const c = String(e?.code || ''); if (e?.message === 'aborted' || i >= 2 || !/aborted|unavailable|deadline|failed-precondition/.test(c)) throw e; await new Promise(r => setTimeout(r, 400 * (i + 1))) } } }
+      catch (e) { const c = String(e?.code || ''); if (e?.message === 'aborted' || i >= 3 || !/aborted|unavailable|deadline|failed-precondition/.test(c)) throw e;
+        if (/unavailable|deadline/.test(c)) await reconnect(); await new Promise(r => setTimeout(r, 400 * (i + 1))) } } },
+    reconnect: () => reconnect()
   };
 }
 
@@ -1411,6 +1417,7 @@ function viewSheet() {
   h += `<div class="row" style="margin-top:14px"><button class="btn" data-act="closesheet">닫기</button></div></div></div>`; return h;
 }
 const CHANGELOG = [
+  ['0.5.25','2026.12.02',['드래프트 중 "서버 응답이 늦어요/연결이 불안정해요"로 선수 선택이 안 되던 문제: 폰이 잠들었다 깨거나 오래 켜 둔 화면에서 서버 연결이 멈춰 있던 경우예요. 저장이 늦으면 자동으로 서버에 다시 연결해서 한 번 더 시도하고, 앱으로 돌아올 때(30초 이상 지난 뒤)와 인터넷이 다시 연결될 때도 자동으로 다시 연결해요 (새로고침하지 않아도 돼요)','같은 폰에서 앱을 두 개 이상 열어 둬도 저장이 막히지 않아요']],
   ['0.5.24','2026.12.02',['마스터 계정에 드래프트 진행 알림: 2명 뽑힐 때마다 순위 · 팀 · 이름, 드래프트 확정 뒤 팀별 결과','모바일 드래프트 화면의 축구장도 PC처럼 가로로 보여요','드래프트 화면에서 채팅창이 맨 아래에 붙지 않고 위로 떠 있던 문제를 고쳤어요']],
   ['0.5.23','2026.12.02',['드래프트가 시작되면(사다리로 순번이 정해지면) 마스터 계정과 박종현 회원에게 알림이 가요 (경기마다 한 번)']],
   ['0.5.22','2026.12.02',['드래프트 화면(모바일 · PC · 운영모드)에서도 크리스마스 언덕 · 나무가 배경으로 보여요 · 아래 채팅창에 가리지 않게 채팅창 바로 위에 깔려요']],
