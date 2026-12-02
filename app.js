@@ -23,7 +23,7 @@ function courtMs(s, c) { const ms = sessMatches(s.date); return nC(s) === 2 ? ms
 const recTeams = n => n >= 22 ? 4 : n >= 13 ? 3 : 2; // 인원 기준 추천 팀 수 (팀당 5~7명)
 const PAIRS = [['A', 'B'], ['B', 'C'], ['C', 'A']];
 const STAGES = [['apply', '신청'], ['captain', '주장'], ['draft', '드래프트'], ['trade', '밸런스 조정'], ['notice', '공지'], ['match', '경기']];
-const APP_VERSION = '0.5.23';
+const APP_VERSION = '0.5.24';
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 }; // 전후반 6분 · GK 교체(하프타임) 3초 · 쉬는 시간 없음
 const PALETTE = CFG.colors || [{ name: 'BLUE', color: '#1E46C8' }, { name: 'BLACK', color: '#16181C' }, { name: 'RED', color: '#D7263D' }, { name: 'WHITE', color: '#F2F3F5' }, { name: 'YELLOW', color: '#F5C518' }, { name: 'GREEN', color: '#1E9E57' }];
 const NEUTRAL = { A: '#5B6573', B: '#8A939E', C: '#B3BAC4', D: '#4A5260' };
@@ -1210,6 +1210,10 @@ const DRAFT_WATCH = () => [MASTER_PID, findPlayer('박종현')].filter(Boolean);
 async function draftStartPush(s) { try { if (!s?.date || s.draftPushAt) return; const pids = DRAFT_WATCH(); if (!pids.length) return;
   await queuePush({ type: 'notice', title: '👑 드래프트 시작', body: `${fmtDate(s.date)} 경기 드래프트가 시작됐어요. (${TK(s).map(k => team(s, k).name).join(' · ')})`, target: 'pids', pids, sid: s.date });
   await S.store.update(sp(s.date), { draftPushAt: Date.now() }) } catch (e) { console.warn('draft push', e) } }
+// 마스터 계정에는 드래프트 진행도 알려요: 2명 뽑힐 때마다(마지막 홀수 1명 포함) · 드래프트 확정 뒤 팀 결과
+async function draftPickPush(n, last, picks) { try { if (n % 2 && !last) return; const s = cur(); const P = (picks || s.picks || []).slice(0, n).slice(n % 2 ? -1 : -2);
+  if (!P.length) return; await queuePush({ type: 'notice', title: `👑 드래프트 ${n}순위까지`, body: P.map((x, i) => `${n - P.length + i + 1}순위 ${team(s, x.t).name}: ${pname(x.p)}`).join('\n') + (last ? '\n모든 선수 배치 완료 · 운영진 확정 대기' : ''), target: 'pids', pids: [MASTER_PID], sid: s.date }) } catch (e) { console.warn('draft push', e) } }
+async function draftDonePush(s) { try { await queuePush({ type: 'notice', title: '👑 드래프트 완료 · 팀 결과', body: `${fmtDate(s.date)} 경기\n` + TK(s).map(k => `${team(s, k).name}: ${pickOrder(s, k).length ? [pname(s.captains?.[k]) + '(C)', ...pickOrder(s, k).map(pname)].join(', ') : pname(s.captains?.[k])}`).join('\n'), target: 'pids', pids: [MASTER_PID], sid: s.date }) } catch (e) { console.warn('draft push', e) } }
 async function runLadder() {
   const s = cur(); if (!allPicked(s)) { toast('팀 색을 먼저 모두 정해 주세요.'); return }
   if (joinedCount(s) < TK(s).length && !confirm('아직 모든 주장이 입장하지 않았어요. 그래도 사다리를 탈까요?')) return;
@@ -1227,17 +1231,17 @@ async function nextTurn() {
   const s = cur(); if (!s.pending) return; let info = null, done = false;
   const ok = await w(() => S.store.txn(sp(S.sid), d => { if (!d || d.draftStatus !== 'live' || !d.pending) return null; const k = pickTeamAt(d, (d.picks || []).length);
     if (d.pending.t !== k || !pool(d).includes(d.pending.p)) return null; info = { ...d.pending, n: (d.picks || []).length + 1 };
-    d.picks = [...(d.picks || []), { t: k, p: d.pending.p, at: Date.now() }]; d.pending = null;
+    d.picks = [...(d.picks || []), { t: k, p: d.pending.p, at: Date.now() }]; d.pending = null; info.picks = d.picks;
     if (!pool(d).length) done = true; // 마지막 선수까지 배치돼도 자동 종료하지 않고 운영진 확정을 기다림
     return d }));
-  if (ok && info) { sysChat(`${info.n}순위 ${team(s, info.t).name}: ${pname(info.p)}`); if (done) sysChat('모든 선수 배치 완료! 운영진이 확정하면 드래프트가 끝나요.') }
+  if (ok && info) { sysChat(`${info.n}순위 ${team(s, info.t).name}: ${pname(info.p)}`); if (done) sysChat('모든 선수 배치 완료! 운영진이 확정하면 드래프트가 끝나요.'); draftPickPush(info.n, done, info.picks) }
 }
 function allIn(s) { return !!s && s.draftStatus === 'live' && (s.picks || []).length > 0 && !pool(s).length && !s.pending }
 async function finishDraft() { if (!needAdmin()) return; const s = cur(); if (!allIn(s)) { toast('아직 배치되지 않은 선수가 있어요.'); return }
   if (!confirm('이 팀 구성으로 드래프트를 확정할까요?\n확정하면 팀원조정 단계로 넘어가요.')) return;
   const ok = await w(() => S.store.txn(sp(S.sid), d => { if (!d || d.draftStatus !== 'live' || pool(d).length || d.pending) return null; d.draftStatus = 'done'; d.stage = 'trade'; d.teams = d.teams || {};
     TK(d).forEach(t => { d.teams[t] = { ...(d.teams[t] || {}), players: [d.captains[t], ...(d.picks || []).filter(x => x.t === t).map(x => x.p)] } }); return d }));
-  if (ok) { sysChat('드래프트 완료! 🎉'); toast('드래프트를 확정했어요.') } }
+  if (ok) { sysChat('드래프트 완료! 🎉'); toast('드래프트를 확정했어요.'); draftDonePush(s) } }
 
 function myUid() { return load('uid', null) || (() => { const u = Math.random().toString(36).slice(2, 10); save('uid', u); return u })() }
 function chatMsgs() { const uid = myUid();
@@ -1407,6 +1411,7 @@ function viewSheet() {
   h += `<div class="row" style="margin-top:14px"><button class="btn" data-act="closesheet">닫기</button></div></div></div>`; return h;
 }
 const CHANGELOG = [
+  ['0.5.24','2026.12.02',['마스터 계정에 드래프트 진행 알림: 2명 뽑힐 때마다 순위 · 팀 · 이름, 드래프트 확정 뒤 팀별 결과','모바일 드래프트 화면의 축구장도 PC처럼 가로로 보여요']],
   ['0.5.23','2026.12.02',['드래프트가 시작되면(사다리로 순번이 정해지면) 마스터 계정과 박종현 회원에게 알림이 가요 (경기마다 한 번)']],
   ['0.5.22','2026.12.02',['드래프트 화면(모바일 · PC · 운영모드)에서도 크리스마스 언덕 · 나무가 배경으로 보여요 · 아래 채팅창에 가리지 않게 채팅창 바로 위에 깔려요']],
   ['0.5.21','2026.12.02',['크리스마스 언덕 · 나무를 다시 배경으로 돌렸어요: 모든 화면(운영모드 포함)에서 카드와 버튼 뒤에 깔리고, 맨 아래까지 내리면 보여요']],
