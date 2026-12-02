@@ -23,7 +23,7 @@ function courtMs(s, c) { const ms = sessMatches(s.date); return nC(s) === 2 ? ms
 const recTeams = n => n >= 22 ? 4 : n >= 13 ? 3 : 2; // 인원 기준 추천 팀 수 (팀당 5~7명)
 const PAIRS = [['A', 'B'], ['B', 'C'], ['C', 'A']];
 const STAGES = [['apply', '신청'], ['captain', '주장'], ['draft', '드래프트'], ['trade', '밸런스 조정'], ['notice', '공지'], ['match', '경기']];
-const APP_VERSION = '0.5.21';
+const APP_VERSION = '0.5.22';
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 }; // 전후반 6분 · GK 교체(하프타임) 3초 · 쉬는 시간 없음
 const PALETTE = CFG.colors || [{ name: 'BLUE', color: '#1E46C8' }, { name: 'BLACK', color: '#16181C' }, { name: 'RED', color: '#D7263D' }, { name: 'WHITE', color: '#F2F3F5' }, { name: 'YELLOW', color: '#F5C518' }, { name: 'GREEN', color: '#1E9E57' }];
 const NEUTRAL = { A: '#5B6573', B: '#8A939E', C: '#B3BAC4', D: '#4A5260' };
@@ -1401,6 +1401,7 @@ function viewSheet() {
   h += `<div class="row" style="margin-top:14px"><button class="btn" data-act="closesheet">닫기</button></div></div></div>`; return h;
 }
 const CHANGELOG = [
+  ['0.5.22','2026.12.02',['드래프트 화면(모바일 · PC · 운영모드)에서도 크리스마스 언덕 · 나무가 배경으로 보여요 · 아래 채팅창에 가리지 않게 채팅창 바로 위에 깔려요']],
   ['0.5.21','2026.12.02',['크리스마스 언덕 · 나무를 다시 배경으로 돌렸어요: 모든 화면(운영모드 포함)에서 카드와 버튼 뒤에 깔리고, 맨 아래까지 내리면 보여요']],
   ['0.5.20','2026.12.02',['크리스마스 테마의 눈 덮인 언덕 · 나무가 운영모드를 포함한 모든 화면 아래쪽에 낮게 깔려요 (눌러도 아래 버튼이 그대로 눌리고, 맨 아래 내용은 여백을 둬서 가려지지 않아요)']],
   ['0.5.19','2026.12.02',['드래프트 화면의 축구장을 반쪽 그림 대신 전체 축구장으로 바꿨어요: 양쪽 페널티 박스 · 골 에어리어 · 골대 · 센터 서클 · 코너까지, 실제 축구장 비율(105:68)로 PC는 가로, 모바일은 세로로 보여요','크리스마스 테마의 눈 덮인 언덕과 나무가 PC 홈 화면에서도 보여요']],
