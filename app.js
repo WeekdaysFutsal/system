@@ -23,7 +23,7 @@ function courtMs(s, c) { const ms = sessMatches(s.date); return nC(s) === 2 ? ms
 const recTeams = n => n >= 22 ? 4 : n >= 13 ? 3 : 2; // 인원 기준 추천 팀 수 (팀당 5~7명)
 const PAIRS = [['A', 'B'], ['B', 'C'], ['C', 'A']];
 const STAGES = [['apply', '신청'], ['captain', '주장'], ['draft', '드래프트'], ['trade', '밸런스 조정'], ['notice', '공지'], ['match', '경기']];
-const APP_VERSION = '0.5.18';
+const APP_VERSION = '0.5.19';
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 }; // 전후반 6분 · GK 교체(하프타임) 3초 · 쉬는 시간 없음
 const PALETTE = CFG.colors || [{ name: 'BLUE', color: '#1E46C8' }, { name: 'BLACK', color: '#16181C' }, { name: 'RED', color: '#D7263D' }, { name: 'WHITE', color: '#F2F3F5' }, { name: 'YELLOW', color: '#F5C518' }, { name: 'GREEN', color: '#1E9E57' }];
 const NEUTRAL = { A: '#5B6573', B: '#8A939E', C: '#B3BAC4', D: '#4A5260' };
@@ -1401,6 +1401,7 @@ function viewSheet() {
   h += `<div class="row" style="margin-top:14px"><button class="btn" data-act="closesheet">닫기</button></div></div></div>`; return h;
 }
 const CHANGELOG = [
+  ['0.5.19','2026.12.02',['드래프트 화면의 축구장을 반쪽 그림 대신 전체 축구장으로 바꿨어요: 양쪽 페널티 박스 · 골 에어리어 · 골대 · 센터 서클 · 코너까지, 실제 축구장 비율(105:68)로 PC는 가로, 모바일은 세로로 보여요']],
   ['0.5.18','2026.12.02',['크리스마스 눈이 더 자연스럽게 내려요: 가까운 눈은 크고 빠르고 살짝 흐리게, 먼 눈은 작고 느리게(원근감), 눈송이마다 흔들림이 달라서 반복 무늬가 보이지 않아요 · 가끔 바람 방향이 바뀌어요']],
   ['0.5.17','2026.12.02',['모바일 드래프트 탭(드래프트가 끝난 뒤 팀 카드 화면)도 팀원을 뽑은 순서대로 보여요']],
   ['0.5.16','2026.12.02',['드래프트 화면의 팀원은 뽑은 순서대로 보여요. 팀 현황 · 경기 진행 등 다른 화면은 주장 다음 가나다순이에요']],
