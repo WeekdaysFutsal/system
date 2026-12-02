@@ -23,7 +23,7 @@ function courtMs(s, c) { const ms = sessMatches(s.date); return nC(s) === 2 ? ms
 const recTeams = n => n >= 22 ? 4 : n >= 13 ? 3 : 2; // 인원 기준 추천 팀 수 (팀당 5~7명)
 const PAIRS = [['A', 'B'], ['B', 'C'], ['C', 'A']];
 const STAGES = [['apply', '신청'], ['captain', '주장'], ['draft', '드래프트'], ['trade', '밸런스 조정'], ['notice', '공지'], ['match', '경기']];
-const APP_VERSION = '0.5.16';
+const APP_VERSION = '0.5.17';
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 }; // 전후반 6분 · GK 교체(하프타임) 3초 · 쉬는 시간 없음
 const PALETTE = CFG.colors || [{ name: 'BLUE', color: '#1E46C8' }, { name: 'BLACK', color: '#16181C' }, { name: 'RED', color: '#D7263D' }, { name: 'WHITE', color: '#F2F3F5' }, { name: 'YELLOW', color: '#F5C518' }, { name: 'GREEN', color: '#1E9E57' }];
 const NEUTRAL = { A: '#5B6573', B: '#8A939E', C: '#B3BAC4', D: '#4A5260' };
@@ -1257,7 +1257,7 @@ function vTrade(s) {
   h += `<div class="tradehd"><b>밸런스 조정</b>${ib(ad ? '선수 한 명을 누르고 다른 팀 선수를 누르면 맞바꿔요. 팀 색 이름을 누르면 색을 바꿀 수 있어요.' : my ? '팀 색 이름을 누르면 우리 팀 색을 바꿀 수 있어요. 운영진이 밸런스를 조정하는 중이에요.' : '운영진이 팀 밸런스를 조정하는 중이에요.')}</div>`;
   h += `<div class="tradehost">${bubbleFor(m => m.admin)}<span class="av on hostav">운영</span><b>운영진</b></div>`;
   const selK = S.sel ? TK(s).find(k => teamPlayers(s, k).includes(S.sel)) : null; if (ad) h += `<p class="tswap-hint ${S.sel ? 'on' : ''}">${S.sel ? `<b>${esc(pname(S.sel))}</b> 선택 · 바꿀 선수를 누르세요` : '선수를 누르고, 다른 팀 선수를 누르면 서로 맞바꿔요'}</p>`;
-  h += `<div class="tcards${' n' + nT(s)}">${TK(s).map(k => { const t = team(s, k); const ps = teamPlayers(s, k); const canC = S.admin || my === k;
+  h += `<div class="tcards${' n' + nT(s)}">${TK(s).map(k => { const t = team(s, k); const ps = teamPlayers(s, k).slice(0, 1).concat(pickOrder(s, k)); const canC = S.admin || my === k;
     return `<div class="tcard ${my === k ? 'me' : ''}" style="--tc:${t.color};--ti:${inkOn(t.color)}">${bubbleFor(m => m.team === k)}
       <button class="tchd" data-act="${canC ? 'colorpick' : 'noop'}" data-k="${k}" ${canC ? '' : 'tabindex="-1"'}><span>${esc(t.name)}</span>${canC ? '<i>색 변경 ▾</i>' : ''}<small>${ps.length}명</small></button>
       <ol class="tpl">${ps.map((id, j) => { if (j === 0) return `<li><span class="tp cap"><b>${esc(pname(id))}</b><em>C</em></span></li>`;
@@ -1401,6 +1401,7 @@ function viewSheet() {
   h += `<div class="row" style="margin-top:14px"><button class="btn" data-act="closesheet">닫기</button></div></div></div>`; return h;
 }
 const CHANGELOG = [
+  ['0.5.17','2026.12.02',['모바일 드래프트 탭(드래프트가 끝난 뒤 팀 카드 화면)도 팀원을 뽑은 순서대로 보여요']],
   ['0.5.16','2026.12.02',['드래프트 화면의 팀원은 뽑은 순서대로 보여요. 팀 현황 · 경기 진행 등 다른 화면은 주장 다음 가나다순이에요']],
   ['0.5.15','2026.12.02',['용산 순위 계산에서 직전 용산 경기가 아직 진행 전이어도 인원이 확정(신청 마감·확정)됐으면 그 명단을 기준으로 해요 (예: 12/8 순위는 12/3 확정 명단 기준)']],
   ['0.5.14','2026.11.30',['시즌은 매년 1월 1일에 새로 시작해요. 기록실 출석 현황 · 개인 승점(승률) · 득점 순위를 전체/올해/최근 3개월 대신 시즌(연도) 드롭다운으로 골라 봐요 (기본은 올해 시즌)','내 정보의 시즌 기록(출석률 · 골 · 팀 우승 · 승점)도 올해 시즌 기준이에요']],
