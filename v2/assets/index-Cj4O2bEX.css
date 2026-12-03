@@ -3679,3 +3679,9 @@ html.pcshell,html.pcshell body{height:100%;overflow:hidden}
 html.pcshell body::after{display:none!important}
 .pcframe{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:1}
 .pcframe iframe{width:430px;height:min(932px,calc(100vh - 32px));border:1px solid rgba(255,255,255,.14);border-radius:6px;background:#030D09;box-shadow:0 30px 80px -20px rgba(0,0,0,.8),0 0 0 8px rgba(0,0,0,.25)}
+/* 0.6.24 운영 할 일 하위 메뉴: 플로팅 바 위 한 줄 */
+.tabsub{position:relative;z-index:1;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;max-width:600px;margin:0 auto 6px;padding:4px;border-radius:6px;background:#072518!important;border:1px solid rgba(255,255,255,.12);box-shadow:0 8px 20px -10px rgba(0,0,0,.6)}
+.tabsub button{height:34px!important;min-height:0!important;padding:0 4px!important;border-radius:6px!important;font:700 13px/1 var(--body);color:var(--eg-mute)}
+.tabsub button.on{background:rgba(255,255,255,.12);color:var(--eg-ink);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+html:is(.th-e,.th-xmas):has(.tabsub){--egnav:calc(140px + env(safe-area-inset-bottom,0px))}
+html.th-xmas body:has(.tabsub):not(.e-dm){--egnav:calc(140px + env(safe-area-inset-bottom,0px))}

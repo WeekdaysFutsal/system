@@ -154,7 +154,7 @@ if (window.__WF_SHELL) {
   };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go);
   else go();
-} else __vitePreload(() => import("./_virtual_wf-app-DB7uyQmE.js"), true ? [] : void 0, import.meta.url);
+} else __vitePreload(() => import("./_virtual_wf-app-C4tRvBRH.js"), true ? [] : void 0, import.meta.url);
 export {
   __vitePreload as _
 };
