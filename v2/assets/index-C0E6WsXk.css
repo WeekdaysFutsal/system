@@ -3555,9 +3555,7 @@ html.th-xmas .rx-row.me{background:rgba(255,59,69,.24)}
 .rx-one .rx-g-sc{grid-template-columns:22px minmax(0,1fr) 84px minmax(0,1fr) 30px;font-size:13px;margin-top:6px}
 .rx-one .rx-g-sc>div{flex-direction:column;gap:3px}
 .rx-one .rx-g-sc .h{align-items:flex-end}
-/* 0.6.14 admin run screen (xmas): focused mode — no bottom tabs, one bottom panel, compact step bar */
-html.th-xmas body:has(.abar):not(.e-dm){--egnav:env(safe-area-inset-bottom,0px)}
-html.th-xmas body:has(.abar):not(.e-dm) .tabs{display:none!important}
+/* 0.6.14 admin run screen (xmas): bottom tabs stay, panel sits behind them, compact step bar */
 html.th-xmas body:not(.e-dm) .abar{position:sticky!important;top:0!important;z-index:8!important;margin:0 -14px 14px!important;padding:8px 12px 8px!important;border:0!important;border-bottom:1px solid rgba(255,255,255,.08)!important;background:#06261A!important;box-shadow:0 calc(-1 * env(safe-area-inset-top,0px)) 0 0 #06261A,0 10px 20px -14px rgba(0,0,0,.7)!important}
 html.th-xmas body:not(.e-dm) .abar .actx .navb.sm{width:34px;height:34px;border-radius:10px}
 html.th-xmas body:not(.e-dm) .abar .actx-t b{font-size:15px}
