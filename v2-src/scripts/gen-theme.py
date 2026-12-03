@@ -101,6 +101,21 @@ def emit(items, cls, ind=''):
     return '\n'.join(res)
 
 css = emit(parse(SRC), 'th-e')
+
+# 시안 글꼴: Black Han Sans·Anton 자리를 Noto Sans KR 900 · Barlow Condensed 700으로
+def emit_font(items, ind=''):
+    res = []
+    for pre, body, blk in items:
+        if blk:
+            inner = emit_font(body, ind + ' ')
+            if inner: res.append(pre + '{\n' + inner + '\n}')
+            continue
+        w = '900' if 'var(--display)' in body else '700' if 'var(--latin)' in body else None
+        if not w: continue
+        sel = ','.join(x for x in (scope(pre, 'th-e'), scope(pre, 'th-xmas')) if x)
+        if sel: res.append(ind + sel + '{font-weight:' + w + '}')
+    return '\n'.join(res)
+css += '\n' + emit_font(parse(SRC))
 hdr = '/* 자동 생성: scripts/gen-theme.py — 직접 고치지 말 것 */\n'
 (ROOT / 'src/styles/theme-e.gen.css').write_text(hdr + css + '\n')
 print('rules', css.count('{'), 'bytes', len(css))

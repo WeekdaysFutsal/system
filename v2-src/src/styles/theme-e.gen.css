@@ -164,3 +164,153 @@ html.th-e .stl-steps button.on{color:#0B2233}
 html.th-e .stl-steps button.on i{background:rgba(255,255,255,.55)}
 html.th-e .rv-r.on i{color:#0B2233}
 html.th-e .wx-chip{background:rgba(11,34,51,0.175);border:1px solid rgba(11,34,51,0.18)}
+html.th-e .appbar .ttl b,html.th-xmas .appbar .ttl b{font-weight:700}
+html.th-e h2,html.th-xmas h2{font-weight:900}
+html.th-e .steps button i,html.th-xmas .steps button i{font-weight:900}
+html.th-e .teamtag,html.th-xmas .teamtag{font-weight:700}
+html.th-e .turn .t,html.th-xmas .turn .t{font-weight:900}
+html.th-e .turn .nx span,html.th-xmas .turn .nx span{font-weight:700}
+html.th-e .live .tm,html.th-xmas .live .tm{font-weight:900}
+html.th-e .live .sc b,html.th-xmas .live .sc b{font-weight:900}
+html.th-e .rank,html.th-xmas .rank{font-weight:900}
+html.th-e .mrow .sc,html.th-xmas .mrow .sc{font-weight:900}
+html.th-e .board .t .nm,html.th-xmas .board .t .nm{font-weight:700}
+html.th-e .board .num,html.th-xmas .board .num{font-weight:900}
+html.th-e .board .colon,html.th-xmas .board .colon{font-weight:900}
+html.th-e .board .clock,html.th-xmas .board .clock{font-weight:900}
+html.th-e .goalbtn small,html.th-xmas .goalbtn small{font-weight:700}
+html.th-e .ev .min,html.th-xmas .ev .min{font-weight:900}
+html.th-e .sheet h4,html.th-xmas .sheet h4{font-weight:900}
+html.th-e .dday,html.th-xmas .dday{font-weight:700}
+html.th-e .hero-date,html.th-xmas .hero-date{font-weight:700}
+html.th-e .hero-date small,html.th-xmas .hero-date small{font-weight:900}
+html.th-e .hero-time,html.th-xmas .hero-time{font-weight:700}
+html.th-e .hero-empty,html.th-xmas .hero-empty{font-weight:900}
+html.th-e .cap-row b,html.th-xmas .cap-row b{font-weight:700}
+html.th-e .act .lv b,html.th-xmas .act .lv b{font-weight:900}
+html.th-e .rosters .rh,html.th-xmas .rosters .rh{font-weight:700}
+html.th-e .sec-lab span,html.th-xmas .sec-lab span{font-weight:700}
+html.th-e .csw,html.th-xmas .csw{font-weight:700}
+html.th-e .ord,html.th-xmas .ord{font-weight:900}
+html.th-e .tok,html.th-xmas .tok{font-weight:700}
+html.th-e .fx .big,html.th-xmas .fx .big{font-weight:700}
+html.th-e .fx .rnd,html.th-xmas .fx .rnd{font-weight:700}
+html.th-e .ladder .lb,html.th-xmas .ladder .lb{font-weight:900}
+html.th-e .ladder .lt,html.th-xmas .ladder .lt{font-weight:700}
+html.th-e .rc-row b,html.th-xmas .rc-row b{font-weight:700}
+html.th-e .rk,html.th-xmas .rk{font-weight:900}
+html.th-e .fx .rnd,html.th-xmas .fx .rnd{font-weight:700}
+html.th-e .fx .big,html.th-xmas .fx .big{font-weight:700}
+html.th-e .cswatch.sm .csw,html.th-xmas .cswatch.sm .csw{font-weight:700}
+html.th-e .tok2,html.th-xmas .tok2{font-weight:700}
+html.th-e .ocard.back span,html.th-xmas .ocard.back span{font-weight:700}
+html.th-e .ocard.up em,html.th-xmas .ocard.up em{font-weight:700}
+html.th-e .ocard.up small,html.th-xmas .ocard.up small{font-weight:700}
+html.th-e .flow span,html.th-xmas .flow span{font-weight:700}
+html.th-e .tchd,html.th-xmas .tchd{font-weight:700}
+html.th-e .cpick button,html.th-xmas .cpick button{font-weight:700}
+html.th-e .rdt-hd b,html.th-xmas .rdt-hd b{font-weight:700}
+html.th-e .rdt2 b,html.th-xmas .rdt2 b{font-weight:900}
+html.th-e .lgcard h1,html.th-xmas .lgcard h1{font-weight:700}
+html.th-e .ord2,html.th-xmas .ord2{font-weight:700}
+html.th-e .cnt2,html.th-xmas .cnt2{font-weight:700}
+html.th-e .mm-tb,html.th-xmas .mm-tb{font-weight:700}
+html.th-e .gt,html.th-xmas .gt{font-weight:700}
+html.th-e .stp b,html.th-xmas .stp b{font-weight:700}
+html.th-e .mm-team b,html.th-xmas .mm-team b{font-weight:700}
+html.th-e .mm-team em,html.th-xmas .mm-team em{font-weight:700}
+html.th-e .mm-clock,html.th-xmas .mm-clock{font-weight:700}
+html.th-e .mm-cd b,html.th-xmas .mm-cd b{font-weight:700}
+html.th-e .pin,html.th-xmas .pin{font-weight:700}
+html.th-e h2,html.th-xmas h2{font-weight:900}
+html.th-e [style*="--display"],html.th-e .hero-empty,html.th-e .mm-card h3,html.th-e .mm-hd b,html.th-e .rdt2 b,html.th-e .lgcard h1,html.th-e .cp-crown+h4,html.th-xmas [style*="--display"],html.th-xmas .hero-empty,html.th-xmas .mm-card h3,html.th-xmas .mm-hd b,html.th-xmas .rdt2 b,html.th-xmas .lgcard h1,html.th-xmas .cp-crown+h4{font-weight:900}
+html.th-e .sec-lab span,html.th-xmas .sec-lab span{font-weight:700}
+html.th-e .lgcard h1,html.th-xmas .lgcard h1{font-weight:700}
+html.th-e .verbox b,html.th-xmas .verbox b{font-weight:700}
+html.th-e .mytag,html.th-xmas .mytag{font-weight:700}
+html.th-e .hero .dday,html.th-xmas .hero .dday{font-weight:700}
+html.th-e .mm-sumlist b,html.th-xmas .mm-sumlist b{font-weight:700}
+html.th-e .cl-hd b,html.th-xmas .cl-hd b{font-weight:700}
+html.th-e .fs-clock,html.th-xmas .fs-clock{font-weight:700}
+html.th-e .fs-nm,html.th-xmas .fs-nm{font-weight:700}
+html.th-e .fs-sc,html.th-xmas .fs-sc{font-weight:700}
+html.th-e .flow2 i.cur b,html.th-xmas .flow2 i.cur b{font-weight:700}
+html.th-e .nowb,html.th-xmas .nowb{font-weight:700}
+html.th-e .am-top b,html.th-xmas .am-top b{font-weight:700}
+html.th-e .am-top em,html.th-xmas .am-top em{font-weight:700}
+html.th-e .att-tbl td.ark,html.th-xmas .att-tbl td.ark{font-weight:700}
+html.th-e .cc-tag,html.th-xmas .cc-tag{font-weight:700}
+html.th-e .board .num,html.th-e .board .clock,html.th-e .live .tm,html.th-e .mrow .sc,html.th-e .live .sc b,html.th-e .rank,html.th-e .rk,html.th-e .ord,html.th-e .ladder .lb,html.th-e .rdt2 b,html.th-e .hero-date small,html.th-e .ev .min,html.th-xmas .board .num,html.th-xmas .board .clock,html.th-xmas .live .tm,html.th-xmas .mrow .sc,html.th-xmas .live .sc b,html.th-xmas .rank,html.th-xmas .rk,html.th-xmas .ord,html.th-xmas .ladder .lb,html.th-xmas .rdt2 b,html.th-xmas .hero-date small,html.th-xmas .ev .min{font-weight:700}
+html.th-e .appbar .ttl b,html.th-xmas .appbar .ttl b{font-weight:700}
+html.th-e .hero-date,html.th-xmas .hero-date{font-weight:700}
+html.th-e .hero-time,html.th-xmas .hero-time{font-weight:700}
+html.th-e .hero .dday,html.th-xmas .hero .dday{font-weight:700}
+html.th-e .hero .cap-row b,html.th-xmas .hero .cap-row b{font-weight:700}
+html.th-e .board-table .seat.picked .tok,html.th-e .board-table .seat.picked[style*="--ti:#131C2B"] .tok,html.th-xmas .board-table .seat.picked .tok,html.th-xmas .board-table .seat.picked[style*="--ti:#131C2B"] .tok{font-weight:700}
+html.th-e .md-my b,html.th-xmas .md-my b{font-weight:700}
+html.th-e .rcard-hd b,html.th-xmas .rcard-hd b{font-weight:700}
+html.th-e .rcard .cb,html.th-xmas .rcard .cb{font-weight:700}
+html.th-e .hi-time b,html.th-xmas .hi-time b{font-weight:700}
+html.th-e .mr-sw,html.th-xmas .mr-sw{font-weight:700}
+html.th-e .mr-hd b,html.th-xmas .mr-hd b{font-weight:700}
+html.th-e .mr-p .cb,html.th-xmas .mr-p .cb{font-weight:700}
+html.th-e .mr-chip em,html.th-xmas .mr-chip em{font-weight:700}
+html.th-e .rkn,html.th-xmas .rkn{font-weight:700}
+html.th-e .rkst b,html.th-xmas .rkst b{font-weight:700}
+html.th-e table.atbl th.seq,html.th-e table.atbl td.seq,html.th-xmas table.atbl th.seq,html.th-xmas table.atbl td.seq{font-weight:700}
+html.th-e .stl-m .inp,html.th-xmas .stl-m .inp{font-weight:700}
+html.th-e .stl-p .no,html.th-xmas .stl-p .no{font-weight:700}
+html.th-e .stl-sum .kpi b,html.th-xmas .stl-sum .kpi b{font-weight:700}
+html.th-e .stl-sp .v,html.th-xmas .stl-sp .v{font-weight:700}
+html.th-e .stl-g b,html.th-xmas .stl-g b{font-weight:700}
+html.th-e .stl-tbl td.seq,html.th-xmas .stl-tbl td.seq{font-weight:700}
+html.th-e .stl-tbl td.fin,html.th-xmas .stl-tbl td.fin{font-weight:700}
+html.th-e .stl-tbl td.get,html.th-xmas .stl-tbl td.get{font-weight:700}
+html.th-e .appbar .appver,html.th-xmas .appbar .appver{font-weight:700}
+html.th-e .mflow small,html.th-xmas .mflow small{font-weight:700}
+html.th-e .apbig .apcd,html.th-xmas .apbig .apcd{font-weight:700}
+html.th-e .apnums b,html.th-xmas .apnums b{font-weight:700}
+html.th-e .apfoot b,html.th-xmas .apfoot b{font-weight:700}
+html.th-e .apno b,html.th-xmas .apno b{font-weight:700}
+html.th-e .ms-ring text,html.th-xmas .ms-ring text{font-weight:700}
+html.th-e .ms-nums b,html.th-xmas .ms-nums b{font-weight:700}
+html.th-e .ms-form i,html.th-xmas .ms-form i{font-weight:700}
+html.th-e .ms-tbl .num,html.th-xmas .ms-tbl .num{font-weight:700}
+html.th-e .rdchamp .rcb,html.th-xmas .rdchamp .rcb{font-weight:700}
+html.th-e .rdchamp .r em,html.th-xmas .rdchamp .r em{font-weight:700}
+html.th-e .rgc em,html.th-xmas .rgc em{font-weight:700}
+html.th-e .rgc b,html.th-xmas .rgc b{font-weight:700}
+html.th-e .rdrank2 .rkn,html.th-xmas .rdrank2 .rkn{font-weight:700}
+html.th-e .mm-log .num,html.th-xmas .mm-log .num{font-weight:700}
+html.th-e .ak-g svg text,html.th-xmas .ak-g svg text{font-weight:700}
+html.th-e .ak-g b,html.th-xmas .ak-g b{font-weight:700}
+html.th-e .ak-t b,html.th-xmas .ak-t b{font-weight:700}
+html.th-e .rdy text,html.th-xmas .rdy text{font-weight:700}
+html.th-e .stl-eq b,html.th-xmas .stl-eq b{font-weight:700}
+html.th-e .mm-stand .rk,html.th-xmas .mm-stand .rk{font-weight:700}
+html.th-e .hc-n,html.th-xmas .hc-n{font-weight:700}
+@media (max-width:600px){
+ html.th-e .ttl .ttl-v,html.th-xmas .ttl .ttl-v{font-weight:700}
+}
+html.th-e .gsc-s b,html.th-xmas .gsc-s b{font-weight:700}
+html.th-e .gno,html.th-xmas .gno{font-weight:700}
+html.th-e .tcol b,html.th-xmas .tcol b{font-weight:700}
+html.th-e .vs-v b,html.th-xmas .vs-v b{font-weight:700}
+html.th-e .sb-tn,html.th-xmas .sb-tn{font-weight:700}
+html.th-e .nxa-list em,html.th-xmas .nxa-list em{font-weight:700}
+html.th-e .aplist b,html.th-xmas .aplist b{font-weight:700}
+html.th-e .grow .gs,html.th-xmas .grow .gs{font-weight:700}
+html.th-e .mmi-t b,html.th-xmas .mmi-t b{font-weight:700}
+html.th-e .mmi-t em,html.th-xmas .mmi-t em{font-weight:700}
+html.th-e .mmi-c i,html.th-xmas .mmi-c i{font-weight:700}
+html.th-e .lg-hd em,html.th-xmas .lg-hd em{font-weight:700}
+html.th-e .lg-col li>b,html.th-xmas .lg-col li>b{font-weight:700}
+html.th-e .fg-hd b,html.th-xmas .fg-hd b{font-weight:700}
+html.th-e .stl-steps button i,html.th-xmas .stl-steps button i{font-weight:700}
+html.th-e .rv-r em,html.th-xmas .rv-r em{font-weight:700}
+html.th-e .md-gl li em,html.th-xmas .md-gl li em{font-weight:700}
+html.th-e .md-tb .mrk,html.th-xmas .md-tb .mrk{font-weight:700}
+html.th-e .md-tb .pts,html.th-xmas .md-tb .pts{font-weight:700}
+html.th-e .md-g em,html.th-xmas .md-g em{font-weight:700}
+html.th-e .md-g b,html.th-xmas .md-g b{font-weight:700}
+html.th-e .grow .gmin,html.th-xmas .grow .gmin{font-weight:700}

@@ -16,7 +16,9 @@ html.th-e{color-scheme:light;
   --glass-bd:1px solid rgba(255,255,255,.75);
   --cta:linear-gradient(135deg,rgba(155,227,225,.92) 0%,rgba(111,208,208,.85) 55%,rgba(75,191,195,.9) 100%);
 }
-html.th-e,html.th-e body{background:#F6FBFB!important}
+html.th-e{background:radial-gradient(70% 45% at 0% 0%,#D8F4F4 0%,rgba(216,244,244,0) 70%),radial-gradient(60% 40% at 100% 35%,#E6F8EF 0%,rgba(230,248,239,0) 70%),radial-gradient(80% 50% at 40% 100%,#DDF2F6 0%,rgba(221,242,246,0) 70%),#F6FBFB fixed!important}
+/* body 배경은 투명: 그래야 z-index:-1 배경 효과(무늬·비)가 바탕색에 가리지 않음 */
+html.th-e body{background:transparent!important}
 html.th-e body{color:var(--ink)}
 
 /* 배경: 연한 아쿠아 빛 + 사선 패턴 · 자이로로 살짝 움직임 (--tx/--ty: index.html) */
