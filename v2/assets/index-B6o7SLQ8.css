@@ -3535,3 +3535,23 @@ html.th-xmas .gl{background:linear-gradient(135deg,rgba(255,255,255,.14) 0%,rgba
 html.th-xmas .eg-lab::before{background:#FF4D57}
 html.th-xmas .eg-tg.on>i{background:#18A055}
 html.th-xmas .rx-row.me{background:rgba(255,59,69,.24)}
+
+/* 경기별 결과: 번호 버튼 + 선택한 경기 하나 */
+.rx-gbs{display:grid;grid-template-columns:repeat(var(--n,9),minmax(0,1fr));gap:4px}
+.rx-gb{position:relative;height:50px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border-radius:6px!important;color:var(--eg-ink);background:var(--eg-badge);border:1px solid rgba(255,255,255,.1)!important;overflow:hidden}
+.rx-gb::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--wc)}
+.rx-gb b{font-size:18px;font-weight:800;line-height:1}
+.rx-gb small{font-size:11px;color:var(--eg-sub);line-height:1}
+.rx-gb.st-live small{color:#FF5A62;font-weight:800}
+.rx-gb.st-pending{opacity:.55}
+.rx-gb.on{background:var(--eg-nav)!important;color:var(--eg-navi);border-color:rgba(255,255,255,.3)!important}
+.rx-gb.on small{color:var(--eg-navi);opacity:.85}
+.rx-one{padding:6px 14px}
+.rx-one .rx-g{border-bottom:0;padding:10px 0}
+.rx-one .rx-g-r{grid-template-columns:22px minmax(0,1fr) 84px minmax(0,1fr) 30px;min-height:48px}
+.rx-one .rx-gt{font-size:16px}
+.rx-one .rx-gt b{font-weight:900}
+.rx-one .rx-gs{font-size:36px}
+.rx-one .rx-g-sc{grid-template-columns:22px minmax(0,1fr) 84px minmax(0,1fr) 30px;font-size:13px;margin-top:6px}
+.rx-one .rx-g-sc>div{flex-direction:column;gap:3px}
+.rx-one .rx-g-sc .h{align-items:flex-end}

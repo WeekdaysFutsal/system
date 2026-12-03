@@ -190,7 +190,7 @@ function courtMs(s, c) {
 const recTeams = (n) => n >= 22 ? 4 : n >= 13 ? 3 : 2;
 const PAIRS = [["A", "B"], ["B", "C"], ["C", "A"]];
 const STAGES = [["apply", "신청"], ["captain", "주장"], ["draft", "드래프트"], ["trade", "밸런스 조정"], ["notice", "공지"], ["match", "경기"]];
-const APP_VERSION = "0.6.10";
+const APP_VERSION = "0.6.11";
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 };
 const PALETTE = CFG.colors || [{ name: "BLUE", color: "#1E46C8" }, { name: "BLACK", color: "#16181C" }, { name: "RED", color: "#D7263D" }, { name: "WHITE", color: "#F2F3F5" }, { name: "YELLOW", color: "#F5C518" }, { name: "GREEN", color: "#1E9E57" }];
 const NEUTRAL = { A: "#5B6573", B: "#8A939E", C: "#B3BAC4", D: "#4A5260" };
@@ -4647,6 +4647,7 @@ function viewSheet() {
   return h;
 }
 const CHANGELOG = [
+  ["0.6.11", "2026.12.03", ["기록 경기별 결과: 위에 1~9 경기 버튼, 누른 경기만 크게 보여요 (버튼 아래 색 줄 = 이긴 팀)"]],
   ["0.6.10", "2026.12.03", ["크리스마스 테마 채도 올리기: 더 진한 전나무 초록 배경, 선명한 빨강 버튼 · 금색 글자, 보케 조명 밝게"]],
   ["0.6.9", "2026.12.03", ["기록: 표 대신 간결한 카드 목록(순위 배지 · 큰 숫자 · 나의 기록 카드), 곡률 6 통일", "경기 결과: 날짜 이동 한 줄, 우승 팀 카드, 경기별 결과 한 줄씩", "상단 오른쪽은 알림 버튼(안 읽은 수 표시), MY 내 정보 제목 오른쪽에 운영모드 버튼", "알림 · 휘슬은 ON/OFF 토글 하나로", "아래 메뉴에 가려지던 고정 바·화면 끝 위치 맞춤, 경기모드 크게 보기에서 메뉴가 가리던 문제 수정"]],
   ["0.6.8", "2026.12.03", ["시안 원본 값 그대로: 글꼴(Noto Sans KR · Barlow Condensed), 유리판, 카드 크기·간격, 아래 메뉴", "신청 후: 신청자 · 캘린더 추가 · 신청 취소를 시안처럼 세로 목록으로", "날씨: 경기 카드 오른쪽에 큰 아이콘, 설명은 아래 작게 · 비/눈은 화면 배경에", "운영 할 일: 시안 카드 · 단계 막대", "크리스마스: 시안 숲 배경, 전구 줄 빼기"]],
@@ -6905,7 +6906,19 @@ function vResultDetail(s) {
     const hs = side(evs, m.home), as = side(evs, m.away);
     return `<div class="rx-g w-${w2}"><div class="rx-g-r"><span class="rx-gno bc tn">${m.n}</span><span class="rx-gt h"><b>${esc(H.name)}</b><i class="rx-dot" style="--tc:${H.color}"></i></span><span class="rx-gs bc tn">${pend ? "vs" : `<b class="sh">${a}</b>:<b class="sa">${b}</b>`}</span><span class="rx-gt a"><i class="rx-dot" style="--tc:${A.color}"></i><b>${esc(A.name)}</b></span>${m.status === "live" ? '<em class="rx-live">LIVE</em>' : v ? ytBtn(v, "", false, "row") : '<span class="rx-yt0"></span>'}</div>${hs || as ? `<div class="rx-g-sc"><div class="h">${hs}</div><div class="a">${as}</div></div>` : ""}</div>`;
   };
-  h += `<div class="rx-sec">경기별 결과${yt ? ytBtn(yt.pl, "전체 영상", true, "h2") : ""}</div>${ms.length ? `<section class="gl rx-list rx-games">${[...ms].sort((x, y) => x.n - y.n).map(grow).join("")}</section>` : '<section class="gl rx-empty">경기 기록이 없어요.</section>'}`;
+  const all = [...ms].sort((x, y) => x.n - y.n);
+  if (S.rxGd !== sid) {
+    S.rxGd = sid;
+    S.rxG = (all.find((m) => m.status === "live") || all[0] || {}).n;
+  }
+  const cur2 = all.find((m) => m.n === S.rxG) || all[0];
+  const btn = (m) => {
+    const [a, b] = score(m);
+    const H = team(s, m.home), A = team(s, m.away);
+    const w2 = m.status === "done" ? a > b ? H.color : a < b ? A.color : "" : "";
+    return `<button class="rx-gb ${m === cur2 ? "on" : ""} st-${m.status}" data-act="rxg" data-v="${m.n}" aria-pressed="${m === cur2}" aria-label="${m.n}경기 ${esc(H.name)} ${m.status === "pending" ? "대" : a + "대" + b} ${esc(A.name)}" style="--wc:${w2 || "transparent"}"><b class="bc tn">${m.n}</b><small class="bc tn">${m.status === "pending" ? "-" : m.status === "live" ? "LIVE" : a + ":" + b}</small></button>`;
+  };
+  h += `<div class="rx-sec">경기별 결과${yt ? ytBtn(yt.pl, "전체 영상", true, "h2") : ""}</div>${all.length ? `<div class="rx-gbs" style="--n:${Math.min(all.length, 9)}">${all.map(btn).join("")}</div><section class="gl rx-list rx-games rx-one">${grow(cur2)}</section>` : '<section class="gl rx-empty">경기 기록이 없어요.</section>'}`;
   h += `<div class="rx-sec">득점${rk.ogN ? ` · 자책 ${rk.ogN}` : ""}</div>${rk.length ? `<section class="gl rx-list">${rk.map((r) => rxRow({ rank: r.rank, name: esc(pname(r.id)), me: r.id === me, tag: r.tname ? `<i class="rx-dot" style="--tc:${r.color}" title="${esc(r.tname)}"></i>` : "", val: r.g, unit: "골" })).join("")}</section>` : '<section class="gl rx-empty">이름으로 기록된 골이 없어요.</section>'}`;
   h += `<div class="rx-sec">팀 구성</div><div class="rx-teams n${nT(s)}">${TK(s).map((k) => {
     const t2 = team(s, k);
@@ -12687,6 +12700,10 @@ document.addEventListener("click", async (e) => {
       render();
       break;
     }
+    case "rxg":
+      S.rxG = +el.dataset.v;
+      render();
+      break;
     case "pushoff":
       await pushDisable();
       break;

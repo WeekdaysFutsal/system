@@ -129,6 +129,7 @@ document.addEventListener('click', async e => {
     case 'ruledel': { if (!needAdmin()) break; const R0 = S.rules?.[id]; if (!confirm(R0?.sys ? '이 기본 알림을 지울까요? (나중에 되살릴 수 있어요)' : '이 자동 알림을 지울까요?')) break; await w(() => R0?.sys ? S.store.update('pushRules/' + id, { deleted: true, on: false }) : S.store.del('pushRules/' + id), '지웠어요.'); break }
     case 'sysrestore': if (!needAdmin()) break; for (const [rid, R0] of Object.entries(S.rules || {})) if (R0.sys && R0.deleted) await w(() => S.store.update('pushRules/' + rid, { deleted: false, on: true })); toast('기본 알림을 되살렸어요.'); break;
     case 'rulereset': { const def = SYS_RULES[S.ruleId]; if (!def) break; S.ruleF = { ...S.ruleF, title: def.title, body: def.body, ...(def.kind === 'event' ? { event: def.event, offsetMin: def.offsetMin, target: def.target } : {}) }; render(); break }
+    case 'rxg': S.rxG = +el.dataset.v; render(); break;
     case 'pushoff': await pushDisable(); break;
     case 'pngrp': { if (!needAdmin()) break; const k = el.dataset.k; S.pnTitle = document.getElementById('pn-title')?.value || S.pnTitle; S.pnBody = document.getElementById('pn-body')?.value || S.pnBody;
       if (k === 'none') S.pnSel = []; else if (k === 'all') S.pnSel = Object.keys(S.players).filter(id => !isOut(S.players[id])); else S.pnSel = [...(pushGroups(S.sessions[S.pnSid])[k] || [])]; render(); break }
