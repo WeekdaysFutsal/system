@@ -190,7 +190,7 @@ function courtMs(s, c) {
 const recTeams = (n) => n >= 22 ? 4 : n >= 13 ? 3 : 2;
 const PAIRS = [["A", "B"], ["B", "C"], ["C", "A"]];
 const STAGES = [["apply", "신청"], ["captain", "주장"], ["draft", "드래프트"], ["trade", "밸런스 조정"], ["notice", "공지"], ["match", "경기"]];
-const APP_VERSION = "0.6.2";
+const APP_VERSION = "0.6.3";
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 };
 const PALETTE = CFG.colors || [{ name: "BLUE", color: "#1E46C8" }, { name: "BLACK", color: "#16181C" }, { name: "RED", color: "#D7263D" }, { name: "WHITE", color: "#F2F3F5" }, { name: "YELLOW", color: "#F5C518" }, { name: "GREEN", color: "#1E9E57" }];
 const NEUTRAL = { A: "#5B6573", B: "#8A939E", C: "#B3BAC4", D: "#4A5260" };
@@ -4646,6 +4646,7 @@ function viewSheet() {
   return h;
 }
 const CHANGELOG = [
+  ["0.6.3", "2026.12.03", ["세로 압축: 홈 경기 카드에 장소를 날짜 옆으로, 신청자·캘린더·신청 취소를 한 줄로, 주차·공당·물당 낮게", "운영 할 일 · 기록실 · 내 정보 여백 줄이기, 테마·휘슬 한 칸으로", "팝업 창 불투명하게 (뒤 글씨와 겹치지 않게)"]],
   ["0.6.2", "2026.12.03", ["운영모드 할 일 (E안): 경기마다 지금 단계와 진행 막대, 다음 달 일정 없으면 알림", "크리스마스 눈: 가까운 눈은 유리판 앞(선명), 먼 눈은 유리판 뒤(흐리게)", "유리판 테두리 반사광 · 기울기에 따라 움직이는 빛줄기"]],
   ["0.6.1", "2026.12.03", ["회원 홈을 E안 레이아웃으로: 경기 카드 · 신청 링 · 선발 카드 · 내 팀 카드 · 다가오는 경기", "하단 메뉴 유리 막대", "드래프트 잔디 밝게"]],
   ["0.6.0", "2026.12.03", ["v2: 기능별 파일 분리 + Vite 빌드, /v2/ 주소에서 기존 앱과 같은 데이터로 동작", "E안 라이트 글래스 디자인 (화이트 + 아쿠아 스플래시, 6px 모서리, 자이로 배경)", "크리스마스 테마 (다크 파인 글래스, 눈 효과) · 설정에서 누구나 테마 선택"]],
@@ -5633,7 +5634,7 @@ function viewSettings() {
   return `${S.admin ? subnav(TABS, cur2, "setv") : ""}<div class="setwrap ${S.admin ? "tabbed" : ""}"><div class="setsec" ${sx("me")}><h2>내 정보${ib(`이름 + 비밀번호 4자리로 로그인해요`)}</h2>${loginCard()}${S.auth ? `<h2>내 시즌 기록</h2>${mySeason()}` : ""}
   </div><div class="setsec" ${sx("me")}>${S.auth && !S.admin ? `<h2>알림</h2>${notiCard()}` : ""}
   </div><div class="setsec" ${sx("sync")}>${sheetCard()}${rcptCard()}${ytCard()}
-  </div><div class="setsec" ${sx("me")}>${themeCard()}</div><div class="setsec" ${sx("me")}><h2>휘슬</h2><div class="panel pad"><button class="btn block" data-act="whistle">${S.whistle ? "🔊 이 폰에서 휘슬 켜짐" : "🔇 이 폰에서 휘슬 꺼짐"}</button>${ibm(`웹에서는 휘슬이 울리려면 경기 화면을 켜 두어야 해요.`)}</div>
+  </div><div class="setsec" ${sx("me")}><h2>화면 · 소리</h2><div class="panel pad e-prefs">${themeRow()}<div class="e-pref"><span>휘슬</span><button class="btn" data-act="whistle">${S.whistle ? "🔊 이 폰에서 켜짐" : "🔇 이 폰에서 꺼짐"}</button></div>${ibm(`웹에서는 휘슬이 울리려면 경기 화면을 켜 두어야 해요.`)}</div>
     </div><div class="setsec" ${sx("ops")}>${S.admin ? `<h2>서비스 상태</h2><div class="panel pad"><div class="betarow"><div><b>${betaOn() ? "🧪 베타테스트 중" : "✅ 정식 서비스"}</b>${ib(betaOn() ? "운영진이 신청자 순번을 바꿀 수 있어요(카톡 투표 결과 반영용)." : "신청 순번은 서버 도착 시각으로만 정해지고, 바꿀 수 없어요.")}</div><button class="btn ${betaOn() ? "primary" : ""}" data-act="betatoggle">${betaOn() ? "정식 오픈하기" : "베타로 되돌리기"}</button></div></div>` : ""}
     </div><div class="setsec" ${sx("ops")}>${S.admin ? `<h2>기록실 개인 순위 방식${ib(`고른 방식으로 기록실 개인 순위 탭과 내 정보 시즌 기록이 바뀌어요. 모든 회원에게 같이 적용돼요.`)}</h2><div class="panel pad"><div class="rk-mode" role="radiogroup" aria-label="개인 순위 방식">${[["pts", "승점", "1위 3점 · 2위 1점 · 3위 0점<br>2팀이면 2위 0점 · 승점 합계로 순위"], ["rate", "승률", "그날 우리 팀 1위 = 1승<br>1위 한 경기 ÷ 참가한 경기 · 3경기 미만 제외"]].map(([k, n, d]) => `<button class="${rankMode() === k ? "on" : ""}" data-act="rankmode" data-v="${k}" role="radio" aria-checked="${rankMode() === k}"><b>${n}</b><small>${d}</small></button>`).join("")}</div></div>` : ""}
     </div><div class="setsec" ${sx("ops")}>${S.admin ? `<h2>운영비 정산 규칙</h2><div class="panel pad stl-cfg">${(() => {
@@ -6251,8 +6252,8 @@ function eExtras(s) {
   const x = parkBox(s) + dutyBox(s);
   return x ? `<div class="extras e-extras">${x}</div>` : "";
 }
-function eRow(act, id, label, cls = "") {
-  return `<button class="e-row ${cls}" data-act="${act}" data-id="${id}"><span>${label}</span><i aria-hidden="true">›</i></button>`;
+function eAct(act, id, label, cls = "") {
+  return `<button class="e-act ${cls}" data-act="${act}" data-id="${id}">${label}</button>`;
 }
 function eHero(s, sid, st) {
   const [, m, d] = sid.split("-");
@@ -6263,8 +6264,7 @@ function eHero(s, sid, st) {
   const vm = v.match(/^(.*?)\s*(The Base.*|[^\s]*구장.*)$/);
   const vMain = vm ? vm[2] : v, vSub = vm ? vm[1] : "";
   const big = isToday && md2 ? `<div class="e-big"><b>${esc(s.time || "--:--")}</b><span><small>오늘</small><em>KICK OFF</em></span></div>` : `<div class="e-big"><b>${+m}.${p2(+d)}</b><span><small>${dow(sid)}요일</small><em>${esc(s.time || "")}</em></span></div>`;
-  return `<section class="e-card e-hero ${wx ? "has-wx" : ""}">${wxLayer(wx)}<div class="e-lab"><span>${isToday ? "TODAY" : "NEXT MATCH"}${s.no ? ` · ${s.no}회` : ""}</span><span class="e-tr">${wxChip(wx)}${isToday ? "" : `<em class="e-dday">${dday(sid)}</em>`}</span></div>${big}
-    <div class="e-venue"><span class="e-pin">${XICO.pin}</span><span><b>${esc(vMain)}</b>${vSub ? `<small>${esc(vSub)}</small>` : ""}</span></div></section>`;
+  return `<section class="e-card e-hero ${wx ? "has-wx" : ""}">${wxLayer(wx)}<div class="e-lab"><span>${isToday ? "TODAY" : "NEXT MATCH"}${s.no ? ` · ${s.no}회` : ""}</span><span class="e-tr">${wxChip(wx)}${isToday ? "" : `<em class="e-dday">${dday(sid)}</em>`}</span></div><div class="e-hrow">${big}<div class="e-venue"><span class="e-pin">${XICO.pin}</span><span><b>${esc(vMain)}</b>${vSub ? `<small>${esc(vSub)}</small>` : ""}</span></div></div></section>`;
 }
 function eState(s, sid, st) {
   const a = applyState(s);
@@ -6275,17 +6275,17 @@ function eState(s, sid, st) {
     const left = Math.max(0, cap - c.sel);
     const cm = s.applyClose ? new Date(s.applyClose).getTime() : 0;
     const busy = S.applyBusy === s.date;
-    return `<section class="e-card e-apply"><div class="e-aprow">${eRing(c.sel, cap)}<div class="e-apinfo"><span class="e-pill">신청 중</span><b>${full ? `대기 ${c.wait}` : `남은 자리 ${left}`}</b>${cm ? `<small>마감 ${fmtDT(s.applyClose)}</small><strong data-cd="${cm}">${cdTxt(cm - nowS())}</strong>` : ""}</div></div>
+    return `<section class="e-card e-apply"><div class="e-aprow">${eRing(c.sel, cap)}<div class="e-apinfo"><span class="e-pill">신청 중</span><b>${full ? `대기 ${c.wait}` : `남은 자리 ${left}`}</b>${cm ? `<small>마감 ${fmtDT(s.applyClose)}</small><strong data-cd="${cm}">${cdTxt(cm - nowS())}</strong>` : ""}${appTotal(s) ? `<button class="e-link" data-act="applist" data-id="${sid}">신청자 ${appTotal(s)}명 ›</button>` : ""}</div></div>
       <button class="btn primary block applybtn cta e-cta" data-act="apply" data-id="${s.date}" ${busy ? 'disabled aria-busy="true"' : ""}>${busy ? "신청 저장 중…" : full ? "대기 신청하기" : "신청하기"}</button>
-      ${appTotal(s) ? eRow("applist", sid, `신청자 ${appTotal(s)}명`, "e-row-in") : ""}</section>`;
+</section>`;
   }
   if (["in", "wait"].includes(a.k) && a.n && !a.noname && !a.auto && !["teams", "live"].includes(st.k) && s.draftStatus !== "done") {
     const w2 = a.k === "wait";
     const canC = st.k === "open" || w2 || (s.draftStatus || "ready") === "ready" && ["apply", "captain"].includes(s.stage) && st.k !== "done";
     const tier = a.tier != null && isBase(s) ? ` · <button class="tierlink" data-act="tierwhy">${TIER[a.tier]}</button>` : "";
     return `<section class="e-card e-done ${w2 ? "wait" : ""}"><div class="e-check" aria-hidden="true">${w2 ? `<b>${a.n}</b>` : '<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>'}</div>
-      <div class="e-doneinfo"><b>${w2 ? "대기" : "선발"}</b><small>신청 ${a.n}번째${tier}</small><small>${st.k === "open" && s.applyClose ? `팀 발표 ${fmtDT(s.applyClose).replace(/ \d+:\d+$/, "")}` : w2 ? "자리가 나면 알려 드려요" : "팀 발표 대기"}</small></div></section>
-      <div class="e-card e-list">${eRow("applist", sid, `신청자 ${appTotal(s)}명`)}${eRow("caladd2", sid, "캘린더 추가")}${canC ? eRow("applycancel", sid, w2 ? "대기 취소" : st.k === "open" ? "신청 취소" : "참가 취소", "danger") : ""}</div>${eExtras(s)}`;
+      <div class="e-doneinfo"><b>${w2 ? "대기" : "선발"}</b><small>신청 ${a.n}번째${tier}</small><small>${st.k === "open" && s.applyClose ? `팀 발표 ${fmtDT(s.applyClose).replace(/ \d+:\d+$/, "")}` : w2 ? "자리가 나면 알려 드려요" : "팀 발표 대기"}</small></div>
+      <div class="e-acts">${eAct("applist", sid, `신청자 ${appTotal(s)}`)}${eAct("caladd2", sid, "캘린더")}${canC ? eAct("applycancel", sid, w2 ? "대기 취소" : st.k === "open" ? "신청 취소" : "참가 취소", "danger") : ""}</div></section>${eExtras(s)}`;
   }
   if (["teams", "live"].includes(st.k) || s.draftStatus === "done" && st.k !== "done") {
     const mt = myTeamIn(s);
@@ -6299,7 +6299,7 @@ function eState(s, sid, st) {
       const ps = teamPlayers(s, mt);
       const cap0 = captainOf(s, mt);
       h += `<section class="e-team" style="--tc:${t2.color};--ti:${inkOn(t2.color)}"><div class="e-team-hd"><b>${esc(t2.name)}</b><small>${ps.length}명</small></div><div class="e-chips">${ps.map((id) => `<span class="${id === me ? "me" : ""}">${esc(pname(id))}${id === cap0 ? " · 주장" : ""}${id === me ? ` (나)${role(id) ? " · " + role(id) : ""}` : ""}</span>`).join("")}</div><img class="e-team-em" src="${EMBLEM_SRC}" alt=""></section>`;
-    } else h += `<section class="e-card e-list">${eRow("rosters", sid, "팀 명단")}</section>`;
+    }
     h += `<div class="e-btns"><button class="e-card e-btn" data-act="rosters" data-id="${sid}">전체 팀</button>${live ? `<button class="e-btn e-live" data-act="sub" data-v="match"><i class="dot"></i>LIVE</button>` : `<button class="e-btn e-live" data-act="sub" data-v="match">경기 현황</button>`}</div>`;
     return h + `<div class="e-card e-md">${mdHelpers(s)}</div>`;
   }
@@ -15164,9 +15164,9 @@ function applyTheme() {
   const m = document.querySelector("meta[name=theme-color]");
   if (m) m.content = t2 === "xmas" ? "#09130F" : "#F6FBFB";
 }
-function themeCard() {
+function themeRow() {
   const t2 = curTheme();
-  return `<h2>테마</h2><div class="panel pad"><div class="opchips">${THEMES.map(([k, l]) => `<button class="chip ${t2 === k ? "on" : ""}" data-act="theme" data-id="${k}" aria-pressed="${t2 === k}">${l}</button>`).join("")}</div></div>`;
+  return `<div class="e-pref"><span>테마</span><div class="opchips">${THEMES.map(([k, l]) => `<button class="chip ${t2 === k ? "on" : ""}" data-act="theme" data-id="${k}" aria-pressed="${t2 === k}">${k === "e" ? "E안 글래스" : l}</button>`).join("")}</div></div>`;
 }
 function watchChat() {
   if (S.chatSid === S.sid) return;

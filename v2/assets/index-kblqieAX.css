@@ -2790,3 +2790,97 @@ html.th-xmas .e-task.now{outline-color:rgba(229,72,77,.7)}
 .e-seg i{height:4px;border-radius:2px;background:var(--line)}
 .e-seg i.on{background:#4BBFC3}.e-seg i.cur{background:rgba(75,191,195,.45)}
 html.th-xmas .e-seg i.on{background:#E5484D}html.th-xmas .e-seg i.cur{background:rgba(229,72,77,.45)}
+
+/* ═══ 0.6.3 세로 압축: 한 줄로 묶을 수 있는 건 가로로 ═══ */
+.e-home{gap:8px;padding-top:8px}
+.e-sec{margin:4px 2px -2px}
+.e-hero{padding:12px 14px}
+.e-hrow{display:flex;align-items:flex-end;gap:10px;margin-top:4px}
+.e-big{margin-top:0;gap:8px;flex:none}
+.e-big>b{font-size:50px}
+.e-big em{font-size:19px}
+.e-hrow .e-venue{margin:0 0 4px auto;padding:0;border:0;gap:6px;min-width:0;text-align:right;flex-direction:row-reverse}
+.e-hrow .e-venue>span:last-child{align-items:flex-end;min-width:0}
+.e-hrow .e-venue b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.e-hrow .e-venue small{font-size:11px;white-space:nowrap}
+.e-hrow .e-venue .xi{width:16px;height:16px}
+.e-apply{padding:12px 14px;gap:10px}
+.e-aprow{gap:14px}
+.e-ring{width:84px;height:84px}
+.e-ring b{font-size:30px}
+.e-apinfo>b{font-size:16px}
+.e-apinfo strong{font-size:18px}
+.e-link{align-self:flex-start;margin-top:2px;font-size:12px;font-weight:700;color:var(--e-t,#0E6E70)}
+.e-cta{height:48px!important;font-size:16px!important}
+.e-done{padding:12px 14px;gap:12px;flex-wrap:wrap}
+.e-check{width:54px;height:54px}
+.e-check svg{width:24px;height:24px}
+.e-check b{font-size:26px}
+.e-doneinfo{flex:1;min-width:0}
+.e-doneinfo>b{font-size:22px}
+.e-doneinfo small{font-size:12px;line-height:1.35}
+.e-acts{flex:0 0 100%;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}
+.e-act{height:38px;border-radius:6px;font-size:13px;font-weight:700;color:var(--ink);background:rgba(255,255,255,.45);border:1px solid var(--line);white-space:nowrap}
+html.th-xmas .e-act{background:rgba(255,255,255,.06)}
+.e-act.danger{color:var(--danger)}
+.e-extras{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.e-extras .xpill{min-height:0!important;padding:8px 10px!important}
+.e-extras .xpill b{font-size:13px}
+.e-extras .xpill small{font-size:11px}
+.e-team{padding:12px 14px}
+.e-team-hd b{font-size:30px}
+.e-chips{margin-top:8px;gap:5px}
+.e-chips span{padding:4px 8px;font-size:12px}
+.e-team-em{width:110px;height:110px;right:-20px;bottom:-24px}
+.e-btns{gap:6px}
+.e-btn{height:42px;font-size:14px}
+.e-md{padding:8px}
+.e-md .mdt{padding:8px 10px!important}
+.e-up{gap:6px}
+.e-upc{padding:8px 12px;flex-direction:row;align-items:baseline;gap:8px}
+.e-upc b{font-size:17px}
+.e-review{padding:2px 12px}
+.e-rv{min-height:32px;font-size:13px}
+.e-rv strong{font-size:15px}
+.e-misc{padding:10px 12px}
+/* 운영 할 일 */
+.e-adm{flex-direction:row;align-items:baseline;gap:10px;margin:2px 2px 0}
+.e-adm b{font-size:24px}
+.e-task{grid-template-columns:34px 1fr auto;gap:10px;padding:9px 12px 8px}
+.e-task>em{width:34px;height:34px;font-size:15px}
+.e-task b{font-size:15px}
+.e-seg{gap:3px}.e-seg i{height:3px}
+/* 하단 메뉴 높이 */
+html:is(.th-e,.th-xmas) .tabs nav>button:not(.mmtab){min-height:44px}
+
+/* 팝업: 뒤 글씨와 겹치지 않게 불투명 */
+html.th-e .sheet{background:rgba(250,253,253,.97)!important;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:0 -8px 30px rgba(15,46,51,.12)}
+html.th-xmas .sheet{background:rgba(13,26,21,.97)!important;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+html:is(.th-e,.th-xmas) .sheet :is(.panel,.card,.notice,.xpill){-webkit-backdrop-filter:none;backdrop-filter:none}
+html.th-e .scrim{background:rgba(15,46,51,.38)!important}
+html.th-xmas .scrim{background:rgba(0,0,0,.55)!important}
+html.th-e :is(.inbox,.cappop){background:rgba(250,253,253,.97)!important;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+html.th-xmas :is(.inbox,.cappop){background:rgba(13,26,21,.97)!important}
+html.th-e .toast{background:rgba(15,46,51,.94)!important;color:#fff!important}
+.e-task{row-gap:6px}
+.e-md .mdt small{font-size:11px}
+/* 다른 화면 공통 여백 줄이기 */
+html:is(.th-e,.th-xmas) h2{margin:14px 0 6px;font-size:17px}
+html:is(.th-e,.th-xmas) .pad{padding:10px 12px}
+html:is(.th-e,.th-xmas) .setsec h2{margin-top:12px}
+/* 기록실 · 표 · 내 정보 압축 */
+html:is(.th-e,.th-xmas) .grows{gap:4px}
+html:is(.th-e,.th-xmas) .grow-b{padding:4px 0}
+html:is(.th-e,.th-xmas) .grow-sc{padding-bottom:4px}
+html:is(.th-e,.th-xmas) :is(table td,table th){padding-top:6px!important;padding-bottom:6px!important}
+html:is(.th-e,.th-xmas) .rdt-hd{padding:6px 10px}
+html:is(.th-e,.th-xmas) .rdt li{padding-top:3px!important;padding-bottom:3px!important}
+.e-prefs{display:flex;flex-direction:column;gap:8px}
+.e-pref{display:flex;align-items:center;gap:10px}
+.e-pref>span{flex:none;width:34px;font-size:13px;font-weight:700;color:var(--muted)}
+.e-pref .opchips{flex:1;display:flex;gap:6px;margin:0}
+.e-pref .opchips .chip,.e-pref>.btn{flex:1;height:38px;margin:0}
+.e-pref>.btn{font-size:13px}
+html:is(.th-e,.th-xmas) .verbox{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between;gap:10px;padding:10px 12px!important}
+html:is(.th-e,.th-xmas) .verbox .verbtns{display:flex;gap:6px;margin:0!important}
+html:is(.th-e,.th-xmas) .verbox .verbtns .btn{width:auto!important}
