@@ -3709,3 +3709,6 @@ html.th-xmas body:has(.tabsub):not(.e-dm){--egnav:calc(140px + env(safe-area-ins
 }
 @media (min-width:1024px) and (hover:hover) and (pointer:fine){html.th-xmas .appbar .in{max-width:1040px!important;margin:0 auto!important}}
 @media (min-width:1024px) and (hover:hover) and (pointer:fine){html.th-xmas .e-home.eg-todo>.eg-tasks{grid-column:1/-1!important;grid-row:auto!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}html.th-xmas .e-home.eg-todo>.eg-tasks>*{margin:0!important}}
+/* 0.6.28 운영모드 플로팅 메뉴 6개: 할 일 · 일정 · 경기 · 운영 · 회원 · 설정 */
+html.th-xmas .tabs nav[style*="repeat(6"]{gap:3px!important;padding:5px!important}
+html.th-xmas .tabs nav[style*="repeat(6"]>button:not(.mmtab){font-size:13px!important;padding:0 2px!important;letter-spacing:-.02em;white-space:nowrap}

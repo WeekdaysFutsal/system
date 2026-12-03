@@ -190,7 +190,7 @@ function courtMs(s, c) {
 const recTeams = (n) => n >= 22 ? 4 : n >= 13 ? 3 : 2;
 const PAIRS = [["A", "B"], ["B", "C"], ["C", "A"]];
 const STAGES = [["apply", "신청"], ["captain", "주장"], ["draft", "드래프트"], ["trade", "밸런스 조정"], ["notice", "공지"], ["match", "경기"]];
-const APP_VERSION = "0.6.27";
+const APP_VERSION = "0.6.28";
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 };
 const PALETTE = CFG.colors || [{ name: "BLUE", color: "#1E46C8" }, { name: "BLACK", color: "#16181C" }, { name: "RED", color: "#D7263D" }, { name: "WHITE", color: "#F2F3F5" }, { name: "YELLOW", color: "#F5C518" }, { name: "GREEN", color: "#1E9E57" }];
 const NEUTRAL = { A: "#5B6573", B: "#8A939E", C: "#B3BAC4", D: "#4A5260" };
@@ -3583,9 +3583,8 @@ function appbar() {
   })() : canOp() ? `<button class="opbtn" data-act="opmode">운영모드</button>` : ""}</div>${capStrip()}${mmReqGlobal()}</header>`;
 }
 function tabs() {
-  const t2 = S.admin ? [["todo", "할 일"], ["members", "회원"], ["settings", "설정"]] : [["mhome", "경기"], ...isDesk() || !mmOpenNow() ? [] : [["mm", "경기모드"]], ["results", "기록"], ["settings", "MY"]];
-  const sub = S.admin && ["todo", "manage", "run", "notice"].includes(S.tab) ? `<div class="tabsub" role="tablist" aria-label="할 일 하위 메뉴">${[["manage", "일정"], ["run", "경기 진행"], ["notice", "운영"]].map(([k, n]) => `<button data-act="tab" data-v="${k}" ${S.tab === k ? 'aria-current="page" class="on"' : ""}>${n}</button>`).join("")}</div>` : "";
-  return `<div class="tabs">${sub}<nav style="grid-template-columns:repeat(${t2.length},1fr)">${t2.map(([k, n]) => k === "mm" ? `<button class="mmtab ${S.tab === "mm" ? "on" : ""}" data-act="mmtoggle" ${S.tab === "mm" ? 'aria-current="page"' : ""}><span class="mmball">${XICO.mm}</span><span>${S.tab === "mm" ? "일반모드" : n}</span>${liveAny() ? '<i class="mmlive"></i>' : ""}</button>` : `<button data-act="tab" data-v="${k}" ${S.tab === k || S.admin && k === "todo" && ["manage", "run", "notice"].includes(S.tab) || !S.admin && k === "mhome" && ["sched", "draft"].includes(S.tab) ? 'aria-current="page"' : ""}>${XICO[S.admin && k === "settings" ? "gear" : TAB_ICO[k]] || ""}<span>${n}</span></button>`).join("")}</nav></div>`;
+  const t2 = S.admin ? [["todo", "할 일"], ["manage", "일정"], ["run", "경기"], ["notice", "운영"], ["members", "회원"], ["settings", "설정"]] : [["mhome", "경기"], ...isDesk() || !mmOpenNow() ? [] : [["mm", "경기모드"]], ["results", "기록"], ["settings", "MY"]];
+  return `<div class="tabs"><nav style="grid-template-columns:repeat(${t2.length},1fr)">${t2.map(([k, n]) => k === "mm" ? `<button class="mmtab ${S.tab === "mm" ? "on" : ""}" data-act="mmtoggle" ${S.tab === "mm" ? 'aria-current="page"' : ""}><span class="mmball">${XICO.mm}</span><span>${S.tab === "mm" ? "일반모드" : n}</span>${liveAny() ? '<i class="mmlive"></i>' : ""}</button>` : `<button data-act="tab" data-v="${k}" ${S.tab === k || false || !S.admin && k === "mhome" && ["sched", "draft"].includes(S.tab) ? 'aria-current="page"' : ""}>${XICO[S.admin && k === "settings" ? "gear" : TAB_ICO[k]] || ""}<span>${n}</span></button>`).join("")}</nav></div>`;
 }
 const TAB_ICO = { todo: "check", mhome: "home", sched: "cal", results: "chart", settings: "user", draft: "run", manage: "cal", run: "run", notice: "mega", members: "users" };
 function liveAny() {
@@ -4592,6 +4591,7 @@ function viewSheet() {
   return h;
 }
 const CHANGELOG = [
+  ["0.6.28", "2026.12.03", ["운영모드 아래 플로팅 메뉴를 한 줄로: 할 일 · 일정 · 경기 · 운영 · 회원 · 설정 (하위 메뉴 줄 없앰)"]],
   ["0.6.27", "2026.12.03", ["운영모드 정리: 경기 진행 화면의 지금 할 일 안내 카드, 할 일 화면의 일정 · 경기 진행 · 운영 바로가기 목록을 없앴어요 (아래 플로팅 하위 메뉴로 이동)"]],
   ["0.6.26", "2026.12.03", ["PC 화면: 휴대폰 화면 틀을 없애고 넓은 화면 그대로 활용 (홈 · 운영 할 일은 왼쪽/오른쪽 두 칸)", "PC에서도 위쪽 전구 줄 없이, 메뉴는 앱처럼 아래 플로팅 바로"]],
   ["0.6.25", "2026.12.03", ["접속 오류 수정: 0.6.23에서 바꾼 앱 불러오기 방식이 아이폰 · 맥 사파리에서 멈출 수 있어 원래 방식으로 되돌렸어요"]],
