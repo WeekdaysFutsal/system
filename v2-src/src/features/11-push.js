@@ -37,8 +37,9 @@ function notiCard() { const sup = pushSupport(); const on = typeof Notification 
   if (sup === 'preview') return `<div class="panel pad"><p class="note" style="margin:0">알림은 실제 앱 주소(GitHub)에서 켤 수 있어요.</p></div>`;
   if (sup === 'ios-browser') return `<div class="panel pad"><b>📱 아이폰은 홈 화면 앱에서만 알림을 받을 수 있어요</b><p class="note" style="margin:6px 0 0">사파리 아래 공유 버튼 → <b>홈 화면에 추가</b> → 홈 화면의 WD_FUTSAL 아이콘으로 열고, 여기서 알림을 켜 주세요. (iOS 16.4 이상)</p></div>`;
   if (sup !== 'ok') return `<div class="panel pad"><p class="note" style="margin:0">이 기기·브라우저는 알림을 지원하지 않아요. 크롬이나 홈 화면 앱으로 열어 주세요.</p></div>`;
-  const np = S.np || {}; return `<div class="panel pad"><div class="betarow"><div><b>${on ? '🔔 이 폰에서 알림 받는 중' : '🔕 알림 꺼짐'}</b><small>${on ? '아래에서 받을 알림을 고를 수 있어요.' : '켜면 신청 오픈, 선발, 팀 발표 등을 알려 드려요.'}</small></div>${on ? '<button class="btn" data-act="pushoff">끄기</button>' : '<button class="btn primary cta" data-act="pushon">알림 켜기</button>'}</div>
-    ${on ? `<div class="ntypes">${NOTI_TYPES.map(([k, n, d]) => `<label class="ntype"><span><b>${n}</b><small>${d}</small></span><input type="checkbox" data-in="npref" data-k="${k}" ${np[k] !== false ? 'checked' : ''}></label>`).join('')}</div>` : ''}</div>` }
+  return `<div class="panel pad e-prefs"><div class="e-pref"><span>알림${ib('신청 오픈, 선발, 팀 발표 등을 이 폰으로 알려 드려요')}</span>${egToggle(on ? 'pushoff' : 'pushon', on, '알림')}</div></div>` }
+// ON/OFF 토글 스위치
+function egToggle(act, on, label) { return `<button class="eg-tg ${on ? 'on' : ''}" data-act="${act}" role="switch" aria-checked="${!!on}" aria-label="${label}"><i aria-hidden="true"></i><span>${on ? 'ON' : 'OFF'}</span></button>` }
 function selSet(s0) { if (!s0) return new Set(); return new Set(s0.stage === 'apply' ? classify(s0).sel.map(r => r.pid).filter(Boolean) : (s0.applicants || [])) }
 function watchPromote(sid, before, exclude) { const s0 = S.sessions[sid], q0 = S.q?.[sid]; let n = 0; // 서버 반영이 늦어도 최대 12초까지 기다렸다가 확인해요
   const chk = () => { const s1 = S.sessions[sid]; if ((s1 === s0 && S.q?.[sid] === q0) && ++n < 8) return setTimeout(chk, 1500); const after = selSet(s1); const up = [...after].filter(p0 => !before.has(p0) && !(exclude || []).includes(p0)); if (up.length) queuePush({ type: 'promote', pids: up, sid }) }; setTimeout(chk, 1500) }

@@ -206,7 +206,7 @@ function rdScorers(s, m) { const evs = Object.values(S.events).filter(e => e.mat
   const col = k => { const map = new Map(); evs.filter(e => e.team === k).forEach(e => { const key = e.og ? 'og:' + (e.scorer || '') : (e.scorer || '-'); const o = map.get(key) || { n: 0, e }; o.n++; map.set(key, o) });
     return [...map.values()].map(({ n, e }) => `<span class="${e.og ? 'og' : ''}">${e.scorer ? esc(pname(e.scorer)) : '미지정'}${n > 1 ? ` <b>×${n}</b>` : ''}${e.og ? ' <small>자책</small>' : ''}</span>`).join('') };
   return `<div class="rdsc"><div class="h">${col(m.home)}</div><i aria-hidden="true">⚽</i><div class="a">${col(m.away)}</div></div>` }
-function vResultDetail(s) {
+function vResultDetail_v1(s) {
   const sid = s.date; const ms = sessMatches(sid); const done = ms.filter(m => m.status === 'done').length; const rows = standings(sid); const me = myPid();
   const st = `<div class="panel tblwrap"><table class="rdst"><thead><tr><th>순위</th><th class="l">팀</th><th>경기</th><th>승</th><th>무</th><th>패</th><th>득</th><th>실</th><th>득실</th><th>승점</th></tr></thead><tbody>
     ${rows.map(r => { const t = team(s, r.k); return `<tr class="${r.rank === 1 && done === ms.length && ms.length ? 'champ' : ''}"><td class="rank"><em class="rk rk${r.p ? r.rank : 0}">${r.p ? r.rank : '-'}</em></td><td class="l"><span class="teamcell">${bib(t.color)}<b>${esc(t.name)}</b></span></td><td>${r.p}</td><td>${r.w}</td><td>${r.d}</td><td>${r.l}</td><td>${r.gf}</td><td>${r.ga}</td><td>${r.gf - r.ga > 0 ? '+' : ''}${r.gf - r.ga}</td><td class="pts">${r.pts}</td></tr>` }).join('')}</tbody></table></div>

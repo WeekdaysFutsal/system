@@ -114,7 +114,7 @@ document.addEventListener('click', async e => {
     case 'fswh': { if (fsWhOn()) { S.whistle = false; saveUI('whistle', false); toast('이 기기 휘슬을 껐어요.'); S.schedSig = {}; scheduleWhistles(); render(); break }
       S.whistle = true; saveUI('whistle', true); const ctx = audio(); try { if (ctx && ctx.state !== 'running') await ctx.resume() } catch { } whistle([.25]); S.schedSig = {}; scheduleWhistles(); toast(fsWhOn() ? '🔊 이 기기에서 휘슬이 울려요.' : '소리를 켜지 못했어요. 무음 모드·볼륨을 확인하고 한 번 더 눌러 주세요.'); render(); break }
     case 'fsflip': S.fsFlip = !S.fsFlip; saveUI('fsflip', S.fsFlip); render(); break;
-    case 'pushon': await pushEnable(); break;
+    case 'pushon': { await pushEnable(); const pid = myPid(); if (pid && typeof Notification !== 'undefined' && Notification.permission === 'granted') { const all = Object.fromEntries(NOTI_TYPES.map(([k]) => [k, true])); S.np = { ...(S.np || {}), ...all, on: true }; S.store.set('notifPrefs/' + pid, { ...S.np, at: Date.now() }).catch(() => { }); render() } break } // v2는 알림을 켜고 끄기만: 켜면 항목별 알림도 모두 켜요
     case 'inbox': S.sheet = { type: 'inbox' }; render(); markInboxRead(); break;
     case 'ibdel': { const pid = myPid(); if (!pid) break; S.inbox = (S.inbox || []).filter(x => x.id !== id); render(); try { await S.store.del(`inbox/${pid}/items/${id}`) } catch (e) { toast(errMsg(e)) } break }
     case 'ibclear': { const pid = myPid(); if (!pid || !confirm('받은 알림을 모두 지울까요?')) break; const ids = (S.inbox || []).map(x => x.id); S.inbox = []; render(); for (const x of ids) { try { await S.store.del(`inbox/${pid}/items/${x}`) } catch { } } toast('모두 지웠어요.'); break }
