@@ -61,7 +61,7 @@ ${eExtraRows(s, sid)}` }
     const live = sessMatches(s.date).some(m => m.status === 'live');
     let h = '';
     if (mt) { const t = team(s, mt); const ps = teamPlayers(s, mt); const cap0 = captainOf(s, mt);
-      h += `<section class="eg-team" aria-label="내 팀" style="--tc:${t.color};--ti:${inkOn(t.color)}"><img src="${EMBLEM_SRC}" alt=""><div class="eg-team-hd"><span class="bc">${esc(t.name)}</span><span>${ps.length}명</span></div><div class="eg-chips">${ps.map(id => `<span class="${id === me ? 'me' : ''}">${id === cap0 ? '<i class="cb" aria-label="주장">C</i>' : ''}${esc(pname(id))}${roleIco(id)}</span>`).join('')}</div></section>` }
+      h += `<section class="eg-team" aria-label="내 팀" style="--tc:${t.color};--ti:${inkOn(t.color)}"><img src="${EMBLEM_SRC}" alt=""><div class="eg-team-in"><span class="bc eg-tn">${esc(t.name)}</span><div class="eg-chips">${ps.map(id => `<span class="${id === me ? 'me' : ''}">${id === cap0 ? '<i class="cb" aria-label="주장">C</i>' : ''}${esc(pname(id))}${roleIco(id)}</span>`).join('')}</div></div></section>` }
     h += `<div class="eg-btns"><button class="gl" data-act="rosters" data-id="${sid}">전체 팀</button><button class="eg-cta" data-act="sub" data-v="match">${live ? '<i class="eg-dot"></i>LIVE' : '경기 현황'}</button></div>`;
     return h + (me && stlOn(s) && (d.drink || []).includes(me) ? `<section class="gl eg-menu">${eRow('dbopen', s.date, `물·음료 구입 ${s.drinkBuy?.[me]?.amt ? `${wn(+s.drinkBuy[me].amt)}원 등록됨` : '영수증 등록'}`)}</section>` : '') }
   // 4) 그 밖의 단계(신청 전·마감 후·드래프트 중·자동 신청 등): 기존 카드

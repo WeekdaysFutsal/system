@@ -464,3 +464,20 @@ html.th-xmas .rx-row.me{background:rgba(238,77,85,.2)}
 .eg-tck{position:absolute;top:-6px;right:-6px;width:18px;height:18px;border-radius:50%;background:#F2C766;color:#3A2A00;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.35)}
 .eg-tck svg{width:11px;height:11px}
 .eg-tiles{overflow:visible}
+/* 0.6.22 곡률 마무리: 작은 배지까지 6, 색 점은 원형 */
+html.th-xmas :is(.cb,.bib,.cc-tag,i.r1,i.r2,i.r3,.field,.mm-st,.tierbtn,.dday,.pill,.badge,.tag,.src,.st,.nb-c,.eg-pill,.eg-mini,.eg-tile){border-radius:6px!important}
+html.th-xmas :is(.rx-dot,.lg-done,.lg-game,.lg-open,.lg-close,.ntc>i,.md-g>i.dt){border-radius:50%!important}
+/* 배경 한 단계 더 어둡게 */
+html.th-xmas{background:radial-gradient(120% 55% at 50% -5%,#113626 0%,#09221A 50%,#030D09 100%) fixed!important}
+html.th-xmas body::before{opacity:.55}
+/* 0.6.22 내 팀 카드: 팀 이름 오른쪽에 팀원, 인원 수 없음, 칩 작게 */
+.eg-team{padding:14px 14px!important}
+.eg-team>img{width:110px;height:110px;right:-20px;bottom:-24px}
+.eg-team-in{position:relative;display:flex;align-items:center;gap:12px}
+.eg-team-in>.eg-tn{flex:none;font-size:30px;font-weight:800;line-height:1;max-width:38%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.eg-team-in>.eg-chips{flex:1;min-width:0;gap:5px!important}
+.eg-team-in>.eg-chips>span{padding:5px 8px!important;font-size:12.5px!important;gap:4px!important;line-height:1.2}
+.eg-team-in .cb{width:15px!important;height:15px!important;font-size:10px!important}
+.eg-team-in .eg-ri,.eg-team-in .eg-ri svg{width:14px!important;height:14px!important}
+/* 남은 알약 모양 라벨 · 칩도 6 */
+html.th-xmas :is(.stl-chip,b.ok,b.t0,b.t1,b.t2,.fsbtn,.tb,.cl-hd em,.ibc,.rflow button,.rflow i,em.who,.hb-names i,.hp-pill,.md-g .lv,.mm-ph,.tok,.sg-chips span,.hc-st,.tchd i,.tcol small,.tradehost,i.g,.st,.md-g .lv){border-radius:6px!important}
