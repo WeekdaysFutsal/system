@@ -375,12 +375,45 @@ html.th-xmas .abar .aflow li.now>button>span{background:#06261A!important}
 /* bottom: docks reach the screen edge (no pseudo layers) */
 html.th-xmas body:not(.e-dm) :is(.chatdock,.applydock){bottom:0!important;padding-bottom:var(--egnav)!important;z-index:5!important;background:#06261A!important;border-top:0!important;box-shadow:none!important}
 html.th-xmas body:not(.e-dm) .chatdock .cd-bar{border-top:0!important;padding:6px 12px 8px!important;gap:6px}
-html.th-xmas body:not(.e-dm) .chatdock .cd-bar :is(.btn,input){min-height:40px!important;height:40px;border-radius:10px!important;font-size:14px}
+html.th-xmas body:not(.e-dm) .chatdock .cd-bar :is(.btn,input){min-height:40px!important;height:40px;border-radius:6px!important;font-size:14px}
 html.th-xmas body:not(.e-dm) .chatdock .cd-ic{width:40px;padding:0!important}
 html.th-xmas body:not(.e-dm) .nextbar{bottom:0!important;padding:10px 12px calc(10px + var(--egnav))!important;background:#06261A!important;box-shadow:0 -12px 24px -10px rgba(0,0,0,.6)!important;border:0!important;border-top:1px solid rgba(255,255,255,.08)!important;border-radius:16px 16px 0 0}
 html.th-xmas body:not(.e-dm):has(.chatdock) .nextbar,html.th-xmas body:not(.e-dm) .nextbar.up{bottom:var(--cdh,0px)!important;padding-bottom:4px!important}
 html.th-xmas body:not(.e-dm) .nextbar .nb-in{gap:8px}
 html.th-xmas body:not(.e-dm) .nextbar .nb-c{font-size:11.5px;padding:3px 9px;background:rgba(255,255,255,.07);color:rgba(255,255,255,.75)}
 html.th-xmas body:not(.e-dm) .nextbar .nb-c.ok{background:rgba(63,203,126,.16);color:#7FE3AC}
-html.th-xmas body:not(.e-dm) .nextbar .btn{min-height:46px!important;border-radius:12px!important;box-shadow:none!important;font-size:15px}
+html.th-xmas body:not(.e-dm) .nextbar .btn{min-height:46px!important;border-radius:6px!important;box-shadow:none!important;font-size:15px}
 html.th-xmas body:not(.e-dm):has(.nextbar) .nb-sp{height:calc(var(--cdh,0px) + 120px)!important}
+/* 0.6.16 full audit (xmas): one radius (6px) for every box, pills stay round */
+html.th-xmas :is(.capcard,.mm-setup,.felt>.fx,.hc,.mm-team,.md-box,.verbox,.tcard,.tchd,.tp,.fee-paid,.stepper,img.poster,.mmi-t,.seg,.seg>button,.nb-in .btn,.nt-opt,.ordrow,.tcol,.sguide,.cd-bar .btn,.cd-bar .inp,.md-g,.pairrow,.plink,.mypos,button.live,.cl>section,.fee-box,.gsc,.mm-cbar,.pth,.pth-ph,.stp>button,.hbtn,.tierbtn,.cell,.dday,.att-me,.scd,.mm,.panel,.btn,.inp,.sheet .panel,.sched-hd,.rdnav .navb,.navb){border-radius:6px!important}
+html.th-xmas .sheet{border-radius:6px 6px 0 0!important}
+html.th-xmas .eg-tg>i{border-radius:999px!important}
+html.th-xmas body:not(.e-dm) .nextbar{border-radius:0!important}
+/* member sheets cover the bottom menu like admin sheets */
+html.th-xmas body.hasmm .scrim{padding-bottom:0!important;align-items:flex-end!important}
+html.th-xmas body.hasmm .sheet{max-height:85vh!important;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))!important}
+/* run step bar: every step fits on one line — only the current step shows its name */
+html.th-xmas body:not(.e-dm) .abar .rflow{justify-content:space-between!important;gap:4px!important;overflow:visible!important;-webkit-mask-image:none!important;mask-image:none!important;padding:0!important}
+html.th-xmas body:not(.e-dm) .abar .rflow li{flex:none}
+html.th-xmas body:not(.e-dm) .abar .rflow li::after{display:none!important}
+html.th-xmas body:not(.e-dm) .abar .rflow li:not(.now) :is(.rf-s,.rf-l){display:none!important}
+html.th-xmas body:not(.e-dm) .abar .rflow li:not(.now) button{padding:0 3px!important;width:32px;justify-content:center}
+html.th-xmas body:not(.e-dm) .abar .rflow li.now .rf-l{display:none!important}
+html.th-xmas body:not(.e-dm) .abar .rflow li.now .rf-s{display:inline!important}
+html.th-xmas body:not(.e-dm) .abar .actx-t small{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.35;display:block}
+/* match mode header: card padding, picker on its own line */
+html.th-xmas .mm{padding:14px 14px 18px!important}
+html.th-xmas .mm-hd{flex-direction:column;align-items:stretch;gap:8px;margin:0 0 12px}
+html.th-xmas .mm-pick{max-width:none;width:100%}
+/* calendar: alert icons sit in the cell corner, never on the date */
+html.th-xmas .scd .amk{top:2px!important;right:2px!important}
+html.th-xmas .scd .amk i{font-size:8px!important}
+html.th-xmas .scd .dn{margin-top:4px}
+/* team-format cards: two clean lines */
+html.th-xmas .nt-opt small{display:block;line-height:1.35}
+html.th-xmas .rf-ev{display:grid!important;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto 76px;gap:6px;align-items:center}
+html.th-xmas .rf-ev>select:first-child{grid-column:1/-1}
+html.th-xmas .mm-meta{flex-wrap:wrap;row-gap:6px}
+html.th-xmas .mm-meta>span:first-child{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+html.th-xmas .mm-setl .linkbtn{white-space:nowrap}
+html.th-xmas .mmi-c small{display:block;margin-top:2px}

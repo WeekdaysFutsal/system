@@ -231,7 +231,7 @@ function vCaptain(s) {
   // 팀·도우미: 여섯 영역을 같은 모양의 카드로 나눠요 (번호 · 제목 · 상태 · 내용 · 버튼)
   const card = (n, cls, title, tip, ok, stTxt, body) => `<section class="hc ${cls}"><header><span class="hc-n">${n}</span><b>${title}</b>${tip ? ib(tip) : ''}<span class="hc-st ${ok ? 'ok' : ''}">${ok ? '✓ ' : ''}${stTxt}</span></header><div class="hc-b">${body}</div></section>`;
   const nA = (s.applicants || []).length || appCounts(s).sel; const cur = nT(s); const rec = recTeams(nA); const split = n => Array.from({ length: n }, (_, i) => Math.floor(nA / n) + (i < nA % n ? 1 : 0)).join('·');
-  const OPT = [[2, '2팀 맞대결', `${split(2)}명 · 경기 수 직접`], [3, '3팀 풀리그', `${split(3)}명 · 9경기`], [4, '4팀 풀리그', `${split(4)}명 · 구장 2면`]];
+  const OPT = [[2, '2팀 맞대결', `${split(2)}명</small><small>경기 수 직접`], [3, '3팀 풀리그', `${split(3)}명</small><small>9경기`], [4, '4팀 풀리그', `${split(4)}명</small><small>구장 2면`]];
   const teamCard = card(1, 'hc-nt', '팀 구성', `팀 수는 드래프트 방을 열기 전까지 바꿀 수 있어요. 신청 ${nA}명 기준 ${rec}팀을 추천해요.`, true, `${cur}팀${cur !== rec ? ` · 추천 ${rec}팀` : ''}`,
     `<div class="nt-opts">${OPT.map(([v, tt, d]) => `<button class="nt-opt ${cur === v ? 'on' : ''}" data-act="nteams" data-v="${v}" aria-pressed="${cur === v}" ${ad ? '' : 'disabled'}><span class="ntc">${['#2F5BEA', '#E5483B', '#F2F4F7', '#F5C400'].slice(0, v).map(c => `<i style="background:${c}"></i>`).join('')}</span><b>${tt}${v === rec ? '<i>추천</i>' : ''}</b><small>${d}</small></button>`).join('')}</div>`);
   const nOp = (s.ops || []).filter(p => p && S.players[p]).length;

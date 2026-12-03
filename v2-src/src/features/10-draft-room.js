@@ -221,7 +221,7 @@ function chatLines() {
 }
 function chatPanel(room, nolog) {
   const me = S.me; const mk = myTeam(cur());
-  const ph = mk ? esc(pname(cur().captains[mk])) + ' 주장으로 보내기' : S.admin ? '운영진으로 보내기' : me ? esc(me) + '(으)로 보내기' : '메시지 (처음엔 이름을 물어봐요)';
+  const ph = mk ? esc(pname(cur().captains[mk])) + ' 주장으로' : S.admin ? '운영진에게' : me ? esc(me) + '(으)로' : '메시지 (처음엔 이름을 물어봐요)';
   if (!S.admin && !mk && quietView()) return `<div class="chatdock${nolog ? ' nolog' : ''}"><div class="cd-log msgs" aria-live="polite" aria-label="최근 채팅">${chatLines()}</div><div class="cd-bar"><button type="button" class="btn cd-ic" data-act="chatlog" aria-label="메시지 전체 내역">💬</button><span class="cd-ro">보기 전용이에요</span></div></div><div class="chatdock-space"></div>`;
   return `<div class="chatdock${nolog ? ' nolog' : ''}"><div class="cd-log msgs" aria-live="polite" aria-label="최근 채팅">${chatLines()}</div>
     <form data-form="chat" class="cd-bar"><button type="button" class="btn cd-ic" data-act="chatlog" aria-label="메시지 전체 내역">💬</button><label class="sr" for="chatin">메시지</label><input id="chatin" class="inp" type="text" placeholder="${ph}" maxlength="300" autocomplete="off" enterkeyhint="send"><button class="btn primary" type="submit">보내기</button>${room ? '<button type="button" class="btn cd-out" data-act="leaveroom">나가기</button>' : ''}</form></div><div class="chatdock-space"></div>`;
@@ -376,6 +376,7 @@ function viewSheet() {
   h += `<div class="row" style="margin-top:14px"><button class="btn" data-act="closesheet">닫기</button></div></div></div>`; return h;
 }
 const CHANGELOG = [
+  ['0.6.16','2026.12.03',['전체 화면 점검: 카드 · 버튼 · 입력칸 모서리 곡률을 6으로 통일 (둥근 배지 · 토글만 예외)','경기 진행 단계 표시줄: 6단계가 한 줄에 다 들어가요 (지금 단계만 이름 표시)','경기모드 위쪽: 카드 여백 추가, 경기 선택칸이 잘리지 않게 한 줄 전체로','달력 알림 아이콘이 날짜 숫자와 겹치지 않게, 팀 구성 카드 설명 두 줄 정리','회원 화면 시트가 아래 메뉴까지 덮고, 자동 알림 시간 입력칸 · 채팅 입력칸 글자가 잘리지 않게']],
   ['0.6.15','2026.12.03',['경기 진행 중에도 아래 할 일 · 회원 · 설정 메뉴가 다시 보여요. 다음 단계 버튼 · 채팅 패널은 메뉴 바로 위에 한 덩어리로 붙어요']],
   ['0.6.14','2026.12.03',['경기 진행 화면 간결하게: 진행 중에는 아래 메뉴를 숨기고(위 종료로 나가기) 다음 단계 버튼 · 채팅을 한 패널로 합쳤어요','위 단계 표시줄을 낮고 촘촘하게 줄였어요']],
   ['0.6.13','2026.12.03',['운영 경기 진행 화면 정리: 단계 표시줄이 화면 맨 위에 고정되고 불투명해져 내용과 겹치지 않아요','아래 버튼 줄 · 채팅 입력줄도 불투명 배경으로, 하단 메뉴 위에 차례로 쌓여요']],
