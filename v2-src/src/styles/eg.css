@@ -452,3 +452,15 @@ html.th-xmas .rx-row.me{background:rgba(238,77,85,.2)}
 .eg-chips>span.me .cb{background:var(--tc);color:var(--ti)}
 .eg-chips .eg-ri{display:inline-flex;width:16px;height:16px;margin-left:1px;opacity:.95}
 .eg-chips .eg-ri svg{width:16px;height:16px}
+/* 0.6.21 타일: 아이콘 + 이름만, 신청하면 금색 + 체크 */
+.eg-tile{position:relative;flex-direction:row!important;align-items:center!important;justify-content:center!important;gap:6px!important;min-height:48px!important;padding:8px 6px!important;flex-wrap:wrap}
+.eg-tile .eg-ti{display:inline-flex;width:18px;height:18px;flex:none;color:var(--eg-sub)}
+.eg-tile .eg-ti svg{width:18px;height:18px}
+.eg-tile b{font-size:13.5px!important;font-weight:700!important;color:var(--eg-ink)!important}
+.eg-tile small{flex-basis:100%;text-align:center;font-size:11px;color:var(--eg-acc)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.eg-tile.on{background:linear-gradient(135deg,rgba(242,199,102,.30),rgba(242,199,102,.12))!important;border-color:rgba(242,199,102,.75)!important}
+.eg-tile.on .eg-ti,.eg-tile.on b{color:#FFE3A1!important}
+.eg-tile.off{opacity:.45}
+.eg-tck{position:absolute;top:-6px;right:-6px;width:18px;height:18px;border-radius:50%;background:#F2C766;color:#3A2A00;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.eg-tck svg{width:11px;height:11px}
+.eg-tiles{overflow:visible}

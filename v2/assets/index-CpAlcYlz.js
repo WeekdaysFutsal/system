@@ -190,7 +190,7 @@ function courtMs(s, c) {
 const recTeams = (n) => n >= 22 ? 4 : n >= 13 ? 3 : 2;
 const PAIRS = [["A", "B"], ["B", "C"], ["C", "A"]];
 const STAGES = [["apply", "신청"], ["captain", "주장"], ["draft", "드래프트"], ["trade", "밸런스 조정"], ["notice", "공지"], ["match", "경기"]];
-const APP_VERSION = "0.6.20";
+const APP_VERSION = "0.6.21";
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 };
 const PALETTE = CFG.colors || [{ name: "BLUE", color: "#1E46C8" }, { name: "BLACK", color: "#16181C" }, { name: "RED", color: "#D7263D" }, { name: "WHITE", color: "#F2F3F5" }, { name: "YELLOW", color: "#F5C518" }, { name: "GREEN", color: "#1E9E57" }];
 const NEUTRAL = { A: "#5B6573", B: "#8A939E", C: "#B3BAC4", D: "#4A5260" };
@@ -4648,6 +4648,7 @@ function viewSheet() {
   return h;
 }
 const CHANGELOG = [
+  ["0.6.21", "2026.12.03", ["홈 주차 · 공 당번 · 물 당번 · 캘린더 타일: 신청 · 신청함 같은 글자를 빼고 아이콘 + 이름만. 신청하면 금색 박스 + 체크 표시"]],
   ["0.6.20", "2026.12.03", ["홈 내 팀 카드: 공 당번 · 물 당번 · 주차를 글자 대신 아이콘(공 · 물병 · P)으로, 팀원 모두에게 표시"]],
   ["0.6.19", "2026.12.03", ["홈 내 팀 카드: 주장은 글자 대신 C 배지, (나) 표시는 빼고 내 이름은 흰 칩으로만 구분"]],
   ["0.6.18", "2026.12.03", ["신청 후 홈 정리: 신청자 수 · 신청 취소 버튼을 선발 카드 오른쪽에, 주차 · 공 당번 · 물 당번 · 캘린더는 가로 한 줄 타일로 (스크롤 없이 한 화면)"]],
@@ -6240,8 +6241,10 @@ function eRing(n, cap) {
 function eRow(act, id, label, cls = "", extra = "") {
   return `<button class="eg-row ${cls}" data-act="${act}" data-id="${id}" ${extra}><span>${label}</span><i aria-hidden="true">›</i></button>`;
 }
-function eTile(act, id, label, sub, cls = "", extra = "") {
-  return act ? `<button class="gl eg-tile ${cls}" data-act="${act}" data-id="${id}" ${extra}><small>${label}</small><b>${sub}</b></button>` : `<div class="gl eg-tile info ${cls}"><small>${label}</small><b>${sub}</b></div>`;
+const EG_CAL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M12 13v5M9.5 15.5h5"/></svg>';
+function eTile(act, id, ico, label, st = "", extra = "", note = "") {
+  const inner = `<span class="eg-ti">${ico}</span><b>${label}</b>${note ? `<small>${note}</small>` : ""}${st === "on" ? '<i class="eg-tck" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></i>' : ""}`;
+  return act ? `<button class="gl eg-tile ${st}" data-act="${act}" data-id="${id}" ${extra}>${inner}</button>` : `<div class="gl eg-tile info ${st}" role="note" aria-label="${label} ${st === "on" ? "확정" : "제외"}">${inner}</div>`;
 }
 function eExtraRows(s, sid) {
   const me = myPid();
@@ -6252,24 +6255,24 @@ function eExtraRows(s, sid) {
     const mine = s.park?.[me];
     const won = (s.parkWin || []).includes(me);
     if (s.parkDrawAt) {
-      if (mine?.car) h += eTile("", "", "주차", won ? "당첨" : participants(s).includes(me) ? "미당첨" : "추첨 제외", won ? "on" : "");
-    } else if (mine?.car) h += open ? eTile("parkcancel", s.date, "주차", "신청함 ✓", "on", 'aria-pressed="true"') : eTile("", "", "주차", "신청함", "on");
-    else if (open) h += eTile("parkapply", s.date, "주차", "신청");
+      if (mine?.car) h += eTile("", "", EG_RI.park, "주차", won ? "on" : "off");
+    } else if (mine?.car) h += open ? eTile("parkcancel", s.date, EG_RI.park, "주차", "on", 'aria-pressed="true" aria-label="주차 신청 취소"') : eTile("", "", EG_RI.park, "주차", "on");
+    else if (open) h += eTile("parkapply", s.date, EG_RI.park, "주차", "", 'aria-pressed="false" aria-label="주차 신청"');
   }
   if (s.stage !== "match") {
     const d = s.duty || {}, rq = s.dutyReq || {};
     for (const [k, nm] of [["ball", "공 당번"], ["drink", "물 당번"]]) {
       const set2 = d[k] || [];
       if (set2.length) {
-        if (set2.includes(me)) h += eTile("", "", nm, k === "drink" && drinkTaskOf(s, me) ? esc(drinkTaskOf(s, me)) : "지정됨", "on");
-        else h += eTile("", "", nm, "마감");
+        const mine = set2.includes(me);
+        h += eTile("", "", EG_RI[k], nm, mine ? "on" : "off", "", mine && k === "drink" && drinkTaskOf(s, me) ? esc(drinkTaskOf(s, me)) : "");
         continue;
       }
       const on = !!rq[k]?.[me];
-      h += eTile("dutyreq", s.date, nm, on ? "신청함 ✓" : "신청", on ? "on" : "", `data-k="${k}" aria-pressed="${on}"`);
+      h += eTile("dutyreq", s.date, EG_RI[k], nm, on ? "on" : "", `data-k="${k}" aria-pressed="${on}" aria-label="${nm} ${on ? "신청 취소" : "신청"}"`);
     }
   }
-  if (sid) h += eTile("caladd2", sid, "캘린더", "추가");
+  if (sid) h += eTile("caladd2", sid, EG_CAL, "캘린더", "", 'aria-label="캘린더에 추가"');
   return h ? `<div class="eg-tiles">${h}</div>` : "";
 }
 function eHero(s, sid, st) {

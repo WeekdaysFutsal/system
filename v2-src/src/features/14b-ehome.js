@@ -24,18 +24,20 @@ function eRing(n, cap) { const p = cap ? Math.min(100, Math.round(n / cap * 100)
   return `<div class="eg-ring" role="img" aria-label="신청 ${n} / ${cap || '-'}" style="--p:${p}%"><div class="eg-ring-bar" aria-hidden="true"></div><div class="eg-ring-n"><span class="bc tn">${n}</span><small class="bc">/ ${cap || '-'}</small></div></div>` }
 function eRow(act, id, label, cls = '', extra = '') { return `<button class="eg-row ${cls}" data-act="${act}" data-id="${id}" ${extra}><span>${label}</span><i aria-hidden="true">›</i></button>` }
 function eRowInfo(label, sub) { return `<div class="eg-row info"><span>${label}</span><em>${sub}</em></div>` }
-// 주차·공당·물당·캘린더: 가로 한 줄 타일 (기능은 parkBox·dutyBox와 같음)
-function eTile(act, id, label, sub, cls = '', extra = '') { return act ? `<button class="gl eg-tile ${cls}" data-act="${act}" data-id="${id}" ${extra}><small>${label}</small><b>${sub}</b></button>` : `<div class="gl eg-tile info ${cls}"><small>${label}</small><b>${sub}</b></div>` }
+// 주차·공당·물당·캘린더: 가로 한 줄 타일 — 글자 설명 없이 아이콘 + 이름, 신청하면 금색 + 체크
+const EG_CAL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M12 13v5M9.5 15.5h5"/></svg>';
+function eTile(act, id, ico, label, st = '', extra = '', note = '') { const inner = `<span class="eg-ti">${ico}</span><b>${label}</b>${note ? `<small>${note}</small>` : ''}${st === 'on' ? '<i class="eg-tck" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></i>' : ''}`;
+  return act ? `<button class="gl eg-tile ${st}" data-act="${act}" data-id="${id}" ${extra}>${inner}</button>` : `<div class="gl eg-tile info ${st}" role="note" aria-label="${label} ${st === 'on' ? '확정' : '제외'}">${inner}</div>` }
 function eExtraRows(s, sid) { const me = myPid(); if (!me) return ''; let h = ''; const open = sStatus(s).k === 'open';
   if (parkN(s) || s.park?.[me]?.car) { const mine = s.park?.[me]; const won = (s.parkWin || []).includes(me);
-    if (s.parkDrawAt) { if (mine?.car) h += eTile('', '', '주차', won ? '당첨' : participants(s).includes(me) ? '미당첨' : '추첨 제외', won ? 'on' : '') }
-    else if (mine?.car) h += open ? eTile('parkcancel', s.date, '주차', '신청함 ✓', 'on', 'aria-pressed="true"') : eTile('', '', '주차', '신청함', 'on');
-    else if (open) h += eTile('parkapply', s.date, '주차', '신청') }
+    if (s.parkDrawAt) { if (mine?.car) h += eTile('', '', EG_RI.park, '주차', won ? 'on' : 'off') }
+    else if (mine?.car) h += open ? eTile('parkcancel', s.date, EG_RI.park, '주차', 'on', 'aria-pressed="true" aria-label="주차 신청 취소"') : eTile('', '', EG_RI.park, '주차', 'on');
+    else if (open) h += eTile('parkapply', s.date, EG_RI.park, '주차', '', 'aria-pressed="false" aria-label="주차 신청"') }
   if (s.stage !== 'match') { const d = s.duty || {}, rq = s.dutyReq || {};
     for (const [k, nm] of [['ball', '공 당번'], ['drink', '물 당번']]) { const set = d[k] || [];
-      if (set.length) { if (set.includes(me)) h += eTile('', '', nm, k === 'drink' && drinkTaskOf(s, me) ? esc(drinkTaskOf(s, me)) : '지정됨', 'on'); else h += eTile('', '', nm, '마감'); continue }
-      const on = !!rq[k]?.[me]; h += eTile('dutyreq', s.date, nm, on ? '신청함 ✓' : '신청', on ? 'on' : '', `data-k="${k}" aria-pressed="${on}"`) } }
-  if (sid) h += eTile('caladd2', sid, '캘린더', '추가');
+      if (set.length) { const mine = set.includes(me); h += eTile('', '', EG_RI[k], nm, mine ? 'on' : 'off', '', mine && k === 'drink' && drinkTaskOf(s, me) ? esc(drinkTaskOf(s, me)) : ''); continue }
+      const on = !!rq[k]?.[me]; h += eTile('dutyreq', s.date, EG_RI[k], nm, on ? 'on' : '', `data-k="${k}" aria-pressed="${on}" aria-label="${nm} ${on ? '신청 취소' : '신청'}"`) } }
+  if (sid) h += eTile('caladd2', sid, EG_CAL, '캘린더', '', 'aria-label="캘린더에 추가"');
   return h ? `<div class="eg-tiles">${h}</div>` : '' }
 function eHero(s, sid, st) { const [, m, d] = sid.split('-'); const isToday = sid === today(); const md = ['teams', 'live'].includes(st.k) || s.draftStatus === 'done'; const wx = wxGet(s);
   const v = venueTxt(s) || '장소 미정'; const vm = v.match(/^(.*?)\s*(The Base.*|[^\s]*구장.*)$/); const vMain = vm ? vm[2] : v, vSub = vm ? vm[1] : '';
