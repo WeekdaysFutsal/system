@@ -190,7 +190,7 @@ function courtMs(s, c) {
 const recTeams = (n) => n >= 22 ? 4 : n >= 13 ? 3 : 2;
 const PAIRS = [["A", "B"], ["B", "C"], ["C", "A"]];
 const STAGES = [["apply", "신청"], ["captain", "주장"], ["draft", "드래프트"], ["trade", "밸런스 조정"], ["notice", "공지"], ["match", "경기"]];
-const APP_VERSION = "0.6.25";
+const APP_VERSION = "0.6.26";
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 };
 const PALETTE = CFG.colors || [{ name: "BLUE", color: "#1E46C8" }, { name: "BLACK", color: "#16181C" }, { name: "RED", color: "#D7263D" }, { name: "WHITE", color: "#F2F3F5" }, { name: "YELLOW", color: "#F5C518" }, { name: "GREEN", color: "#1E9E57" }];
 const NEUTRAL = { A: "#5B6573", B: "#8A939E", C: "#B3BAC4", D: "#4A5260" };
@@ -4649,6 +4649,7 @@ function viewSheet() {
   return h;
 }
 const CHANGELOG = [
+  ["0.6.26", "2026.12.03", ["PC 화면: 휴대폰 화면 틀을 없애고 넓은 화면 그대로 활용 (홈 · 운영 할 일은 왼쪽/오른쪽 두 칸)", "PC에서도 위쪽 전구 줄 없이, 메뉴는 앱처럼 아래 플로팅 바로"]],
   ["0.6.25", "2026.12.03", ["접속 오류 수정: 0.6.23에서 바꾼 앱 불러오기 방식이 아이폰 · 맥 사파리에서 멈출 수 있어 원래 방식으로 되돌렸어요"]],
   ["0.6.24", "2026.12.03", ["운영모드: 할 일 · 일정 · 경기 진행 · 운영 화면에서는 아래 플로팅 메뉴 위에 일정 · 경기 진행 · 운영 하위 메뉴가 함께 보여요"]],
   ["0.6.23", "2026.12.03", ["PC로 접속하면 휴대폰 앱과 똑같은 화면을 가운데에 띄워요: 위쪽 전구 줄 · 위쪽 메뉴 없이 하단 메뉴로"]],
@@ -15482,7 +15483,6 @@ function swipeTab(dir) {
   }, 350);
 }
 (async function boot() {
-  if (window.__WF_SHELL) return;
   setTimeout(nativeSetup, 1500);
   S.auth = loadAuth();
   restoreNav();
@@ -15631,24 +15631,3 @@ function swipeTab(dir) {
   if (!IS_ARTIFACT && "serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("../sw.js", { updateViaCache: "none", scope: "../" }).then((r) => r.update()).catch(() => {
   });
 })();
-if (window.__WF_SHELL) {
-  const go = () => {
-    document.getElementById("boot")?.remove();
-    const app = document.getElementById("app");
-    if (app) app.remove();
-    const q = location.search ? location.search + "&pcf=1" : "?pcf=1";
-    const f = document.createElement("div");
-    f.className = "pcframe";
-    f.innerHTML = `<iframe src="${location.pathname + q + location.hash}" title="WD FUTSAL" allow="clipboard-write"></iframe>`;
-    document.body.appendChild(f);
-    const ifr = f.firstChild;
-    ifr.addEventListener("load", () => {
-      try {
-        document.title = ifr.contentDocument.title;
-      } catch {
-      }
-    });
-  };
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go);
-  else go();
-}

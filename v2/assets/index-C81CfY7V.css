@@ -3674,14 +3674,37 @@ html.th-xmas body::before{opacity:.55}
 .eg-team-in .eg-ri,.eg-team-in .eg-ri svg{width:14px!important;height:14px!important}
 /* 남은 알약 모양 라벨 · 칩도 6 */
 html.th-xmas :is(.stl-chip,b.ok,b.t0,b.t1,b.t2,.fsbtn,.tb,.cl-hd em,.ibc,.rflow button,.rflow i,em.who,.hb-names i,.hp-pill,.md-g .lv,.mm-ph,.tok,.sg-chips span,.hc-st,.tchd i,.tcol small,.tradehost,i.g,.st,.md-g .lv){border-radius:6px!important}
-/* PC 화면: 휴대폰 크기 앱을 가운데에 */
-html.pcshell,html.pcshell body{height:100%;overflow:hidden}
-html.pcshell body::after{display:none!important}
-.pcframe{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:1}
-.pcframe iframe{width:430px;height:min(932px,calc(100vh - 32px));border:1px solid rgba(255,255,255,.14);border-radius:6px;background:#030D09;box-shadow:0 30px 80px -20px rgba(0,0,0,.8),0 0 0 8px rgba(0,0,0,.25)}
 /* 0.6.24 운영 할 일 하위 메뉴: 플로팅 바 위 한 줄 */
 .tabsub{position:relative;z-index:1;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;max-width:600px;margin:0 auto 6px;padding:4px;border-radius:6px;background:#072518!important;border:1px solid rgba(255,255,255,.12);box-shadow:0 8px 20px -10px rgba(0,0,0,.6)}
 .tabsub button{height:34px!important;min-height:0!important;padding:0 4px!important;border-radius:6px!important;font:700 13px/1 var(--body);color:var(--eg-mute)}
 .tabsub button.on{background:rgba(255,255,255,.12);color:var(--eg-ink);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
 html:is(.th-e,.th-xmas):has(.tabsub){--egnav:calc(140px + env(safe-area-inset-bottom,0px))}
 html.th-xmas body:has(.tabsub):not(.e-dm){--egnav:calc(140px + env(safe-area-inset-bottom,0px))}
+/* 0.6.26 PC(넓은 화면): 넓은 레이아웃은 그대로, 전구 줄 없음 · 메뉴는 모바일처럼 하단 플로팅 */
+@media (min-width:1024px) and (hover:hover) and (pointer:fine){
+  html.th-xmas .tabs::after,html.th-xmas .tabs::before{display:none!important}
+  html.th-xmas .tabs{position:fixed!important;top:auto!important;bottom:0!important;left:0!important;right:0!important;width:auto!important;height:auto!important;max-width:none!important;padding:0 16px calc(20px + env(safe-area-inset-bottom,0px))!important;border:0!important;background:transparent!important;box-shadow:none!important;z-index:40!important;display:block!important;pointer-events:none}
+  html.th-xmas .tabs>*{pointer-events:auto}
+  html.th-xmas .tabs nav{display:grid!important;grid-auto-flow:column!important;grid-auto-columns:minmax(0,1fr)!important;grid-template-rows:none!important;flex-direction:row!important;max-width:520px!important;width:100%!important;margin:0 auto!important;height:auto!important}
+  html.th-xmas .tabs nav>button{flex-direction:row!important;justify-content:center!important;width:auto!important;height:48px!important;min-height:48px!important;padding:0 8px!important;margin:0!important;text-align:center!important}
+  html.th-xmas .tabs nav>button svg,html.th-xmas .tabs nav>button .tico{display:none!important}
+  html.th-xmas .tabsub{max-width:520px!important}
+  html.th-xmas .wrap{margin-left:auto!important;margin-right:auto!important;padding-bottom:calc(var(--egnav) + 24px)!important}
+  html.th-xmas body:not(.e-dm) :is(.chatdock,.applydock){left:0!important;right:0!important}
+  html.th-xmas .appbar{position:relative!important;margin-left:0!important}
+}
+@media (min-width:1024px) and (hover:hover) and (pointer:fine){
+  html.th-xmas .subnav{top:0!important}
+  html.th-xmas body:not(.e-dm) .chatdock .cd-log{display:none!important}
+  /* 홈: 왼쪽 경기 카드 · 오른쪽 내 상태 */
+  html.th-xmas .e-home.eg:not(.eg-todo){max-width:1040px!important;display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:24px!important;row-gap:12px!important;align-items:start;padding-top:12px!important}
+  html.th-xmas .e-home.eg:not(.eg-todo)>*{grid-column:2;min-width:0}
+  html.th-xmas .e-home.eg:not(.eg-todo)>.eg-hero{grid-column:1;grid-row:1/span 9;margin-top:0!important}
+  html.th-xmas .e-home.eg:not(.eg-todo)>.eg-hero~*:nth-child(2),html.th-xmas .e-home.eg:not(.eg-todo)>.eg-hero+*{margin-top:0!important}
+  /* 운영 할 일: 왼쪽 할 일 목록 · 오른쪽 바로가기 */
+  html.th-xmas .e-home.eg-todo{max-width:1040px!important;display:grid!important;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);column-gap:24px!important;row-gap:12px!important;align-items:start}
+  html.th-xmas .e-home.eg-todo>.eg-adm{grid-column:1/-1}
+  html.th-xmas .e-home.eg-todo>.eg-tasks{grid-column:1;grid-row:2/span 4}
+  html.th-xmas .e-home.eg-todo>:not(.eg-adm):not(.eg-tasks){grid-column:2}
+}
+@media (min-width:1024px) and (hover:hover) and (pointer:fine){html.th-xmas .appbar .in{max-width:1040px!important;margin:0 auto!important}}
