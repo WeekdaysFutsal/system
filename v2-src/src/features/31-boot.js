@@ -53,7 +53,7 @@ function swipeTab(dir) {
   S.tab = order[j]; S.sub = null; S.detail = S.tab === 'results' ? S.detail : null; S.step = S.admin && S.tab === 'run' ? S.step : S.step; S.swAnim = dir > 0 ? 'fromR' : 'fromL'; render(); window.scrollTo(0, 0);
   setTimeout(() => { S.swAnim = '' }, 350);
 }
-(async function boot() {
+(async function boot() { if (window.__WF_SHELL) return; // PC 바깥 틀: 앱은 안쪽 화면에서만 실행
   setTimeout(nativeSetup, 1500);
   S.auth = loadAuth();
   restoreNav();
