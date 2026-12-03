@@ -190,7 +190,7 @@ function courtMs(s, c) {
 const recTeams = (n) => n >= 22 ? 4 : n >= 13 ? 3 : 2;
 const PAIRS = [["A", "B"], ["B", "C"], ["C", "A"]];
 const STAGES = [["apply", "신청"], ["captain", "주장"], ["draft", "드래프트"], ["trade", "밸런스 조정"], ["notice", "공지"], ["match", "경기"]];
-const APP_VERSION = "0.6.3";
+const APP_VERSION = "0.6.4";
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 };
 const PALETTE = CFG.colors || [{ name: "BLUE", color: "#1E46C8" }, { name: "BLACK", color: "#16181C" }, { name: "RED", color: "#D7263D" }, { name: "WHITE", color: "#F2F3F5" }, { name: "YELLOW", color: "#F5C518" }, { name: "GREEN", color: "#1E9E57" }];
 const NEUTRAL = { A: "#5B6573", B: "#8A939E", C: "#B3BAC4", D: "#4A5260" };
@@ -3638,8 +3638,8 @@ function appbar() {
   })() : ""}${!S.admin && capSid() ? `<button class="capico" data-act="gocap" data-id="${capSid()}" aria-label="팀 드래프트 입장" title="팀 드래프트 입장">👑<b>드래프트</b></button>` : ""}<span class="appver" title="현재 앱 버전">v${APP_VERSION}</span>${canOp() ? `<button class="opbtn ${S.admin ? "on" : ""}" data-act="opmode">운영모드</button>` : ""}</div>${capStrip()}${mmReqGlobal()}</header>`;
 }
 function tabs() {
-  const t2 = S.admin ? [["todo", "할 일"], ["manage", "일정"], ["run", "경기"], ["notice", "운영"], ["members", "회원"], ["settings", "설정"]] : [["mhome", "홈"], ["sched", "일정"], ...isDesk() || !mmOpenNow() ? [] : [["mm", "경기모드"]], ["results", "기록실"], ["settings", "내 정보"]];
-  return `<div class="tabs"><nav style="grid-template-columns:repeat(${t2.length},1fr)">${t2.map(([k, n]) => k === "mm" ? `<button class="mmtab ${S.tab === "mm" ? "on" : ""}" data-act="mmtoggle" ${S.tab === "mm" ? 'aria-current="page"' : ""}><span class="mmball">${XICO.mm}</span><span>${S.tab === "mm" ? "일반모드" : n}</span>${liveAny() ? '<i class="mmlive"></i>' : ""}</button>` : `<button data-act="tab" data-v="${k}" ${S.tab === k ? 'aria-current="page"' : ""}>${XICO[S.admin && k === "settings" ? "gear" : TAB_ICO[k]] || ""}<span>${n}</span></button>`).join("")}</nav></div>`;
+  const t2 = S.admin ? [["todo", "할 일"], ["members", "회원"], ["settings", "설정"]] : [["mhome", "홈"], ["sched", "일정"], ...isDesk() || !mmOpenNow() ? [] : [["mm", "경기모드"]], ["results", "기록실"], ["settings", "내 정보"]];
+  return `<div class="tabs"><nav style="grid-template-columns:repeat(${t2.length},1fr)">${t2.map(([k, n]) => k === "mm" ? `<button class="mmtab ${S.tab === "mm" ? "on" : ""}" data-act="mmtoggle" ${S.tab === "mm" ? 'aria-current="page"' : ""}><span class="mmball">${XICO.mm}</span><span>${S.tab === "mm" ? "일반모드" : n}</span>${liveAny() ? '<i class="mmlive"></i>' : ""}</button>` : `<button data-act="tab" data-v="${k}" ${S.tab === k || S.admin && k === "todo" && ["manage", "run", "notice"].includes(S.tab) ? 'aria-current="page"' : ""}>${XICO[S.admin && k === "settings" ? "gear" : TAB_ICO[k]] || ""}<span>${n}</span></button>`).join("")}</nav></div>`;
 }
 const TAB_ICO = { todo: "check", mhome: "home", sched: "cal", results: "chart", settings: "user", draft: "run", manage: "cal", run: "run", notice: "mega", members: "users" };
 function liveAny() {
@@ -4646,6 +4646,7 @@ function viewSheet() {
   return h;
 }
 const CHANGELOG = [
+  ["0.6.4", "2026.12.03", ["운영모드 하단 메뉴 3칸 (할 일 · 회원 · 설정), 일정 · 경기 진행 · 운영은 할 일 화면 위 바로가기로"]],
   ["0.6.3", "2026.12.03", ["세로 압축: 홈 경기 카드에 장소를 날짜 옆으로, 신청자·캘린더·신청 취소를 한 줄로, 주차·공당·물당 낮게", "운영 할 일 · 기록실 · 내 정보 여백 줄이기, 테마·휘슬 한 칸으로", "팝업 창 불투명하게 (뒤 글씨와 겹치지 않게)"]],
   ["0.6.2", "2026.12.03", ["운영모드 할 일 (E안): 경기마다 지금 단계와 진행 막대, 다음 달 일정 없으면 알림", "크리스마스 눈: 가까운 눈은 유리판 앞(선명), 먼 눈은 유리판 뒤(흐리게)", "유리판 테두리 반사광 · 기울기에 따라 움직이는 빛줄기"]],
   ["0.6.1", "2026.12.03", ["회원 홈을 E안 레이아웃으로: 경기 카드 · 신청 링 · 선발 카드 · 내 팀 카드 · 다가오는 경기", "하단 메뉴 유리 막대", "드래프트 잔디 밝게"]],
@@ -7367,7 +7368,7 @@ function todoItems() {
 function viewTodo() {
   const L = todoItems();
   const N = RUN_STEPS.length;
-  return `<div class="e-home e-todo"><div class="e-adm"><span>ADMIN</span><b>할 일 ${L.length}</b></div>${L.length ? L.map((x, i) => `<button class="e-card e-task ${i === 0 ? "now" : ""}" ${x.plan ? 'data-act="tab" data-v="manage"' : `data-act="gorun" data-id="${x.id}"`}><em>${esc(String(x.no))}</em><span><b>${esc(x.lab)}</b><small>${esc(x.sub)}</small></span><i aria-hidden="true">›</i>${x.plan ? "" : `<span class="e-seg" aria-label="${N}단계 중 ${x.k}단계 완료">${Array.from({ length: N }, (_, j) => `<i class="${j < x.k ? "on" : j === x.k ? "cur" : ""}"></i>`).join("")}</span>`}</button>`).join("") : '<div class="e-card e-misc"><b>할 일 없음</b></div>'}</div>`;
+  return `<div class="e-home e-todo"><div class="e-adm"><span>ADMIN</span><b>할 일 ${L.length}</b></div><div class="e-acts e-adm-go"><button class="e-act" data-act="tab" data-v="manage">일정</button><button class="e-act" data-act="tab" data-v="run">경기 진행</button><button class="e-act" data-act="tab" data-v="notice">운영</button></div>${L.length ? L.map((x, i) => `<button class="e-card e-task ${i === 0 ? "now" : ""}" ${x.plan ? 'data-act="tab" data-v="manage"' : `data-act="gorun" data-id="${x.id}"`}><em>${esc(String(x.no))}</em><span><b>${esc(x.lab)}</b><small>${esc(x.sub)}</small></span><i aria-hidden="true">›</i>${x.plan ? "" : `<span class="e-seg" aria-label="${N}단계 중 ${x.k}단계 완료">${Array.from({ length: N }, (_, j) => `<i class="${j < x.k ? "on" : j === x.k ? "cur" : ""}"></i>`).join("")}</span>`}</button>`).join("") : '<div class="e-card e-misc"><b>할 일 없음</b></div>'}</div>`;
 }
 const LOCK_ACTS = /* @__PURE__ */ new Set(["stlrole", "stlrm", "stladd", "staffsave", "p0toggle", "apprm", "latecancel", "tierset", "tierpick", "appmove", "appmoveto", "addone", "delev", "goal", "pickscorer", "pickassist", "pickog", "start", "pause", "end", "reset", "reopen", "pairedit", "pairsave", "pairswap", "delmatches", "mkmatches", "mmpg", "mmog", "mmdelg", "mmgoal", "mmungoal", "mmstart", "mmend", "mmpause", "mmresume", "mmreset", "mmteam", "mmsw", "mmsidesw", "mmpairsave", "mmtimesave", "dutytog", "dutyfill", "dutydraw", "dutyboth", "dutyn", "parkdraw", "parkwin", "parkdel", "parkadd", "capslot", "adminteam", "stageback", "gostage", "redodraft", "impgo", "dbsave"]);
 const STL_ROLES = [["staff", "운영진"], ["res", "예약자"], ["ball", "공당"], ["drink", "물당"], ["late", "지각"], ["absent", "당일 불참"]];
