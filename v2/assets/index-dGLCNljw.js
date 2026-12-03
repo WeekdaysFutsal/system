@@ -190,7 +190,7 @@ function courtMs(s, c) {
 const recTeams = (n) => n >= 22 ? 4 : n >= 13 ? 3 : 2;
 const PAIRS = [["A", "B"], ["B", "C"], ["C", "A"]];
 const STAGES = [["apply", "신청"], ["captain", "주장"], ["draft", "드래프트"], ["trade", "밸런스 조정"], ["notice", "공지"], ["match", "경기"]];
-const APP_VERSION = "0.6.13";
+const APP_VERSION = "0.6.14";
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 };
 const PALETTE = CFG.colors || [{ name: "BLUE", color: "#1E46C8" }, { name: "BLACK", color: "#16181C" }, { name: "RED", color: "#D7263D" }, { name: "WHITE", color: "#F2F3F5" }, { name: "YELLOW", color: "#F5C518" }, { name: "GREEN", color: "#1E9E57" }];
 const NEUTRAL = { A: "#5B6573", B: "#8A939E", C: "#B3BAC4", D: "#4A5260" };
@@ -4648,6 +4648,7 @@ function viewSheet() {
   return h;
 }
 const CHANGELOG = [
+  ["0.6.14", "2026.12.03", ["경기 진행 화면 간결하게: 진행 중에는 아래 메뉴를 숨기고(위 종료로 나가기) 다음 단계 버튼 · 채팅을 한 패널로 합쳤어요", "위 단계 표시줄을 낮고 촘촘하게 줄였어요"]],
   ["0.6.13", "2026.12.03", ["운영 경기 진행 화면 정리: 단계 표시줄이 화면 맨 위에 고정되고 불투명해져 내용과 겹치지 않아요", "아래 버튼 줄 · 채팅 입력줄도 불투명 배경으로, 하단 메뉴 위에 차례로 쌓여요"]],
   ["0.6.12", "2026.12.03", ["운영비 정산은 2027년 경기부터: 2026년 경기는 할 일 · 경기 진행 단계에서 정산을 빼고, 물당 구입 금액 등록 안내도 숨겨요"]],
   ["0.6.11", "2026.12.03", ["기록 경기별 결과: 위에 1~9 경기 버튼, 누른 경기만 크게 보여요 (버튼 아래 색 줄 = 이긴 팀)"]],
