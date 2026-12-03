@@ -190,7 +190,7 @@ function courtMs(s, c) {
 const recTeams = (n) => n >= 22 ? 4 : n >= 13 ? 3 : 2;
 const PAIRS = [["A", "B"], ["B", "C"], ["C", "A"]];
 const STAGES = [["apply", "신청"], ["captain", "주장"], ["draft", "드래프트"], ["trade", "밸런스 조정"], ["notice", "공지"], ["match", "경기"]];
-const APP_VERSION = "0.6.17";
+const APP_VERSION = "0.6.18";
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 };
 const PALETTE = CFG.colors || [{ name: "BLUE", color: "#1E46C8" }, { name: "BLACK", color: "#16181C" }, { name: "RED", color: "#D7263D" }, { name: "WHITE", color: "#F2F3F5" }, { name: "YELLOW", color: "#F5C518" }, { name: "GREEN", color: "#1E9E57" }];
 const NEUTRAL = { A: "#5B6573", B: "#8A939E", C: "#B3BAC4", D: "#4A5260" };
@@ -4648,6 +4648,7 @@ function viewSheet() {
   return h;
 }
 const CHANGELOG = [
+  ["0.6.18", "2026.12.03", ["신청 후 홈 정리: 신청자 수 · 신청 취소 버튼을 선발 카드 오른쪽에, 주차 · 공 당번 · 물 당번 · 캘린더는 가로 한 줄 타일로 (스크롤 없이 한 화면)"]],
   ["0.6.17", "2026.12.03", ["크리스마스 테마 톤다운: 배경 초록 · 빨강 버튼 · 금색 글자 채도를 한 단계 낮추고 보케 조명도 은은하게"]],
   ["0.6.16", "2026.12.03", ["전체 화면 점검: 카드 · 버튼 · 입력칸 모서리 곡률을 6으로 통일 (둥근 배지 · 토글만 예외)", "경기 진행 단계 표시줄: 6단계가 한 줄에 다 들어가요 (지금 단계만 이름 표시)", "경기모드 위쪽: 카드 여백 추가, 경기 선택칸이 잘리지 않게 한 줄 전체로", "달력 알림 아이콘이 날짜 숫자와 겹치지 않게, 팀 구성 카드 설명 두 줄 정리", "회원 화면 시트가 아래 메뉴까지 덮고, 자동 알림 시간 입력칸 · 채팅 입력칸 글자가 잘리지 않게"]],
   ["0.6.15", "2026.12.03", ["경기 진행 중에도 아래 할 일 · 회원 · 설정 메뉴가 다시 보여요. 다음 단계 버튼 · 채팅 패널은 메뉴 바로 위에 한 덩어리로 붙어요"]],
@@ -6237,10 +6238,10 @@ function eRing(n, cap) {
 function eRow(act, id, label, cls = "", extra = "") {
   return `<button class="eg-row ${cls}" data-act="${act}" data-id="${id}" ${extra}><span>${label}</span><i aria-hidden="true">›</i></button>`;
 }
-function eRowInfo(label, sub) {
-  return `<div class="eg-row info"><span>${label}</span><em>${sub}</em></div>`;
+function eTile(act, id, label, sub, cls = "", extra = "") {
+  return act ? `<button class="gl eg-tile ${cls}" data-act="${act}" data-id="${id}" ${extra}><small>${label}</small><b>${sub}</b></button>` : `<div class="gl eg-tile info ${cls}"><small>${label}</small><b>${sub}</b></div>`;
 }
-function eExtraRows(s) {
+function eExtraRows(s, sid) {
   const me = myPid();
   if (!me) return "";
   let h = "";
@@ -6249,23 +6250,25 @@ function eExtraRows(s) {
     const mine = s.park?.[me];
     const won = (s.parkWin || []).includes(me);
     if (s.parkDrawAt) {
-      if (mine?.car) h += eRowInfo("주차", won ? `당첨 · ${esc(mine.car)}` : participants(s).includes(me) ? "추첨 미당첨" : "대기라 추첨 제외");
-    } else if (mine?.car) h += open ? eRow("parkcancel", s.date, `주차 신청함 · ${esc(mine.car)}`, "on", 'aria-pressed="true"') : eRowInfo("주차", `신청함 · ${esc(mine.car)}`);
-    else if (open) h += eRow("parkapply", s.date, "주차 신청");
+      if (mine?.car) h += eTile("", "", "주차", won ? "당첨" : participants(s).includes(me) ? "미당첨" : "추첨 제외", won ? "on" : "");
+    } else if (mine?.car) h += open ? eTile("parkcancel", s.date, "주차", "신청함 ✓", "on", 'aria-pressed="true"') : eTile("", "", "주차", "신청함", "on");
+    else if (open) h += eTile("parkapply", s.date, "주차", "신청");
   }
   if (s.stage !== "match") {
     const d = s.duty || {}, rq = s.dutyReq || {};
     for (const [k, nm] of [["ball", "공 당번"], ["drink", "물 당번"]]) {
       const set2 = d[k] || [];
       if (set2.length) {
-        if (set2.includes(me)) h += eRowInfo(nm, k === "drink" && drinkTaskOf(s, me) ? esc(drinkTaskOf(s, me)) + " 사 오기" : "지정됐어요");
+        if (set2.includes(me)) h += eTile("", "", nm, k === "drink" && drinkTaskOf(s, me) ? esc(drinkTaskOf(s, me)) : "지정됨", "on");
+        else h += eTile("", "", nm, "마감");
         continue;
       }
       const on = !!rq[k]?.[me];
-      h += `<button class="eg-row ${on ? "on" : ""}" data-act="dutyreq" data-k="${k}" data-id="${s.date}" aria-pressed="${on}"><span>${nm} ${on ? "신청함 ✓" : "신청"}</span><i aria-hidden="true">›</i></button>`;
+      h += eTile("dutyreq", s.date, nm, on ? "신청함 ✓" : "신청", on ? "on" : "", `data-k="${k}" aria-pressed="${on}"`);
     }
   }
-  return h;
+  if (sid) h += eTile("caladd2", sid, "캘린더", "추가");
+  return h ? `<div class="eg-tiles">${h}</div>` : "";
 }
 function eHero(s, sid, st) {
   const [, m, d] = sid.split("-");
@@ -6293,8 +6296,8 @@ function eState(s, sid, st) {
     const w2 = a.k === "wait";
     const canC = st.k === "open" || w2 || (s.draftStatus || "ready") === "ready" && ["apply", "captain"].includes(s.stage) && st.k !== "done";
     const tier = a.tier != null && isBase(s) ? ` · <button class="tierlink" data-act="tierwhy">${TIER[a.tier]}</button>` : "";
-    return `<section class="gl eg-done ${w2 ? "wait" : ""}" aria-label="내 신청"><div class="eg-check" aria-hidden="true">${w2 ? `<span class="bc tn">${a.n}</span>` : '<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>'}</div><div class="eg-doneinfo"><span class="eg-st">${w2 ? "대기" : "선발"}</span><span class="tn">신청 ${a.n}번째${tier}</span><span>${st.k === "open" && s.applyClose ? `팀 발표 ${fmtDT(s.applyClose).replace(/ \d+:\d+$/, "")}` : w2 ? "자리가 나면 알려 드려요" : "팀 발표 대기"}</span></div></section>
-<section class="gl eg-menu" aria-label="메뉴">${eRow("applist", sid, `신청자 ${appTotal(s)}명`)}${eRow("caladd2", sid, "캘린더 추가")}${eExtraRows(s)}${canC ? eRow("applycancel", sid, w2 ? "대기 취소" : st.k === "open" ? "신청 취소" : "참가 취소", "danger") : ""}</section>`;
+    return `<section class="gl eg-done ${w2 ? "wait" : ""}" aria-label="내 신청"><div class="eg-check" aria-hidden="true">${w2 ? `<span class="bc tn">${a.n}</span>` : '<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>'}</div><div class="eg-doneinfo"><span class="eg-st">${w2 ? "대기" : "선발"}</span><span class="tn">신청 ${a.n}번째${tier}</span><span>${st.k === "open" && s.applyClose ? `팀 발표 ${fmtDT(s.applyClose).replace(/ \d+:\d+$/, "")}` : w2 ? "자리가 나면 알려 드려요" : "팀 발표 대기"}</span></div><div class="eg-doneact"><button class="eg-mini" data-act="applist" data-id="${sid}">신청자 <b class="tn">${appTotal(s)}</b>명 ›</button>${canC ? `<button class="eg-mini danger" data-act="applycancel" data-id="${sid}">${w2 ? "대기 취소" : st.k === "open" ? "신청 취소" : "참가 취소"}</button>` : ""}</div></section>
+${eExtraRows(s, sid)}`;
   }
   if (["teams", "live"].includes(st.k) || s.draftStatus === "done" && st.k !== "done") {
     const mt = myTeamIn(s);

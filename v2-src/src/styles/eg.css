@@ -428,3 +428,21 @@ html.th-xmas .gl{-webkit-backdrop-filter:blur(3px) saturate(135%)!important;back
 html.th-xmas .eg-lab::before{background:#E8555D}
 html.th-xmas .eg-tg.on>i{background:#22905A}
 html.th-xmas .rx-row.me{background:rgba(238,77,85,.2)}
+/* 0.6.18 신청 후 홈: 신청자 수 · 취소는 선발 카드 오른쪽, 주차 · 공당 · 물당 · 캘린더는 가로 한 줄 */
+.eg-done{padding:18px 16px!important;gap:14px!important}
+.eg-done .eg-check{width:64px;height:64px;border-radius:50%}
+.eg-done .eg-check svg{width:32px;height:32px}
+.eg-done .eg-check>.bc{font-size:30px}
+.eg-done .eg-doneinfo{flex:1}
+.eg-done .eg-doneinfo>.eg-st{font-size:24px}
+.eg-done .eg-doneinfo>span{font-size:13px}
+.eg-doneact{display:flex;flex-direction:column;gap:6px;flex:none;align-self:center}
+.eg-mini{height:34px;padding:0 10px;border-radius:6px!important;font:700 12.5px/1 var(--body);color:var(--eg-ink);background:var(--eg-badge);border:1px solid rgba(255,255,255,.14);white-space:nowrap}
+.eg-mini b{font-size:14px}
+.eg-mini.danger{color:var(--eg-danger,#FF7A7A);background:rgba(255,90,90,.1);border-color:rgba(255,120,120,.28)}
+.eg-tiles{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;margin-top:12px}
+.eg-tile{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;min-height:58px;padding:9px 10px;border-radius:6px!important;text-align:left;color:var(--eg-ink);min-width:0}
+.eg-tile small{font-size:11.5px;color:var(--eg-sub);white-space:nowrap}
+.eg-tile b{font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.eg-tile.on b{color:var(--eg-acc)}
+.eg-tile.info{opacity:.95}

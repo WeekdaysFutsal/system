@@ -24,17 +24,19 @@ function eRing(n, cap) { const p = cap ? Math.min(100, Math.round(n / cap * 100)
   return `<div class="eg-ring" role="img" aria-label="신청 ${n} / ${cap || '-'}" style="--p:${p}%"><div class="eg-ring-bar" aria-hidden="true"></div><div class="eg-ring-n"><span class="bc tn">${n}</span><small class="bc">/ ${cap || '-'}</small></div></div>` }
 function eRow(act, id, label, cls = '', extra = '') { return `<button class="eg-row ${cls}" data-act="${act}" data-id="${id}" ${extra}><span>${label}</span><i aria-hidden="true">›</i></button>` }
 function eRowInfo(label, sub) { return `<div class="eg-row info"><span>${label}</span><em>${sub}</em></div>` }
-// 주차·공당·물당: 시안의 메뉴 줄과 같은 모양으로 (기능은 parkBox·dutyBox와 같음)
-function eExtraRows(s) { const me = myPid(); if (!me) return ''; let h = ''; const open = sStatus(s).k === 'open';
+// 주차·공당·물당·캘린더: 가로 한 줄 타일 (기능은 parkBox·dutyBox와 같음)
+function eTile(act, id, label, sub, cls = '', extra = '') { return act ? `<button class="gl eg-tile ${cls}" data-act="${act}" data-id="${id}" ${extra}><small>${label}</small><b>${sub}</b></button>` : `<div class="gl eg-tile info ${cls}"><small>${label}</small><b>${sub}</b></div>` }
+function eExtraRows(s, sid) { const me = myPid(); if (!me) return ''; let h = ''; const open = sStatus(s).k === 'open';
   if (parkN(s) || s.park?.[me]?.car) { const mine = s.park?.[me]; const won = (s.parkWin || []).includes(me);
-    if (s.parkDrawAt) { if (mine?.car) h += eRowInfo('주차', won ? `당첨 · ${esc(mine.car)}` : participants(s).includes(me) ? '추첨 미당첨' : '대기라 추첨 제외') }
-    else if (mine?.car) h += open ? eRow('parkcancel', s.date, `주차 신청함 · ${esc(mine.car)}`, 'on', 'aria-pressed="true"') : eRowInfo('주차', `신청함 · ${esc(mine.car)}`);
-    else if (open) h += eRow('parkapply', s.date, '주차 신청') }
+    if (s.parkDrawAt) { if (mine?.car) h += eTile('', '', '주차', won ? '당첨' : participants(s).includes(me) ? '미당첨' : '추첨 제외', won ? 'on' : '') }
+    else if (mine?.car) h += open ? eTile('parkcancel', s.date, '주차', '신청함 ✓', 'on', 'aria-pressed="true"') : eTile('', '', '주차', '신청함', 'on');
+    else if (open) h += eTile('parkapply', s.date, '주차', '신청') }
   if (s.stage !== 'match') { const d = s.duty || {}, rq = s.dutyReq || {};
     for (const [k, nm] of [['ball', '공 당번'], ['drink', '물 당번']]) { const set = d[k] || [];
-      if (set.length) { if (set.includes(me)) h += eRowInfo(nm, k === 'drink' && drinkTaskOf(s, me) ? esc(drinkTaskOf(s, me)) + ' 사 오기' : '지정됐어요'); continue }
-      const on = !!rq[k]?.[me]; h += `<button class="eg-row ${on ? 'on' : ''}" data-act="dutyreq" data-k="${k}" data-id="${s.date}" aria-pressed="${on}"><span>${nm} ${on ? '신청함 ✓' : '신청'}</span><i aria-hidden="true">›</i></button>` } }
-  return h }
+      if (set.length) { if (set.includes(me)) h += eTile('', '', nm, k === 'drink' && drinkTaskOf(s, me) ? esc(drinkTaskOf(s, me)) : '지정됨', 'on'); else h += eTile('', '', nm, '마감'); continue }
+      const on = !!rq[k]?.[me]; h += eTile('dutyreq', s.date, nm, on ? '신청함 ✓' : '신청', on ? 'on' : '', `data-k="${k}" aria-pressed="${on}"`) } }
+  if (sid) h += eTile('caladd2', sid, '캘린더', '추가');
+  return h ? `<div class="eg-tiles">${h}</div>` : '' }
 function eHero(s, sid, st) { const [, m, d] = sid.split('-'); const isToday = sid === today(); const md = ['teams', 'live'].includes(st.k) || s.draftStatus === 'done'; const wx = wxGet(s);
   const v = venueTxt(s) || '장소 미정'; const vm = v.match(/^(.*?)\s*(The Base.*|[^\s]*구장.*)$/); const vMain = vm ? vm[2] : v, vSub = vm ? vm[1] : '';
   const big = isToday && md ? `<div class="eg-big"><span class="bc tn">${esc(s.time || '--:--')}</span><div><span>오늘</span><span class="bc tn ko">KICK OFF</span></div></div>`
@@ -47,8 +49,8 @@ function eState(s, sid, st) { const a = applyState(s); const c = appCounts(s); c
   // 2) 신청 후 (선발 / 대기) · 팀 발표 전 (EgApplied)
   if (['in', 'wait'].includes(a.k) && a.n && !a.noname && !a.auto && !['teams', 'live'].includes(st.k) && s.draftStatus !== 'done') { const w = a.k === 'wait'; const canC = st.k === 'open' || w || ((s.draftStatus || 'ready') === 'ready' && ['apply', 'captain'].includes(s.stage) && st.k !== 'done');
     const tier = a.tier != null && isBase(s) ? ` · <button class="tierlink" data-act="tierwhy">${TIER[a.tier]}</button>` : '';
-    return `<section class="gl eg-done ${w ? 'wait' : ''}" aria-label="내 신청"><div class="eg-check" aria-hidden="true">${w ? `<span class="bc tn">${a.n}</span>` : '<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>'}</div><div class="eg-doneinfo"><span class="eg-st">${w ? '대기' : '선발'}</span><span class="tn">신청 ${a.n}번째${tier}</span><span>${st.k === 'open' && s.applyClose ? `팀 발표 ${fmtDT(s.applyClose).replace(/ \d+:\d+$/, '')}` : w ? '자리가 나면 알려 드려요' : '팀 발표 대기'}</span></div></section>
-<section class="gl eg-menu" aria-label="메뉴">${eRow('applist', sid, `신청자 ${appTotal(s)}명`)}${eRow('caladd2', sid, '캘린더 추가')}${eExtraRows(s)}${canC ? eRow('applycancel', sid, w ? '대기 취소' : st.k === 'open' ? '신청 취소' : '참가 취소', 'danger') : ''}</section>` }
+    return `<section class="gl eg-done ${w ? 'wait' : ''}" aria-label="내 신청"><div class="eg-check" aria-hidden="true">${w ? `<span class="bc tn">${a.n}</span>` : '<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>'}</div><div class="eg-doneinfo"><span class="eg-st">${w ? '대기' : '선발'}</span><span class="tn">신청 ${a.n}번째${tier}</span><span>${st.k === 'open' && s.applyClose ? `팀 발표 ${fmtDT(s.applyClose).replace(/ \d+:\d+$/, '')}` : w ? '자리가 나면 알려 드려요' : '팀 발표 대기'}</span></div><div class="eg-doneact"><button class="eg-mini" data-act="applist" data-id="${sid}">신청자 <b class="tn">${appTotal(s)}</b>명 ›</button>${canC ? `<button class="eg-mini danger" data-act="applycancel" data-id="${sid}">${w ? '대기 취소' : st.k === 'open' ? '신청 취소' : '참가 취소'}</button>` : ''}</div></section>
+${eExtraRows(s, sid)}` }
   // 3) 팀 발표 후 ~ 경기 중 (EgMatchday)
   if (['teams', 'live'].includes(st.k) || (s.draftStatus === 'done' && st.k !== 'done')) { const mt = myTeamIn(s); const me = myPid(); const d = s.duty || {};
     const role = id => [(d.ball || []).includes(id) && '공 당번', (d.drink || []).includes(id) && '물 당번', (s.parkWin || []).includes(id) && '주차'].filter(Boolean).join(' · ');
