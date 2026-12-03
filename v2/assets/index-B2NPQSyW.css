@@ -2979,3 +2979,62 @@ body.e-dm .appbar,body.e-dm .tabs,body.e-dm .capstrip,body.e-dm .dmroot .backlin
 .e-dbar b{flex:1;font-size:18px;font-weight:900}
 .e-dhost{padding:6px 10px;border-radius:6px;font-size:12px;font-weight:800;color:var(--muted);background:var(--glass);border:1px solid rgba(255,255,255,.7);box-shadow:var(--glass-sh)}
 .e-dhost.on{color:var(--e-t)}
+/* 드래프트 방 (시안): 가로 축구장 + 팀 카드 + 맨 아래 채팅 */
+body.e-dm .dmroot{top:0!important;bottom:calc(64px + env(safe-area-inset-bottom,0px))!important;gap:10px;padding:0 12px 6px}
+body.e-dm .dmroot .dmbt{flex:none!important}
+body.e-dm .dmroot .felt{flex:none!important;height:auto!important;aspect-ratio:105/80;border-radius:6px!important}
+body.e-dm .dmroot .felt .pool{overflow:visible}
+
+/* ═══ 0.6.7 시안 그대로: 크기 · 간격 · 글꼴 (앞선 압축 규칙을 덮어씀) ═══ */
+html:is(.th-e,.th-xmas) .appbar .ttl b{font-family:var(--body)!important;font-weight:900!important;font-size:15px!important;letter-spacing:.02em!important}
+html:is(.th-e,.th-xmas) .appbar img{width:30px!important;height:30px!important}
+.e-home{gap:12px;padding:14px 4px 8px}
+.e-hero{padding:18px 18px 16px}
+.e-lab{font-size:13px}
+.e-big{margin-top:6px;gap:12px}
+.e-big>b{font-size:62px}
+.e-big small{font-size:13px}
+.e-big em{font-size:22px}
+.e-hero>.e-venue{display:flex;flex-direction:row;align-items:center;gap:10px;margin:12px 0 0;padding:12px 0 0;border-top:1px solid var(--line);text-align:left}
+.e-hero>.e-venue b{font-size:15px}
+.e-hero>.e-venue small{font-size:12px}
+.e-hero .wx-chip{font-size:12px}
+.e-apply{padding:18px;gap:16px}
+.e-aprow{gap:18px}
+.e-ring{width:112px;height:112px}
+.e-ring b{font-size:40px}
+.e-apinfo>b{font-size:17px}
+.e-apinfo small{font-size:13px}
+.e-apinfo strong{font-size:21px}
+.e-cta{height:54px!important;font-size:18px!important}
+.e-done{padding:18px;gap:16px}
+.e-check{width:76px;height:76px}
+.e-check svg{width:30px;height:30px}
+.e-doneinfo>b{font-size:30px}
+.e-doneinfo small{font-size:13px}
+.e-acts{margin-top:2px}
+.e-act{height:44px;font-size:14px}
+.e-team{padding:18px}
+.e-team-hd b{font-size:40px}
+.e-chips{margin-top:14px;gap:6px}
+.e-chips span{padding:6px 10px;font-size:13px}
+.e-btns{gap:10px}
+.e-btn{height:50px;font-size:15px}
+.e-db{width:100%;height:46px;font-size:14px}
+.e-up{gap:10px}
+.e-upc{padding:14px 16px;flex-direction:column;align-items:flex-start;gap:2px}
+.e-upc b{font-family:var(--body);font-size:17px;font-weight:800}
+.e-upc b small{font-size:17px;color:var(--ink)}
+.e-upc span{font-size:13px}
+/* 운영 할 일 */
+.e-adm{flex-direction:column;align-items:flex-start;gap:0;margin:8px 2px 4px}
+.e-adm b{font-size:34px;line-height:1.2}
+.e-task{padding:14px 16px 12px;gap:8px 14px;grid-template-columns:44px 1fr auto}
+.e-task>em{width:44px;height:44px;font-size:19px}
+.e-task b{font-size:16px}
+.e-adm-go{margin-top:4px}
+.e-adm-go .e-act{height:40px;font-size:13px;color:var(--muted)}
+/* 드래프트 채팅: 맨 아래 */
+body.e-dm .chatdock{bottom:0!important;padding-bottom:env(safe-area-inset-bottom,0px);background:rgba(246,251,251,.85)!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid rgba(14,110,112,.12)!important;box-shadow:none!important}
+html.th-xmas body.e-dm .chatdock{background:rgba(9,19,15,.85)!important}
+body.e-dm .dmroot{bottom:calc(var(--dockh,64px) + env(safe-area-inset-bottom,0px))!important}

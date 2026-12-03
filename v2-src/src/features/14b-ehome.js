@@ -10,7 +10,7 @@ function eHero(s, sid, st) { const [, m, d] = sid.split('-'); const isToday = si
   const v = venueTxt(s) || '장소 미정'; const vm = v.match(/^(.*?)\s*(The Base.*|[^\s]*구장.*)$/); const vMain = vm ? vm[2] : v, vSub = vm ? vm[1] : '';
   const big = isToday && md ? `<div class="e-big"><b>${esc(s.time || '--:--')}</b><span><small>오늘</small><em>KICK OFF</em></span></div>`
     : `<div class="e-big"><b>${+m}.${p2(+d)}</b><span><small>${dow(sid)}요일</small><em>${esc(s.time || '')}</em></span></div>`;
-  return `<section class="e-card e-hero ${wx ? 'has-wx' : ''}">${wxLayer(wx)}<div class="e-lab"><span>${isToday ? 'TODAY' : 'NEXT MATCH'}${s.no ? ` · ${s.no}회` : ''}</span><span class="e-tr">${wxChip(wx)}${isToday ? '' : `<em class="e-dday">${dday(sid)}</em>`}</span></div><div class="e-hrow">${big}<div class="e-venue"><span class="e-pin">${XICO.pin}</span><span><b>${esc(vMain)}</b>${vSub ? `<small>${esc(vSub)}</small>` : ''}</span></div></div></section>` }
+  return `<section class="e-card e-hero ${wx ? 'has-wx' : ''}">${wxLayer(wx)}<div class="e-lab"><span>${isToday ? 'TODAY' : 'NEXT MATCH'}${s.no ? ` · ${s.no}회` : ''}</span><span class="e-tr">${wx ? wxChip(wx) : isToday ? '' : `<em class="e-dday">${dday(sid)}</em>`}</span></div>${big}<div class="e-venue"><span class="e-pin">${XICO.pin}</span><span><b>${esc(vMain)}</b>${vSub ? `<small>${esc(vSub)}</small>` : ''}</span></div></section>` }
 function eState(s, sid, st) { const a = applyState(s); const c = appCounts(s); const cap = s.capacity || 0;
   // 1) 신청 중 · 아직 신청 안 함
   if (st.k === 'open' && !['in', 'wait'].includes(a.k)) { const full = cap && c.sel >= cap; const left = Math.max(0, cap - c.sel); const cm = s.applyClose ? new Date(s.applyClose).getTime() : 0; const busy = S.applyBusy === s.date;
@@ -31,12 +31,12 @@ function eState(s, sid, st) { const a = applyState(s); const c = appCounts(s); c
     if (mt) { const t = team(s, mt); const ps = teamPlayers(s, mt); const cap0 = captainOf(s, mt);
       h += `<section class="e-team" style="--tc:${t.color};--ti:${inkOn(t.color)}"><div class="e-team-hd"><b>${esc(t.name)}</b><small>${ps.length}명</small></div><div class="e-chips">${ps.map(id => `<span class="${id === me ? 'me' : ''}">${esc(pname(id))}${id === cap0 ? ' · 주장' : ''}${id === me ? ` (나)${role(id) ? ' · ' + role(id) : ''}` : ''}</span>`).join('')}</div><img class="e-team-em" src="${EMBLEM_SRC}" alt=""></section>` }
     h += `<div class="e-btns"><button class="e-card e-btn" data-act="rosters" data-id="${sid}">전체 팀</button>${live ? `<button class="e-btn e-live" data-act="sub" data-v="match"><i class="dot"></i>LIVE</button>` : `<button class="e-btn e-live" data-act="sub" data-v="match">경기 현황</button>`}</div>`;
-    return h + `<div class="e-card e-md">${mdHelpers(s)}</div>` }
+    return h + (me && (d.drink || []).includes(me) ? `<button class="e-card e-btn e-db" data-act="dbopen" data-id="${s.date}">🥤 물·음료 구입 ${s.drinkBuy?.[me]?.amt ? `${wn(+s.drinkBuy[me].amt)}원 등록됨` : '영수증 등록'}</button>` : '') }
   // 4) 그 밖의 단계(신청 전·마감 후·드래프트 중·자동 신청 등): 기존 카드
   const ab = applyBox(s, true, true); const act = homeAction(s, st, false);
   return `${ab ? `<section class="e-card e-misc">${ab}</section>` : ''}${act && !act.includes('apbig') ? `<section class="e-card e-misc">${act}</section>` : ''}` }
 function eUpcoming(sid) { const ids = Object.keys(S.sessions).filter(id => id > sid && !S.sessions[id]?.practice && !isComplete(id)).sort().slice(0, 2);
-  return `<div class="e-sec"><span>다가오는 경기</span><button class="e-link" data-act="tab" data-v="sched">전체 일정 ›</button></div>` + (!ids.length ? '' : `<div class="e-up">${ids.map(id => { const x = S.sessions[id]; const [, m, d] = id.split('-'); const o = x.applyOpen ? new Date(x.applyOpen) : null;
+  return (!ids.length ? '' : `<div class="e-up">${ids.map(id => { const x = S.sessions[id]; const [, m, d] = id.split('-'); const o = x.applyOpen ? new Date(x.applyOpen) : null;
     return `<button class="e-card e-upc" data-act="tab" data-v="sched" data-id="${id}"><b>${+m}.${p2(+d)} <small>${dow(id)}</small></b><span>${x.no ? x.no + '회 · ' : ''}${o ? `${o.getMonth() + 1}.${p2(o.getDate())} 신청` : esc(x.time || '')}</span></button>` }).join('')}</div>`) }
 function eReview(sid) { const last = pastSids().find(id => id !== sid); if (!last) return ''; const s = S.sessions[last]; const rows = standings(last); const mt = myTeamIn(s);
   return `<div class="e-sec"><span>지난 경기</span><small>${fmtDate(last)}</small></div><button class="e-card e-review" data-act="result" data-id="${last}">${rows.map(r => { const t = team(s, r.k); return `<span class="e-rv ${mt === r.k ? 'mine' : ''}"><em>${r.rank}</em>${bib(t.color)}<b>${esc(t.name)}</b><i>${r.w}승 ${r.d}무 ${r.l}패</i><strong>${r.pts}점</strong></span>` }).join('')}</button>` }
@@ -47,7 +47,6 @@ function viewEHome() { const sid = nextSid(); let h = '<div class="e-home">';
   else { S.sid = sid; S.naTopSid = null; S.heroEx = ''; const s = S.sessions[sid]; const st = sStatus(s); h += eHero(s, sid, st) + eState(s, sid, st) }
   if (na && na !== sid) { const s2 = S.sessions[na]; const st2 = sStatus(s2); h += `<div class="e-sec"><span>다음 신청</span><small>${fmtDate(na)}</small></div>` + eState(s2, na, st2) }
   h += eUpcoming(na && na > sid ? na : (sid || today()));
-  h += eReview(sid);
   return h + '</div>' }
 // 드래프트 방 상단 바 (E안): ‹ 드래프트 · 42회 · 운영진 상태
 function eDraftBar(s) { if (!s) return ''; const host = !!s.room?.admin?.in; return `<div class="e-dbar"><button class="e-dback" data-act="${S.tab === 'draft' ? 'gohome' : 'sub'}" data-v="" aria-label="나가기">‹</button><b>드래프트${s.no ? ` · ${s.no}회` : ''}</b><span class="e-dhost ${host ? 'on' : ''}">${host ? '운영진 입장' : '운영진 대기'}</span></div>` }
