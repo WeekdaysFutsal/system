@@ -63,7 +63,7 @@ function viewMHome() {
   if (S.sub) { const s = cur(); if (!s) { S.sub = null } else {
     if (S.sub === 'draft' && s.draftStatus !== 'done' && !canDraftView(s)) { S.sub = null; return viewMHome() }
     const body = S.sub === 'draft' ? (s.draftStatus === 'done' ? vTrade(s) : vDraft(s)) : S.sub === 'poster' ? vNotice(s) : vMatchDay(s);
-    if (S.sub === 'draft' && S.dm && s.draftStatus !== 'done') return `<div class="dmroot">${backbar('홈으로')}${vDraft(s)}</div>`;
+    if (S.sub === 'draft' && S.dm && s.draftStatus !== 'done') return `<div class="dmroot">${eDraftBar(s)}${vDraft(s)}</div>`;
     return backbar('홈으로') + body } }
   if (!S.sub) return viewEHome();
   const sid = nextSid(); let h = ''; const fit = S.dm; let dock = '';

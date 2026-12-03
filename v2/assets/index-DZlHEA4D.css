@@ -2959,3 +2959,23 @@ html:is(.th-e,.th-xmas) .rd-ms .grow .bib{width:8px;height:12px}
 html:is(.th-e,.th-xmas) .rd-ms .grow-sc{grid-template-columns:minmax(0,1fr) 16px minmax(0,1fr)!important;gap:4px;margin-top:0}
 html:is(.th-e,.th-xmas) .rd-ms .grow-sc>.h{grid-column:1}html:is(.th-e,.th-xmas) .rd-ms .grow-sc>i{grid-column:2}html:is(.th-e,.th-xmas) .rd-ms .grow-sc>.a{grid-column:3}
 html:is(.th-e,.th-xmas) .rd-ms .grow-sc :is(.h,.a){font-size:11px;line-height:15px;gap:0 5px}
+
+/* 상단 바: WD FUTSAL + 이니셜(MY) · 운영모드는 '종료' */
+html:is(.th-e,.th-xmas) .appbar .ttl b{font-size:17px!important;letter-spacing:.06em!important}
+html:is(.th-e,.th-xmas) .appbar .ttl .ttl-v,html:is(.th-e,.th-xmas) .appbar .appver{display:none!important}
+.e-me{width:40px;height:40px;flex:none;border-radius:6px;font-size:13px;font-weight:900;color:var(--ink);background:var(--glass);border:1px solid rgba(255,255,255,.75);box-shadow:var(--glass-sh)}
+html.th-xmas .e-me{border-color:rgba(255,255,255,.16)}
+html:is(.th-e,.th-xmas) .appbar .bell{width:40px!important;height:40px!important}
+
+/* 하단 메뉴: 글자만 (경기 · 기록 · MY) */
+html:is(.th-e,.th-xmas) .tabs nav>button:not(.mmtab) .xi{display:none!important}
+html:is(.th-e,.th-xmas) .tabs nav>button:not(.mmtab){font-size:15px!important;font-weight:700}
+html:is(.th-e,.th-xmas) .tabs nav>button[aria-current=page]:not(.mmtab){font-weight:900}
+
+/* 드래프트 방: 상단 바만, 하단 메뉴 없음 */
+body.e-dm .appbar,body.e-dm .tabs,body.e-dm .capstrip,body.e-dm .dmroot .backlink,body.e-dm .dmroot .seat.hostbox{display:none!important}
+.e-dbar{display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top,0px)) 4px 6px}
+.e-dback{width:40px;height:40px;font-size:26px;line-height:1;color:var(--ink)}
+.e-dbar b{flex:1;font-size:18px;font-weight:900}
+.e-dhost{padding:6px 10px;border-radius:6px;font-size:12px;font-weight:800;color:var(--muted);background:var(--glass);border:1px solid rgba(255,255,255,.7);box-shadow:var(--glass-sh)}
+.e-dhost.on{color:var(--e-t)}

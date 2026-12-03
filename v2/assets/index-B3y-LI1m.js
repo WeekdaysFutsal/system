@@ -190,7 +190,7 @@ function courtMs(s, c) {
 const recTeams = (n) => n >= 22 ? 4 : n >= 13 ? 3 : 2;
 const PAIRS = [["A", "B"], ["B", "C"], ["C", "A"]];
 const STAGES = [["apply", "신청"], ["captain", "주장"], ["draft", "드래프트"], ["trade", "밸런스 조정"], ["notice", "공지"], ["match", "경기"]];
-const APP_VERSION = "0.6.5";
+const APP_VERSION = "0.6.6";
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 };
 const PALETTE = CFG.colors || [{ name: "BLUE", color: "#1E46C8" }, { name: "BLACK", color: "#16181C" }, { name: "RED", color: "#D7263D" }, { name: "WHITE", color: "#F2F3F5" }, { name: "YELLOW", color: "#F5C518" }, { name: "GREEN", color: "#1E9E57" }];
 const NEUTRAL = { A: "#5B6573", B: "#8A939E", C: "#B3BAC4", D: "#4A5260" };
@@ -3421,7 +3421,7 @@ function render() {
   else if (S.tab === "run") h += viewRun();
   else if (S.tab === "notice") h += viewNoticeMenu();
   else if (S.tab === "members") h += viewMembers();
-  else if (S.tab === "draft" && (capSid() || viewSid()) && (S.sid = capSid() || viewSid()) && S.dm && cur().draftStatus !== "done") h += `<div class="dmroot">${myTeam(cur()) ? "" : '<div class="viewbar">👀 참관 중 · 보기만 할 수 있어요</div>'}${vDraft(cur())}</div>`;
+  else if (S.tab === "draft" && (capSid() || viewSid()) && (S.sid = capSid() || viewSid()) && S.dm && cur().draftStatus !== "done") h += `<div class="dmroot">${eDraftBar(cur())}${myTeam(cur()) ? "" : '<div class="viewbar">👀 참관 중 · 보기만 할 수 있어요</div>'}${vDraft(cur())}</div>`;
   else if (S.tab === "draft" && !capSid() && viewSid() && (S.sid = viewSid()) && cur().draftStatus !== "done") h += `<div class="viewbar">👀 참관 중 · 보기만 할 수 있어요</div>${vDraft(cur())}`;
   else if (S.tab === "draft") h += withSession((s) => myTeam(s) ? s.draftStatus === "done" ? vTrade(s) : vDraft(s) : vMemberNotice(s));
   else if (S.tab === "mhome") h += S.sub === "applist" && cur() ? viewApplicants() : viewMHome();
@@ -3489,6 +3489,7 @@ function render() {
   }
   const dmOn = !!document.querySelector(".dmroot, .homefit, .schfit");
   document.body.classList.toggle("dm-on", dmOn);
+  document.body.classList.toggle("e-dm", !!document.querySelector(".dmroot .e-dbar"));
   document.body.classList.toggle("hasmm", !!document.querySelector(".mmtab"));
   {
     const ab = document.querySelector(".appbar");
@@ -3631,15 +3632,15 @@ function capStrip() {
 function appbar() {
   S.sid ? S.sessions[S.sid] : null;
   return `<header class="appbar"><div class="in">${`<img src="${EMBLEM_SRC}" alt="홈으로" data-act="gohome" style="cursor:pointer">`}
-  <div class="ttl" data-act="gohome" role="button" tabindex="0" aria-label="홈으로"><b>${esc(CFG.club?.name || "WEEKDAYS FUTSAL CLUB")}</b><span class="ttl-v">v${APP_VERSION}</span></div>
+  <div class="ttl" data-act="gohome" role="button" tabindex="0" aria-label="홈으로"><b>WD FUTSAL</b></div>
   ${!S.dm && !S.admin && S.auth && mmOpenNow() ? `<button class="mmtop ${S.tab === "mm" ? "on" : ""}" data-act="mmtoggle" aria-label="${S.tab === "mm" ? "일반모드로 돌아가기" : "경기모드 열기"}"><span class="mmball">${XICO.mm}</span><b>${S.tab === "mm" ? "일반모드" : "경기모드"}</b>${liveAny() ? '<i class="mmlive"></i>' : ""}</button>` : ""}${!S.admin && installable() ? `<button class="instbtn" data-act="appinstall" aria-label="앱으로 설치" title="홈 화면에 앱으로 설치">📲<b>앱 설치</b></button>` : ""}${S.auth && !S.admin ? (() => {
     const n = (S.inbox || []).filter((x) => !x.read).length;
     return `<button class="bell" data-act="inbox" aria-label="받은 알림${n ? " " + n + "개 안 읽음" : ""}">${XICO.bell}${n ? `<i>${n > 9 ? "9+" : n}</i>` : ""}</button>`;
-  })() : ""}${!S.admin && capSid() ? `<button class="capico" data-act="gocap" data-id="${capSid()}" aria-label="팀 드래프트 입장" title="팀 드래프트 입장">👑<b>드래프트</b></button>` : ""}<span class="appver" title="현재 앱 버전">v${APP_VERSION}</span>${canOp() ? `<button class="opbtn ${S.admin ? "on" : ""}" data-act="opmode">운영모드</button>` : ""}</div>${capStrip()}${mmReqGlobal()}</header>`;
+  })() : ""}${!S.admin && capSid() ? `<button class="capico" data-act="gocap" data-id="${capSid()}" aria-label="팀 드래프트 입장" title="팀 드래프트 입장">👑<b>드래프트</b></button>` : ""}${S.admin ? `<button class="opbtn on e-exit" data-act="opmode">종료</button>` : S.auth ? `<button class="e-me" data-act="tab" data-v="settings" aria-label="MY">${esc((S.players[myPid()]?.name || S.me || "MY").slice(-2))}</button>` : canOp() ? `<button class="opbtn" data-act="opmode">운영모드</button>` : ""}</div>${capStrip()}${mmReqGlobal()}</header>`;
 }
 function tabs() {
-  const t2 = S.admin ? [["todo", "할 일"], ["members", "회원"], ["settings", "설정"]] : [["mhome", "홈"], ["sched", "일정"], ...isDesk() || !mmOpenNow() ? [] : [["mm", "경기모드"]], ["results", "기록실"], ["settings", "내 정보"]];
-  return `<div class="tabs"><nav style="grid-template-columns:repeat(${t2.length},1fr)">${t2.map(([k, n]) => k === "mm" ? `<button class="mmtab ${S.tab === "mm" ? "on" : ""}" data-act="mmtoggle" ${S.tab === "mm" ? 'aria-current="page"' : ""}><span class="mmball">${XICO.mm}</span><span>${S.tab === "mm" ? "일반모드" : n}</span>${liveAny() ? '<i class="mmlive"></i>' : ""}</button>` : `<button data-act="tab" data-v="${k}" ${S.tab === k || S.admin && k === "todo" && ["manage", "run", "notice"].includes(S.tab) ? 'aria-current="page"' : ""}>${XICO[S.admin && k === "settings" ? "gear" : TAB_ICO[k]] || ""}<span>${n}</span></button>`).join("")}</nav></div>`;
+  const t2 = S.admin ? [["todo", "할 일"], ["members", "회원"], ["settings", "설정"]] : [["mhome", "경기"], ...isDesk() || !mmOpenNow() ? [] : [["mm", "경기모드"]], ["results", "기록"], ["settings", "MY"]];
+  return `<div class="tabs"><nav style="grid-template-columns:repeat(${t2.length},1fr)">${t2.map(([k, n]) => k === "mm" ? `<button class="mmtab ${S.tab === "mm" ? "on" : ""}" data-act="mmtoggle" ${S.tab === "mm" ? 'aria-current="page"' : ""}><span class="mmball">${XICO.mm}</span><span>${S.tab === "mm" ? "일반모드" : n}</span>${liveAny() ? '<i class="mmlive"></i>' : ""}</button>` : `<button data-act="tab" data-v="${k}" ${S.tab === k || S.admin && k === "todo" && ["manage", "run", "notice"].includes(S.tab) || !S.admin && k === "mhome" && ["sched", "draft"].includes(S.tab) ? 'aria-current="page"' : ""}>${XICO[S.admin && k === "settings" ? "gear" : TAB_ICO[k]] || ""}<span>${n}</span></button>`).join("")}</nav></div>`;
 }
 const TAB_ICO = { todo: "check", mhome: "home", sched: "cal", results: "chart", settings: "user", draft: "run", manage: "cal", run: "run", notice: "mega", members: "users" };
 function liveAny() {
@@ -4646,6 +4647,7 @@ function viewSheet() {
   return h;
 }
 const CHANGELOG = [
+  ["0.6.6", "2026.12.03", ["E안 상단 바: WD FUTSAL + 내 이니셜(MY), 운영모드는 MY에서 · 운영 중엔 종료", "하단 메뉴 경기 · 기록 · MY (일정은 홈 다가오는 경기의 전체 일정)", "드래프트 방: 상단 바(‹ 드래프트 · 회차 · 운영진 상태)만, 하단 메뉴 없이"]],
   ["0.6.5", "2026.12.03", ["전체 화면 E안 스타일: 섹션 제목 라벨 · 상단 하위 메뉴 유리 세그먼트", "기록실 경기별 결과 2칸 배치", "일정 달력 아쿠아 선택 · 신청 현황 순위 배지 대비 · 내 정보 프로필 한 줄"]],
   ["0.6.4", "2026.12.03", ["운영모드 하단 메뉴 3칸 (할 일 · 회원 · 설정), 일정 · 경기 진행 · 운영은 할 일 화면 위 바로가기로"]],
   ["0.6.3", "2026.12.03", ["세로 압축: 홈 경기 카드에 장소를 날짜 옆으로, 신청자·캘린더·신청 취소를 한 줄로, 주차·공당·물당 낮게", "운영 할 일 · 기록실 · 내 정보 여백 줄이기, 테마·휘슬 한 칸으로", "팝업 창 불투명하게 (뒤 글씨와 겹치지 않게)"]],
@@ -5636,7 +5638,7 @@ function viewSettings() {
   return `${S.admin ? subnav(TABS, cur2, "setv") : ""}<div class="setwrap ${S.admin ? "tabbed" : ""}"><div class="setsec" ${sx("me")}><h2>내 정보${ib(`이름 + 비밀번호 4자리로 로그인해요`)}</h2>${loginCard()}${S.auth ? `<h2>내 시즌 기록</h2>${mySeason()}` : ""}
   </div><div class="setsec" ${sx("me")}>${S.auth && !S.admin ? `<h2>알림</h2>${notiCard()}` : ""}
   </div><div class="setsec" ${sx("sync")}>${sheetCard()}${rcptCard()}${ytCard()}
-  </div><div class="setsec" ${sx("me")}><h2>화면 · 소리</h2><div class="panel pad e-prefs">${themeRow()}<div class="e-pref"><span>휘슬</span><button class="btn" data-act="whistle">${S.whistle ? "🔊 이 폰에서 켜짐" : "🔇 이 폰에서 꺼짐"}</button></div>${ibm(`웹에서는 휘슬이 울리려면 경기 화면을 켜 두어야 해요.`)}</div>
+  </div><div class="setsec" ${sx("me")}><h2>화면 · 소리</h2><div class="panel pad e-prefs">${themeRow()}${!S.admin && canOp() ? `<div class="e-pref"><span>운영</span><button class="btn" data-act="opmode">운영모드</button></div>` : ""}<div class="e-pref"><span>휘슬</span><button class="btn" data-act="whistle">${S.whistle ? "🔊 이 폰에서 켜짐" : "🔇 이 폰에서 꺼짐"}</button></div>${ibm(`웹에서는 휘슬이 울리려면 경기 화면을 켜 두어야 해요.`)}</div>
     </div><div class="setsec" ${sx("ops")}>${S.admin ? `<h2>서비스 상태</h2><div class="panel pad"><div class="betarow"><div><b>${betaOn() ? "🧪 베타테스트 중" : "✅ 정식 서비스"}</b>${ib(betaOn() ? "운영진이 신청자 순번을 바꿀 수 있어요(카톡 투표 결과 반영용)." : "신청 순번은 서버 도착 시각으로만 정해지고, 바꿀 수 없어요.")}</div><button class="btn ${betaOn() ? "primary" : ""}" data-act="betatoggle">${betaOn() ? "정식 오픈하기" : "베타로 되돌리기"}</button></div></div>` : ""}
     </div><div class="setsec" ${sx("ops")}>${S.admin ? `<h2>기록실 개인 순위 방식${ib(`고른 방식으로 기록실 개인 순위 탭과 내 정보 시즌 기록이 바뀌어요. 모든 회원에게 같이 적용돼요.`)}</h2><div class="panel pad"><div class="rk-mode" role="radiogroup" aria-label="개인 순위 방식">${[["pts", "승점", "1위 3점 · 2위 1점 · 3위 0점<br>2팀이면 2위 0점 · 승점 합계로 순위"], ["rate", "승률", "그날 우리 팀 1위 = 1승<br>1위 한 경기 ÷ 참가한 경기 · 3경기 미만 제외"]].map(([k, n, d]) => `<button class="${rankMode() === k ? "on" : ""}" data-act="rankmode" data-v="${k}" role="radio" aria-checked="${rankMode() === k}"><b>${n}</b><small>${d}</small></button>`).join("")}</div></div>` : ""}
     </div><div class="setsec" ${sx("ops")}>${S.admin ? `<h2>운영비 정산 규칙</h2><div class="panel pad stl-cfg">${(() => {
@@ -5881,7 +5883,7 @@ function viewMHome() {
         return viewMHome();
       }
       const body = S.sub === "draft" ? s.draftStatus === "done" ? vTrade(s) : vDraft(s) : S.sub === "poster" ? vNotice(s) : vMatchDay(s);
-      if (S.sub === "draft" && S.dm && s.draftStatus !== "done") return `<div class="dmroot">${backbar("홈으로")}${vDraft(s)}</div>`;
+      if (S.sub === "draft" && S.dm && s.draftStatus !== "done") return `<div class="dmroot">${eDraftBar(s)}${vDraft(s)}</div>`;
       return backbar("홈으로") + body;
     }
   }
@@ -6311,13 +6313,12 @@ function eState(s, sid, st) {
 }
 function eUpcoming(sid) {
   const ids = Object.keys(S.sessions).filter((id) => id > sid && !S.sessions[id]?.practice && !isComplete(id)).sort().slice(0, 2);
-  if (!ids.length) return "";
-  return `<div class="e-up">${ids.map((id) => {
+  return `<div class="e-sec"><span>다가오는 경기</span><button class="e-link" data-act="tab" data-v="sched">전체 일정 ›</button></div>` + (!ids.length ? "" : `<div class="e-up">${ids.map((id) => {
     const x = S.sessions[id];
     const [, m, d] = id.split("-");
     const o = x.applyOpen ? new Date(x.applyOpen) : null;
     return `<button class="e-card e-upc" data-act="tab" data-v="sched" data-id="${id}"><b>${+m}.${p2(+d)} <small>${dow(id)}</small></b><span>${x.no ? x.no + "회 · " : ""}${o ? `${o.getMonth() + 1}.${p2(o.getDate())} 신청` : esc(x.time || "")}</span></button>`;
-  }).join("")}</div>`;
+  }).join("")}</div>`);
 }
 function eReview(sid) {
   const last = pastSids().find((id) => id !== sid);
@@ -6350,9 +6351,14 @@ function viewEHome() {
     const st2 = sStatus(s2);
     h += `<div class="e-sec"><span>다음 신청</span><small>${fmtDate(na)}</small></div>` + eState(s2, na, st2);
   }
-  if (sid) h += eUpcoming(na && na > sid ? na : sid);
+  h += eUpcoming(na && na > sid ? na : sid || today());
   h += eReview(sid);
   return h + "</div>";
+}
+function eDraftBar(s) {
+  if (!s) return "";
+  const host = !!s.room?.admin?.in;
+  return `<div class="e-dbar"><button class="e-dback" data-act="${S.tab === "draft" ? "gohome" : "sub"}" data-v="" aria-label="나가기">‹</button><b>드래프트${s.no ? ` · ${s.no}회` : ""}</b><span class="e-dhost ${host ? "on" : ""}">${host ? "운영진 입장" : "운영진 대기"}</span></div>`;
 }
 function attPids(s) {
   const ps = /* @__PURE__ */ new Set();
@@ -13831,7 +13837,7 @@ ${ids.slice(0, 8).map(pname).join(", ")}${ids.length > 8 ? " …" : ""}
       goResult(id);
       break;
     case "gohome":
-      S.tab = S.admin ? "manage" : "mhome";
+      S.tab = S.admin ? "todo" : "mhome";
       S.sub = null;
       S.detail = null;
       S.openMatch = null;

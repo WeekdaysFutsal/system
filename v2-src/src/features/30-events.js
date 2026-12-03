@@ -298,7 +298,7 @@ document.addEventListener('click', async e => {
     case 'schday': { const mk = !S.sessions[id] && applyMarks()[id]; S.schSel = mk ? mk[0].sid : id; if (mk) S.schM = mk[0].sid.slice(0, 7); render(); if (mk) toast(`${fmtDate(mk[0].sid)} 경기 신청 ${mk[0].k === 'open' ? '개시' : '마감'}일이에요.`); break }
     case 'schm': { const [yy, mm] = (S.schM || S.schSel.slice(0, 7)).split('-').map(Number); const d = new Date(yy, mm - 1 + (+el.dataset.d), 1); S.schM = `${d.getFullYear()}-${p2(d.getMonth() + 1)}`; render(); break }
     case 'rdgo': if (!id) break; goResult(id); break;
-    case 'gohome': S.tab = S.admin ? 'manage' : 'mhome'; S.sub = null; S.detail = null; S.openMatch = null; S.sheet = null; S.step = null; render(); window.scrollTo(0, 0); break;
+    case 'gohome': S.tab = S.admin ? 'todo' : 'mhome'; S.sub = null; S.detail = null; S.openMatch = null; S.sheet = null; S.step = null; render(); window.scrollTo(0, 0); break;
     case 'ntab': S.noticeTab = el.dataset.k; render(); window.scrollTo(0, 0); break;
     case 'parkadd': { if (!needAdmin()) break; const sid = id; const nm = document.getElementById('pk-nm').value.trim(), car = document.getElementById('pk-cr').value.replace(/\s+/g, ''); if (!nm || !car) { toast('이름과 차량번호를 입력하세요.'); break }
       const pid = await ensurePlayer(nm); if (!pid) break; 
