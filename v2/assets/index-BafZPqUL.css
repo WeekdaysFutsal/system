@@ -3555,3 +3555,14 @@ html.th-xmas .rx-row.me{background:rgba(255,59,69,.24)}
 .rx-one .rx-g-sc{grid-template-columns:22px minmax(0,1fr) 84px minmax(0,1fr) 30px;font-size:13px;margin-top:6px}
 .rx-one .rx-g-sc>div{flex-direction:column;gap:3px}
 .rx-one .rx-g-sc .h{align-items:flex-end}
+/* 0.6.13 admin run screen: solid sticky step bar, solid bottom docks */
+html:is(.th-e,.th-xmas) body:not(.e-dm) .abar{top:0!important;z-index:8!important;margin:0 -14px 12px!important;padding:8px 12px 10px!important;border:0!important;border-bottom:1px solid rgba(255,255,255,.08)!important}
+html.th-xmas body:not(.e-dm) .abar{background:#06261A!important;box-shadow:0 calc(-1 * env(safe-area-inset-top,0px)) 0 0 #06261A,0 10px 20px -12px rgba(0,0,0,.6)!important}
+html.th-xmas .abar .aflow li.now>button>span{background:#06261A!important}
+html.th-xmas body:not(.e-dm) :is(.chatdock,.applydock){z-index:5!important;background:#06261A!important;border-top:1px solid rgba(255,255,255,.08)!important;box-shadow:0 -10px 24px rgba(0,0,0,.35)!important}
+html.th-xmas body:not(.e-dm) :is(.chatdock,.applydock)::after{content:'';position:absolute;left:0;right:0;top:100%;height:var(--egnav);background:#06261A;pointer-events:none}
+html:is(.th-e,.th-xmas) body:not(.e-dm) .nextbar{bottom:var(--egnav)!important;padding:10px 12px 10px!important}
+html:is(.th-e,.th-xmas) body:not(.e-dm) .nextbar.up,html:is(.th-e,.th-xmas) body:not(.e-dm):has(.chatdock) .nextbar{bottom:calc(var(--cdh,0px) + var(--egnav))!important}
+html.th-xmas body:not(.e-dm) .nextbar{background:#06261A!important;box-shadow:none!important;border-top:1px solid rgba(255,255,255,.08)!important}
+html.th-xmas body:not(.e-dm) .nextbar::after{content:'';position:absolute;left:0;right:0;top:100%;height:var(--egnav);background:#06261A;z-index:-1}
+html.th-xmas body:not(.e-dm):has(.chatdock) .nextbar::after{display:none}
