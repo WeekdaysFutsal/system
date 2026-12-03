@@ -66,9 +66,9 @@ function isMe(id) { const me = myPid(); if (!me || !id) return false; if (id ===
 function myTeam(s) { if (!s) return null; const me = myPid(); if (me) { const k = KEYS.find(k => isMe(s.captains?.[k])); if (k) return k } const l = S.capLinks[s.date || S.sid]; if (!l) return null; return s.captainTokens?.[l.k] && s.captainTokens[l.k] === l.t ? l.k : null }
 function byName(ids) { return [...ids].sort((a, b) => pname(a).localeCompare(pname(b), 'ko')) }
 function quietView() { return isMaster() } // 마스터: 드래프트·접속자 목록·채팅에 흔적을 남기지 않고 모두 볼 수 있어요
-function viewSid() { const me = myPid(); if (!me) return null; const t = today(); const q = quietView() || isSuper(); return Object.keys(S.sessions).sort().find(id => { const s = S.sessions[id]; return id >= t && ((s.viewers || []).includes(me) || (q && (s.room?.open || s.draftStatus === 'live'))) && (s.draftStatus !== 'done' || s.stage === 'trade') }) || null }
+function viewSid() { const me = myPid(); if (!me) return null; const t = today(); const q = quietView() || isSuper(); return Object.keys(S.sessions).sort().find(id => { const s = S.sessions[id]; return id >= t && (q && (s.room?.open || s.draftStatus === 'live')) && (s.draftStatus !== 'done' || s.stage === 'trade') }) || null }
 function teamsPublic(s) { return !!s && (S.admin || stageIdx(s.stage) >= stageIdx('notice')) } // 팀 확정·공개 전에는 주장·팀 구성을 일반 회원에게 보여주지 않아요
-function canDraftView(s) { if (!s) return false; if (S.admin) return true; const me = myPid(); if (!me) return false; return KEYS.some(k => isMe(s.captains?.[k])) || (s.viewers || []).includes(me) || quietView() || isSuper() }
+function canDraftView(s) { if (!s) return false; if (S.admin) return true; const me = myPid(); if (!me) return false; return KEYS.some(k => isMe(s.captains?.[k])) || quietView() || isSuper() }
 function capSid() { const me = myPid(); if (!me) return null; const t = today(); return Object.keys(S.sessions).sort().find(id => { const s = S.sessions[id]; return id >= t && KEYS.some(k => isMe(s.captains?.[k])) && (s.draftStatus !== 'done' || s.stage === 'trade') }) || null }
 /* 운영모드 경기 메뉴의 기본 경기: 진행이 시작된(신청이 열렸거나 그 이후 단계) 가장 가까운 다음 경기 → 없으면 오늘 이후 첫 경기 → 없으면 가장 최근 경기 */
 function rankMode() { return S.meta?.flags?.rankMode === 'rate' ? 'rate' : 'pts' } // 기록실 개인 순위 방식: 승점(기본) · 승률 — 운영모드 설정에서 골라요

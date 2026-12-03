@@ -79,8 +79,8 @@ function viewFee() { const ids = Object.keys(S.sessions).filter(id => { const s 
     <div class="lg-col out"><div class="lg-hd"><b>− 나간 돈</b><em>${wn(L.tout)}</em></div><ul>${L.OUT.map(x => `<li><span>${esc(x.memo)}${x.left ? ' <b class="warn-t">송금 전</b>' : ''}</span><b>${wn(x.amt)}</b></li>`).join('') || '<li class="muted"><span>없어요</span></li>'}</ul></div></div></section>`).join('') || '<p class="note">아직 정리할 경기가 없어요. 경기 일정에 구장 예약비를 넣으면 여기에 나와요.</p>'}</div>
   ${ibm('경기 날짜를 누르면 그 경기의 정산 화면으로 가요. 기타 매입·지출은 정산 화면의 “이 경기 입출금”에서 넣어요. 회원 입금은 정산 ④ 단계에서 입금 확인한 돈만 들어온 돈으로 잡혀요.')}</div>` }
 function viewNoticeMenu() {
-  const nt = S.noticeTab || 'team';
-  let h = subnav([['team', '팀 공지'], ['month', '월간 일정표'], ['recruit', '신청 안내 글'], ['push', '알림 보내기'], ['fee', '경기별 입출금']], nt, 'ntab');
+  const nt = S.noticeTab && S.noticeTab !== 'recruit' ? S.noticeTab : 'team';
+  let h = subnav([['team', '팀 공지'], ['month', '월간 일정표'], ['push', '알림'], ['fee', '정산']], nt, 'ntab');
   if (nt === 'fee') return h + viewFee();
   if (nt === 'push') return h + pushComposer();
   if (nt === 'month') return h + (Object.keys(S.sessions).length ? schedPanel() : `<div class="panel"><p class="empty">경기를 먼저 추가하세요.</p></div>`);

@@ -46,7 +46,7 @@ function placeBall() { const seat = document.querySelector('.board-table .seat.b
     S.ballAn.onfinish = () => { el.classList.remove('passing'); el.querySelectorAll('.tb-b,.tb-sh').forEach(n => { n.style.animation = 'none'; void n.offsetWidth; n.style.animation = ''; n.style.animationDelay = '-.42s' }) } }
   S.ballK = k; S.ballPos = { x, y } }
 /* 드래프트 접속자: 각 접속 화면이 15초마다 표시를 남기고, Master만 목록을 봐요 */
-function presRole() { const s = cur(); if (S.admin) return '운영진'; const k = s && myTeam(s); if (k) return `${team(s, k).name} 주장`; if (quietView()) return '숨김 참관'; if (isMaster()) return 'Master'; if (s && (s.viewers || []).includes(myPid())) return '참관'; return '보는 중' }
+function presRole() { const s = cur(); if (S.admin) return '운영진'; const k = s && myTeam(s); if (k) return `${team(s, k).name} 주장`; if (quietView()) return '숨김 참관'; if (isMaster()) return 'Master'; return '보는 중' }
 function presTick() { const on = !!document.querySelector('.board-table') && !!S.sid && !!S.store; const sid = S.sid;
   if (on && !isMaster()) { const id = `${sid}__${myUid()}`; if (S.presId && S.presId !== id) { S.store.del('pres/' + S.presId).catch(() => { }) } S.presId = id;
     const beat = () => S.store.set('pres/' + id, { sid, uid: myUid(), name: S.me || pname(myPid()) || '(이름 없음)', role: presRole(), at: Date.now(), dev: /Mobi/i.test(navigator.userAgent) ? '📱' : '💻' }).catch(() => { });
@@ -259,8 +259,7 @@ function vCaptain(s) {
     h += duty(5, 'ball', '공당') + duty(6, 'drink', '물당');
   }
   h += `</div>`;
-  if (S.admin) { const vs = s.viewers || []; const pool = byName(Object.keys(S.players).filter(id => !isOut(S.players[id]) && !captainsOf(s).includes(id)));
-    h += `<details class="hp-view hc-viewers" ${S.vwOpen ? 'open' : ''}><summary class="hp-hd" data-act="vwtog"><b>드래프트 참관자${ib('운영진·주장 말고는 여기서 지정한 회원만 드래프트 테이블을 볼 수 있어요')}</b><small>${vs.length ? vs.map(pname).map(esc).join(', ') : '없음'}</small><em class="hp-more">${S.vwOpen ? '접기' : '지정'}</em></summary><div class="hp-card"><div class="dpick">${pool.map(id => `<button class="chip ${vs.includes(id) ? 'sel' : ''}" data-act="viewertog" data-id="${id}">${esc(pname(id))}</button>`).join('')}</div></div></details>`;
+  if (S.admin) {
     h += resetBar(s) }
   return h;
 }

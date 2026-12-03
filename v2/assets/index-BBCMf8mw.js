@@ -190,7 +190,7 @@ function courtMs(s, c) {
 const recTeams = (n) => n >= 22 ? 4 : n >= 13 ? 3 : 2;
 const PAIRS = [["A", "B"], ["B", "C"], ["C", "A"]];
 const STAGES = [["apply", "신청"], ["captain", "주장"], ["draft", "드래프트"], ["trade", "밸런스 조정"], ["notice", "공지"], ["match", "경기"]];
-const APP_VERSION = "0.6.28";
+const APP_VERSION = "0.6.29";
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 };
 const PALETTE = CFG.colors || [{ name: "BLUE", color: "#1E46C8" }, { name: "BLACK", color: "#16181C" }, { name: "RED", color: "#D7263D" }, { name: "WHITE", color: "#F2F3F5" }, { name: "YELLOW", color: "#F5C518" }, { name: "GREEN", color: "#1E9E57" }];
 const NEUTRAL = { A: "#5B6573", B: "#8A939E", C: "#B3BAC4", D: "#4A5260" };
@@ -740,7 +740,7 @@ function viewSid() {
   const q = quietView() || isSuper();
   return Object.keys(S.sessions).sort().find((id) => {
     const s = S.sessions[id];
-    return id >= t2 && ((s.viewers || []).includes(me) || q && (s.room?.open || s.draftStatus === "live")) && (s.draftStatus !== "done" || s.stage === "trade");
+    return id >= t2 && (q && (s.room?.open || s.draftStatus === "live")) && (s.draftStatus !== "done" || s.stage === "trade");
   }) || null;
 }
 function teamsPublic(s) {
@@ -751,7 +751,7 @@ function canDraftView(s) {
   if (S.admin) return true;
   const me = myPid();
   if (!me) return false;
-  return KEYS.some((k) => isMe(s.captains?.[k])) || (s.viewers || []).includes(me) || quietView() || isSuper();
+  return KEYS.some((k) => isMe(s.captains?.[k])) || quietView() || isSuper();
 }
 function capSid() {
   const me = myPid();
@@ -3249,7 +3249,6 @@ function presRole() {
   if (k) return `${team(s, k).name} 주장`;
   if (quietView()) return "숨김 참관";
   if (isMaster()) return "Master";
-  if (s && (s.viewers || []).includes(myPid())) return "참관";
   return "보는 중";
 }
 function presTick() {
@@ -3737,9 +3736,6 @@ function vCaptain(s) {
   }
   h += `</div>`;
   if (S.admin) {
-    const vs = s.viewers || [];
-    const pool2 = byName(Object.keys(S.players).filter((id) => !isOut(S.players[id]) && !captainsOf(s).includes(id)));
-    h += `<details class="hp-view hc-viewers" ${S.vwOpen ? "open" : ""}><summary class="hp-hd" data-act="vwtog"><b>드래프트 참관자${ib("운영진·주장 말고는 여기서 지정한 회원만 드래프트 테이블을 볼 수 있어요")}</b><small>${vs.length ? vs.map(pname).map(esc).join(", ") : "없음"}</small><em class="hp-more">${S.vwOpen ? "접기" : "지정"}</em></summary><div class="hp-card"><div class="dpick">${pool2.map((id) => `<button class="chip ${vs.includes(id) ? "sel" : ""}" data-act="viewertog" data-id="${id}">${esc(pname(id))}</button>`).join("")}</div></div></details>`;
     h += resetBar(s);
   }
   return h;
@@ -4566,7 +4562,7 @@ function viewSheet() {
   } else if (sh.type === "pairs") h += pairSheet();
   else if (sh.type === "chatlog") {
     (S.chatSeen ?? (S.chatSeen = {}))[S.sid] = S.chat.length;
-    h += `<h4>메시지 내역</h4><p>드래프트 방에서 주고받은 메시지예요.</p><div class="panel chat logsheet">${chatMsgs()}</div>`;
+    h += `<h4>메시지 내역</h4><div class="panel chat logsheet">${chatMsgs()}</div>`;
   } else if (sh.type === "cal") h += calSheet();
   else if (sh.type === "madd") h += `<h4>회원 추가</h4><div class="panel"><div class="field"><label>이름<input id="ma-name" class="inp" type="text" maxlength="20"></label></div>
     <div class="field"><label>연락처<input id="ma-phone" class="inp" type="tel" placeholder="010-0000-0000"></label></div>
@@ -4591,6 +4587,7 @@ function viewSheet() {
   return h;
 }
 const CHANGELOG = [
+  ["0.6.29", "2026.12.03", ["드래프트 참관자 기능 삭제 (지정 메뉴 · 참관 입장 모두)", "운영 메뉴: 신청 안내 글 삭제, 알림 보내기 → 알림, 경기별 입출금 → 정산", "설명 문구 정리: 사다리 안내 · 선수 맞바꾸기 안내 · 골 입력 안내 · 신청 현황 순서 안내 등 삭제"]],
   ["0.6.28", "2026.12.03", ["운영모드 아래 플로팅 메뉴를 한 줄로: 할 일 · 일정 · 경기 · 운영 · 회원 · 설정 (하위 메뉴 줄 없앰)"]],
   ["0.6.27", "2026.12.03", ["운영모드 정리: 경기 진행 화면의 지금 할 일 안내 카드, 할 일 화면의 일정 · 경기 진행 · 운영 바로가기 목록을 없앴어요 (아래 플로팅 하위 메뉴로 이동)"]],
   ["0.6.26", "2026.12.03", ["PC 화면: 휴대폰 화면 틀을 없애고 넓은 화면 그대로 활용 (홈 · 운영 할 일은 왼쪽/오른쪽 두 칸)", "PC에서도 위쪽 전구 줄 없이, 메뉴는 앱처럼 아래 플로팅 바로"]],
@@ -10205,8 +10202,8 @@ function viewFee() {
   ${ibm("경기 날짜를 누르면 그 경기의 정산 화면으로 가요. 기타 매입·지출은 정산 화면의 “이 경기 입출금”에서 넣어요. 회원 입금은 정산 ④ 단계에서 입금 확인한 돈만 들어온 돈으로 잡혀요.")}</div>`;
 }
 function viewNoticeMenu() {
-  const nt = S.noticeTab || "team";
-  let h = subnav([["team", "팀 공지"], ["month", "월간 일정표"], ["recruit", "신청 안내 글"], ["push", "알림 보내기"], ["fee", "경기별 입출금"]], nt, "ntab");
+  const nt = S.noticeTab && S.noticeTab !== "recruit" ? S.noticeTab : "team";
+  let h = subnav([["team", "팀 공지"], ["month", "월간 일정표"], ["push", "알림"], ["fee", "정산"]], nt, "ntab");
   if (nt === "fee") return h + viewFee();
   if (nt === "push") return h + pushComposer();
   if (nt === "month") return h + (Object.keys(S.sessions).length ? schedPanel() : `<div class="panel"><p class="empty">경기를 먼저 추가하세요.</p></div>`);
@@ -12911,13 +12908,6 @@ document.addEventListener("click", async (e) => {
         const x = document.getElementById(i);
         if (x) x.value = "";
       });
-      break;
-    }
-    case "viewertog": {
-      if (!needAdmin()) break;
-      const s0 = cur();
-      const on = (s0.viewers || []).includes(id);
-      await w(() => S.store.patch(sp(S.sid), on ? { remove: { viewers: [id] } } : { union: { viewers: [id] } }));
       break;
     }
     case "clrsim":
