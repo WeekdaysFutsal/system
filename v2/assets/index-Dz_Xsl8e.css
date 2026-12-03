@@ -3674,3 +3674,8 @@ html.th-xmas body::before{opacity:.55}
 .eg-team-in .eg-ri,.eg-team-in .eg-ri svg{width:14px!important;height:14px!important}
 /* 남은 알약 모양 라벨 · 칩도 6 */
 html.th-xmas :is(.stl-chip,b.ok,b.t0,b.t1,b.t2,.fsbtn,.tb,.cl-hd em,.ibc,.rflow button,.rflow i,em.who,.hb-names i,.hp-pill,.md-g .lv,.mm-ph,.tok,.sg-chips span,.hc-st,.tchd i,.tcol small,.tradehost,i.g,.st,.md-g .lv){border-radius:6px!important}
+/* PC 화면: 휴대폰 크기 앱을 가운데에 */
+html.pcshell,html.pcshell body{height:100%;overflow:hidden}
+html.pcshell body::after{display:none!important}
+.pcframe{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:1}
+.pcframe iframe{width:430px;height:min(932px,calc(100vh - 32px));border:1px solid rgba(255,255,255,.14);border-radius:6px;background:#030D09;box-shadow:0 30px 80px -20px rgba(0,0,0,.8),0 0 0 8px rgba(0,0,0,.25)}
