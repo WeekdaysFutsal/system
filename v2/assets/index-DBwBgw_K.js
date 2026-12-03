@@ -190,7 +190,7 @@ function courtMs(s, c) {
 const recTeams = (n) => n >= 22 ? 4 : n >= 13 ? 3 : 2;
 const PAIRS = [["A", "B"], ["B", "C"], ["C", "A"]];
 const STAGES = [["apply", "신청"], ["captain", "주장"], ["draft", "드래프트"], ["trade", "밸런스 조정"], ["notice", "공지"], ["match", "경기"]];
-const APP_VERSION = "0.6.11";
+const APP_VERSION = "0.6.12";
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 };
 const PALETTE = CFG.colors || [{ name: "BLUE", color: "#1E46C8" }, { name: "BLACK", color: "#16181C" }, { name: "RED", color: "#D7263D" }, { name: "WHITE", color: "#F2F3F5" }, { name: "YELLOW", color: "#F5C518" }, { name: "GREEN", color: "#1E9E57" }];
 const NEUTRAL = { A: "#5B6573", B: "#8A939E", C: "#B3BAC4", D: "#4A5260" };
@@ -3602,9 +3602,10 @@ function adminBar() {
   const c = appCounts(s);
   const ms = sessMatches(sid);
   const cur0 = S.tab === "run" ? S.step || (s.stage === "match" && ms.length && ms.every((m) => m.status === "done") ? "result" : s.stage) : null;
-  const flow = RUN_STEPS.map(([k, n], j) => {
+  const RS = runSteps(s);
+  const flow = RS.map(([k, n], j) => {
     const done = stepDone(s, k);
-    const now = cur0 ? cur0 === k : !done && RUN_STEPS.slice(0, j).every(([kk]) => stepDone(s, kk));
+    const now = cur0 ? cur0 === k : !done && RS.slice(0, j).every(([kk]) => stepDone(s, kk));
     const SH = { apply: "신청", captain: "팀·도우미", draft: "드래프트", trade: "팀 확정", match: "경기", result: "결과", settle: "정산" };
     return `<li class="${done ? "done" : ""} ${now ? "now" : ""}"><button data-act="flowgo" data-v="${k}" title="${n}" ${now ? 'aria-current="step"' : ""} aria-label="${j + 1}단계 ${n}${done ? " (완료)" : now ? " (지금)" : ""}"><i>${done && !now ? "✓" : j + 1}</i><span class="rf-l">${n}</span><span class="rf-s">${SH[k] || n}</span></button></li>`;
   }).join("");
@@ -4647,6 +4648,7 @@ function viewSheet() {
   return h;
 }
 const CHANGELOG = [
+  ["0.6.12", "2026.12.03", ["운영비 정산은 2027년 경기부터: 2026년 경기는 할 일 · 경기 진행 단계에서 정산을 빼고, 물당 구입 금액 등록 안내도 숨겨요"]],
   ["0.6.11", "2026.12.03", ["기록 경기별 결과: 위에 1~9 경기 버튼, 누른 경기만 크게 보여요 (버튼 아래 색 줄 = 이긴 팀)"]],
   ["0.6.10", "2026.12.03", ["크리스마스 테마 채도 올리기: 더 진한 전나무 초록 배경, 선명한 빨강 버튼 · 금색 글자, 보케 조명 밝게"]],
   ["0.6.9", "2026.12.03", ["기록: 표 대신 간결한 카드 목록(순위 배지 · 큰 숫자 · 나의 기록 카드), 곡률 6 통일", "경기 결과: 날짜 이동 한 줄, 우승 팀 카드, 경기별 결과 한 줄씩", "상단 오른쪽은 알림 버튼(안 읽은 수 표시), MY 내 정보 제목 오른쪽에 운영모드 버튼", "알림 · 휘슬은 ON/OFF 토글 하나로", "아래 메뉴에 가려지던 고정 바·화면 끝 위치 맞춤, 경기모드 크게 보기에서 메뉴가 가리던 문제 수정"]],
@@ -6303,7 +6305,7 @@ function eState(s, sid, st) {
       h += `<section class="eg-team" aria-label="내 팀" style="--tc:${t2.color};--ti:${inkOn(t2.color)}"><img src="${EMBLEM_SRC}" alt=""><div class="eg-team-hd"><span class="bc">${esc(t2.name)}</span><span>${ps.length}명</span></div><div class="eg-chips">${ps.map((id) => `<span class="${id === me ? "me" : ""}">${esc(pname(id))}${id === cap0 ? " · 주장" : ""}${id === me ? ` (나)${role(id) ? " · " + role(id) : ""}` : ""}</span>`).join("")}</div></section>`;
     }
     h += `<div class="eg-btns"><button class="gl" data-act="rosters" data-id="${sid}">전체 팀</button><button class="eg-cta" data-act="sub" data-v="match">${live ? '<i class="eg-dot"></i>LIVE' : "경기 현황"}</button></div>`;
-    return h + (me && (d.drink || []).includes(me) ? `<section class="gl eg-menu">${eRow("dbopen", s.date, `물·음료 구입 ${s.drinkBuy?.[me]?.amt ? `${wn(+s.drinkBuy[me].amt)}원 등록됨` : "영수증 등록"}`)}</section>` : "");
+    return h + (me && stlOn(s) && (d.drink || []).includes(me) ? `<section class="gl eg-menu">${eRow("dbopen", s.date, `물·음료 구입 ${s.drinkBuy?.[me]?.amt ? `${wn(+s.drinkBuy[me].amt)}원 등록됨` : "영수증 등록"}`)}</section>` : "");
   }
   const ab = applyBox(s, true, true);
   const act = homeAction(s, st, false);
@@ -7006,8 +7008,15 @@ async function deleteSessionBy(sid) {
   render();
 }
 const RUN_STEPS = [["apply", "신청접수"], ["captain", "팀·도우미"], ["draft", "드래프트"], ["trade", "팀 확정·공지"], ["match", "경기진행"], ["result", "경기결과"], ["settle", "운영비 정산"]];
+const STL_FROM = "2027-01-01";
+function stlOn(s) {
+  return !!s && String(s.date || "") >= STL_FROM;
+}
+function runSteps(s) {
+  return RUN_STEPS.filter(([k]) => k !== "settle" || stlOn(s));
+}
 function stepDone(s, k) {
-  if (k === "settle") return !!s.closed;
+  if (k === "settle") return !stlOn(s) || !!s.closed;
   if (k === "result" || k === "match") {
     const ms = sessMatches(s.date);
     return ms.length > 0 && ms.every((m) => m.status === "done");
@@ -7270,7 +7279,7 @@ function viewRun() {
   let h = adminBar();
   if (step === "notice") step = "trade";
   h += stepGuide(s, step);
-  if (step === "settle") h += vSettle(s);
+  if (step === "settle") h += stlOn(s) ? vSettle(s) : '<div class="panel pad"><p class="note" style="margin:0">운영비 정산은 2027년 경기부터 사용해요.</p></div>';
   else if (step === "result") h += ms.length ? vResultDetail(s) + `` : `<div class="panel pad" style="margin-top:14px"><p class="empty" style="padding:8px 0">아직 경기 기록이 없어요. 팀 확정 단계에서 경기 일정을 만들거나, "기록 붙여넣기"로 지난 기록을 넣을 수 있어요.</p><button class="btn sm" style="margin-top:8px" data-act="impopen">📋 기록 붙여넣기</button></div>`;
   else h += { apply: vApply, captain: vCaptain, draft: vDraft, trade: vTrade, match: vMatchDay }[step](s);
   return h + nextBar(s, step);
@@ -7342,8 +7351,13 @@ function nextBar(s, step) {
     btn = go("result");
     label = "경기결과로";
   } else if (step === "result") {
-    btn = go("settle");
-    label = "운영비 정산으로";
+    if (stlOn(s)) {
+      btn = go("settle");
+      label = "운영비 정산으로";
+    } else {
+      btn = "";
+      label = "모든 단계 완료 ✓";
+    }
   } else if (step === "settle") {
     if (s.closed) {
       const k = stlStepOf(s);
@@ -7397,7 +7411,7 @@ function todoItems() {
     const [key, lab] = RUN_STEPS[k];
     const c = appCounts(s);
     const sub = key === "apply" ? `신청 ${appTotal(s)}${s.capacity ? " / " + s.capacity : ""}${s.applyClose ? " · 마감 " + fmtDT(s.applyClose).replace(/ \(.\)/, "") : ""}` : key === "settle" ? "정산 대기" : key === "result" || key === "match" ? `${sessMatches(id).filter((m) => m.status === "done").length} / ${sessMatches(id).length || NG(s)}경기` : `확정 ${c.sel}명`;
-    L.push({ id, no: s.no || "-", lab, sub, k, key });
+    L.push({ id, no: s.no || "-", lab, sub, k, key, N: runSteps(s).length });
   }
   const d = new Date(nowS());
   const nm = new Date(d.getFullYear(), d.getMonth() + 1, 1);
@@ -7407,8 +7421,7 @@ function todoItems() {
 }
 function viewTodo() {
   const L = todoItems();
-  const N = RUN_STEPS.length;
-  return `<div class="e-home eg eg-todo"><section class="eg-adm"><span>ADMIN</span><b>할 일 ${L.length}</b></section><section class="eg-tasks">${L.length ? L.map((x, i) => `<button class="gl eg-task ${i === 0 ? "now" : ""}" ${x.plan ? 'data-act="tab" data-v="manage"' : `data-act="gorun" data-id="${x.id}"`}><div class="eg-task-r"><span class="bc eg-no">${esc(String(x.no))}</span><span class="eg-tt"><b>${esc(x.lab)}</b><span>${esc(x.sub)}</span></span><i aria-hidden="true">›</i></div><div class="eg-seg" ${x.plan ? 'aria-hidden="true"' : `role="img" aria-label="${N}단계 중 ${x.k}단계 완료"`}>${Array.from({ length: N }, (_, j) => `<i class="${!x.plan && j < x.k ? "on" : ""}"></i>`).join("")}</div></button>`).join("") : '<div class="gl eg-misc"><b>할 일 없음</b></div>'}</section><section class="gl eg-menu eg-admgo">${eRow("tab", "", "일정", "", 'data-v="manage"')}${eRow("tab", "", "경기 진행", "", 'data-v="run"')}${eRow("tab", "", "운영", "", 'data-v="notice"')}</section></div>`;
+  return `<div class="e-home eg eg-todo"><section class="eg-adm"><span>ADMIN</span><b>할 일 ${L.length}</b></section><section class="eg-tasks">${L.length ? L.map((x, i) => `<button class="gl eg-task ${i === 0 ? "now" : ""}" ${x.plan ? 'data-act="tab" data-v="manage"' : `data-act="gorun" data-id="${x.id}"`}><div class="eg-task-r"><span class="bc eg-no">${esc(String(x.no))}</span><span class="eg-tt"><b>${esc(x.lab)}</b><span>${esc(x.sub)}</span></span><i aria-hidden="true">›</i></div><div class="eg-seg" ${x.plan ? 'aria-hidden="true"' : `role="img" aria-label="${x.N}단계 중 ${x.k}단계 완료"`}>${Array.from({ length: x.N || 7 }, (_, j) => `<i class="${!x.plan && j < x.k ? "on" : ""}"></i>`).join("")}</div></button>`).join("") : '<div class="gl eg-misc"><b>할 일 없음</b></div>'}</section><section class="gl eg-menu eg-admgo">${eRow("tab", "", "일정", "", 'data-v="manage"')}${eRow("tab", "", "경기 진행", "", 'data-v="run"')}${eRow("tab", "", "운영", "", 'data-v="notice"')}</section></div>`;
 }
 const LOCK_ACTS = /* @__PURE__ */ new Set(["stlrole", "stlrm", "stladd", "staffsave", "p0toggle", "apprm", "latecancel", "tierset", "tierpick", "appmove", "appmoveto", "addone", "delev", "goal", "pickscorer", "pickassist", "pickog", "start", "pause", "end", "reset", "reopen", "pairedit", "pairsave", "pairswap", "delmatches", "mkmatches", "mmpg", "mmog", "mmdelg", "mmgoal", "mmungoal", "mmstart", "mmend", "mmpause", "mmresume", "mmreset", "mmteam", "mmsw", "mmsidesw", "mmpairsave", "mmtimesave", "dutytog", "dutyfill", "dutydraw", "dutyboth", "dutyn", "parkdraw", "parkwin", "parkdel", "parkadd", "capslot", "adminteam", "stageback", "gostage", "redodraft", "impgo", "dbsave"]);
 const STL_ROLES = [["staff", "운영진"], ["res", "예약자"], ["ball", "공당"], ["drink", "물당"], ["late", "지각"], ["absent", "당일 불참"]];
@@ -7935,7 +7948,7 @@ function myDrinkDue() {
   const ids = Object.keys(S.sessions).filter((id) => id <= t2 && id >= shiftDate(t2, 14).slice(0, 10)).sort().reverse();
   for (const id of ids) {
     const s = S.sessions[id];
-    if (!s.closed && (s.duty?.drink || []).includes(me) && !dbReg(s.drinkBuy?.[me])) return id;
+    if (stlOn(s) && !s.closed && (s.duty?.drink || []).includes(me) && !dbReg(s.drinkBuy?.[me])) return id;
   }
   return null;
 }

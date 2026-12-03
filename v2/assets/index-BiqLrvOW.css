@@ -3333,7 +3333,7 @@ html:is(.th-e,.th-xmas) .eg-btns>.eg-cta{height:52px;font-size:14px;font-weight:
 .eg-tt>b{font-size:16px}
 .eg-tt>span{font-size:12px;color:var(--eg-sub)}
 .eg-task-r>i{font-style:normal;color:var(--eg-chev);font-size:20px}
-.eg-seg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.eg-seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:3px}
 .eg-seg>i{height:4px;border-radius:2px;background:var(--eg-seg)}
 .eg-seg>i.on{background:var(--eg-ring)}
 .eg>.eg-admgo{margin-top:22px}

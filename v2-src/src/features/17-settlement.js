@@ -183,7 +183,7 @@ async function drawSettle(s) { const C = stlCalc(s); const acct = stlAcct(); con
   return c }
 /* 물당: 경기 후 구입 금액·영수증 등록 */
 function myDrinkDue() { const me = myPid(); if (!me) return null; const t = today(); const ids = Object.keys(S.sessions).filter(id => id <= t && id >= shiftDate(t, 14).slice(0, 10)).sort().reverse();
-  for (const id of ids) { const s = S.sessions[id]; if (!s.closed && (s.duty?.drink || []).includes(me) && !dbReg(s.drinkBuy?.[me])) return id } return null }
+  for (const id of ids) { const s = S.sessions[id]; if (stlOn(s) && !s.closed && (s.duty?.drink || []).includes(me) && !dbReg(s.drinkBuy?.[me])) return id } return null }
 // 영수증 여러 장: 드라이브 파일 id 목록(drives) — 예전 한 장짜리(drive)도 함께 읽어요
 const rcptIds = v => [...(Array.isArray(v?.drives) ? v.drives : []), ...(v?.drive && !(v.drives || []).includes(v.drive) ? [v.drive] : [])];
 const rcptCount = v => rcptIds(v).length || (v?.n || (v?.img ? 1 : 0));

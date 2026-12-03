@@ -161,7 +161,7 @@ function adminBar() {
   if (!S.admin || S.ready < 3 || S.tab !== 'run') return ''; const ids = Object.keys(S.sessions).sort(); if (!ids.length) return '';
   if (!S.sid || !S.sessions[S.sid]) S.sid = defaultSid(); const sid = S.sid, s = S.sessions[sid]; const i = ids.indexOf(sid); const st = sStatus(s); const c = appCounts(s);
   const ms = sessMatches(sid); const cur0 = S.tab === 'run' ? (S.step || (s.stage === 'match' && ms.length && ms.every(m => m.status === 'done') ? 'result' : s.stage)) : null;
-  const flow = RUN_STEPS.map(([k, n], j) => { const done = stepDone(s, k); const now = cur0 ? cur0 === k : (!done && RUN_STEPS.slice(0, j).every(([kk]) => stepDone(s, kk)));
+  const RS = runSteps(s); const flow = RS.map(([k, n], j) => { const done = stepDone(s, k); const now = cur0 ? cur0 === k : (!done && RS.slice(0, j).every(([kk]) => stepDone(s, kk)));
     const SH = { apply: '신청', captain: '팀·도우미', draft: '드래프트', trade: '팀 확정', match: '경기', result: '결과', settle: '정산' };
     return `<li class="${done ? 'done' : ''} ${now ? 'now' : ''}"><button data-act="flowgo" data-v="${k}" title="${n}" ${now ? 'aria-current="step"' : ''} aria-label="${j + 1}단계 ${n}${done ? ' (완료)' : now ? ' (지금)' : ''}"><i>${done && !now ? '✓' : j + 1}</i><span class="rf-l">${n}</span><span class="rf-s">${SH[k] || n}</span></button></li>` }).join('');
   setTimeout(() => { const n = document.querySelector('.rflow li.now'); if (n && !isDesk()) { const p = n.parentElement; if (p.scrollWidth > p.clientWidth) p.scrollLeft = n.offsetLeft - p.clientWidth / 2 + n.offsetWidth / 2 } }, 0); // 지금 단계가 화면 가운데 보이게

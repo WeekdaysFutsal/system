@@ -5,7 +5,11 @@ async function deleteSessionBy(sid) { if (!confirm(fmtDate(sid) + ' 경기를 �
     for (const eid of evs) await S.store.del('events/' + eid); for (const id of mts) await S.store.del(mp(id)); await S.store.del(sp(sid)) }, '삭제했어요.');
   if (ok && S.sid === sid) S.sid = null; render() }
 const RUN_STEPS = [['apply', '신청접수'], ['captain', '팀·도우미'], ['draft', '드래프트'], ['trade', '팀 확정·공지'], ['match', '경기진행'], ['result', '경기결과'], ['settle', '운영비 정산']];
-function stepDone(s, k) { if (k === 'settle') return !!s.closed; if (k === 'result' || k === 'match') { const ms = sessMatches(s.date); return ms.length > 0 && ms.every(m => m.status === 'done') } if (k === 'notice') return stageIdx(s.stage) > stageIdx('notice'); return stageIdx(k) < stageIdx(s.stage) }
+// 운영비 정산은 2027년 경기부터 써요. 2026년까지 경기는 정산 단계를 건너뛰고(완료로 봐요) 화면에서도 숨겨요
+const STL_FROM = '2027-01-01';
+function stlOn(s) { return !!s && String(s.date || '') >= STL_FROM }
+function runSteps(s) { return RUN_STEPS.filter(([k]) => k !== 'settle' || stlOn(s)) }
+function stepDone(s, k) { if (k === 'settle') return !stlOn(s) || !!s.closed; if (k === 'result' || k === 'match') { const ms = sessMatches(s.date); return ms.length > 0 && ms.every(m => m.status === 'done') } if (k === 'notice') return stageIdx(s.stage) > stageIdx('notice'); return stageIdx(k) < stageIdx(s.stage) }
 function shiftDate(sid, days, time) { const d = new Date(sid + 'T00:00'); d.setDate(d.getDate() - days); return `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}T${time || '12:00'}` }
 function adminSid() { if (S.sid && S.sessions[S.sid]) return S.sid; return defaultSid() }
 function viewManageList() {
@@ -116,7 +120,7 @@ function viewRun() {
   let h = adminBar();
   if (step === 'notice') step = 'trade';
   h += stepGuide(s, step);
-  if (step === 'settle') h += vSettle(s);
+  if (step === 'settle') h += stlOn(s) ? vSettle(s) : '<div class="panel pad"><p class="note" style="margin:0">운영비 정산은 2027년 경기부터 사용해요.</p></div>';
   else if (step === 'result') h += ms.length ? vResultDetail(s) + `` : `<div class="panel pad" style="margin-top:14px"><p class="empty" style="padding:8px 0">아직 경기 기록이 없어요. 팀 확정 단계에서 경기 일정을 만들거나, "기록 붙여넣기"로 지난 기록을 넣을 수 있어요.</p><button class="btn sm" style="margin-top:8px" data-act="impopen">📋 기록 붙여넣기</button></div>`;
   else h += ({ apply: vApply, captain: vCaptain, draft: vDraft, trade: vTrade, match: vMatchDay })[step](s);
   return h + nextBar(s, step);
@@ -138,7 +142,7 @@ function nextBar(s, step) { if (!S.admin) return ''; const ms = sessMatches(s.da
   else if (step === 'trade') { chk(s.draftStatus === 'done', '드래프트 완료'); chk(!!s.teamNoticeAt, s.teamNoticeAt ? '팀 발표 알림 보냄' : '팀 발표 알림 (선택)'); items = items.map((x, i) => i === 1 ? [true, x[1], !s.teamNoticeAt] : x);
     on = s.draftStatus === 'done' && allPicked(s); if (ms.length) { btn = go('match'); label = '경기진행으로' } else { btn = 'data-act="mkmatches"'; label = '팀 확정 · 경기 일정 만들기' } }
   else if (step === 'match') { const d = ms.filter(m => m.status === 'done').length; chk(ms.length && d === ms.length, `경기 ${d}/${ms.length || NG(s)}`); on = !!ms.length && d === ms.length; btn = go('result'); label = '경기결과로' }
-  else if (step === 'result') { btn = go('settle'); label = '운영비 정산으로' }
+  else if (step === 'result') { if (stlOn(s)) { btn = go('settle'); label = '운영비 정산으로' } else { btn = ''; label = '모든 단계 완료 ✓' } }
   else if (step === 'settle') { if (s.closed) { const k = stlStepOf(s); if (k < 3) { btn = 'data-act="stlstep" data-v="3"'; label = '공지·입금 확인'; on = true } else { const R = stlRecv(s, stlCalc(s)); on = false; label = R.todo.length ? `입금 확인 ${R.done}/${R.todo.length}` : '정산 완료됨 ✓'; btn = '' } }
     else if (S.stlConfirm === s.date) { btn = 'data-act="stlclose" data-v="1"'; label = '정말 정산 완료'; sec = '<button class="btn" data-act="stlclose" data-v="0">취소</button>' }
     else { const C = stlCalc(s); const k = stlStepOf(s); chk(C.F > 0, '구장 사용료'); if (k < 2) { btn = `data-act="stlstep" data-v="${k + 1}"`; label = `다음: ${STL_STEPS[k + 1][1]}`; on = true } else { btn = 'data-act="stlclose"'; label = '정산 확정하고 잠그기'; on = C.F > 0 } } }
