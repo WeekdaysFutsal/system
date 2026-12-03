@@ -190,7 +190,7 @@ function courtMs(s, c) {
 const recTeams = (n) => n >= 22 ? 4 : n >= 13 ? 3 : 2;
 const PAIRS = [["A", "B"], ["B", "C"], ["C", "A"]];
 const STAGES = [["apply", "신청"], ["captain", "주장"], ["draft", "드래프트"], ["trade", "밸런스 조정"], ["notice", "공지"], ["match", "경기"]];
-const APP_VERSION = "0.6.1";
+const APP_VERSION = "0.6.2";
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 };
 const PALETTE = CFG.colors || [{ name: "BLUE", color: "#1E46C8" }, { name: "BLACK", color: "#16181C" }, { name: "RED", color: "#D7263D" }, { name: "WHITE", color: "#F2F3F5" }, { name: "YELLOW", color: "#F5C518" }, { name: "GREEN", color: "#1E9E57" }];
 const NEUTRAL = { A: "#5B6573", B: "#8A939E", C: "#B3BAC4", D: "#4A5260" };
@@ -438,7 +438,7 @@ const S = {
   chat: [],
   chatSid: null,
   unsubChat: null,
-  tab: load("admin", false) ? "manage" : "mhome",
+  tab: load("admin", false) ? "todo" : "mhome",
   mfilter: "up",
   cal: null,
   sub: null,
@@ -3416,6 +3416,7 @@ function render() {
   let h = appbar() + '<div class="wrap">';
   if (S.err) h += `<div class="notice warn">${esc(S.err)}</div>`;
   if (S.ready < 3) h += '<p class="empty">불러오는 중…</p>';
+  else if (S.tab === "todo") h += viewTodo();
   else if (S.tab === "manage") h += viewPlan();
   else if (S.tab === "run") h += viewRun();
   else if (S.tab === "notice") h += viewNoticeMenu();
@@ -3637,10 +3638,10 @@ function appbar() {
   })() : ""}${!S.admin && capSid() ? `<button class="capico" data-act="gocap" data-id="${capSid()}" aria-label="팀 드래프트 입장" title="팀 드래프트 입장">👑<b>드래프트</b></button>` : ""}<span class="appver" title="현재 앱 버전">v${APP_VERSION}</span>${canOp() ? `<button class="opbtn ${S.admin ? "on" : ""}" data-act="opmode">운영모드</button>` : ""}</div>${capStrip()}${mmReqGlobal()}</header>`;
 }
 function tabs() {
-  const t2 = S.admin ? [["manage", "일정"], ["run", "경기"], ["notice", "운영"], ["members", "회원"], ["settings", "설정"]] : [["mhome", "홈"], ["sched", "일정"], ...isDesk() || !mmOpenNow() ? [] : [["mm", "경기모드"]], ["results", "기록실"], ["settings", "내 정보"]];
+  const t2 = S.admin ? [["todo", "할 일"], ["manage", "일정"], ["run", "경기"], ["notice", "운영"], ["members", "회원"], ["settings", "설정"]] : [["mhome", "홈"], ["sched", "일정"], ...isDesk() || !mmOpenNow() ? [] : [["mm", "경기모드"]], ["results", "기록실"], ["settings", "내 정보"]];
   return `<div class="tabs"><nav style="grid-template-columns:repeat(${t2.length},1fr)">${t2.map(([k, n]) => k === "mm" ? `<button class="mmtab ${S.tab === "mm" ? "on" : ""}" data-act="mmtoggle" ${S.tab === "mm" ? 'aria-current="page"' : ""}><span class="mmball">${XICO.mm}</span><span>${S.tab === "mm" ? "일반모드" : n}</span>${liveAny() ? '<i class="mmlive"></i>' : ""}</button>` : `<button data-act="tab" data-v="${k}" ${S.tab === k ? 'aria-current="page"' : ""}>${XICO[S.admin && k === "settings" ? "gear" : TAB_ICO[k]] || ""}<span>${n}</span></button>`).join("")}</nav></div>`;
 }
-const TAB_ICO = { mhome: "home", sched: "cal", results: "chart", settings: "user", draft: "run", manage: "cal", run: "run", notice: "mega", members: "users" };
+const TAB_ICO = { todo: "check", mhome: "home", sched: "cal", results: "chart", settings: "user", draft: "run", manage: "cal", run: "run", notice: "mega", members: "users" };
 function liveAny() {
   return Object.values(S.matches).some((m) => m.status === "live" && m.timer?.running);
 }
@@ -4645,6 +4646,7 @@ function viewSheet() {
   return h;
 }
 const CHANGELOG = [
+  ["0.6.2", "2026.12.03", ["운영모드 할 일 (E안): 경기마다 지금 단계와 진행 막대, 다음 달 일정 없으면 알림", "크리스마스 눈: 가까운 눈은 유리판 앞(선명), 먼 눈은 유리판 뒤(흐리게)", "유리판 테두리 반사광 · 기울기에 따라 움직이는 빛줄기"]],
   ["0.6.1", "2026.12.03", ["회원 홈을 E안 레이아웃으로: 경기 카드 · 신청 링 · 선발 카드 · 내 팀 카드 · 다가오는 경기", "하단 메뉴 유리 막대", "드래프트 잔디 밝게"]],
   ["0.6.0", "2026.12.03", ["v2: 기능별 파일 분리 + Vite 빌드, /v2/ 주소에서 기존 앱과 같은 데이터로 동작", "E안 라이트 글래스 디자인 (화이트 + 아쿠아 스플래시, 6px 모서리, 자이로 배경)", "크리스마스 테마 (다크 파인 글래스, 눈 효과) · 설정에서 누구나 테마 선택"]],
   ["0.5.25", "2026.12.02", ['드래프트 중 "서버 응답이 늦어요/연결이 불안정해요"로 선수 선택이 안 되던 문제: 폰이 잠들었다 깨거나 오래 켜 둔 화면에서 서버 연결이 멈춰 있던 경우예요. 저장이 늦으면 자동으로 서버에 다시 연결해서 한 번 더 시도하고, 앱으로 돌아올 때(30초 이상 지난 뒤)와 인터넷이 다시 연결될 때도 자동으로 다시 연결해요 (새로고침하지 않아도 돼요)', "같은 폰에서 앱을 두 개 이상 열어 둬도 저장이 막히지 않아요"]],
@@ -7339,6 +7341,33 @@ function nextBar(s, step) {
     document.documentElement.style.setProperty("--cdh", (d && d.getClientRects().length ? Math.round(d.getBoundingClientRect().height) : 0) + "px");
   }, 0);
   return `<div class="nb-sp"></div><div class="nextbar ${step === "draft" ? "up" : ""}" role="region" aria-label="다음 단계"><div class="nb-in"><div class="nb-left">${chips}</div>${sec}<button class="btn primary nb-go ${S.stlConfirm === s.date && step === "settle" ? "danger" : ""}" ${btn} ${on && btn ? "" : "disabled"}>${esc(label)}${btn && !/v="1"/.test(btn) && step !== "settle" ? " →" : ""}</button></div></div>`;
+}
+XICO.check = '<svg class="xi" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>';
+function todoItems() {
+  const ids = Object.keys(S.sessions).filter((id) => !S.sessions[id]?.practice).sort();
+  const t2 = today();
+  const L = [];
+  const nx = nextSid();
+  const cand = ids.filter((id) => !S.sessions[id].closed && (id <= t2 ? sessMatches(id).length || S.sessions[id].stage !== "apply" : id === nx || id === runSid()));
+  for (const id of cand) {
+    const s = S.sessions[id];
+    const k = RUN_STEPS.findIndex(([x]) => !stepDone(s, x));
+    if (k < 0) continue;
+    const [key, lab] = RUN_STEPS[k];
+    const c = appCounts(s);
+    const sub = key === "apply" ? `신청 ${appTotal(s)}${s.capacity ? " / " + s.capacity : ""}${s.applyClose ? " · 마감 " + fmtDT(s.applyClose).replace(/ \(.\)/, "") : ""}` : key === "settle" ? "정산 대기" : key === "result" || key === "match" ? `${sessMatches(id).filter((m) => m.status === "done").length} / ${sessMatches(id).length || NG(s)}경기` : `확정 ${c.sel}명`;
+    L.push({ id, no: s.no || "-", lab, sub: `${fmtDate(id)} · ${sub}`, k, key });
+  }
+  const d = new Date(nowS());
+  const nm = new Date(d.getFullYear(), d.getMonth() + 1, 1);
+  const ym = `${nm.getFullYear()}-${p2(nm.getMonth() + 1)}`;
+  if (d.getDate() >= 15 && !ids.some((id) => id.startsWith(ym))) L.push({ plan: true, no: `${nm.getMonth() + 1}월`, lab: "일정 생성", sub: `${nm.getMonth() + 1}월 경기 일정 없음` });
+  return L;
+}
+function viewTodo() {
+  const L = todoItems();
+  const N = RUN_STEPS.length;
+  return `<div class="e-home e-todo"><div class="e-adm"><span>ADMIN</span><b>할 일 ${L.length}</b></div>${L.length ? L.map((x, i) => `<button class="e-card e-task ${i === 0 ? "now" : ""}" ${x.plan ? 'data-act="tab" data-v="manage"' : `data-act="gorun" data-id="${x.id}"`}><em>${esc(String(x.no))}</em><span><b>${esc(x.lab)}</b><small>${esc(x.sub)}</small></span><i aria-hidden="true">›</i>${x.plan ? "" : `<span class="e-seg" aria-label="${N}단계 중 ${x.k}단계 완료">${Array.from({ length: N }, (_, j) => `<i class="${j < x.k ? "on" : j === x.k ? "cur" : ""}"></i>`).join("")}</span>`}</button>`).join("") : '<div class="e-card e-misc"><b>할 일 없음</b></div>'}</div>`;
 }
 const LOCK_ACTS = /* @__PURE__ */ new Set(["stlrole", "stlrm", "stladd", "staffsave", "p0toggle", "apprm", "latecancel", "tierset", "tierpick", "appmove", "appmoveto", "addone", "delev", "goal", "pickscorer", "pickassist", "pickog", "start", "pause", "end", "reset", "reopen", "pairedit", "pairsave", "pairswap", "delmatches", "mkmatches", "mmpg", "mmog", "mmdelg", "mmgoal", "mmungoal", "mmstart", "mmend", "mmpause", "mmresume", "mmreset", "mmteam", "mmsw", "mmsidesw", "mmpairsave", "mmtimesave", "dutytog", "dutyfill", "dutydraw", "dutyboth", "dutyn", "parkdraw", "parkwin", "parkdel", "parkadd", "capslot", "adminteam", "stageback", "gostage", "redodraft", "impgo", "dbsave"]);
 const STL_ROLES = [["staff", "운영진"], ["res", "예약자"], ["ball", "공당"], ["drink", "물당"], ["late", "지각"], ["absent", "당일 불참"]];
@@ -15057,7 +15086,7 @@ ${ids.slice(0, 8).map(pname).join(", ")}${ids.length > 8 ? " …" : ""}
         S.sheet = null;
         S.adminOn = true;
         save("admin", true);
-        S.tab = "manage";
+        S.tab = "todo";
         S.sid = null;
         S.step = null;
         S.openMatch = null;
@@ -15088,7 +15117,7 @@ ${ids.slice(0, 8).map(pname).join(", ")}${ids.length > 8 ? " …" : ""}
         S.sheet = null;
         S.adminOn = true;
         save("admin", true);
-        S.tab = "manage";
+        S.tab = "todo";
         S.sid = null;
         S.step = null;
         S.openMatch = null;

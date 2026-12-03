@@ -104,3 +104,31 @@ html.th-xmas .tabs nav>button[aria-current=page]:not(.mmtab){background:linear-g
 html:is(.th-e,.th-xmas) :is(.mdt,.xpill,.apbig,.applied,.btn,.chip,.rcard,.hi-row,.review,.nxapply,.mdcard,.e-chips span,.inp,.seat,.felt,.sheet,.toast,.tabs button){border-radius:6px!important}
 /* 드래프트 잔디: E안은 밝은 잔디 */
 html.th-e .felt::before{filter:brightness(2.1) saturate(1.1)}
+/* 크리스마스 눈: 먼 눈은 유리판 뒤 */
+#xsnow-b{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;display:none}
+html.xmas #xsnow-b{display:block}
+/* 유리판: 테두리 반사광 + 기울기(자이로)에 따라 움직이는 빛줄기 */
+.e-card{isolation:isolate}
+.e-card::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;pointer-events:none;background:linear-gradient(135deg,#fff 0%,rgba(255,255,255,.3) 25%,rgba(255,255,255,0) 50%,rgba(120,200,205,.35) 78%,rgba(255,255,255,.9) 100%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.e-card::after{content:"";position:absolute;inset:0;border-radius:inherit;z-index:-1;pointer-events:none;background:linear-gradient(112deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.38) 37%,rgba(255,255,255,0) 44%,rgba(255,255,255,0) 58%,rgba(255,255,255,.2) 62%,rgba(255,255,255,0) 66%);background-size:220% 100%;background-position:calc(50% + var(--tx,0) * 40%) 0;transition:background-position .3s ease-out}
+html.th-xmas .e-card::before{background:linear-gradient(135deg,rgba(255,255,255,.5) 0%,rgba(255,255,255,.1) 25%,rgba(255,255,255,0) 50%,rgba(255,255,255,.08) 78%,rgba(255,255,255,.35) 100%)}
+html.th-xmas .e-card::after{background-image:linear-gradient(112deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.1) 37%,rgba(255,255,255,0) 44%,rgba(255,255,255,0) 58%,rgba(255,255,255,.06) 62%,rgba(255,255,255,0) 66%)}
+@media (prefers-reduced-motion:reduce){.e-card::after{transition:none}}
+/* 운영 할 일 */
+.e-adm{display:flex;flex-direction:column;margin:6px 2px 4px}
+.e-adm span{font-family:var(--latin);font-size:13px;font-weight:700;letter-spacing:.12em;color:var(--e-t,#0E6E70)}
+.e-adm b{font-size:32px;font-weight:900;line-height:1.2}
+.e-task{display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:12px;padding:14px 16px 12px;text-align:left;width:100%}
+.e-task>em{font-style:normal;width:44px;height:44px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-family:var(--latin);font-size:19px;font-weight:800;background:rgba(111,208,208,.18)}
+html.th-xmas .e-task>em{background:rgba(232,194,122,.14)}
+.e-task.now>em{background:var(--cta)}
+.e-task.now{outline:2px solid rgba(75,191,195,.7);outline-offset:-1px}
+html.th-xmas .e-task.now{outline-color:rgba(229,72,77,.7)}
+.e-task>span:not(.e-seg){display:flex;flex-direction:column;min-width:0}
+.e-task b{font-size:16px;font-weight:800}
+.e-task small{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.e-task>i{font-style:normal;color:var(--muted)}
+.e-seg{grid-column:1/-1;display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.e-seg i{height:4px;border-radius:2px;background:var(--line)}
+.e-seg i.on{background:#4BBFC3}.e-seg i.cur{background:rgba(75,191,195,.45)}
+html.th-xmas .e-seg i.on{background:#E5484D}html.th-xmas .e-seg i.cur{background:rgba(229,72,77,.45)}

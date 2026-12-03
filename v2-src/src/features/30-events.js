@@ -504,10 +504,10 @@ document.addEventListener('click', async e => {
       const ok = await w(async () => { for (const [eid] of evs) await S.store.del('events/' + eid); for (const m of ms) await S.store.del(mp(m.id)); await S.store.update(sp(S.sid), { stage: 'notice' }) }, '경기 대진을 삭제했어요.');
       if (ok) { S.openMatch = null; S.tab = 'run'; S.step = 'notice'; render(); window.scrollTo(0, 0) } break }
     case 'opmode': if (!S.admin && !canOp()) { toast('운영모드는 운영진·특별회원만 쓸 수 있어요.'); break } if (S.admin) { if (!confirm('운영모드를 끌까요?')) break; S.adminOn = false; stopAdminWatch(); save('admin', false); S.tab = 'mhome'; S.sid = null; S.step = null; S.openMatch = null; render(); window.scrollTo(0, 0); break }
-      if (isSuper()) { S.sheet = null; S.adminOn = true; save('admin', true); S.tab = 'manage'; S.sid = null; S.step = null; S.openMatch = null; toast('운영모드로 전환했어요.'); render(); window.scrollTo(0, 0); break }
+      if (isSuper()) { S.sheet = null; S.adminOn = true; save('admin', true); S.tab = 'todo'; S.sid = null; S.step = null; S.openMatch = null; toast('운영모드로 전환했어요.'); render(); window.scrollTo(0, 0); break }
       { S.sheet = { type: 'adminpin' }; render(); setTimeout(() => document.getElementById('ap-pin')?.focus(), 60) } break;
     case 'adminpinok': { const pin = (document.getElementById('ap-pin')?.value || '').trim(); if (!(await adminPinOk(pin))) { toast('비밀번호가 달라요.'); const x = document.getElementById('ap-pin'); if (x) { x.value = ''; x.focus() } break }
-        document.activeElement?.blur(); S.sheet = null; S.adminOn = true; save('admin', true); S.tab = 'manage'; S.sid = null; S.step = null; S.openMatch = null; toast('운영모드로 전환했어요.'); render(); window.scrollTo(0, 0) } break;
+        document.activeElement?.blur(); S.sheet = null; S.adminOn = true; save('admin', true); S.tab = 'todo'; S.sid = null; S.step = null; S.openMatch = null; toast('운영모드로 전환했어요.'); render(); window.scrollTo(0, 0) } break;
     case 'theme': { if (!canTheme()) break; const t = id === 'xmas' ? 'xmas' : 'e'; S.theme = t; saveUI('theme', t); applyTheme(); render(); break }
     case 'whistle': { S.whistle = !S.whistle; saveUI('whistle', S.whistle); if (S.whistle) { audio(); whistle([.35]) } render(); break }
     case 'closesheet': document.activeElement?.blur?.(); S.sheet = null; render(); break;
