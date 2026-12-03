@@ -2884,3 +2884,78 @@ html:is(.th-e,.th-xmas) .rdt li{padding-top:3px!important;padding-bottom:3px!imp
 html:is(.th-e,.th-xmas) .verbox{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between;gap:10px;padding:10px 12px!important}
 html:is(.th-e,.th-xmas) .verbox .verbtns{display:flex;gap:6px;margin:0!important}
 html:is(.th-e,.th-xmas) .verbox .verbtns .btn{width:auto!important}
+/* ═══════════ v2 · E안 화면 공통 (일정 · 기록실 · 내 정보 · 신청 현황 · 운영) ═══════════ */
+html:is(.th-e,.th-xmas){--e-t:#0E6E70}
+html.th-xmas{--e-t:#E8C27A}
+
+/* 섹션 제목: 시안의 작은 라벨처럼 */
+html:is(.th-e,.th-xmas) .wrap h2{font-size:15px;font-weight:900;margin:12px 2px 6px;gap:6px;align-items:center}
+html:is(.th-e,.th-xmas) .wrap h2::before{content:"";width:3px;height:14px;border-radius:2px;background:linear-gradient(#8ADCDC,#4BBFC3);flex:none}
+html.th-xmas .wrap h2::before{background:linear-gradient(#F07A7A,#D63B3B)}
+html:is(.th-e,.th-xmas) .wrap h2 small{font-size:12px}
+
+/* 상단 하위 메뉴 (경기 결과 · 출석 현황 …): 유리 세그먼트 */
+html:is(.th-e,.th-xmas) .subnav{gap:4px;padding:4px;margin:8px 0 10px;border:1px solid rgba(255,255,255,.75)!important;border-radius:6px;background:var(--glass)!important;box-shadow:var(--glass-sh);overflow-x:auto}
+html.th-xmas .subnav{border-color:rgba(255,255,255,.14)!important}
+html:is(.th-e,.th-xmas) .subnav:first-child{margin:8px 0 10px!important;top:calc(var(--tabsb,58px) + 4px);-webkit-backdrop-filter:blur(14px) saturate(120%);backdrop-filter:blur(14px) saturate(120%)}
+html.th-e .subnav:first-child{background:rgba(246,251,251,.82)!important}
+html.th-xmas .subnav:first-child{background:rgba(9,19,15,.82)!important}
+html:is(.th-e,.th-xmas) .subnav:first-child::before{display:none}
+html:is(.th-e,.th-xmas) .subnav button{flex:1 0 auto;min-height:36px!important;padding:0 10px!important;font-size:13px!important;border-radius:6px!important}
+html:is(.th-e,.th-xmas) .subnav button::after{display:none!important}
+html.th-e .subnav button[aria-selected=true]{background:var(--cta)!important;color:var(--ink)!important;box-shadow:inset 0 2px 1px -1px rgba(255,255,255,.9)!important}
+html.th-xmas .subnav button[aria-selected=true]{background:linear-gradient(135deg,#3F8F63,#1E6B45 50%,#14492F)!important;color:#fff!important}
+
+/* 기록실 경기별 결과: 2칸으로 (세로 절반) */
+html:is(.th-e,.th-xmas) .rd-ms .grows{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+html:is(.th-e,.th-xmas) .rd-ms .grow{grid-template-columns:minmax(0,1fr);padding:0;min-height:0;align-content:start}
+html:is(.th-e,.th-xmas) .rd-ms .grow .yt-ph{display:none}
+html:is(.th-e,.th-xmas) .rd-ms .grow-b{grid-template-columns:minmax(0,1fr) 46px minmax(0,1fr)!important;gap:4px!important;padding:6px 8px 2px!important;border-radius:6px;min-height:0!important;min-width:0;width:100%}
+html:is(.th-e,.th-xmas) .rd-ms .grow,html:is(.th-e,.th-xmas) .rd-ms .grow *{min-width:0}
+html:is(.th-e,.th-xmas) .rd-ms .grow .gno{padding-left:0!important}
+html:is(.th-e,.th-xmas) .rd-ms .grow .gno{grid-column:1/-1;font-family:var(--latin);font-size:11px;letter-spacing:.1em;color:var(--e-t);opacity:1}
+html:is(.th-e,.th-xmas) .rd-ms .grow .gsi{display:none!important}
+html:is(.th-e,.th-xmas) .rd-ms .grow .gtm{gap:4px}
+html:is(.th-e,.th-xmas) .rd-ms .grow .gtm b{font-size:12px}
+html:is(.th-e,.th-xmas) .rd-ms .grow .gs{min-width:0;gap:3px}
+html:is(.th-e,.th-xmas) .rd-ms .grow .gs b{font-size:19px}
+html:is(.th-e,.th-xmas) .rd-ms .grow-sc{padding:0 8px 6px!important;font-size:11px;gap:4px}
+@media (min-width:700px){html:is(.th-e,.th-xmas) .rd-ms .grows{grid-template-columns:1fr 1fr 1fr}}
+
+/* 일정 달력: 아쿠아 선택 · 오늘 */
+html.th-e .scd.has.st-open,html.th-e .st-open{background:linear-gradient(135deg,#8ADCDC,#4BBFC3)!important}
+html.th-e .scd.has.st-open .dn,html.th-e .scd.has.st-open .ev,html.th-e .scd.has.st-open .ev *{color:#0F2E33!important}
+html.th-e .scd.has.st-open .ev{background:rgba(255,255,255,.35)!important}
+html.th-e .scd.sel{box-shadow:0 0 0 2px #fff,0 0 0 4px #23A3A7!important;outline:0!important}
+html.th-e .scd.today .dn{box-shadow:0 0 0 2px #23A3A7!important}
+html:is(.th-e,.th-xmas) .scd{border-radius:6px!important}
+html.th-e span.st.st-open{color:#0F2E33!important}
+
+/* 신청 현황 순위 배지 대비 */
+html.th-e .tb{color:#0F2E33!important;font-weight:800}
+html.th-e .tb.t0{background:#0F2E33!important;color:#fff!important}
+html.th-e .tb.t1{background:rgba(75,191,195,.28)!important}
+html.th-e .tb.t2{background:rgba(111,208,208,.16)!important}
+html.th-e .tb.t3{background:rgba(15,46,51,.08)!important}
+
+/* 내 정보: 프로필 한 줄 (이름 · 비밀번호 변경 · 로그아웃) */
+html:is(.th-e,.th-xmas) .logged{display:grid;grid-template-columns:auto 1fr;gap:8px 10px;align-items:center}
+html:is(.th-e,.th-xmas) .logged>.lg-me{margin:0!important}
+html:is(.th-e,.th-xmas) .logged>.row{margin:0!important;gap:6px;justify-content:flex-end}
+html:is(.th-e,.th-xmas) .logged>.row .btn{flex:none;height:34px;min-height:0;padding:0 10px;font-size:12px}
+html:is(.th-e,.th-xmas) .logged>.field{grid-column:1/-1;margin:0!important}
+html:is(.th-e,.th-xmas) .logged .lg-me .av{width:40px;height:40px;font-size:12px}
+html:is(.th-e,.th-xmas) .ms-card{padding:10px 12px!important}
+html:is(.th-e,.th-xmas) .ms-ring{width:84px!important;height:84px!important}
+
+/* 표: 유리 카드 안에서 */
+html:is(.th-e,.th-xmas) .tblwrap{border-radius:6px!important}
+html.th-e table thead th{background:rgba(246,251,251,.9)!important;color:var(--muted)}
+html.th-xmas table thead th{background:rgba(9,19,15,.9)!important}
+html:is(.th-e,.th-xmas) .rd-ms .grow-b{grid-template-columns:minmax(0,1fr) 52px minmax(0,1fr)!important}
+html:is(.th-e,.th-xmas) .rd-ms .grow .gs{justify-content:center;width:52px}
+html:is(.th-e,.th-xmas) .rd-ms .grow .gs b{font-size:17px;min-width:10px}
+html:is(.th-e,.th-xmas) .rd-ms .grow .bib{width:8px;height:12px}
+html:is(.th-e,.th-xmas) .rd-ms .grow-sc{grid-template-columns:minmax(0,1fr) 16px minmax(0,1fr)!important;gap:4px;margin-top:0}
+html:is(.th-e,.th-xmas) .rd-ms .grow-sc>.h{grid-column:1}html:is(.th-e,.th-xmas) .rd-ms .grow-sc>i{grid-column:2}html:is(.th-e,.th-xmas) .rd-ms .grow-sc>.a{grid-column:3}
+html:is(.th-e,.th-xmas) .rd-ms .grow-sc :is(.h,.a){font-size:11px;line-height:15px;gap:0 5px}
