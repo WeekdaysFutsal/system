@@ -190,7 +190,7 @@ function courtMs(s, c) {
 const recTeams = (n) => n >= 22 ? 4 : n >= 13 ? 3 : 2;
 const PAIRS = [["A", "B"], ["B", "C"], ["C", "A"]];
 const STAGES = [["apply", "신청"], ["captain", "주장"], ["draft", "드래프트"], ["trade", "밸런스 조정"], ["notice", "공지"], ["match", "경기"]];
-const APP_VERSION = "0.6.18";
+const APP_VERSION = "0.6.19";
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 };
 const PALETTE = CFG.colors || [{ name: "BLUE", color: "#1E46C8" }, { name: "BLACK", color: "#16181C" }, { name: "RED", color: "#D7263D" }, { name: "WHITE", color: "#F2F3F5" }, { name: "YELLOW", color: "#F5C518" }, { name: "GREEN", color: "#1E9E57" }];
 const NEUTRAL = { A: "#5B6573", B: "#8A939E", C: "#B3BAC4", D: "#4A5260" };
@@ -4648,6 +4648,7 @@ function viewSheet() {
   return h;
 }
 const CHANGELOG = [
+  ["0.6.19", "2026.12.03", ["홈 내 팀 카드: 주장은 글자 대신 C 배지, (나) 표시는 빼고 내 이름은 흰 칩으로만 구분"]],
   ["0.6.18", "2026.12.03", ["신청 후 홈 정리: 신청자 수 · 신청 취소 버튼을 선발 카드 오른쪽에, 주차 · 공 당번 · 물 당번 · 캘린더는 가로 한 줄 타일로 (스크롤 없이 한 화면)"]],
   ["0.6.17", "2026.12.03", ["크리스마스 테마 톤다운: 배경 초록 · 빨강 버튼 · 금색 글자 채도를 한 단계 낮추고 보케 조명도 은은하게"]],
   ["0.6.16", "2026.12.03", ["전체 화면 점검: 카드 · 버튼 · 입력칸 모서리 곡률을 6으로 통일 (둥근 배지 · 토글만 예외)", "경기 진행 단계 표시줄: 6단계가 한 줄에 다 들어가요 (지금 단계만 이름 표시)", "경기모드 위쪽: 카드 여백 추가, 경기 선택칸이 잘리지 않게 한 줄 전체로", "달력 알림 아이콘이 날짜 숫자와 겹치지 않게, 팀 구성 카드 설명 두 줄 정리", "회원 화면 시트가 아래 메뉴까지 덮고, 자동 알림 시간 입력칸 · 채팅 입력칸 글자가 잘리지 않게"]],
@@ -6310,7 +6311,7 @@ ${eExtraRows(s, sid)}`;
       const t2 = team(s, mt);
       const ps = teamPlayers(s, mt);
       const cap0 = captainOf(s, mt);
-      h += `<section class="eg-team" aria-label="내 팀" style="--tc:${t2.color};--ti:${inkOn(t2.color)}"><img src="${EMBLEM_SRC}" alt=""><div class="eg-team-hd"><span class="bc">${esc(t2.name)}</span><span>${ps.length}명</span></div><div class="eg-chips">${ps.map((id) => `<span class="${id === me ? "me" : ""}">${esc(pname(id))}${id === cap0 ? " · 주장" : ""}${id === me ? ` (나)${role(id) ? " · " + role(id) : ""}` : ""}</span>`).join("")}</div></section>`;
+      h += `<section class="eg-team" aria-label="내 팀" style="--tc:${t2.color};--ti:${inkOn(t2.color)}"><img src="${EMBLEM_SRC}" alt=""><div class="eg-team-hd"><span class="bc">${esc(t2.name)}</span><span>${ps.length}명</span></div><div class="eg-chips">${ps.map((id) => `<span class="${id === me ? "me" : ""}">${id === cap0 ? '<i class="cb" aria-label="주장">C</i>' : ""}${esc(pname(id))}${id === me && role(id) ? " · " + role(id) : ""}</span>`).join("")}</div></section>`;
     }
     h += `<div class="eg-btns"><button class="gl" data-act="rosters" data-id="${sid}">전체 팀</button><button class="eg-cta" data-act="sub" data-v="match">${live ? '<i class="eg-dot"></i>LIVE' : "경기 현황"}</button></div>`;
     return h + (me && stlOn(s) && (d.drink || []).includes(me) ? `<section class="gl eg-menu">${eRow("dbopen", s.date, `물·음료 구입 ${s.drinkBuy?.[me]?.amt ? `${wn(+s.drinkBuy[me].amt)}원 등록됨` : "영수증 등록"}`)}</section>` : "");
