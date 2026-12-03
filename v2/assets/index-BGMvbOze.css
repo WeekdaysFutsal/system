@@ -2656,3 +2656,109 @@ html.th-xmas :is(.btn.cta:not(:disabled),.btn.primary.cta:not(:disabled),.fx .bt
   background:var(--cta)!important;color:#fff!important;border:1px solid rgba(255,255,255,.22)!important;border-radius:6px!important;
   box-shadow:inset 0 2px 1px -1px rgba(255,255,255,.55),inset -3px -3px 8px -4px rgba(80,0,10,.4),0 8px 18px -10px rgba(214,59,59,.5)!important}
 html.th-xmas :is(.hero .bar i,.hero .prog i){background:linear-gradient(90deg,#F07A7A,#D63B3B)!important}
+/* ═══════════ v2 · E안 레이아웃 (홈 · 하단 메뉴) — 색은 테마 변수(--glass, --cta, --ink...)를 따름 ═══════════ */
+.e-home{display:flex;flex-direction:column;gap:12px;padding:12px 2px 8px;max-width:520px;margin:0 auto}
+.e-card{position:relative;border-radius:6px;background:var(--glass);border:1px solid rgba(255,255,255,.75);box-shadow:var(--glass-sh);-webkit-backdrop-filter:blur(5px) saturate(115%) brightness(1.03);backdrop-filter:blur(5px) saturate(115%) brightness(1.03);color:var(--ink);text-shadow:0 1px 0 rgba(255,255,255,.7);overflow:hidden}
+html.th-xmas .e-card{border-color:rgba(255,255,255,.16);text-shadow:none;-webkit-backdrop-filter:blur(2.5px) saturate(120%);backdrop-filter:blur(2.5px) saturate(120%)}
+.e-sec{display:flex;justify-content:space-between;align-items:baseline;margin:10px 2px -4px;font-size:13px;font-weight:700;color:var(--muted)}
+.e-sec small{font-size:12px;font-weight:500}
+
+/* 경기 카드 */
+.e-hero{padding:18px 18px 16px;background:radial-gradient(90% 80% at 100% 0%,rgba(111,208,208,.2),rgba(111,208,208,0) 60%),var(--glass)}
+html.th-xmas .e-hero{background:radial-gradient(90% 80% at 100% 0%,rgba(214,59,59,.18),rgba(214,59,59,0) 60%),var(--glass)}
+.e-lab{display:flex;justify-content:space-between;align-items:center;font-family:var(--latin);font-size:13px;font-weight:700;letter-spacing:.12em;color:var(--e-t,#0E6E70)}
+html.th-xmas{--e-t:#E8C27A}
+.e-tr{display:flex;gap:6px;align-items:center;letter-spacing:0}
+.e-dday{font-style:normal;padding:2px 8px;border-radius:6px;background:rgba(111,208,208,.18);font-size:13px}
+html.th-xmas .e-dday{background:rgba(232,194,122,.16)}
+.e-big{display:flex;align-items:flex-end;gap:12px;margin-top:6px}
+.e-big>b{font-family:var(--latin);font-size:62px;font-weight:800;line-height:.9;letter-spacing:-1px}
+.e-big>span{display:flex;flex-direction:column;padding-bottom:4px;line-height:1.15}
+.e-big small{font-size:13px;color:var(--muted)}
+.e-big em{font-style:normal;font-family:var(--latin);font-size:22px;font-weight:800;color:var(--e-t,#0E6E70)}
+.e-venue{display:flex;align-items:center;gap:10px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.e-venue .e-pin{color:var(--e-t,#0E6E70);display:flex}
+.e-venue .e-pin .xi{width:18px;height:18px;margin:0;color:inherit}
+.e-venue>span:last-child{display:flex;flex-direction:column;line-height:1.3}
+.e-venue b{font-size:15px}.e-venue small{font-size:12px;color:var(--muted)}
+.e-empty{font-size:22px;font-weight:900;margin:12px 0 4px}
+
+/* 신청 카드 */
+.e-apply{padding:16px 18px;display:flex;flex-direction:column;gap:14px}
+.e-aprow{display:flex;align-items:center;gap:18px}
+.e-ring{position:relative;width:104px;height:104px;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.e-ring svg{position:absolute;inset:0}
+.e-ring-bg{fill:none;stroke:var(--line);stroke-width:7}
+.e-ring-fg{fill:none;stroke:#4BBFC3;stroke-width:7;stroke-linecap:round}
+html.th-xmas .e-ring-fg{stroke:#E5484D}
+.e-ring b{font-family:var(--latin);font-size:38px;font-weight:800;line-height:1}
+.e-ring small{font-size:12px;color:var(--muted)}
+.e-apinfo{display:flex;flex-direction:column;gap:2px;min-width:0}
+.e-pill{align-self:flex-start;padding:2px 8px;border-radius:6px;font-size:12px;font-weight:800;background:rgba(111,208,208,.22);color:var(--e-t,#0E6E70);margin-bottom:4px}
+html.th-xmas .e-pill{background:rgba(229,72,77,.2);color:#FF8A8A}
+.e-apinfo>b{font-size:17px;font-weight:900}
+.e-apinfo small{font-size:12px;color:var(--muted)}
+.e-apinfo strong{font-family:var(--latin);font-size:20px;font-weight:800;margin-top:2px}
+.e-cta{height:54px!important;font-size:17px!important;font-weight:900!important;display:flex!important;align-items:center;justify-content:center}
+
+/* 신청 후 */
+.e-done{padding:18px;display:flex;align-items:center;gap:18px}
+.e-check{width:76px;height:76px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--cta);color:var(--ink);box-shadow:inset 0 2px 1px -1px rgba(255,255,255,.9),0 8px 18px -10px rgba(75,191,195,.5)}
+html.th-xmas .e-check{color:#fff}
+.e-check b{font-family:var(--latin);font-size:34px;font-weight:800}
+.e-doneinfo{display:flex;flex-direction:column;gap:2px}
+.e-doneinfo>b{font-size:30px;font-weight:900;line-height:1.1}
+.e-doneinfo small{font-size:13px;color:var(--muted)}
+.e-done.wait .e-doneinfo>b{color:var(--muted)}
+.e-list{display:flex;flex-direction:column}
+.e-row{display:flex;justify-content:space-between;align-items:center;min-height:50px;padding:0 16px;text-align:left;font-size:15px;color:var(--ink);border-top:1px solid var(--line)}
+.e-row:first-child{border-top:0}
+.e-row i{font-style:normal;color:var(--muted)}
+.e-row.danger span{color:var(--danger)}
+.e-row-in{margin:0 -18px -16px;padding:0 18px;border-top:1px solid var(--line)}
+.e-extras{margin-top:-2px}
+
+/* 팀 발표 후 */
+.e-team{position:relative;overflow:hidden;border-radius:6px;padding:18px;color:var(--ti,#fff);background:linear-gradient(150deg,rgba(255,255,255,.22),rgba(0,0,0,.18)),var(--tc);box-shadow:inset 0 2px 1px -1px rgba(255,255,255,.6),0 12px 24px -14px rgba(15,46,51,.3)}
+.e-team-hd{display:flex;justify-content:space-between;align-items:baseline}
+.e-team-hd b{font-family:var(--latin);font-size:40px;font-weight:800;line-height:1}
+.e-team-hd small{opacity:.85}
+.e-chips{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.e-chips span{padding:6px 10px;border-radius:6px;font-size:13px;font-weight:700;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.3)}
+.e-chips span.me{background:#fff;color:#0F2E33;border-color:#fff}
+.e-team-em{position:absolute;right:-26px;bottom:-30px;width:140px;height:140px;opacity:.16;pointer-events:none}
+.e-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.e-btn{height:50px;border-radius:6px;font-size:15px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:8px;color:var(--ink)}
+.e-live{background:var(--cta);border:1px solid rgba(255,255,255,.6);box-shadow:inset 0 2px 1px -1px rgba(255,255,255,.9),0 6px 14px -10px rgba(75,191,195,.45)}
+html.th-xmas .e-live{color:#fff}
+.e-live .dot{width:8px;height:8px;border-radius:4px;background:#E5483B;display:inline-block}
+.e-md{padding:12px}
+.e-misc{padding:14px}
+.e-misc .apbig,.e-misc .applied,.e-misc .act{background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none;backdrop-filter:none;margin:0!important}
+
+/* 다가오는 경기 · 지난 경기 */
+.e-up{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.e-upc{padding:12px 14px;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left}
+.e-upc b{font-family:var(--latin);font-size:20px;font-weight:800}
+.e-upc b small{font-size:14px;color:var(--e-t,#0E6E70)}
+.e-upc span{font-size:12px;color:var(--muted)}
+.e-review{display:flex;flex-direction:column;padding:6px 14px;text-align:left;width:100%}
+.e-rv{display:flex;align-items:center;gap:8px;min-height:40px;border-top:1px solid var(--line);font-size:14px}
+.e-rv:first-child{border-top:0}
+.e-rv em{font-style:normal;font-family:var(--latin);font-weight:800;width:16px;color:var(--muted)}
+.e-rv b{flex:1;font-family:var(--latin);font-weight:800;letter-spacing:.04em}
+.e-rv i{font-style:normal;font-size:12px;color:var(--muted)}
+.e-rv strong{font-family:var(--latin);font-size:17px;min-width:40px;text-align:right}
+.e-rv.mine b::after{content:" · MY";font-size:11px;color:var(--e-t,#0E6E70)}
+
+/* 하단 메뉴: 유리 막대 + 선택 칸 강조 */
+html.th-e .tabs,html.th-xmas .tabs{background:transparent!important;border-top:0!important;-webkit-backdrop-filter:none;backdrop-filter:none;padding:0 14px calc(10px + env(safe-area-inset-bottom,0px))!important}
+html.th-e .tabs nav,html.th-xmas .tabs nav{max-width:520px;margin:0 auto;padding:5px!important;gap:5px;border-radius:6px;background:var(--glass);border:1px solid rgba(255,255,255,.75);box-shadow:var(--glass-sh);-webkit-backdrop-filter:blur(14px) saturate(120%);backdrop-filter:blur(14px) saturate(120%)}
+html.th-xmas .tabs nav{background:rgba(9,19,15,.7);border-color:rgba(255,255,255,.14)}
+html.th-e .tabs nav>button:not(.mmtab),html.th-xmas .tabs nav>button:not(.mmtab){border-radius:6px!important;min-height:48px}
+html.th-e .tabs nav>button[aria-current=page]:not(.mmtab){background:var(--cta)!important;color:var(--ink)!important;box-shadow:inset 0 2px 1px -1px rgba(255,255,255,.9)}
+html.th-xmas .tabs nav>button[aria-current=page]:not(.mmtab){background:linear-gradient(135deg,#3F8F63,#1E6B45 50%,#14492F)!important;color:#fff!important}
+/* 모서리 6px 통일 (카드 안쪽 요소) */
+html:is(.th-e,.th-xmas) :is(.mdt,.xpill,.apbig,.applied,.btn,.chip,.rcard,.hi-row,.review,.nxapply,.mdcard,.e-chips span,.inp,.seat,.felt,.sheet,.toast,.tabs button){border-radius:6px!important}
+/* 드래프트 잔디: E안은 밝은 잔디 */
+html.th-e .felt::before{filter:brightness(2.1) saturate(1.1)}
