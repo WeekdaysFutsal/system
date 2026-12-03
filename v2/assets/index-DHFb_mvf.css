@@ -3610,3 +3610,14 @@ html.th-xmas .mm-meta{flex-wrap:wrap;row-gap:6px}
 html.th-xmas .mm-meta>span:first-child{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 html.th-xmas .mm-setl .linkbtn{white-space:nowrap}
 html.th-xmas .mmi-c small{display:block;margin-top:2px}
+/* 0.6.17 크리스마스 톤다운: 0.6.10(진함)과 그 이전의 중간 */
+html.th-xmas{background:radial-gradient(120% 55% at 50% -5%,#174A37 0%,#0D2E21 50%,#061510 100%) fixed!important;
+  --eg-acc:#F2C766;--eg-ring:#EE4D55;--eg-pill:rgba(238,77,85,.26);--eg-pilli:#F3D27E;
+  --eg-chk:linear-gradient(135deg,#F28585,#DA3A43);--eg-chksh:0 8px 18px -8px rgba(218,58,67,.5);
+  --eg-cta:linear-gradient(135deg,#F07878 0%,#D93A43 55%,#A5222C 100%);--eg-ctash:inset 0 2px 1px -1px rgba(255,255,255,.6),inset -3px -3px 8px -4px rgba(90,0,10,.4),0 8px 18px -8px rgba(217,58,67,.45);
+  --eg-nav:linear-gradient(135deg,#4BB57E,#22905A 50%,#15673F)}
+html.th-xmas body::before{opacity:.7}
+html.th-xmas .gl{-webkit-backdrop-filter:blur(3px) saturate(135%)!important;backdrop-filter:blur(3px) saturate(135%)!important}
+html.th-xmas .eg-lab::before{background:#E8555D}
+html.th-xmas .eg-tg.on>i{background:#22905A}
+html.th-xmas .rx-row.me{background:rgba(238,77,85,.2)}
