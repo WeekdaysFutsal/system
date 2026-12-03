@@ -190,7 +190,7 @@ function courtMs(s, c) {
 const recTeams = (n) => n >= 22 ? 4 : n >= 13 ? 3 : 2;
 const PAIRS = [["A", "B"], ["B", "C"], ["C", "A"]];
 const STAGES = [["apply", "신청"], ["captain", "주장"], ["draft", "드래프트"], ["trade", "밸런스 조정"], ["notice", "공지"], ["match", "경기"]];
-const APP_VERSION = "0.6.26";
+const APP_VERSION = "0.6.27";
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 };
 const PALETTE = CFG.colors || [{ name: "BLUE", color: "#1E46C8" }, { name: "BLACK", color: "#16181C" }, { name: "RED", color: "#D7263D" }, { name: "WHITE", color: "#F2F3F5" }, { name: "YELLOW", color: "#F5C518" }, { name: "GREEN", color: "#1E9E57" }];
 const NEUTRAL = { A: "#5B6573", B: "#8A939E", C: "#B3BAC4", D: "#4A5260" };
@@ -3509,63 +3509,6 @@ function attState(s) {
   });
   return { late, ab, n: ids.length };
 }
-function stepGuide(s, step) {
-  const now = Date.now();
-  const c = appCounts(s);
-  const n = c.sel;
-  const ms = sessMatches(s.date);
-  const done = ms.filter((m) => m.status === "done").length;
-  const op = (s.ops || []).map(pname).join(", ");
-  let w2 = [], a = "", tip = "";
-  if (step === "apply") {
-    const o = s.applyOpen ? new Date(s.applyOpen).getTime() : 0, cl = s.applyClose ? new Date(s.applyClose).getTime() : 0;
-    if (o && now < o) {
-      w2 = ["mem"];
-      a = `신청 오픈 전이에요 · ${fmtDT(s.applyOpen)}에 열려요`;
-      tip = "정원·마감·구장 예약자를 미리 확인해 두세요.";
-    } else if (!cl || now < cl) {
-      w2 = ["mem"];
-      a = `회원이 신청하는 중 · ${n}명${s.capacity ? "/" + s.capacity : ""}${cl ? ` · 마감 ${fmtDT(s.applyClose)}` : ""}`;
-      tip = "대신 신청이 필요하면 아래 “신청자 추가”로 넣어요.";
-    } else {
-      w2 = ["ops"];
-      a = `신청 마감 · ${n}명 → <b>${recTeams(n)}팀 추천</b>`;
-      tip = "명단을 확인하고 “확정 후 주장정하기”를 눌러요.";
-    }
-  } else if (step === "captain") {
-    const caps = TK(s).filter((k) => s.captains?.[k]).length;
-    w2 = ["ops"];
-    const two = nC(s) === 2;
-    const nOp = (s.ops || []).filter((p) => p && S.players[p]).length, nRs = (s.p0 || []).filter((p) => p && S.players[p]).length;
-    const todo = [[true, `팀 수 ${nT(s)}팀${two ? " · 구장 2면" : ""}`], ...two ? [[nOp === 2, `구장별 경기 운영자 ${nOp}/2`], [nRs === 2, `구장 예약자 ${nRs}/2`]] : [[(s.ops || []).length, `경기 운영자${op ? " " + op : ""}`]], [caps === nT(s), `주장 ${caps}/${nT(s)}`], [(s.duty?.ball || []).length && (s.duty?.drink || []).length, "공당·물당"]];
-    a = `팀 구성 준비<span class="sg-chips">${todo.map(([ok, l]) => `<span class="${ok ? "ok" : "todo"}">${ok ? "✓" : "○"} ${esc(l)}</span>`).join("")}</span>`;
-    tip = `신청 ${n}명 기준 ${recTeams(n)}팀을 추천해요. 다 정하면 드래프트를 시작해요. 주장으로 지정된 회원은 로그인하면 오른쪽 위 👑 버튼으로 드래프트 방에 바로 들어와요. 드래프트는 ① 팀 색 선택 → ② 순번 정하기 → ③ 팀원 선택 순서로 진행해요.`;
-  } else if (step === "draft") {
-    w2 = ["cap", "ops"];
-    a = s.draftStatus === "done" ? "드래프트 완료 · 팀 확정·공지로 넘어가요" : "주장이 차례대로 선수를 뽑아요";
-    tip = "주장이 자리에 없으면 운영진이 대신 지명할 수 있어요.";
-  } else if (step === "trade") {
-    w2 = ["ops"];
-    const sent = !!s.teamNoticeAt;
-    a = `밸런스 조정 → 팀 공지 → <span class="${sent ? "ok" : "todo"}">${sent ? "✓ 알림 보냄" : "○ 팀 발표 알림"}</span> → 경기 일정`;
-    tip = "회원은 알림을 받으면 홈 화면에서 자기 팀을 확인해요.";
-  } else if (step === "match") {
-    const at = attState(s);
-    w2 = ["op"];
-    a = `경기 ${done}/${ms.length || NG(s)} 기록 · 출석 체크 지각 ${at.late} · 불참 ${at.ab}`;
-    tip = nC(s) === 2 ? `두 구장이 동시에 진행돼요. 1구장 ${esc(courtOps(s, 1).map(pname).join("") || "미지정")} · 2구장 ${esc(courtOps(s, 2).map(pname).join("") || "미지정")} 운영자가 각자 기록해요. 회원은 경기모드에서 두 구장을 골라 Live로 봐요.` : `경기 기록은 경기 운영자${op ? `(${esc(op)})` : ""}가 해요. 다른 회원은 요청해서 권한을 넘겨받아요. 회원은 경기모드에서 Live로 봐요.`;
-  } else if (step === "result") {
-    w2 = ["op", "mem"];
-    a = `결과 확인 · 물당 등록 ${(s.duty?.drink || []).filter((p) => dbReg((s.drinkBuy || {})[p])).length}/${(s.duty?.drink || []).length}`;
-    tip = "잘못 기록된 골은 경기를 눌러 고쳐요. 물당은 구입 금액을 올려요.";
-  } else if (step === "settle") {
-    w2 = ["ops"];
-    a = s.closed ? stlPayLeft(s).length ? `정산 확정됨 · 구장비 송금 대기 ${stlPayLeft(s).length}명` : "정산 확정됨 · 경기별 입출금에 정리" : "구장비·영수증 확인 → 정산 확정 → 이미지 공유";
-    tip = "이 경기에서 들어온 돈·나간 돈은 정산 화면의 “이 경기 입출금”에 정리돼요.";
-  }
-  if (!a) return "";
-  return `<div class="sguide"><div class="sg-l"><small>지금 할 일 ${w2.map(who).join("")}${ib(tip)}</small><p>${a}</p></div><button class="btn sm ghost sg-flow" data-act="flowsheet" aria-label="운영 흐름">📋<span> 운영 흐름</span></button></div>`;
-}
 const FLOW = [
   ["일정 등록", "ops", "경기 며칠 전", "날짜·시간·구장·정원·신청 오픈/마감·구장 예약자 입력 (반복 일정 가능)"],
   ["참가 신청", "mem", "오픈 ~ 마감", "신청·취소. 순번은 서버 도착 시각으로 정해지고 대기자는 자동 승격"],
@@ -4649,6 +4592,7 @@ function viewSheet() {
   return h;
 }
 const CHANGELOG = [
+  ["0.6.27", "2026.12.03", ["운영모드 정리: 경기 진행 화면의 지금 할 일 안내 카드, 할 일 화면의 일정 · 경기 진행 · 운영 바로가기 목록을 없앴어요 (아래 플로팅 하위 메뉴로 이동)"]],
   ["0.6.26", "2026.12.03", ["PC 화면: 휴대폰 화면 틀을 없애고 넓은 화면 그대로 활용 (홈 · 운영 할 일은 왼쪽/오른쪽 두 칸)", "PC에서도 위쪽 전구 줄 없이, 메뉴는 앱처럼 아래 플로팅 바로"]],
   ["0.6.25", "2026.12.03", ["접속 오류 수정: 0.6.23에서 바꾼 앱 불러오기 방식이 아이폰 · 맥 사파리에서 멈출 수 있어 원래 방식으로 되돌렸어요"]],
   ["0.6.24", "2026.12.03", ["운영모드: 할 일 · 일정 · 경기 진행 · 운영 화면에서는 아래 플로팅 메뉴 위에 일정 · 경기 진행 · 운영 하위 메뉴가 함께 보여요"]],
@@ -7298,7 +7242,6 @@ function viewRun() {
   if (step === "draft" && S.dm) return `<div class="dmroot">${adminBar()}${vDraft(s)}</div>${s.draftStatus === "done" ? nextBar(s, "draft") : ""}`;
   let h = adminBar();
   if (step === "notice") step = "trade";
-  h += stepGuide(s, step);
   if (step === "settle") h += stlOn(s) ? vSettle(s) : '<div class="panel pad"><p class="note" style="margin:0">운영비 정산은 2027년 경기부터 사용해요.</p></div>';
   else if (step === "result") h += ms.length ? vResultDetail(s) + `` : `<div class="panel pad" style="margin-top:14px"><p class="empty" style="padding:8px 0">아직 경기 기록이 없어요. 팀 확정 단계에서 경기 일정을 만들거나, "기록 붙여넣기"로 지난 기록을 넣을 수 있어요.</p><button class="btn sm" style="margin-top:8px" data-act="impopen">📋 기록 붙여넣기</button></div>`;
   else h += { apply: vApply, captain: vCaptain, draft: vDraft, trade: vTrade, match: vMatchDay }[step](s);
@@ -7441,7 +7384,7 @@ function todoItems() {
 }
 function viewTodo() {
   const L = todoItems();
-  return `<div class="e-home eg eg-todo"><section class="eg-adm"><span>ADMIN</span><b>할 일 ${L.length}</b></section><section class="eg-tasks">${L.length ? L.map((x, i) => `<button class="gl eg-task ${i === 0 ? "now" : ""}" ${x.plan ? 'data-act="tab" data-v="manage"' : `data-act="gorun" data-id="${x.id}"`}><div class="eg-task-r"><span class="bc eg-no">${esc(String(x.no))}</span><span class="eg-tt"><b>${esc(x.lab)}</b><span>${esc(x.sub)}</span></span><i aria-hidden="true">›</i></div><div class="eg-seg" ${x.plan ? 'aria-hidden="true"' : `role="img" aria-label="${x.N}단계 중 ${x.k}단계 완료"`}>${Array.from({ length: x.N || 7 }, (_, j) => `<i class="${!x.plan && j < x.k ? "on" : ""}"></i>`).join("")}</div></button>`).join("") : '<div class="gl eg-misc"><b>할 일 없음</b></div>'}</section><section class="gl eg-menu eg-admgo">${eRow("tab", "", "일정", "", 'data-v="manage"')}${eRow("tab", "", "경기 진행", "", 'data-v="run"')}${eRow("tab", "", "운영", "", 'data-v="notice"')}</section></div>`;
+  return `<div class="e-home eg eg-todo"><section class="eg-adm"><span>ADMIN</span><b>할 일 ${L.length}</b></section><section class="eg-tasks">${L.length ? L.map((x, i) => `<button class="gl eg-task ${i === 0 ? "now" : ""}" ${x.plan ? 'data-act="tab" data-v="manage"' : `data-act="gorun" data-id="${x.id}"`}><div class="eg-task-r"><span class="bc eg-no">${esc(String(x.no))}</span><span class="eg-tt"><b>${esc(x.lab)}</b><span>${esc(x.sub)}</span></span><i aria-hidden="true">›</i></div><div class="eg-seg" ${x.plan ? 'aria-hidden="true"' : `role="img" aria-label="${x.N}단계 중 ${x.k}단계 완료"`}>${Array.from({ length: x.N || 7 }, (_, j) => `<i class="${!x.plan && j < x.k ? "on" : ""}"></i>`).join("")}</div></button>`).join("") : '<div class="gl eg-misc"><b>할 일 없음</b></div>'}</section></div>`;
 }
 const LOCK_ACTS = /* @__PURE__ */ new Set(["stlrole", "stlrm", "stladd", "staffsave", "p0toggle", "apprm", "latecancel", "tierset", "tierpick", "appmove", "appmoveto", "addone", "delev", "goal", "pickscorer", "pickassist", "pickog", "start", "pause", "end", "reset", "reopen", "pairedit", "pairsave", "pairswap", "delmatches", "mkmatches", "mmpg", "mmog", "mmdelg", "mmgoal", "mmungoal", "mmstart", "mmend", "mmpause", "mmresume", "mmreset", "mmteam", "mmsw", "mmsidesw", "mmpairsave", "mmtimesave", "dutytog", "dutyfill", "dutydraw", "dutyboth", "dutyn", "parkdraw", "parkwin", "parkdel", "parkadd", "capslot", "adminteam", "stageback", "gostage", "redodraft", "impgo", "dbsave"]);
 const STL_ROLES = [["staff", "운영진"], ["res", "예약자"], ["ball", "공당"], ["drink", "물당"], ["late", "지각"], ["absent", "당일 불참"]];

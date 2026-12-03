@@ -119,7 +119,7 @@ function viewRun() {
   if (step === 'draft' && S.dm) return `<div class="dmroot">${adminBar()}${vDraft(s)}</div>${s.draftStatus === 'done' ? nextBar(s, 'draft') : ''}`;
   let h = adminBar();
   if (step === 'notice') step = 'trade';
-  h += stepGuide(s, step);
+  // 지금 할 일 안내 카드는 0.6.27부터 숨김 (단계 표시줄 · 아래 버튼으로 충분)
   if (step === 'settle') h += stlOn(s) ? vSettle(s) : '<div class="panel pad"><p class="note" style="margin:0">운영비 정산은 2027년 경기부터 사용해요.</p></div>';
   else if (step === 'result') h += ms.length ? vResultDetail(s) + `` : `<div class="panel pad" style="margin-top:14px"><p class="empty" style="padding:8px 0">아직 경기 기록이 없어요. 팀 확정 단계에서 경기 일정을 만들거나, "기록 붙여넣기"로 지난 기록을 넣을 수 있어요.</p><button class="btn sm" style="margin-top:8px" data-act="impopen">📋 기록 붙여넣기</button></div>`;
   else h += ({ apply: vApply, captain: vCaptain, draft: vDraft, trade: vTrade, match: vMatchDay })[step](s);

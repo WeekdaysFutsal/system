@@ -515,3 +515,4 @@ html.th-xmas body:has(.tabsub):not(.e-dm){--egnav:calc(140px + env(safe-area-ins
   html.th-xmas .e-home.eg-todo>:not(.eg-adm):not(.eg-tasks){grid-column:2}
 }
 @media (min-width:1024px) and (hover:hover) and (pointer:fine){html.th-xmas .appbar .in{max-width:1040px!important;margin:0 auto!important}}
+@media (min-width:1024px) and (hover:hover) and (pointer:fine){html.th-xmas .e-home.eg-todo>.eg-tasks{grid-column:1/-1!important;grid-row:auto!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}html.th-xmas .e-home.eg-todo>.eg-tasks>*{margin:0!important}}
