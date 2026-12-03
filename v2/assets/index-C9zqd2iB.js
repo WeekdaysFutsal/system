@@ -190,7 +190,7 @@ function courtMs(s, c) {
 const recTeams = (n) => n >= 22 ? 4 : n >= 13 ? 3 : 2;
 const PAIRS = [["A", "B"], ["B", "C"], ["C", "A"]];
 const STAGES = [["apply", "신청"], ["captain", "주장"], ["draft", "드래프트"], ["trade", "밸런스 조정"], ["notice", "공지"], ["match", "경기"]];
-const APP_VERSION = "0.6.19";
+const APP_VERSION = "0.6.20";
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 };
 const PALETTE = CFG.colors || [{ name: "BLUE", color: "#1E46C8" }, { name: "BLACK", color: "#16181C" }, { name: "RED", color: "#D7263D" }, { name: "WHITE", color: "#F2F3F5" }, { name: "YELLOW", color: "#F5C518" }, { name: "GREEN", color: "#1E9E57" }];
 const NEUTRAL = { A: "#5B6573", B: "#8A939E", C: "#B3BAC4", D: "#4A5260" };
@@ -4648,6 +4648,7 @@ function viewSheet() {
   return h;
 }
 const CHANGELOG = [
+  ["0.6.20", "2026.12.03", ["홈 내 팀 카드: 공 당번 · 물 당번 · 주차를 글자 대신 아이콘(공 · 물병 · P)으로, 팀원 모두에게 표시"]],
   ["0.6.19", "2026.12.03", ["홈 내 팀 카드: 주장은 글자 대신 C 배지, (나) 표시는 빼고 내 이름은 흰 칩으로만 구분"]],
   ["0.6.18", "2026.12.03", ["신청 후 홈 정리: 신청자 수 · 신청 취소 버튼을 선발 카드 오른쪽에, 주차 · 공 당번 · 물 당번 · 캘린더는 가로 한 줄 타일로 (스크롤 없이 한 화면)"]],
   ["0.6.17", "2026.12.03", ["크리스마스 테마 톤다운: 배경 초록 · 빨강 버튼 · 금색 글자 채도를 한 단계 낮추고 보케 조명도 은은하게"]],
@@ -6282,6 +6283,7 @@ function eHero(s, sid, st) {
   const big = isToday && md2 ? `<div class="eg-big"><span class="bc tn">${esc(s.time || "--:--")}</span><div><span>오늘</span><span class="bc tn ko">KICK OFF</span></div></div>` : `<div class="eg-big"><span class="bc tn">${+m}.${p2(+d)}</span><div><span>${dow(sid)}요일</span><span class="bc tn">${esc(s.time || "")}</span></div></div>`;
   return `${egWxBg(wx)}<section class="gl eg-hero" aria-label="다음 경기">${wx ? egWx(wx) : isToday ? "" : `<span class="eg-dday bc tn">${dday(sid)}</span>`}<span class="eg-lab">${isToday ? "TODAY" : "NEXT MATCH"}${s.no ? ` · ${s.no}회` : ""}</span>${big}<div class="eg-venue">${EG_PIN}<span><b>${esc(vMain)}</b>${vSub ? `<span>${esc(vSub)}</span>` : ""}</span></div></section>`;
 }
+const EG_RI = { ball: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m12 7.5 4 2.9-1.5 4.7h-5L8 10.4z"/><path d="M12 3v4.5M21 10l-5 .4M17.5 19.5l-3-4.4M6.5 19.5l3-4.4M3 10l5 .4"/></svg>', drink: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 2.5h5M10 2.5v3L7.5 9v11a1.5 1.5 0 0 0 1.5 1.5h6a1.5 1.5 0 0 0 1.5-1.5V9L14 5.5v-3"/><path d="M7.5 13h9"/></svg>', park: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M10 16.5v-9h3a2.75 2.75 0 0 1 0 5.5h-3"/></svg>' };
 function eState(s, sid, st) {
   const a = applyState(s);
   const c = appCounts(s);
@@ -6304,14 +6306,14 @@ ${eExtraRows(s, sid)}`;
     const mt = myTeamIn(s);
     const me = myPid();
     const d = s.duty || {};
-    const role = (id) => [(d.ball || []).includes(id) && "공 당번", (d.drink || []).includes(id) && "물 당번", (s.parkWin || []).includes(id) && "주차"].filter(Boolean).join(" · ");
+    const roleIco = (id) => [(d.ball || []).includes(id) && ["ball", "공 당번"], (d.drink || []).includes(id) && ["drink", "물 당번"], (s.parkWin || []).includes(id) && ["park", "주차"]].filter(Boolean).map(([k, n]) => `<i class="eg-ri" role="img" aria-label="${n}" title="${n}">${EG_RI[k]}</i>`).join("");
     const live = sessMatches(s.date).some((m) => m.status === "live");
     let h = "";
     if (mt) {
       const t2 = team(s, mt);
       const ps = teamPlayers(s, mt);
       const cap0 = captainOf(s, mt);
-      h += `<section class="eg-team" aria-label="내 팀" style="--tc:${t2.color};--ti:${inkOn(t2.color)}"><img src="${EMBLEM_SRC}" alt=""><div class="eg-team-hd"><span class="bc">${esc(t2.name)}</span><span>${ps.length}명</span></div><div class="eg-chips">${ps.map((id) => `<span class="${id === me ? "me" : ""}">${id === cap0 ? '<i class="cb" aria-label="주장">C</i>' : ""}${esc(pname(id))}${id === me && role(id) ? " · " + role(id) : ""}</span>`).join("")}</div></section>`;
+      h += `<section class="eg-team" aria-label="내 팀" style="--tc:${t2.color};--ti:${inkOn(t2.color)}"><img src="${EMBLEM_SRC}" alt=""><div class="eg-team-hd"><span class="bc">${esc(t2.name)}</span><span>${ps.length}명</span></div><div class="eg-chips">${ps.map((id) => `<span class="${id === me ? "me" : ""}">${id === cap0 ? '<i class="cb" aria-label="주장">C</i>' : ""}${esc(pname(id))}${roleIco(id)}</span>`).join("")}</div></section>`;
     }
     h += `<div class="eg-btns"><button class="gl" data-act="rosters" data-id="${sid}">전체 팀</button><button class="eg-cta" data-act="sub" data-v="match">${live ? '<i class="eg-dot"></i>LIVE' : "경기 현황"}</button></div>`;
     return h + (me && stlOn(s) && (d.drink || []).includes(me) ? `<section class="gl eg-menu">${eRow("dbopen", s.date, `물·음료 구입 ${s.drinkBuy?.[me]?.amt ? `${wn(+s.drinkBuy[me].amt)}원 등록됨` : "영수증 등록"}`)}</section>` : "");

@@ -450,3 +450,5 @@ html.th-xmas .rx-row.me{background:rgba(238,77,85,.2)}
 .eg-chips>span{display:inline-flex;align-items:center;gap:5px}
 .eg-chips .cb{font-style:normal;font-family:var(--latin);font-weight:800;font-size:11px;width:17px;height:17px;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;background:var(--ti);color:var(--tc);flex:none}
 .eg-chips>span.me .cb{background:var(--tc);color:var(--ti)}
+.eg-chips .eg-ri{display:inline-flex;width:16px;height:16px;margin-left:1px;opacity:.95}
+.eg-chips .eg-ri svg{width:16px;height:16px}
