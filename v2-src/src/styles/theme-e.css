@@ -1,0 +1,78 @@
+/* ═══════════ v2 · E안 라이트 글래스 (화이트 + Aqua Splash #6FD0D0) ═══════════
+   html.th-e 일 때만 적용. 기존 style.css(A안 다크) 위에 덮어씀.
+   자동 변환 규칙은 theme-e.gen.css (scripts/gen-theme.py). */
+@import './theme-e.gen.css';
+
+html.th-e{color-scheme:light;
+  --bg:#F6FBFB;--surface:rgba(255,255,255,.58);--surface2:rgba(255,255,255,.4);
+  --ink:#0F2E33;--muted:#5C7680;--line:rgba(14,110,112,.16);--line2:rgba(14,110,112,.1);
+  --accent:#23A3A7;--accent-ink:#0F2E33;--accent-soft:rgba(111,208,208,.18);
+  --aqua:#6FD0D0;--navy:#0F2E33;--board:#F6FBFB;--amber:#23A3A7;
+  --danger:#D6453B;--live:#E5483B;
+  --sh-1:none;--sh-2:0 1px 2px rgba(15,46,51,.06);--sh-3:0 12px 24px -16px rgba(15,46,51,.16);
+  --r-sm:6px;--r-md:6px;--r-lg:6px;--r-xl:6px;
+  --glass:linear-gradient(135deg,rgba(255,255,255,.62) 0%,rgba(255,255,255,.4) 45%,rgba(255,255,255,.34) 65%,rgba(255,255,255,.52) 100%);
+  --glass-sh:inset 0 2px 1px -1px #fff,inset 4px 4px 8px -5px rgba(255,255,255,.95),inset -4px -4px 8px -5px rgba(40,120,125,.22),0 3px 0 -1px rgba(185,226,228,.45),0 12px 24px -16px rgba(15,46,51,.12);
+  --glass-bd:1px solid rgba(255,255,255,.75);
+  --cta:linear-gradient(135deg,rgba(155,227,225,.92) 0%,rgba(111,208,208,.85) 55%,rgba(75,191,195,.9) 100%);
+}
+html.th-e,html.th-e body{background:#F6FBFB!important}
+html.th-e body{color:var(--ink)}
+
+/* 배경: 연한 아쿠아 빛 + 사선 패턴 · 자이로로 살짝 움직임 (--tx/--ty: index.html) */
+html.th-e body::before,html.th-e body::after{content:""!important;display:block!important;position:fixed!important;pointer-events:none!important;z-index:-1!important;transition:transform .3s ease-out;animation:none!important}
+html.th-e body::before{inset:-20px!important;background:repeating-linear-gradient(135deg,rgba(14,110,112,.022) 0 1px,rgba(14,110,112,0) 1px 26px)!important;transform:translate3d(calc(var(--tx,0) * -8px),calc(var(--ty,0) * -8px),0)}
+html.th-e body::after{inset:-60px!important;background:radial-gradient(42% 22% at 78% 14%,rgba(111,208,208,.26),rgba(111,208,208,0) 70%),radial-gradient(40% 20% at 12% 44%,rgba(150,225,200,.22),rgba(150,225,200,0) 70%),radial-gradient(50% 18% at 60% 96%,rgba(111,208,208,.22),rgba(111,208,208,0) 70%),radial-gradient(70% 45% at 0% 0%,#D8F4F4 0%,rgba(216,244,244,0) 70%),radial-gradient(60% 40% at 100% 35%,#E6F8EF 0%,rgba(230,248,239,0) 70%)!important;transform:translate3d(calc(var(--tx,0) * -36px),calc(var(--ty,0) * -36px),0)}
+html.th-e #boot{background:#F6FBFB!important;color:var(--ink)}
+@media (prefers-reduced-motion:reduce){html.th-e body::before,html.th-e body::after{transform:none!important}}
+
+/* 유리판: 카드·패널 공통 — 글씨가 유리판 위에 써 있는 느낌 */
+html.th-e :is(.panel,.card,.hp-card,.hero,.notice,.xpill,.mm-card,.lgcard,.steps button,.att-me,.applied,.seat.hostbox,.board-table .seat:not(.host),.kpi,.apbox,.mm){
+  background:var(--glass)!important;border:var(--glass-bd)!important;box-shadow:var(--glass-sh)!important;
+  -webkit-backdrop-filter:blur(5px) saturate(115%) brightness(1.03);backdrop-filter:blur(5px) saturate(115%) brightness(1.03);
+  text-shadow:0 1px 0 rgba(255,255,255,.7);border-radius:6px!important;color:var(--ink)}
+html.th-e .hero{background:radial-gradient(120% 90% at 100% 0%,rgba(111,208,208,.22) 0%,rgba(111,208,208,0) 55%),var(--glass)!important}
+html.th-e .hero-date{color:var(--ink)!important}
+html.th-e .hero-date small,html.th-e .hero-time{color:#0E6E70!important}
+html.th-e .hero-venue{color:var(--muted)!important}
+html.th-e .applied>span:first-child,html.th-e .applied b{color:#0E6E70!important}
+html.th-e .board-table .seat.picked:not(.host) .shd{text-shadow:none}
+
+/* 상단 바 · 하단 메뉴: 밝은 유리 */
+html.th-e .appbar{background:rgba(246,251,251,.72)!important;color:var(--ink)!important;box-shadow:0 1px 0 rgba(14,110,112,.12)!important;-webkit-backdrop-filter:blur(14px) saturate(120%);backdrop-filter:blur(14px) saturate(120%)}
+html.th-e .appbar .back,html.th-e .appbar .ttl{color:var(--ink)!important}
+html.th-e .appbar img{background:#fff;box-shadow:0 0 0 1px rgba(14,110,112,.15)}
+html.th-e .pill{background:rgba(14,110,112,.1);color:var(--ink)}
+html.th-e :is(.opbtn,.appbar .bell,.appbar .ibtn,.appbar button[data-act=inbox]){background:var(--glass)!important;border:var(--glass-bd)!important;box-shadow:var(--glass-sh)!important;border-radius:6px!important;color:var(--ink)!important}
+html.th-e .opbtn.on{background:var(--cta)!important;color:var(--ink)!important}
+html.th-e .tabs{background:rgba(246,251,251,.78)!important;border-top:1px solid rgba(14,110,112,.12)!important;-webkit-backdrop-filter:blur(14px) saturate(120%);backdrop-filter:blur(14px) saturate(120%)}
+html.th-e .tabs button{color:#7A9196!important}
+html.th-e .tabs button[aria-current=page]{color:#0E6E70!important}
+html.th-e :is(.mmtab .mmball,.mmtop .mmball){background:var(--cta)!important;color:var(--ink)!important;border-radius:6px!important;box-shadow:inset 0 2px 1px -1px #fff,0 6px 14px -8px rgba(75,191,195,.5)!important}
+html.th-e :is(.mmtab.on .mmball,.mmtop.on .mmball){background:#0F2E33!important;color:#fff!important}
+
+/* 버튼: 반투명 아쿠아 유리 */
+html.th-e .btn{border-radius:6px!important}
+html.th-e :is(.btn.cta:not(:disabled),.btn.primary.cta:not(:disabled),.fx .btn.cta:not(:disabled),.btn.primary:not(:disabled),.hero .dday,.hero .hero-top .st.st-open,.capico,.hbtn.undo,.hb-av,.opchips .chip.on){
+  background:var(--cta)!important;color:var(--ink)!important;border:1px solid rgba(255,255,255,.6)!important;
+  box-shadow:inset 0 2px 1px -1px rgba(255,255,255,.95),inset -3px -3px 8px -4px rgba(14,110,112,.35),0 6px 14px -10px rgba(75,191,195,.45)!important;text-shadow:0 1px 0 rgba(255,255,255,.5)}
+html.th-e .btn:not(.cta):not(.primary){background:rgba(255,255,255,.5);border:1px solid rgba(14,110,112,.16);color:var(--ink)}
+html.th-e .capico.view{background:#0F2E33!important;color:#fff!important}
+html.th-e :is(.inp,input,select,textarea){background:rgba(255,255,255,.7);border-color:rgba(14,110,112,.2);color:var(--ink);border-radius:6px}
+
+/* 진행 막대 · 게이지 */
+html.th-e :is(.hero .bar,.hero .prog){background:rgba(14,110,112,.12)!important}
+html.th-e :is(.hero .bar i,.hero .prog i,.att-bar i){background:linear-gradient(90deg,#8ADCDC,#4BBFC3)!important}
+html.th-e .att-me .att-bar i{background:#0F2E33!important}
+
+/* 드래프트: 잔디 피치 + 유니폼 유지 (밝은 잔디) */
+html.th-e .felt{background:radial-gradient(circle at 50% 50%,transparent 0 54px,rgba(255,255,255,.35) 55px 56.5px,transparent 57.5px),linear-gradient(180deg,transparent calc(50% - .75px),rgba(255,255,255,.35) calc(50% - .75px) calc(50% + .75px),transparent calc(50% + .75px)),repeating-linear-gradient(0deg,#3E9E5E 0 28px,#38935A 28px 56px)!important;border:1px solid rgba(255,255,255,.6)!important}
+html.th-e .felt::before,html.th-e .felt::after{border-color:rgba(255,255,255,.35)!important}
+html.th-e .flow2 i.cur{box-shadow:0 0 0 3px #F6FBFB,0 0 0 5px #23A3A7!important}
+
+/* 상태 칩 대비 */
+html.th-e .sysb{background:rgba(15,46,51,.08)!important;color:var(--ink)!important}
+html.th-e .st.st-done{background:rgba(14,110,112,.1)!important}
+html.th-e :is(h2,h3,.muted,.note){text-shadow:0 1px 0 rgba(255,255,255,.7)}
+html.th-e .grow{color:var(--ink)}
+html.th-e .scd.has.st-open .ev{background:rgba(0,0,0,.28)!important}

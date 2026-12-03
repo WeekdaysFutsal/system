@@ -1,0 +1,46 @@
+/* ───────── simple login (name + 4-digit PIN) ───────── */
+async function sha(txt) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(txt)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('') }
+const pinHash = (pid, pin) => sha(`${pid}:${pin}:wd-futsal-v1`);
+function loadAuth() { try { const s = sessionStorage.getItem('wf:auth'); if (s) return JSON.parse(s) } catch { } return load('auth', null) }
+function saveAuth(a, remember) { try { sessionStorage.removeItem('wf:auth') } catch { } save('auth', null); if (!a) return; if (remember) save('auth', a); else try { sessionStorage.setItem('wf:auth', JSON.stringify(a)) } catch { } }
+function loginFields(prefix, name) {
+  return `<div class="field"><label for="${prefix}-name">이름</label><input id="${prefix}-name" class="inp" type="text" maxlength="20" value="${esc(name || '')}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"><p class="lgerr" id="${prefix}-err" role="alert" hidden></p></div>
+  <div class="field"><label for="${prefix}-pin">비밀번호 (숫자 4자리)</label><input id="${prefix}-pin" class="inp pin" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="••••">${ibm(`처음이면 지금 입력한 번호가 내 비밀번호로 등록돼요.`)}</div>
+  <label class="ck autock"><input type="checkbox" id="${prefix}-auto" checked> 자동 로그인 (이 기기에서 다음에도 로그인 유지)</label>` }
+async function loginFlow(name, pin, remember) {
+  name = (name || '').replace(/\(\s*게\s*\)/g, '').trim().slice(0, 20); pin = (pin || '').trim();
+  if (!name) { toast('이름을 입력해 주세요.'); return null } if (!/^\d{4}$/.test(pin)) { toast('비밀번호는 숫자 4자리로 입력해 주세요.'); return null }
+  if (name === MASTER_P.name && pin === '1009' && !findPlayer(name)) { S.players[MASTER_PID] = MASTER_P; S.auth = { pid: MASTER_PID, h: 'm' }; saveAuth(S.auth, remember); S.me = '운영진'; toast('마스터 계정으로 들어왔어요'); return MASTER_PID }
+  if (name === TEST_P.name && pin === '9999' && !findPlayer(name)) { S.players[TEST_PID] = TEST_P; S.auth = { pid: TEST_PID, h: 'test' }; saveAuth(S.auth, remember); S.me = name; save('me', name); guardTest(); toast('테스트 계정으로 들어왔어요 · 일반 회원 화면 (보기 전용)'); return TEST_PID }
+  const pid = findPlayer(name);
+  if (!pid) { const msg = '회원 목록에 포함되어 있지 않습니다. 다시 확인해보세요.'; toast(msg); document.querySelectorAll('.lgerr').forEach(e => { e.textContent = `"${name}" — ${msg}`; e.hidden = false }); return null }
+  if (isGone(S.players[pid])) { const msg = `${MSTAT[mstatus(S.players[pid])]} 처리된 회원이라 로그인할 수 없어요. 운영진에게 문의해 주세요.`; toast(msg); document.querySelectorAll('.lgerr').forEach(e => { e.textContent = msg; e.hidden = false }); return null }
+  const h = await pinHash(pid, pin); let a = null; try { a = await S.store.get('auth/' + pid) } catch { }
+  if (!a || !a.h) { if (!confirm(`${name} 님의 비밀번호를 ${pin.replace(/./g, '•')}(으)로 등록할까요? 다른 기기에서도 이 번호로 로그인해요.`)) return null;
+    if (!(await w(() => S.store.set('auth/' + pid, { h, at: Date.now() })))) return null; toast('비밀번호를 등록했어요.') }
+  else if (a.h !== h) { toast('비밀번호가 달라요. 잊었다면 운영진에게 초기화를 요청하세요.'); return null }
+  S.auth = { pid, h }; saveAuth(S.auth, remember); S.me = name; save('me', name); return pid;
+}
+function loginScreen() {
+  return `<div class="lgscreen"><div class="lgcard"><img src="${EMBLEM_SRC}" alt="" class="lgemb"><h1>${esc(CFG.club?.name || 'WEEKDAYS FUTSAL CLUB')}</h1><p class="lgsub">이름과 비밀번호 4자리로 로그인해요</p>
+    <div class="panel">${loginFields('lg', S.me)}<div class="pad" style="padding-top:4px"><button class="btn primary block lgbtn cta" data-act="login">로그인</button></div></div>
+    ${ibm(`처음이면 지금 입력한 비밀번호로 바로 등록돼요. 비밀번호를 잊었다면 운영진에게 초기화를 요청하세요.`)}
+    <button class="linkbtn" data-act="opmode">운영진이신가요? 운영모드로 들어가기 ›</button></div></div>`;
+}
+function logout() { setTimeout(() => { S.badgeN = null; syncBadge() }, 0); const pt = load('pushToken', null); if (pt) { S.store?.del('pushTokens/' + pt).catch(() => { }); save('pushToken', null) } S.auth = null; /* 이 기기의 알림 연결만 끊어요(다른 기기 설정은 그대로) */ saveAuth(null); S.me = ''; save('me', ''); toast('로그아웃했어요.'); render() }
+async function verifyAuth() { if (!S.auth) return; if (isMaster()) { S.players[MASTER_PID] = MASTER_P; S.me = '운영진'; render(); return } if (isTest()) { S.players[TEST_PID] = TEST_P; S.me = TEST_P.name; guardTest(); render(); return } try { const a = await S.store.get('auth/' + S.auth.pid); if (!a || a.h !== S.auth.h || !S.players[S.auth.pid] || isGone(S.players[S.auth.pid])) { const g = isGone(S.players[S.auth.pid]); S.auth = null; saveAuth(null); toast(g ? '탈퇴·제명 처리되어 로그아웃됐어요.' : '다시 로그인해 주세요.'); render() } else { S.me = S.players[S.auth.pid].name; render() } } catch { } }
+// 앱 설치 버튼: 아직 홈 화면 앱으로 열지 않은 사람에게만 보여요
+const devOS = () => { const ua = navigator.userAgent; return /SamsungBrowser/i.test(ua) ? 'sam' : /Android/i.test(ua) ? 'chr' : /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1) ? 'ios' : '' };
+function installable() { return !isStandalone() && !S.installed && (!!S.bip || !!devOS()) }
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); S.bip = e; try { render() } catch { } });
+addEventListener('appinstalled', () => { S.installed = true; S.bip = null; try { render() } catch { } });
+function myCar() { const pid = myPid(); return (pid && S.contacts?.[pid]?.car) || load('car', '') || '' }
+async function adminPinOk(pin) { const h = S.meta?.admin?.h; if (h) return (await sha('wd-admin:' + pin)) === h; return pin === String(CFG.adminPin ?? '0000') }
+function loginCard() {
+  if (S.auth && S.players[S.auth.pid]) { const auto = !!load('auth', null);
+    return `<div class="panel pad logged"><div class="lg-me"><span class="av on">${esc(pname(S.auth.pid).slice(-2))}</span><div><b>${esc(pname(S.auth.pid))}</b><small>${auto ? '자동 로그인 켜짐' : '이번 접속에만 로그인'}</small></div></div>
+      <div class="row"><button class="btn" data-act="pinchange">비밀번호 변경</button><button class="btn" data-act="logout">로그아웃</button></div>
+      <div class="field" style="margin:4px 0 0"><label for="me-car">🚗 내 차량번호${ib('주차 신청할 때 자동으로 채워져요')}</label><div style="display:flex;gap:8px"><input id="me-car" class="inp" type="text" maxlength="12" placeholder="예: 12가3456" value="${esc(myCar())}" autocomplete="off"><button class="btn" data-act="carsave">저장</button></div></div></div>` }
+  return `<div class="panel">${loginFields('lg', S.me)}<div class="pad" style="padding-top:4px"><button class="btn primary block" data-act="login">로그인</button></div></div>`;
+}
+
