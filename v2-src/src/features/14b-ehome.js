@@ -94,7 +94,7 @@ function eMyResult() { const me = myPid(); if (!me) return ''; const sid = pastS
 function eMyCard() { const me = myPid(); if (!me || !S.players[me] || isGuest(me)) return ''; const SY = curSeason(); const r = winRows(SY).rows.find(x => x.id === me); const g = goalRows(SY).rows.find(x => x.id === me);
   if (!r) return '';
   return `<button class="gl np-me" data-act="gorank" aria-label="내 시즌 기록 보기"><span class="np-card"><b>${r.rank}</b><small>위</small></span><span class="np-me-t"><small>${SY} 시즌 · 내 기록</small><b>승점 ${r.pts} · ${r.n}경기${g ? ` · ${g.g}골` : ''}</b></span><i aria-hidden="true">›</i></button>` }
-// PC(넓은 화면): 2줄 × 2칸 — 1줄 = 다음 경기(왼쪽 경기 카드 · 오른쪽 내 팀/신청 상태), 2줄 = 지난 기록(왼쪽 결과·시즌 카드·다가오는 경기) · 다음 신청(오른쪽). 같은 줄은 높이 같게
+// PC(넓은 화면): 왼쪽 열 = 다음 경기(경기 카드 → 내 팀·경기 현황), 오른쪽 열 = 지난 경기·시즌 기록 → 다음 신청. 같은 줄은 높이 같게
 function viewEHome() { const sid = nextSid(); let hero = '', cur = '', nxt = '';
   const dd = myDrinkDue(); if (dd) cur += `<button class="dbnudge" data-act="dbopen" data-id="${dd}">🥤 <span><b>${fmtDate(dd)} 물당 구입 금액 등록</b></span><em>등록 ›</em></button>`;
   const na = nextApplySid(sid);
@@ -104,7 +104,7 @@ function viewEHome() { const sid = nextSid(); let hero = '', cur = '', nxt = '';
   [sid, na].forEach(x => x && closePush(S.sessions[x]));
   const res = sid === today() ? '' : eMyResult();
   const more = eMyCard() + eUpcoming(na && na > sid ? na : (sid || today())); const info = res + more;
-  if (isDesk()) return `<div class="e-home eg eg-2c"><div class="eg-cell r1a">${hero}</div><div class="eg-cell r1b">${cur}</div>${info || nxt ? `<div class="eg-cell r2a">${info}</div><div class="eg-cell r2b">${nxt}</div>` : ''}</div>`;
+  if (isDesk()) return `<div class="e-home eg eg-2c"><div class="eg-cell c-hero">${hero}</div><div class="eg-cell c-info">${info}</div><div class="eg-cell c-cur">${cur}</div><div class="eg-cell c-next">${nxt}</div></div>`;
   return `<div class="e-home eg">${hero}${res}${cur}${nxt}${more}</div>` }
 // 드래프트 방 상단 바 (E안): ‹ 드래프트 · 42회 · 운영진 상태
 function eDraftBar(s) { if (!s) return ''; const host = !!s.room?.admin?.in; return `<div class="e-dbar"><button class="e-dback" data-act="${S.tab === 'draft' ? 'gohome' : 'sub'}" data-v="" aria-label="나가기">‹</button><b>드래프트${s.no ? ` · ${s.no}회` : ''}</b><span class="e-dhost ${host ? 'on' : ''}">${host ? '운영진 입장' : '운영진 대기'}</span></div>` }

@@ -190,7 +190,7 @@ function courtMs(s, c) {
 const recTeams = (n) => n >= 22 ? 4 : n >= 13 ? 3 : 2;
 const PAIRS = [["A", "B"], ["B", "C"], ["C", "A"]];
 const STAGES = [["apply", "신청"], ["captain", "주장"], ["draft", "드래프트"], ["trade", "밸런스 조정"], ["notice", "공지"], ["match", "경기"]];
-const APP_VERSION = "0.6.40";
+const APP_VERSION = "0.6.41";
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 };
 const PALETTE = CFG.colors || [{ name: "BLUE", color: "#1E46C8" }, { name: "BLACK", color: "#16181C" }, { name: "RED", color: "#D7263D" }, { name: "WHITE", color: "#F2F3F5" }, { name: "YELLOW", color: "#F5C518" }, { name: "GREEN", color: "#1E9E57" }];
 const NEUTRAL = { A: "#5B6573", B: "#8A939E", C: "#B3BAC4", D: "#4A5260" };
@@ -4593,6 +4593,7 @@ function viewSheet() {
   return h;
 }
 const CHANGELOG = [
+  ["0.6.41", "2026.12.07", ["PC 홈: 왼쪽 = 다음 경기(경기 카드 · 내 팀 · 경기 현황), 오른쪽 = 지난 경기·시즌 기록 · 다음 신청"]],
   ["0.6.40", "2026.12.07", ["PC 홈: 2줄 배치 — 1줄 다음 경기(경기 카드 · 내 팀/신청 상태), 2줄 지난 기록 · 다음 신청, 같은 줄 높이 같게", "내 미션에서 주차 제외 (공 당번 · 물 당번만)"]],
   ["0.6.39", "2026.12.07", ["신청 오픈 전 카드: 정원을 버튼 안에 넣고 아래 안내 줄 삭제", "PC 홈: 왼쪽·오른쪽 열 아래 끝 높이 맞춤"]],
   ["0.6.38", "2026.12.07", ["시각 안내를 짧게: ○○에 열림 → ○○ Open, 신청이 마감됨 → 신청 마감"]],
@@ -6417,7 +6418,7 @@ function viewEHome() {
   const res = sid === today() ? "" : eMyResult();
   const more = eMyCard() + eUpcoming(na && na > sid ? na : sid || today());
   const info = res + more;
-  if (isDesk()) return `<div class="e-home eg eg-2c"><div class="eg-cell r1a">${hero}</div><div class="eg-cell r1b">${cur2}</div>${info || nxt ? `<div class="eg-cell r2a">${info}</div><div class="eg-cell r2b">${nxt}</div>` : ""}</div>`;
+  if (isDesk()) return `<div class="e-home eg eg-2c"><div class="eg-cell c-hero">${hero}</div><div class="eg-cell c-info">${info}</div><div class="eg-cell c-cur">${cur2}</div><div class="eg-cell c-next">${nxt}</div></div>`;
   return `<div class="e-home eg">${hero}${res}${cur2}${nxt}${more}</div>`;
 }
 function eDraftBar(s) {

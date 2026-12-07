@@ -122,12 +122,12 @@ html body .board-table:not(.dmbt) .stk .jf.mini{--fw:64px}
 html .e-home.eg.eg-2c{max-width:1040px!important;margin:0 auto;display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;grid-auto-rows:auto;column-gap:24px!important;row-gap:24px!important;align-items:stretch!important;padding-top:12px!important}
 html .e-home.eg.eg-2c>.eg-cell{display:flex;flex-direction:column;gap:12px;min-width:0;grid-column:auto!important;grid-row:auto!important}
 html .e-home.eg.eg-2c>.eg-cell>*{margin-top:0!important;margin-bottom:0!important}
-html .e-home.eg.eg-2c>.r1a>*,html .e-home.eg.eg-2c>.r2a>*{flex:1 1 auto}
-html .e-home.eg.eg-2c>:is(.r1b,.r2b)>section.gl:first-of-type,html .e-home.eg.eg-2c>.r1b>.eg-team{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center}
-html .e-home.eg.eg-2c>.r1b:has(.eg-team)>section.gl:first-of-type:not(.eg-team){flex:0 0 auto}
+html .e-home.eg.eg-2c>.c-hero>*,html .e-home.eg.eg-2c>.c-info>*{flex:1 1 auto}
+html .e-home.eg.eg-2c>:is(.c-cur,.c-next)>section.gl:first-of-type,html .e-home.eg.eg-2c>.c-cur>.eg-team{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center}
+html .e-home.eg.eg-2c>.c-cur:has(.eg-team)>section.gl:first-of-type:not(.eg-team){flex:0 0 auto}
 html .e-home.eg.eg-2c section.gl>.apbig{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center}
-html .e-home.eg.eg-2c>.r2a .np-me{align-items:center}
-html .e-home.eg.eg-2c>.r2a .eg-up>button{height:100%;display:flex;flex-direction:column;justify-content:center}
+html .e-home.eg.eg-2c>.c-info .np-me{align-items:center}
+html .e-home.eg.eg-2c>.c-info .eg-up>button{height:100%;display:flex;flex-direction:column;justify-content:center}
 html .e-home.eg .eg-up>button:only-child{grid-column:1/-1!important}
 html .e-home.eg.eg-2c .eg-hero{justify-content:center}
 html .e-home.eg.eg-2c .eg-sec{margin:0!important}
