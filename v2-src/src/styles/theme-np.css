@@ -424,3 +424,9 @@ html.th-xmas.th-np body .e-home.eg.np-todo{max-width:none!important;width:100%!i
 
 .att-dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle;box-shadow:0 0 0 1px rgba(255,255,255,.3)}
 @media (min-width:1024px){html.th-xmas body:not(.e-dm) .pnright{position:static!important;top:auto!important}}
+/* 다음 경기 카드 날씨: 예전 앱처럼 카드 안에서 움직이는 날씨(구름·비·눈·뇌우·안개, 밤에는 별·달) + 날씨 칩 */
+html.th-xmas.th-np body .eg-hero{position:relative;isolation:isolate;overflow:hidden}
+.eg-hero>.wx{z-index:-1;border-radius:inherit}
+.eg-hero-tr{position:absolute;top:14px;right:16px;display:inline-flex;align-items:center;gap:8px;z-index:1}
+.eg-hero-tr .wx-chip{font-size:12px;border-radius:8px!important;padding:5px 9px}
+.eg-dday2{font-size:20px;font-weight:700;line-height:1;color:var(--eg-acc)}

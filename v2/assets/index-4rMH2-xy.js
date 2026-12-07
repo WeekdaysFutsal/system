@@ -190,7 +190,7 @@ function courtMs(s, c) {
 const recTeams = (n) => n >= 22 ? 4 : n >= 13 ? 3 : 2;
 const PAIRS = [["A", "B"], ["B", "C"], ["C", "A"]];
 const STAGES = [["apply", "신청"], ["captain", "주장"], ["draft", "드래프트"], ["trade", "밸런스 조정"], ["notice", "공지"], ["match", "경기"]];
-const APP_VERSION = "0.6.64";
+const APP_VERSION = "0.6.65";
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 };
 const PALETTE = CFG.colors || [{ name: "BLUE", color: "#1E46C8" }, { name: "BLACK", color: "#16181C" }, { name: "RED", color: "#D7263D" }, { name: "WHITE", color: "#F2F3F5" }, { name: "YELLOW", color: "#F5C518" }, { name: "GREEN", color: "#1E9E57" }];
 const NEUTRAL = { A: "#5B6573", B: "#8A939E", C: "#B3BAC4", D: "#4A5260" };
@@ -4595,6 +4595,7 @@ function viewSheet() {
   return h;
 }
 const CHANGELOG = [
+  ["0.6.65", "2026.12.07", ["홈 다음 경기 카드 날씨: 예전 앱처럼 카드 안에서 움직이는 날씨(구름 · 비 · 눈 · 뇌우 · 안개, 밤에는 별 · 달)와 날씨 칩(날씨 · 기온 · 강수확률)으로 되돌림"]],
   ["0.6.64", "2026.12.07", ["크리스마스 테마는 12.25까지만: 12.26 0시부터 테마 선택은 나이트 피치 · 화이트만, 크리스마스를 쓰던 기기는 나이트 피치로 (기존 주소 · v2 모두)"]],
   ["0.6.63", "2026.12.07", ["오류 수정: 홈에서 “처리 중 오류: Can't find variable: ytParse” — 0.6.60 정리 때 잘못 지운 경기 영상 제목 해석 함수 복구"]],
   ["0.6.62", "2026.12.07", ["기존 앱 주소(/system/)도 v2로 업데이트: 12.25까지는 크리스마스 테마만, 12.26부터 나이트 피치 · 화이트도 선택 가능", "예전 앱(0.5.31)은 /system/v1.html 에 보관"]],
@@ -6232,30 +6233,6 @@ function scorerRank(s) {
   list.ogN = ogN;
   return list;
 }
-const EG_WX = {
-  cloud: '<path d="M7 16a4.5 4.5 0 1 1 1.2-8.8A5.5 5.5 0 0 1 18.6 9 3.6 3.6 0 0 1 17.5 16z"/>',
-  rain: '<path d="M7 15a4.5 4.5 0 1 1 1.2-8.8A5.5 5.5 0 0 1 18.6 8 3.6 3.6 0 0 1 17.5 15z"/><path d="M8.5 18.5 7.5 21M12.5 18.5l-1 2.5M16.5 18.5l-1 2.5"/>',
-  drizzle: '<path d="M7 15a4.5 4.5 0 1 1 1.2-8.8A5.5 5.5 0 0 1 18.6 8 3.6 3.6 0 0 1 17.5 15z"/><path d="M9 18.5 8.5 20M13 18.5l-.5 1.5M17 18.5l-.5 1.5"/>',
-  storm: '<path d="M7 15a4.5 4.5 0 1 1 1.2-8.8A5.5 5.5 0 0 1 18.6 8 3.6 3.6 0 0 1 17.5 15z"/><path d="m13 15-2.5 3.5h3L11 22"/>',
-  snow: '<path d="M7 14a4.5 4.5 0 1 1 1.2-8.8A5.5 5.5 0 0 1 18.6 7 3.6 3.6 0 0 1 17.5 14z"/><circle cx="8" cy="18.5" r=".9" fill="currentColor"/><circle cx="12" cy="20.5" r=".9" fill="currentColor"/><circle cx="16" cy="18.5" r=".9" fill="currentColor"/>',
-  fog: '<path d="M4 9h16M6 13h12M4 17h16M8 21h8"/>',
-  sun: '<circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/>',
-  moon: '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
-  partly: '<path d="M8 4.5v1.3M3.5 9h1.3M4.8 5.8l.9.9M11.2 5.8l-.9.9"/><path d="M5.6 11a3 3 0 0 1 5-2.6"/><path d="M8.5 19a3.8 3.8 0 1 1 1-7.4 4.6 4.6 0 0 1 8.8 1.4 3 3 0 0 1-.8 6z"/>'
-};
-function egWx(w2) {
-  if (!w2) return "";
-  const k = w2.k === "clear" ? w2.night ? "moon" : "sun" : w2.k === "partly" && w2.night ? "cloud" : w2.k;
-  const t2 = `${w2.temp != null ? Math.round(w2.temp) + "° " : ""}${w2.lab}${w2.pop >= 20 ? ` ${w2.pop}%` : ""}`;
-  return `<span class="eg-wx" data-wx="${w2.k}" title="경기 시각 예보 (Open-Meteo)"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${EG_WX[k] || EG_WX.cloud}</svg><small>${esc(t2)}</small></span>`;
-}
-function egWxBg(w2) {
-  if (!w2) return "";
-  const k = w2.k;
-  if (k === "rain" || k === "drizzle" || k === "storm") return `<div class="eg-wxbg" data-k="${k}" aria-hidden="true"><div><svg class="wxr" width="640" height="1184"><defs><pattern id="egrn" width="47" height="64" patternUnits="userSpaceOnUse"><g stroke-width="1.3" stroke-linecap="round"><line x1="3" y1="4" x2="3" y2="20"/><line x1="17" y1="30" x2="17" y2="41"/><line x1="29" y1="12" x2="29" y2="30"/><line x1="41" y1="44" x2="41" y2="57"/><line x1="9" y1="52" x2="9" y2="62"/><line x1="35" y1="0" x2="35" y2="9"/></g></pattern></defs><rect width="640" height="1184" fill="url(#egrn)"/></svg></div></div>`;
-  if (k === "snow") return `<div class="eg-wxbg snow2" data-k="snow" aria-hidden="true"></div>`;
-  return "";
-}
 const EG_PIN = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>';
 function eRing(n, cap) {
   const p = cap ? Math.min(100, Math.round(n / cap * 100)) : 0;
@@ -6307,7 +6284,7 @@ function eHero(s, sid, st) {
   const vm = v.match(/^(.*?)\s*(The Base.*|[^\s]*구장.*)$/);
   const vMain = vm ? vm[2] : v, vSub = vm ? vm[1] : "";
   const big = isToday && md2 ? `<div class="eg-big"><span class="bc tn">${esc(s.time || "--:--")}</span><div><span>오늘</span><span class="bc tn ko">KICK OFF</span></div></div>` : `<div class="eg-big"><span class="bc tn">${+m}.${p2(+d)}</span><div><span>${dow(sid)}요일</span><span class="bc tn">${esc(s.time || "")}</span></div></div>`;
-  return `${egWxBg(wx)}<section class="gl eg-hero" aria-label="다음 경기">${wx ? egWx(wx) : isToday ? "" : `<span class="eg-dday bc tn">${dday(sid)}</span>`}<span class="eg-lab">${isToday ? "TODAY" : "NEXT MATCH"}${s.no ? ` · ${s.no}회` : ""}</span>${big}<div class="eg-venue">${EG_PIN}<span><b>${esc(vMain)}</b>${vSub ? `<span>${esc(vSub)}</span>` : ""}</span></div></section>`;
+  return `<section class="gl eg-hero ${wx ? "has-wx" : ""}" aria-label="다음 경기">${wxLayer(wx)}${wx ? `<span class="eg-hero-tr">${wxChip(wx)}${isToday ? "" : `<span class="eg-dday2 bc tn">${dday(sid)}</span>`}</span>` : isToday ? "" : `<span class="eg-dday bc tn">${dday(sid)}</span>`}<span class="eg-lab">${isToday ? "TODAY" : "NEXT MATCH"}${s.no ? ` · ${s.no}회` : ""}</span>${big}<div class="eg-venue">${EG_PIN}<span><b>${esc(vMain)}</b>${vSub ? `<span>${esc(vSub)}</span>` : ""}</span></div></section>`;
 }
 const EG_RI = { ball: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m12 7.5 4 2.9-1.5 4.7h-5L8 10.4z"/><path d="M12 3v4.5M21 10l-5 .4M17.5 19.5l-3-4.4M6.5 19.5l3-4.4M3 10l5 .4"/></svg>', drink: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 2.5h5M10 2.5v3L7.5 9v11a1.5 1.5 0 0 0 1.5 1.5h6a1.5 1.5 0 0 0 1.5-1.5V9L14 5.5v-3"/><path d="M7.5 13h9"/></svg>', park: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M10 16.5v-9h3a2.75 2.75 0 0 1 0 5.5h-3"/></svg>' };
 function eState(s, sid, st) {

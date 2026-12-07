@@ -39,3 +39,15 @@ html.th-nw.th-nw.th-xmas.th-np body .subnav button[aria-selected=true]{backgroun
 html.th-nw.th-nw.th-xmas.th-np body :is(.chip,.opbtn,.stl-chip)[aria-pressed=true],html.th-nw.th-nw.th-xmas.th-np body :is(.chip,.opbtn).on{background:#2E8F8D!important;color:#FFFFFF!important;box-shadow:none!important}
 html.th-nw.th-nw.th-xmas.th-np body .rflow li.now button{background:#2E8F8D!important;color:#FFFFFF!important;border-color:#2E8F8D!important}
 html.th-nw.th-nw.th-xmas.th-np body .rflow li.now i{background:#FFFFFF!important;color:#1F7472!important}
+/* 화이트: 카드 안 날씨 효과를 밝은 바탕에 맞게 */
+html.th-nw .wx.wx-rain,html.th-nw .wx.wx-storm,html.th-nw .wx.wx-drizzle{background:linear-gradient(180deg,rgba(96,125,170,.16),rgba(96,125,170,0))}
+html.th-nw .wx.wx-cloud,html.th-nw .wx.wx-fog{background:linear-gradient(180deg,rgba(120,135,160,.16),rgba(120,135,160,0))}
+html.th-nw .wx.wx-snow{background:linear-gradient(180deg,rgba(140,165,205,.18),rgba(140,165,205,0))}
+html.th-nw .wx.night{background-color:rgba(30,41,59,.05)}
+html.th-nw .wx-c,html.th-nw .wx-cloud .wx-c,html.th-nw .wx-fog .wx-c{background:radial-gradient(closest-side,rgba(120,135,160,.28),rgba(120,135,160,0))}
+html.th-nw .wx-d{background:linear-gradient(transparent,rgba(70,110,170,.6))}
+html.th-nw .wx-s{background:#A8BBD6}
+html.th-nw .wx-st{background:#94A3B8}
+html.th-nw .wx-moon{box-shadow:inset -9px -3px 0 0 rgba(200,160,60,.75)}
+html.th-nw .wx-fog{background:linear-gradient(90deg,transparent,rgba(120,135,160,.2),transparent)}
+html.th-nw.th-nw .eg-hero-tr .wx-chip{background:rgba(15,23,42,.06)!important;border-color:#DDE3EA!important;color:#111827!important;backdrop-filter:none}
