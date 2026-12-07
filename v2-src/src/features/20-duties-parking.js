@@ -129,3 +129,14 @@ function autoRoles(s) { const ps = participants(s).filter(p => p && S.players[p]
     miss.forEach((k, i) => { if (cand[i]) { up['captains.' + k] = cand[i]; up['captainTokens.' + k] = rand() } }) }
   for (const k of ['ball', 'drink']) { if ((s.duty?.[k] || []).length) continue; const vol = ps.filter(p => s.dutyReq?.[k]?.[p]); if (!vol.length) continue; up['duty.' + k] = vol; if (k === 'drink') { const tk = drinkAssign(s, vol); if (tk) up.drinkTask = tk } }
   return up }
+
+/* 공당·물당 처리 기록: 누가 언제 뽑기·다시 뽑기·직접 넣고 빼기·물품 재배정을 했는지 남김 (마스터 계정만 봄) */
+function dutyLog(sid, kind, act, before, after, extra) { if (isTest()) return; const s = S.sessions[sid] || {}; const me = myPid();
+  const e = { sid, kind, act, before: (before || []).slice(), after: (after || []).slice(), req: dutyReqs(s, kind), pool: dutyPool(s, kind).length, n: dutyN(s, kind), by: me || null, byName: me ? pname(me) : (S.me || '운영진'), at: Date.now(), ...(extra || {}) };
+  S.store.add('dutyLog', e).catch(() => { }) }
+const DLOG_ACT = { draw: '뽑기', redraw: '다시 뽑기', add: '직접 추가', del: '직접 제외', shuffle: '물품 다시 배정', auto: '추천으로 채우기' };
+function dutyLogSheet(sh) { const L = sh.list; let h = `<h4>🔒 공당·물당 처리 기록 <small class="muted">${rxMd(sh.sid)} · 마스터 전용</small></h4>`;
+  if (!L) return h + '<p class="muted">불러오는 중…</p>'; if (!L.length) return h + '<p class="muted">기록 없음. 이 기능(v0.6.58) 이후 처리부터 남음.</p>';
+  const nm = ids => (ids || []).length ? ids.map(p => esc(pname(p))).join(', ') : '-'; const tm = t => { const d = new Date(t); return `${d.getMonth() + 1}.${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}:${String(d.getSeconds()).padStart(2, '0')}` };
+  return h + `<div class="dlog">${L.map(e => `<div class="dlog-r ${['add', 'del'].includes(e.act) ? 'man' : ''}"><div class="dlog-h"><b>${e.kind === 'drink' ? '물당' : '공당'} · ${DLOG_ACT[e.act] || e.act}${e.who ? ` <em>${esc(pname(e.who))}</em>` : ''}</b><small class="tn">${tm(e.at)} · ${esc(e.byName || '-')}</small></div>
+    <p>결과: <b>${nm(e.after)}</b>${e.task ? ` <small>(${Object.entries(e.task).map(([p, t]) => `${esc(pname(p))} ${esc(t)}`).join(' · ')})</small>` : ''}</p><p class="muted">이전: ${nm(e.before)} · 신청자 ${(e.req || []).length}명${(e.req || []).length ? `(${nm(e.req)})` : ''} · 후보 ${e.pool}명 · 인원 ${e.n}명</p></div>`).join('')}</div>` }

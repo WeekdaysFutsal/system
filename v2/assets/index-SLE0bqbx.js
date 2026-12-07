@@ -190,7 +190,7 @@ function courtMs(s, c) {
 const recTeams = (n) => n >= 22 ? 4 : n >= 13 ? 3 : 2;
 const PAIRS = [["A", "B"], ["B", "C"], ["C", "A"]];
 const STAGES = [["apply", "신청"], ["captain", "주장"], ["draft", "드래프트"], ["trade", "밸런스 조정"], ["notice", "공지"], ["match", "경기"]];
-const APP_VERSION = "0.6.57";
+const APP_VERSION = "0.6.58";
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 };
 const PALETTE = CFG.colors || [{ name: "BLUE", color: "#1E46C8" }, { name: "BLACK", color: "#16181C" }, { name: "RED", color: "#D7263D" }, { name: "WHITE", color: "#F2F3F5" }, { name: "YELLOW", color: "#F5C518" }, { name: "GREEN", color: "#1E9E57" }];
 const NEUTRAL = { A: "#5B6573", B: "#8A939E", C: "#B3BAC4", D: "#4A5260" };
@@ -3735,7 +3735,7 @@ function vCaptain(s) {
         sel.length ? `${sel.length}/${n}` : `미정 · 신청 ${req.length}`,
         `${kind === "drink" ? drinkEditor(s, sid) : ""}${kind === "drink" && drinkItems(s).length ? `<div class="hc-row"><span class="hc-lab">인원</span><b class="di-n">${n}명 <small>구입 목록 수만큼</small></b></div>` : `<div class="hc-row"><span class="hc-lab">인원</span><div class="stepper sm"><button class="btn sm" data-act="dutyn" data-kind="${kind}" data-d="-1" data-id="${sid}" ${n <= 1 ? "disabled" : ""} aria-label="줄이기">−</button><b>${n}명</b><button class="btn sm" data-act="dutyn" data-kind="${kind}" data-d="1" data-id="${sid}" aria-label="늘리기">＋</button></div></div>`}
         <div class="hp-list">${show.length ? show.map((id) => sp0 ? `<span class="hp-pill ${spin.hl.includes(id) ? "win" : ""} ${(spin.fixed || []).includes(id) ? "fixed" : spin.hl.includes(id) ? "spin" : ""}"><b>${esc(pname(id))}</b>${req.includes(id) ? "<small>신청</small>" : ""}</span>` : closed ? `<button class="hp-pill tog ${sel.includes(id) ? "win" : ""}" data-act="dutytog" data-kind="${kind}" data-id="${id}" data-sid="${sid}">${sel.includes(id) ? "✓ " : ""}<b>${esc(pname(id))}</b>${kind === "drink" && sel.includes(id) && drinkTaskOf(s, id) ? `<small class="di-task">${esc(drinkTaskOf(s, id))}</small>` : req.includes(id) ? "<small>신청</small>" : ""}</button>` : `<span class="hp-pill"><b>${esc(pname(id))}</b><small>신청</small></span>`).join("") : '<span class="hp-empty">아직 신청자가 없음</span>'}</div>
-        <div class="hc-acts"><button class="btn sm hc-go" data-act="dutydraw" data-kind="${kind}" data-id="${sid}" ${closed && !spin && dutyPool(s, kind).length ? "" : "disabled"}>${sel.length ? "다시 뽑기" : `${n}명 뽑기`}</button><button class="btn sm" data-act="dutyedit" data-id="${sid}">직접 고르기</button>${kind === "drink" && sel.length && drinkItems(s).length ? `<button class="btn sm" data-act="drinkshuffle" data-id="${sid}">🎲 물품 다시 배정</button>` : ""}</div>`
+        <div class="hc-acts"><button class="btn sm hc-go" data-act="dutydraw" data-kind="${kind}" data-id="${sid}" ${closed && !spin && dutyPool(s, kind).length ? "" : "disabled"}>${sel.length ? "다시 뽑기" : `${n}명 뽑기`}</button><button class="btn sm" data-act="dutyedit" data-id="${sid}">직접 고르기</button>${isMaster() ? `<button class="btn sm" data-act="dutylogopen" data-id="${sid}">🔒 처리 기록</button>` : ""}${kind === "drink" && sel.length && drinkItems(s).length ? `<button class="btn sm" data-act="drinkshuffle" data-id="${sid}">🎲 물품 다시 배정</button>` : ""}</div>`
       );
     };
     h += duty(5, "ball", "공당") + duty(6, "drink", "물당");
@@ -4502,6 +4502,8 @@ function viewSheet() {
   } else if (sh.type === "mmpair") {
     const m = M(sh.mid), s = S.sessions[S.mmSid] || cur();
     h += m && s && (m.status === "pending" || m.status === "live") ? mmPairPick(s, m) : '<p class="empty">대진을 바꿀 수 있는 경기가 없음.</p>';
+  } else if (sh.type === "dutylog") {
+    h += dutyLogSheet(sh);
   } else if (sh.type === "rcpt") {
     const v = S.sessions[sh.sid]?.drinkBuy?.[sh.pid] || {};
     const L = sh.imgs;
@@ -4593,6 +4595,7 @@ function viewSheet() {
   return h;
 }
 const CHANGELOG = [
+  ["0.6.58", "2026.12.07", ["[마스터] 공당·물당 처리 기록: 뽑기 · 다시 뽑기 · 직접 추가/제외 · 물품 재배정 · 추천 채우기를 누가 언제 했는지 남기고, 경기 진행 화면 공당·물당 카드의 “🔒 처리 기록”에서 확인 (마스터 계정만 보임)"]],
   ["0.6.57", "2026.12.07", ["운영진 출석 관리 PC: 왼쪽 단에 관리 · 시즌 요약 · 경기별 출석 인원 (오른쪽 치우침 해소)", "표가 화면에 다 들어가면 표 안 스크롤을 만들지 않음 (탈퇴·제명 표 등)", "표 관리 칸 줄 어긋남 수정"]],
   ["0.6.56", "2026.12.07", ["순위 화면 PC: 두 단 높이를 왼쪽 내용 끝에 맞추고 오른쪽 순위 목록은 그 안에서 스크롤"]],
   ["0.6.55", "2026.12.07", ["순위 화면 내 기록 카드: 빈 공간 대신 경기별 기록 목록 표시 (PC는 카드 안에서 스크롤)"]],
@@ -9395,6 +9398,28 @@ function autoRoles(s) {
     }
   }
   return up;
+}
+function dutyLog(sid, kind, act, before, after, extra) {
+  if (isTest()) return;
+  const s = S.sessions[sid] || {};
+  const me = myPid();
+  const e = { sid, kind, act, before: (before || []).slice(), after: (after || []).slice(), req: dutyReqs(s, kind), pool: dutyPool(s, kind).length, n: dutyN(s, kind), by: me || null, byName: me ? pname(me) : S.me || "운영진", at: Date.now(), ...extra || {} };
+  S.store.add("dutyLog", e).catch(() => {
+  });
+}
+const DLOG_ACT = { draw: "뽑기", redraw: "다시 뽑기", add: "직접 추가", del: "직접 제외", shuffle: "물품 다시 배정", auto: "추천으로 채우기" };
+function dutyLogSheet(sh) {
+  const L = sh.list;
+  let h = `<h4>🔒 공당·물당 처리 기록 <small class="muted">${rxMd(sh.sid)} · 마스터 전용</small></h4>`;
+  if (!L) return h + '<p class="muted">불러오는 중…</p>';
+  if (!L.length) return h + '<p class="muted">기록 없음. 이 기능(v0.6.58) 이후 처리부터 남음.</p>';
+  const nm = (ids) => (ids || []).length ? ids.map((p) => esc(pname(p))).join(", ") : "-";
+  const tm = (t2) => {
+    const d = new Date(t2);
+    return `${d.getMonth() + 1}.${d.getDate()} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}:${String(d.getSeconds()).padStart(2, "0")}`;
+  };
+  return h + `<div class="dlog">${L.map((e) => `<div class="dlog-r ${["add", "del"].includes(e.act) ? "man" : ""}"><div class="dlog-h"><b>${e.kind === "drink" ? "물당" : "공당"} · ${DLOG_ACT[e.act] || e.act}${e.who ? ` <em>${esc(pname(e.who))}</em>` : ""}</b><small class="tn">${tm(e.at)} · ${esc(e.byName || "-")}</small></div>
+    <p>결과: <b>${nm(e.after)}</b>${e.task ? ` <small>(${Object.entries(e.task).map(([p, t2]) => `${esc(pname(p))} ${esc(t2)}`).join(" · ")})</small>` : ""}</p><p class="muted">이전: ${nm(e.before)} · 신청자 ${(e.req || []).length}명${(e.req || []).length ? `(${nm(e.req)})` : ""} · 후보 ${e.pool}명 · 인원 ${e.n}명</p></div>`).join("")}</div>`;
 }
 function fmtTSh(ms) {
   const t2 = fmtTS(ms);
@@ -14263,7 +14288,7 @@ ${ids.slice(0, 8).map(pname).join(", ")}${ids.length > 8 ? " …" : ""}
       const ppl = ss.duty?.drink || [];
       if (!ppl.length || !drinkItems(ss).length) break;
       const tk = drinkAssign(ss, ppl);
-      await w(() => S.store.update(sp(id), { drinkTask: tk }), "물품을 다시 배정함: " + ppl.map((p) => `${pname(p)} ${tk[p] || "-"}`).join(", "));
+      if (await w(() => S.store.update(sp(id), { drinkTask: tk }), "물품을 다시 배정함: " + ppl.map((p) => `${pname(p)} ${tk[p] || "-"}`).join(", "))) dutyLog(id, "drink", "shuffle", ppl, ppl, { task: tk });
       break;
     }
     case "dutyedit":
@@ -14276,9 +14301,12 @@ ${ids.slice(0, 8).map(pname).join(", ")}${ids.length > 8 ? " …" : ""}
       const sid = el.dataset.sid || S.sheet?.sid;
       const ss = S.sessions[sid];
       const kind = el.dataset.kind;
-      const cur1 = new Set(ss.duty?.[kind] || []);
-      cur1.has(id) ? cur1.delete(id) : cur1.add(id);
-      await w(() => S.store.update(sp(sid), { [`duty.${kind}`]: [...cur1], ...kind === "drink" && drinkItems(ss).length ? { drinkTask: drinkAssign(ss, [...cur1], true) } : {} }));
+      const b0 = (ss.duty?.[kind] || []).slice();
+      const cur1 = new Set(b0);
+      const had = cur1.has(id);
+      had ? cur1.delete(id) : cur1.add(id);
+      const tk1 = kind === "drink" && drinkItems(ss).length ? drinkAssign(ss, [...cur1], true) : null;
+      if (await w(() => S.store.update(sp(sid), { [`duty.${kind}`]: [...cur1], ...tk1 ? { drinkTask: tk1 } : {} }))) dutyLog(sid, kind, had ? "del" : "add", b0, [...cur1], { who: id, ...tk1 ? { task: tk1 } : {} });
       break;
     }
     case "parkedit":
@@ -14728,8 +14756,12 @@ ${ids.slice(0, 8).map(pname).join(", ")}${ids.length > 8 ? " …" : ""}
       const sid0 = id;
       dutySpin(sid0, k, (pick) => {
         const ss = S.sessions[sid0];
+        const b0 = (ss.duty?.[k] || []).slice();
         const tk = k === "drink" ? drinkAssign(ss, pick) : null;
-        return w(() => S.store.update(sp(sid0), { [`duty.${k}`]: pick, ...tk ? { drinkTask: tk } : {} }), `${k === "drink" ? "물당" : "공당"}: ${pick.map((p) => pname(p) + (tk?.[p] ? `(${tk[p]})` : "")).join(", ")}`);
+        return w(() => S.store.update(sp(sid0), { [`duty.${k}`]: pick, ...tk ? { drinkTask: tk } : {} }), `${k === "drink" ? "물당" : "공당"}: ${pick.map((p) => pname(p) + (tk?.[p] ? `(${tk[p]})` : "")).join(", ")}`).then((ok) => {
+          if (ok) dutyLog(sid0, k, b0.length ? "redraw" : "draw", b0, pick, tk ? { task: tk } : null);
+          return ok;
+        });
       });
       break;
     }
@@ -14737,10 +14769,18 @@ ${ids.slice(0, 8).map(pname).join(", ")}${ids.length > 8 ? " …" : ""}
       if (!needAdmin()) break;
       const sid0 = id;
       dutySpin(sid0, "ball", async (b) => {
-        await w(() => S.store.update(sp(sid0), { "duty.ball": b }));
+        const bb = (S.sessions[sid0].duty?.ball || []).slice();
+        if (await w(() => S.store.update(sp(sid0), { "duty.ball": b }))) dutyLog(sid0, "ball", bb.length ? "redraw" : "draw", bb, b);
         const ss = S.sessions[sid0];
         ss.duty = { ...ss.duty || {}, ball: b };
-        dutySpin(sid0, "drink", (dk) => w(() => S.store.update(sp(sid0), { "duty.drink": dk, drinkTask: drinkAssign(S.sessions[sid0], dk) }), `공당: ${b.map(pname).join(", ")} · 물당: ${dk.map(pname).join(", ")}`));
+        dutySpin(sid0, "drink", (dk) => {
+          const db0 = (S.sessions[sid0].duty?.drink || []).slice();
+          const tk = drinkAssign(S.sessions[sid0], dk);
+          return w(() => S.store.update(sp(sid0), { "duty.drink": dk, drinkTask: tk }), `공당: ${b.map(pname).join(", ")} · 물당: ${dk.map(pname).join(", ")}`).then((ok) => {
+            if (ok) dutyLog(sid0, "drink", db0.length ? "redraw" : "draw", db0, dk, { task: tk });
+            return ok;
+          });
+        });
       });
       break;
     }
@@ -15174,6 +15214,26 @@ ${ids.slice(0, 8).map(pname).join(", ")}${ids.length > 8 ? " …" : ""}
       render();
       break;
     }
+    case "dutylogopen": {
+      if (!isMaster()) break;
+      const sid = id;
+      S.sheet = { type: "dutylog", sid, list: null };
+      render();
+      try {
+        const L = await S.store.query("dutyLog", [["sid", "==", sid]]);
+        if (S.sheet?.type === "dutylog" && S.sheet.sid === sid) {
+          S.sheet.list = L.sort((a, b) => b.at - a.at);
+          render();
+        }
+      } catch (e2) {
+        if (S.sheet?.type === "dutylog") {
+          S.sheet.list = [];
+          render();
+        }
+        toast(errMsg(e2));
+      }
+      break;
+    }
     case "autoroles": {
       if (!needAdmin()) break;
       const ss = S.sessions[id];
@@ -15184,7 +15244,9 @@ ${ids.slice(0, 8).map(pname).join(", ")}${ids.length > 8 ? " …" : ""}
         toast("채울 빈자리 없음");
         break;
       }
-      await w(() => S.store.update(sp(id), up), "추천으로 채움 · 바꿀 사람만 수정");
+      if (await w(() => S.store.update(sp(id), up), "추천으로 채움 · 바꿀 사람만 수정")) ["ball", "drink"].forEach((k) => {
+        if (up["duty." + k]) dutyLog(id, k, "auto", ss.duty?.[k] || [], up["duty." + k], k === "drink" && up.drinkTask ? { task: up.drinkTask } : null);
+      });
       break;
     }
     case "calrep": {

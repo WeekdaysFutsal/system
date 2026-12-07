@@ -4264,3 +4264,12 @@ html.th-xmas.th-np body .eg-tg>i::after{border-radius:6px!important}
 .rx-attm .rx-nm .rx-bar{flex:1;max-width:none}
 .rx-adm .e-pref>span{white-space:nowrap}
 @media (max-width:520px){.rx-sum{grid-template-columns:repeat(2,1fr);row-gap:14px}.rx-sum>div:nth-child(3){border-left:0}}
+
+/* 공당·물당 처리 기록 (마스터) */
+.dlog{display:flex;flex-direction:column;gap:8px;max-height:60vh;overflow:auto}
+.dlog-r{padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.04)}
+.dlog-r.man{box-shadow:inset 3px 0 0 #E0A23B}
+.dlog-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:4px}
+.dlog-h b{font-size:14px}.dlog-h em{font-style:normal;color:#E0A23B}
+.dlog-h small{font-size:12px;color:var(--eg-sub);white-space:nowrap}
+.dlog-r p{margin:2px 0;font-size:13px}.dlog-r p.muted{font-size:12px}
