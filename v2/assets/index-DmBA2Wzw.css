@@ -4229,3 +4229,4 @@ html.th-xmas.th-np body .mm-setup{border-radius:16px!important}
 /* 켜기·끄기 스위치: 둥근 사각형 (바탕 8px · 손잡이 6px) */
 html.th-xmas.th-np body .eg-tg>i{border-radius:8px!important}
 html.th-xmas.th-np body .eg-tg>i::after{border-radius:6px!important}
+@media (min-width:1024px){html.th-xmas body:not(.e-dm) .wrap{padding-bottom:var(--pbw,104px)!important}}
