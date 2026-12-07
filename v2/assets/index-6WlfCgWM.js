@@ -190,7 +190,7 @@ function courtMs(s, c) {
 const recTeams = (n) => n >= 22 ? 4 : n >= 13 ? 3 : 2;
 const PAIRS = [["A", "B"], ["B", "C"], ["C", "A"]];
 const STAGES = [["apply", "신청"], ["captain", "주장"], ["draft", "드래프트"], ["trade", "밸런스 조정"], ["notice", "공지"], ["match", "경기"]];
-const APP_VERSION = "0.6.55";
+const APP_VERSION = "0.6.56";
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 };
 const PALETTE = CFG.colors || [{ name: "BLUE", color: "#1E46C8" }, { name: "BLACK", color: "#16181C" }, { name: "RED", color: "#D7263D" }, { name: "WHITE", color: "#F2F3F5" }, { name: "YELLOW", color: "#F5C518" }, { name: "GREEN", color: "#1E9E57" }];
 const NEUTRAL = { A: "#5B6573", B: "#8A939E", C: "#B3BAC4", D: "#4A5260" };
@@ -4593,6 +4593,7 @@ function viewSheet() {
   return h;
 }
 const CHANGELOG = [
+  ["0.6.56", "2026.12.07", ["순위 화면 PC: 두 단 높이를 왼쪽 내용 끝에 맞추고 오른쪽 순위 목록은 그 안에서 스크롤"]],
   ["0.6.55", "2026.12.07", ["순위 화면 내 기록 카드: 빈 공간 대신 경기별 기록 목록 표시 (PC는 카드 안에서 스크롤)"]],
   ["0.6.54", "2026.12.07", ["PC 2단 아래 끝 맞춤: 경기 결과는 왼쪽 팀 구성 끝에 오른쪽 득점 목록 끝을 맞춤 · 순위 화면은 왼쪽 내 기록 카드를 오른쪽 목록 끝까지"]],
   ["0.6.53", "2026.12.07", ["PC 2단: 화면에 자리가 있으면 내용보다 5% 여유 있게 영역을 잡아 왼쪽 단 스크롤 없앰 · 아래 여백을 메뉴 높이에 맞춤"]],
@@ -9712,13 +9713,15 @@ function pcFit() {
   document.querySelectorAll(".rx-cols").forEach((c) => {
     const cols = [...c.children];
     const top = c.getBoundingClientRect().top + scrollY;
-    const nat = c.classList.contains("rx-cols-res") ? cols[0].scrollHeight : Math.max(...cols.map((x) => x.scrollHeight));
+    const lb = c.classList.contains("rx-cols-res") || !!c.querySelector(":scope>.rx-l>.rx-me");
+    const hx = () => lb ? [...cols[0].querySelectorAll(".rx-me-hl")].reduce((a, e) => a + e.scrollHeight - e.clientHeight, 0) : 0;
+    const nat = lb ? cols[0].scrollHeight + hx() : Math.max(...cols.map((x) => x.scrollHeight));
     const avail = bottom + scrollY - top;
     const h = Math.max(260, Math.min(avail, Math.ceil(nat) + 2));
     c.style.height = h + "px";
     c.classList.add("pcf");
     {
-      const d = Math.max(...cols.map((x) => c.classList.contains("rx-cols-res") && x !== cols[0] ? 0 : x.scrollHeight - x.clientHeight));
+      const d = Math.max(...cols.map((x) => lb && x !== cols[0] ? 0 : x.scrollHeight - x.clientHeight + (x === cols[0] ? hx() : 0)));
       if (d > 0 && h + d <= avail) c.style.height = h + d + "px";
     }
     const over = document.documentElement.scrollHeight - innerHeight;

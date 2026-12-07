@@ -4230,8 +4230,10 @@ html.th-xmas.th-np body .mm-setup{border-radius:16px!important}
 html.th-xmas.th-np body .eg-tg>i{border-radius:8px!important}
 html.th-xmas.th-np body .eg-tg>i::after{border-radius:6px!important}
 @media (min-width:1024px){html.th-xmas body:not(.e-dm) .wrap{padding-bottom:var(--pbw,104px)!important}}
-@media (min-width:1024px){.rx-cols.pcf:not(.rx-cols-res)>.rx-l>.rx-me:last-child{flex:1 1 auto!important;min-height:0;display:flex;flex-direction:column;justify-content:flex-start}
-.rx-cols.pcf:not(.rx-cols-res)>.rx-l>.rx-me:last-child .rx-me-h{flex:1 1 auto;min-height:0;max-height:none}
+@media (min-width:1024px){.rx-cols.pcf:not(.rx-cols-res)>.rx-l:has(>.rx-me){overflow:hidden}
+.rx-cols.pcf:not(.rx-cols-res)>.rx-l>.rx-me:last-child{flex:0 1 auto!important;min-height:0;display:flex;flex-direction:column;justify-content:flex-start}
+.rx-cols.pcf:not(.rx-cols-res)>.rx-l>.rx-me:last-child>*{flex-shrink:0}
+.rx-cols.pcf:not(.rx-cols-res)>.rx-l>.rx-me:last-child .rx-me-h{flex:0 1 auto;flex-shrink:1;min-height:90px;max-height:none}
 .rx-cols.pcf:not(.rx-cols-res)>.rx-l>.rx-me:last-child .rx-me-hl{grid-template-columns:1fr 1fr;gap:6px 8px}
 .rx-cols.pcf:not(.rx-cols-res)>.rx-l>.rx-me:last-child .rx-me-hl span{padding:10px 14px;font-size:14px}}
 .rx-me-h{display:flex;flex-direction:column;gap:8px;margin-top:6px;padding-top:12px;border-top:1px solid rgba(255,255,255,.07);min-height:0;max-height:200px}
