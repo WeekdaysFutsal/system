@@ -228,3 +228,11 @@ html .e-home.eg.eg-2c .eg-misc .apbig.soon .applybtn{font-size:15px!important;pa
   html .e-home.eg.eg-2c .np-kick>b{font-size:44px}
   html .e-home.eg.eg-2c>.eg-cell{gap:10px}
 }
+/* 경기 결과 PC 왼쪽: 남는 높이는 팀 순위 줄이 나눠 가짐 (경기별 결과는 내용만큼) */
+@media (min-width:1024px){
+  .rx-cols-res.pcf>.rx-l>.rx-list.rx-games{flex:0 0 auto!important}
+  .rx-cols-res.pcf>.rx-l>.rx-list:not(.rx-games){flex:1 1 auto!important;display:flex!important;flex-direction:column;overflow:hidden}
+  .rx-cols-res.pcf>.rx-l>.rx-list:not(.rx-games)>.rx-row{flex:1 1 0;min-height:64px;align-items:center}
+  .rx-cols-res.pcf>.rx-l>.rx-list:not(.rx-games)>.rx-row .rx-nm b{font-size:18px}
+  .rx-cols-res.pcf>.rx-l>.rx-list:not(.rx-games)>.rx-row .rx-val b{font-size:30px}
+}
