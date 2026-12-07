@@ -77,10 +77,14 @@ function vResultDetail(s) {
 function viewAttendance() { const per = seasonOf(S.attPer); const { ids, rows, total } = attRows(per, true); const me = myPid(); const mine = rows.find(r => r.id === me);
   const pct = r => Math.round(r.rate * 100); void ids;
   let h = `<div class="rx">${rxHd('출석 현황', `${per} 시즌 · 끝난 경기 ${total}회`, seasonSel(per, attEntries('all').ids.map(id => id.slice(0, 4)), 'attPer'))}`;
-  if (S.admin) h += `<section class="gl rx-adm"><div class="e-pref"><span>회원에게 공개${ib(attPublic() ? '회원도 모든 사람의 출석 순위를 볼 수 있음.' : '회원은 자기 출석 기록만 볼 수 있음.')}</span>${egToggle('attpub', attPublic(), '회원에게 출석 현황 공개')}</div><div class="rx-adm-b"><button class="btn sm" data-act="attimp">지난 출석 기록 올리기</button>${sheetLink()}</div>${sheetUrl() && S.sheetRec && !(S.sheetRec.attendance || []).length ? '<p class="notice warn">기록 시트에 아직 출석 기록이 없음. 설정 → 기록 시트에서 기록을 옮기거나 출석부 엑셀을 다시 올리기.</p>' : ''}</section>`;
-  if (!total) return h + `<section class="gl rx-empty">이 기간에 끝난 경기가 없음.</section></div>`;
+  const admH = `<section class="gl rx-adm"><div class="e-pref"><span>회원에게 공개${ib(attPublic() ? '회원도 모든 사람의 출석 순위를 볼 수 있음.' : '회원은 자기 출석 기록만 볼 수 있음.')}</span>${egToggle('attpub', attPublic(), '회원에게 출석 현황 공개')}</div><div class="rx-adm-b"><button class="btn sm" data-act="attimp">지난 출석 기록 올리기</button>${sheetLink()}</div>${sheetUrl() && S.sheetRec && !(S.sheetRec.attendance || []).length ? '<p class="notice warn">기록 시트에 아직 출석 기록이 없음. 설정 → 기록 시트에서 기록을 옮기거나 출석부 엑셀을 다시 올리기.</p>' : ''}</section>`;
+  if (!total) return h + (S.admin ? admH : '') + `<section class="gl rx-empty">이 기간에 끝난 경기가 없음.</section></div>`;
   const priv = !S.admin && !attPublic(); const m2 = mine || (priv && me ? { n: 0, rate: 0, dates: [], last: null, streak: 0 } : null);
   h += '<!--L-->';
+  if (S.admin) { /* 운영진: 왼쪽 = 관리 · 시즌 요약 · 경기별 출석 인원 */ const cnt = {}; rows.forEach(r => r.dates.forEach(d => { cnt[d] = (cnt[d] || 0) + 1 })); const ds = Object.keys(cnt).sort().reverse(); const mx = Math.max(1, ...ds.map(d => cnt[d]));
+    const avg = ds.length ? ds.reduce((a, d) => a + cnt[d], 0) / ds.length : 0; const act = rows.filter(r => r.n).length; const ar = act ? Math.round(rows.filter(r => r.n).reduce((a, r) => a + r.rate, 0) / act * 100) : 0;
+    h += admH + `<section class="gl rx-sum"><div><small>끝난 경기</small><b class="bc tn">${total}<i>회</i></b></div><div><small>평균 출석</small><b class="bc tn">${avg.toFixed(1)}<i>명</i></b></div><div><small>참여 회원</small><b class="bc tn">${act}<i>명</i></b></div><div><small>평균 출석률</small><b class="bc tn">${ar}<i>%</i></b></div></section>`;
+    if (ds.length) h += `<div class="rx-sec">경기별 출석 인원</div><section class="gl rx-list rx-attm">${ds.map(d => `<div class="rx-row"><span class="rx-nm"><b class="tn">${rxMd(d)}</b>${rxBar(cnt[d] / mx * 100)}</span><span class="rx-val"><b class="bc tn">${cnt[d]}</b><small>명</small></span></div>`).join('')}</section>` }
   if (m2 && !S.admin) h += rxMe('나의 출석', m2.n, `/ ${total}경기`, `${pct(m2)}%`, pct(m2), `${m2.last ? `최근 ${rxMd(m2.last)}` : '아직 출석 기록이 없음'}${m2.streak > 1 ? ` · ${m2.streak}경기 연속` : ''}`, '', rxHist(m2.dates.slice().reverse().map(id => [id, '']), '출석한 날'));
   if (priv) return h + `<section class="gl rx-empty">다른 회원의 출석 기록은 운영진만 볼 수 있음.</section></div>`;
   h += `<section class="gl rx-list">${rows.map(r => { const op = S.attOpen === r.id;

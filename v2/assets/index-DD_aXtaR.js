@@ -190,7 +190,7 @@ function courtMs(s, c) {
 const recTeams = (n) => n >= 22 ? 4 : n >= 13 ? 3 : 2;
 const PAIRS = [["A", "B"], ["B", "C"], ["C", "A"]];
 const STAGES = [["apply", "신청"], ["captain", "주장"], ["draft", "드래프트"], ["trade", "밸런스 조정"], ["notice", "공지"], ["match", "경기"]];
-const APP_VERSION = "0.6.56";
+const APP_VERSION = "0.6.57";
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 };
 const PALETTE = CFG.colors || [{ name: "BLUE", color: "#1E46C8" }, { name: "BLACK", color: "#16181C" }, { name: "RED", color: "#D7263D" }, { name: "WHITE", color: "#F2F3F5" }, { name: "YELLOW", color: "#F5C518" }, { name: "GREEN", color: "#1E9E57" }];
 const NEUTRAL = { A: "#5B6573", B: "#8A939E", C: "#B3BAC4", D: "#4A5260" };
@@ -4593,6 +4593,7 @@ function viewSheet() {
   return h;
 }
 const CHANGELOG = [
+  ["0.6.57", "2026.12.07", ["운영진 출석 관리 PC: 왼쪽 단에 관리 · 시즌 요약 · 경기별 출석 인원 (오른쪽 치우침 해소)", "표가 화면에 다 들어가면 표 안 스크롤을 만들지 않음 (탈퇴·제명 표 등)", "표 관리 칸 줄 어긋남 수정"]],
   ["0.6.56", "2026.12.07", ["순위 화면 PC: 두 단 높이를 왼쪽 내용 끝에 맞추고 오른쪽 순위 목록은 그 안에서 스크롤"]],
   ["0.6.55", "2026.12.07", ["순위 화면 내 기록 카드: 빈 공간 대신 경기별 기록 목록 표시 (PC는 카드 안에서 스크롤)"]],
   ["0.6.54", "2026.12.07", ["PC 2단 아래 끝 맞춤: 경기 결과는 왼쪽 팀 구성 끝에 오른쪽 득점 목록 끝을 맞춤 · 순위 화면은 왼쪽 내 기록 카드를 오른쪽 목록 끝까지"]],
@@ -7046,11 +7047,24 @@ function viewAttendance() {
   const mine = rows.find((r) => r.id === me);
   const pct = (r) => Math.round(r.rate * 100);
   let h = `<div class="rx">${rxHd("출석 현황", `${per} 시즌 · 끝난 경기 ${total}회`, seasonSel(per, attEntries("all").ids.map((id) => id.slice(0, 4)), "attPer"))}`;
-  if (S.admin) h += `<section class="gl rx-adm"><div class="e-pref"><span>회원에게 공개${ib(attPublic() ? "회원도 모든 사람의 출석 순위를 볼 수 있음." : "회원은 자기 출석 기록만 볼 수 있음.")}</span>${egToggle("attpub", attPublic(), "회원에게 출석 현황 공개")}</div><div class="rx-adm-b"><button class="btn sm" data-act="attimp">지난 출석 기록 올리기</button>${sheetLink()}</div>${sheetUrl() && S.sheetRec && !(S.sheetRec.attendance || []).length ? '<p class="notice warn">기록 시트에 아직 출석 기록이 없음. 설정 → 기록 시트에서 기록을 옮기거나 출석부 엑셀을 다시 올리기.</p>' : ""}</section>`;
-  if (!total) return h + `<section class="gl rx-empty">이 기간에 끝난 경기가 없음.</section></div>`;
+  const admH = `<section class="gl rx-adm"><div class="e-pref"><span>회원에게 공개${ib(attPublic() ? "회원도 모든 사람의 출석 순위를 볼 수 있음." : "회원은 자기 출석 기록만 볼 수 있음.")}</span>${egToggle("attpub", attPublic(), "회원에게 출석 현황 공개")}</div><div class="rx-adm-b"><button class="btn sm" data-act="attimp">지난 출석 기록 올리기</button>${sheetLink()}</div>${sheetUrl() && S.sheetRec && !(S.sheetRec.attendance || []).length ? '<p class="notice warn">기록 시트에 아직 출석 기록이 없음. 설정 → 기록 시트에서 기록을 옮기거나 출석부 엑셀을 다시 올리기.</p>' : ""}</section>`;
+  if (!total) return h + (S.admin ? admH : "") + `<section class="gl rx-empty">이 기간에 끝난 경기가 없음.</section></div>`;
   const priv = !S.admin && !attPublic();
   const m2 = mine || (priv && me ? { n: 0, rate: 0, dates: [], last: null, streak: 0 } : null);
   h += "<!--L-->";
+  if (S.admin) {
+    const cnt = {};
+    rows.forEach((r) => r.dates.forEach((d) => {
+      cnt[d] = (cnt[d] || 0) + 1;
+    }));
+    const ds = Object.keys(cnt).sort().reverse();
+    const mx = Math.max(1, ...ds.map((d) => cnt[d]));
+    const avg = ds.length ? ds.reduce((a, d) => a + cnt[d], 0) / ds.length : 0;
+    const act = rows.filter((r) => r.n).length;
+    const ar = act ? Math.round(rows.filter((r) => r.n).reduce((a, r) => a + r.rate, 0) / act * 100) : 0;
+    h += admH + `<section class="gl rx-sum"><div><small>끝난 경기</small><b class="bc tn">${total}<i>회</i></b></div><div><small>평균 출석</small><b class="bc tn">${avg.toFixed(1)}<i>명</i></b></div><div><small>참여 회원</small><b class="bc tn">${act}<i>명</i></b></div><div><small>평균 출석률</small><b class="bc tn">${ar}<i>%</i></b></div></section>`;
+    if (ds.length) h += `<div class="rx-sec">경기별 출석 인원</div><section class="gl rx-list rx-attm">${ds.map((d) => `<div class="rx-row"><span class="rx-nm"><b class="tn">${rxMd(d)}</b>${rxBar(cnt[d] / mx * 100)}</span><span class="rx-val"><b class="bc tn">${cnt[d]}</b><small>명</small></span></div>`).join("")}</section>`;
+  }
   if (m2 && !S.admin) h += rxMe("나의 출석", m2.n, `/ ${total}경기`, `${pct(m2)}%`, pct(m2), `${m2.last ? `최근 ${rxMd(m2.last)}` : "아직 출석 기록이 없음"}${m2.streak > 1 ? ` · ${m2.streak}경기 연속` : ""}`, "", rxHist(m2.dates.slice().reverse().map((id) => [id, ""]), "출석한 날"));
   if (priv) return h + `<section class="gl rx-empty">다른 회원의 출석 기록은 운영진만 볼 수 있음.</section></div>`;
   h += `<section class="gl rx-list">${rows.map((r) => {
@@ -9581,7 +9595,7 @@ function fitOne(w2, minH, top0, nav) {
   const top = w2.getBoundingClientRect().top + scrollY;
   const below = de.scrollHeight - (top + w2.offsetHeight);
   const fit = Math.floor(innerHeight - top - below - 2);
-  if (w2.scrollHeight <= fit) return;
+  if (w2.scrollHeight <= fit + 4 || de.scrollHeight <= innerHeight + 1) return;
   if (fit >= minH) {
     w2.style.maxHeight = fit + "px";
     return;

@@ -355,3 +355,17 @@ html.th-xmas.th-np body .eg-tg>i::after{border-radius:6px!important}
 .rx-me-hl.dt{grid-template-columns:repeat(auto-fill,minmax(72px,1fr))!important}
 .rx-me-hl.dt span{justify-content:center}
 .rx-me-hl.dt i{color:var(--eg-txt,#E8EDF5);font-size:13px;font-weight:700}
+
+/* 운영진 출석: 시즌 요약 · 경기별 출석 인원 */
+.rx-sum{display:grid;grid-template-columns:repeat(4,1fr);gap:0;padding:14px 6px!important}
+.rx-sum>div{display:flex;flex-direction:column;gap:4px;padding:0 12px;border-left:1px solid rgba(255,255,255,.07)}
+.rx-sum>div:first-child{border-left:0}
+.rx-sum small{font-size:12px;color:var(--eg-sub);font-weight:700}
+.rx-sum b{font-size:24px;font-weight:800;line-height:1}
+.rx-sum b i{font-style:normal;font-size:12px;font-weight:600;color:var(--eg-sub);margin-left:3px}
+.rx-attm .rx-row{cursor:default}
+.rx-attm .rx-nm{display:flex;flex-direction:row!important;align-items:center;gap:14px}
+.rx-attm .rx-nm b{min-width:44px}
+.rx-attm .rx-nm .rx-bar{flex:1;max-width:none}
+.rx-adm .e-pref>span{white-space:nowrap}
+@media (max-width:520px){.rx-sum{grid-template-columns:repeat(2,1fr);row-gap:14px}.rx-sum>div:nth-child(3){border-left:0}}

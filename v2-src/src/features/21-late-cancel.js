@@ -64,7 +64,7 @@ function stickyTopH() { let h = 0; document.querySelectorAll('.appbar, .tabs, .a
 // 안 들어가면 표 안 스크롤을 없애고(이중 스크롤 방지) 화면 스크롤만 쓰며, 제목 줄은 위쪽 고정 메뉴 바로 아래에 붙어요.
 function fitOne(w, minH, top0, nav) { const de = document.documentElement; w.style.maxHeight = 'none'; w.style.overflow = ''; w.style.removeProperty('--sth'); w.style.removeProperty('--sfb');
   const top = w.getBoundingClientRect().top + scrollY; const below = de.scrollHeight - (top + w.offsetHeight); const fit = Math.floor(innerHeight - top - below - 2);
-  if (w.scrollHeight <= fit) return; // 표가 짧으면 그대로
+  if (w.scrollHeight <= fit + 4 || de.scrollHeight <= innerHeight + 1) return; /* 표가 짧거나 화면이 넘치지 않으면 그대로 (불필요한 표 스크롤 방지) */
   if (fit >= minH) { w.style.maxHeight = fit + 'px'; return }
   const t = w.querySelector('table'); if (t && t.scrollWidth <= w.clientWidth + 1) { w.style.overflow = 'visible'; w.style.setProperty('--sth', top0 + 'px'); w.style.setProperty('--sfb', nav + 'px') } }
 function fitTables() { const nav = innerWidth < 900 ? (document.querySelector('.tabs')?.offsetHeight || 64) : 0; const top0 = stickyTopH();
