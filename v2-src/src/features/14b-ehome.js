@@ -76,13 +76,15 @@ function eReview(sid) { const last = pastSids().find(id => id !== sid); if (!las
 function eMyCard() { const me = myPid(); if (!me || !S.players[me] || isGuest(me)) return ''; const SY = curSeason(); const r = winRows(SY).rows.find(x => x.id === me); const g = goalRows(SY).rows.find(x => x.id === me);
   if (!r) return '';
   return `<button class="gl np-me" data-act="gorank" aria-label="내 시즌 기록 보기"><span class="np-card"><b>${r.rank}</b><small>위</small></span><span class="np-me-t"><small>${SY} 시즌 · 내 기록</small><b>승점 ${r.pts} · ${r.n}경기${g ? ` · ${g.g}골` : ''}</b></span><i aria-hidden="true">›</i></button>` }
-function viewEHome() { const sid = nextSid(); let h = '<div class="e-home eg">';
-  const dd = myDrinkDue(); if (dd) h += `<button class="dbnudge" data-act="dbopen" data-id="${dd}">🥤 <span><b>${fmtDate(dd)} 물당 구입 금액 등록</b></span><em>등록 ›</em></button>`;
+// PC(넓은 화면): 왼쪽 열 = 경기 정보(경기 카드 · 내 시즌 카드 · 다가오는 경기), 오른쪽 열 = 할 일(신청 · 내 팀 · 다음 신청) — 두 열 높이를 비슷하게 맞춰 빈 공간 없앰
+function viewEHome() { const sid = nextSid(); let hero = '', act = '';
+  const dd = myDrinkDue(); if (dd) act += `<button class="dbnudge" data-act="dbopen" data-id="${dd}">🥤 <span><b>${fmtDate(dd)} 물당 구입 금액 등록</b></span><em>등록 ›</em></button>`;
   const na = nextApplySid(sid);
-  if (!sid) h += `<section class="gl eg-hero"><span class="eg-lab">NEXT MATCH</span><div class="eg-empty">예정된 경기 없음</div></section>`;
-  else { S.sid = sid; S.naTopSid = null; S.heroEx = ''; const s = S.sessions[sid]; const st = sStatus(s); h += eHero(s, sid, st) + eState(s, sid, st) }
-  if (na && na !== sid) { const s2 = S.sessions[na]; const st2 = sStatus(s2); h += `<div class="eg-sec">다음 신청 · ${fmtDate(na)}</div>` + eState(s2, na, st2) }
-  h += eMyCard() + eUpcoming(na && na > sid ? na : (sid || today()));
-  return h + '</div>' }
+  if (!sid) hero += `<section class="gl eg-hero"><span class="eg-lab">NEXT MATCH</span><div class="eg-empty">예정된 경기 없음</div></section>`;
+  else { S.sid = sid; S.naTopSid = null; S.heroEx = ''; const s = S.sessions[sid]; const st = sStatus(s); hero += eHero(s, sid, st); act += eState(s, sid, st) }
+  if (na && na !== sid) { const s2 = S.sessions[na]; const st2 = sStatus(s2); act += `<div class="eg-sec">다음 신청 · ${fmtDate(na)}</div>` + eState(s2, na, st2) }
+  const info = eMyCard() + eUpcoming(na && na > sid ? na : (sid || today()));
+  if (isDesk()) return `<div class="e-home eg eg-2c"><div class="eg-c1">${hero}${info}</div><div class="eg-c2">${act}</div></div>`;
+  return `<div class="e-home eg">${hero}${act}${info}</div>` }
 // 드래프트 방 상단 바 (E안): ‹ 드래프트 · 42회 · 운영진 상태
 function eDraftBar(s) { if (!s) return ''; const host = !!s.room?.admin?.in; return `<div class="e-dbar"><button class="e-dback" data-act="${S.tab === 'draft' ? 'gohome' : 'sub'}" data-v="" aria-label="나가기">‹</button><b>드래프트${s.no ? ` · ${s.no}회` : ''}</b><span class="e-dhost ${host ? 'on' : ''}">${host ? '운영진 입장' : '운영진 대기'}</span></div>` }

@@ -190,7 +190,7 @@ function courtMs(s, c) {
 const recTeams = (n) => n >= 22 ? 4 : n >= 13 ? 3 : 2;
 const PAIRS = [["A", "B"], ["B", "C"], ["C", "A"]];
 const STAGES = [["apply", "신청"], ["captain", "주장"], ["draft", "드래프트"], ["trade", "밸런스 조정"], ["notice", "공지"], ["match", "경기"]];
-const APP_VERSION = "0.6.32";
+const APP_VERSION = "0.6.33";
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 };
 const PALETTE = CFG.colors || [{ name: "BLUE", color: "#1E46C8" }, { name: "BLACK", color: "#16181C" }, { name: "RED", color: "#D7263D" }, { name: "WHITE", color: "#F2F3F5" }, { name: "YELLOW", color: "#F5C518" }, { name: "GREEN", color: "#1E9E57" }];
 const NEUTRAL = { A: "#5B6573", B: "#8A939E", C: "#B3BAC4", D: "#4A5260" };
@@ -4587,6 +4587,7 @@ function viewSheet() {
   return h;
 }
 const CHANGELOG = [
+  ["0.6.33", "2026.12.07", ["PC 홈 배치: 왼쪽 열 경기 카드 · 내 시즌 카드 · 다가오는 경기, 오른쪽 열 내 팀 · 신청 — 빈 공간 제거"]],
   ["0.6.32", "2026.12.07", ["이전에 저장된 테마(라이트 글래스 · 크리스마스)를 나이트 피치로 한 번 전환 — 이후 설정에서 다시 선택 가능"]],
   ["0.6.31", "2026.12.07", ["나이트 피치 테마 적용 (기본): 네이비 바탕 · 톤다운 아쿠아 #2E8F8D 포인트 · 테두리 없는 평평한 면", "홈: 내 시즌 카드 (금색 카드 · 승점 순위 · 누르면 개인 승점)", "개인 승점 · 득점 순위: 1~3위 시상대 카드", "설정 테마: 나이트 피치 / 라이트 글래스 / 크리스마스"]],
   ["0.6.30", "2026.12.07", ["경기모드 전체화면 재점검: 시계 숫자와 위쪽 버튼 겹침, 팀 이름 잘림(Y.. · BL...), 세로 화면 제목 잘림, 점수와 팀 이름 겹침 수정", "알림은 켜기 · 끄기만: 예전에 항목별로 꺼 둔 알림도 켜진 상태면 모두 받아요"]],
@@ -6300,26 +6301,28 @@ function eMyCard() {
 }
 function viewEHome() {
   const sid = nextSid();
-  let h = '<div class="e-home eg">';
+  let hero = "", act = "";
   const dd = myDrinkDue();
-  if (dd) h += `<button class="dbnudge" data-act="dbopen" data-id="${dd}">🥤 <span><b>${fmtDate(dd)} 물당 구입 금액 등록</b></span><em>등록 ›</em></button>`;
+  if (dd) act += `<button class="dbnudge" data-act="dbopen" data-id="${dd}">🥤 <span><b>${fmtDate(dd)} 물당 구입 금액 등록</b></span><em>등록 ›</em></button>`;
   const na = nextApplySid(sid);
-  if (!sid) h += `<section class="gl eg-hero"><span class="eg-lab">NEXT MATCH</span><div class="eg-empty">예정된 경기 없음</div></section>`;
+  if (!sid) hero += `<section class="gl eg-hero"><span class="eg-lab">NEXT MATCH</span><div class="eg-empty">예정된 경기 없음</div></section>`;
   else {
     S.sid = sid;
     S.naTopSid = null;
     S.heroEx = "";
     const s = S.sessions[sid];
     const st = sStatus(s);
-    h += eHero(s, sid, st) + eState(s, sid, st);
+    hero += eHero(s, sid, st);
+    act += eState(s, sid, st);
   }
   if (na && na !== sid) {
     const s2 = S.sessions[na];
     const st2 = sStatus(s2);
-    h += `<div class="eg-sec">다음 신청 · ${fmtDate(na)}</div>` + eState(s2, na, st2);
+    act += `<div class="eg-sec">다음 신청 · ${fmtDate(na)}</div>` + eState(s2, na, st2);
   }
-  h += eMyCard() + eUpcoming(na && na > sid ? na : sid || today());
-  return h + "</div>";
+  const info = eMyCard() + eUpcoming(na && na > sid ? na : sid || today());
+  if (isDesk()) return `<div class="e-home eg eg-2c"><div class="eg-c1">${hero}${info}</div><div class="eg-c2">${act}</div></div>`;
+  return `<div class="e-home eg">${hero}${act}${info}</div>`;
 }
 function eDraftBar(s) {
   if (!s) return "";

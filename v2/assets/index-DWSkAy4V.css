@@ -3870,3 +3870,15 @@ html.th-xmas.th-np :is(.eg-lab,.eg-pill){color:#4FB0AD}
 html.th-xmas.th-np :is(.st-open,.scd.has.st-open,.aptbl b.ok){background:#2E8F8D!important;border-color:#2E8F8D!important;color:#fff!important}
 html.th-xmas.th-np .scd.sel{outline:0!important;box-shadow:0 0 0 2px #0A0F1C,0 0 0 4px #2E8F8D!important}
 html.th-xmas.th-np .scd.today .dn{box-shadow:0 0 0 2px #4FB0AD!important;color:#F2F5FA}
+/* PC 홈: 두 열 각각 위에서부터 쌓기 (빈 공간 없음) */
+html .e-home.eg.eg-2c{max-width:1040px!important;margin:0 auto;display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;column-gap:24px!important;align-items:start!important;padding-top:12px!important}
+html .e-home.eg.eg-2c>.eg-c1{grid-column:1!important;grid-row:1!important}
+html .e-home.eg.eg-2c>.eg-c2{grid-column:2!important;grid-row:1!important}
+html .e-home.eg.eg-2c>div{display:flex;flex-direction:column;gap:12px;min-width:0}
+html .e-home.eg.eg-2c>div>*{margin-top:0!important;margin-bottom:0!important}
+html .e-home.eg.eg-2c .eg-sec{margin-top:8px!important}
+html .e-home.eg.eg-2c .np-me{margin-top:0}
+html.th-xmas.th-np .e-home.eg.eg-2c .eg-hero{background:#121A2B!important;padding:24px!important}
+html .e-home.eg.eg-2c .eg-up{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important;width:100%}
+html .e-home.eg.eg-2c .eg-up>button{width:100%;min-width:0}
+html .e-home.eg .eg-up>button:only-child{grid-column:1/-1}
