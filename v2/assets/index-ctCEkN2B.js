@@ -190,7 +190,7 @@ function courtMs(s, c) {
 const recTeams = (n) => n >= 22 ? 4 : n >= 13 ? 3 : 2;
 const PAIRS = [["A", "B"], ["B", "C"], ["C", "A"]];
 const STAGES = [["apply", "신청"], ["captain", "주장"], ["draft", "드래프트"], ["trade", "밸런스 조정"], ["notice", "공지"], ["match", "경기"]];
-const APP_VERSION = "0.6.63";
+const APP_VERSION = "0.6.64";
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 };
 const PALETTE = CFG.colors || [{ name: "BLUE", color: "#1E46C8" }, { name: "BLACK", color: "#16181C" }, { name: "RED", color: "#D7263D" }, { name: "WHITE", color: "#F2F3F5" }, { name: "YELLOW", color: "#F5C518" }, { name: "GREEN", color: "#1E9E57" }];
 const NEUTRAL = { A: "#5B6573", B: "#8A939E", C: "#B3BAC4", D: "#4A5260" };
@@ -4595,6 +4595,7 @@ function viewSheet() {
   return h;
 }
 const CHANGELOG = [
+  ["0.6.64", "2026.12.07", ["크리스마스 테마는 12.25까지만: 12.26 0시부터 테마 선택은 나이트 피치 · 화이트만, 크리스마스를 쓰던 기기는 나이트 피치로 (기존 주소 · v2 모두)"]],
   ["0.6.63", "2026.12.07", ["오류 수정: 홈에서 “처리 중 오류: Can't find variable: ytParse” — 0.6.60 정리 때 잘못 지운 경기 영상 제목 해석 함수 복구"]],
   ["0.6.62", "2026.12.07", ["기존 앱 주소(/system/)도 v2로 업데이트: 12.25까지는 크리스마스 테마만, 12.26부터 나이트 피치 · 화이트도 선택 가능", "예전 앱(0.5.31)은 /system/v1.html 에 보관"]],
   ["0.6.61", "2026.12.07", ["테마 정리: 나이트 피치 · 화이트 · 크리스마스 3가지 (모두 같은 레이아웃) — 설정 → 내 정보 → 화면·소리에서 선택", "화이트: 밝은 바탕 · 흰 카드 · 아쿠아 포인트", "크리스마스: 숲색 바탕 · 빨강/금색 포인트 · 위쪽 크리스마스 띠 · 눈 내리는 효과", "예전 라이트 글래스 · 크리스마스 테마 삭제 (쓰던 기기는 나이트 피치로)"]],
@@ -15628,7 +15629,9 @@ ${ids.slice(0, 8).map(pname).join(", ")}${ids.length > 8 ? " …" : ""}
       break;
   }
 });
-const THEMES = [["np", "나이트 피치"], ["nw", "화이트"], ["nx", "크리스마스"]];
+const XMAS_END = Date.parse("2026-12-26T00:00:00+09:00");
+const THEMES_ALL = [["np", "나이트 피치"], ["nw", "화이트"], ["nx", "크리스마스"]];
+const THEMES = Date.now() < XMAS_END ? THEMES_ALL : THEMES_ALL.filter((x) => x[0] !== "nx");
 const THEME_KEYS = THEMES.map((x) => x[0]);
 const THEME_LOCK = window.WF_THEME_LOCK || null;
 function themeLocked() {
@@ -15638,8 +15641,8 @@ function canTheme() {
   return !themeLocked();
 }
 function curTheme() {
-  const d = THEME_LOCK ? THEME_LOCK.theme : "np";
-  if (themeLocked()) return d;
+  if (themeLocked()) return THEME_LOCK.theme;
+  const d = THEME_LOCK && THEME_KEYS.includes(THEME_LOCK.theme) ? THEME_LOCK.theme : "np";
   const t2 = load("theme", d);
   return THEME_KEYS.includes(t2) ? t2 : d;
 }
