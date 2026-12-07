@@ -4216,8 +4216,8 @@ html.th-xmas.th-np body :is(.gl,.panel,.card,.hc,.mm,.mm-card,.lgcard,.e-card,.e
 html.th-xmas.th-np body :is(.btn,button.btn,.eg-cta,.eg-mini,.eg-tile,.chip,.opbtn,.e-opbtn,.e-bell,.inp,input.inp,select,select.inp,textarea,.rx-gb,.scd,.subnav button,.tabs nav>button,.nb-left,.seg,.seg>button,.hp-pill,.tierbtn,.mm-pick,.fs-b,.rx-row.me,.rx-row.rx-team,.np-me,.mr-p,.tok,.sb-p,.hc-acts .btn,.stl-steps button,.rflow button){border-radius:12px!important}
 html.th-xmas.th-np body :is(.rx-rk,.rx-metag,.st,.dday,.bib,.rx-pill,.eg-pill,.metag,.tb,.cc-tag,.badge,.tag,.pill,.nb-c,.hc-st,.mm-st,.src,i.r1,i.r2,i.r3,.gc-st,em.ev,.scd .ev,.rx-tm-hd){border-radius:8px!important}
 html.th-xmas.th-np body .rx-tm-hd{border-radius:0!important}
-html.th-xmas.th-np body :is(.gc-emb,.rx-dot,.np-ver,.eg-ring,.eg-check,.e-bell.round,.eg-tg>i,.rflow i,.av,.hb-av,.capico){border-radius:50%!important}
-html.th-xmas.th-np body .eg-tg>i,html.th-xmas.th-np body .eg-tg{border-radius:999px!important}
+html.th-xmas.th-np body :is(.gc-emb,.rx-dot,.np-ver,.eg-ring,.eg-check,.e-bell.round,.rflow i,.av,.hb-av,.capico){border-radius:50%!important}
+html.th-xmas.th-np body .eg-tg{border-radius:0!important}
 html.th-xmas.th-np body .np-card{border-radius:0!important}
 html.th-xmas.th-np body .rx-list>.rx-row:not(.me):not(.rx-team){border-radius:0!important}
 html.th-xmas.th-np body :is(.plink,input.cell,select.cell,.tcol,.pth,.navb,.nt-opt,.stepper,.hbtn,.cd-bar .btn,.cd-bar input,.cd-bar .inp,.tradehost,.tp,.gsc,.fx,img.poster,.e-opbtn,.chip.on,.btn.primary,.btn.cta,.eg-cta){border-radius:12px!important}
@@ -4226,3 +4226,7 @@ html.th-xmas.th-np body :is(.ib,.ib.inl){border-radius:50%!important}
 html.th-xmas.th-np body .gc-sc{border-radius:0!important}
 html.th-xmas.th-np body:not(.e-dm) .chatdock .cd-bar :is(.btn,input,.inp){border-radius:12px!important}
 html.th-xmas.th-np body .mm-setup{border-radius:16px!important}
+
+/* 켜기·끄기 스위치: 둥근 사각형 (바탕 8px · 손잡이 6px) */
+html.th-xmas.th-np body .eg-tg>i{border-radius:8px!important}
+html.th-xmas.th-np body .eg-tg>i::after{border-radius:6px!important}
