@@ -190,7 +190,7 @@ function courtMs(s, c) {
 const recTeams = (n) => n >= 22 ? 4 : n >= 13 ? 3 : 2;
 const PAIRS = [["A", "B"], ["B", "C"], ["C", "A"]];
 const STAGES = [["apply", "신청"], ["captain", "주장"], ["draft", "드래프트"], ["trade", "밸런스 조정"], ["notice", "공지"], ["match", "경기"]];
-const APP_VERSION = "0.6.47";
+const APP_VERSION = "0.6.48";
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 };
 const PALETTE = CFG.colors || [{ name: "BLUE", color: "#1E46C8" }, { name: "BLACK", color: "#16181C" }, { name: "RED", color: "#D7263D" }, { name: "WHITE", color: "#F2F3F5" }, { name: "YELLOW", color: "#F5C518" }, { name: "GREEN", color: "#1E9E57" }];
 const NEUTRAL = { A: "#5B6573", B: "#8A939E", C: "#B3BAC4", D: "#4A5260" };
@@ -4593,6 +4593,7 @@ function viewSheet() {
   return h;
 }
 const CHANGELOG = [
+  ["0.6.48", "2026.12.07", ["화면 점검 수정: 아래 고정 바(다음 단계·채팅) 자리 여백이 이중으로 잡혀 생기던 빈 공간 제거 (PC·모바일)", "모바일 홈 경기 카드 안쪽 여백 통일", "팀·도우미 공당·물당 카드의 빈 안내문 자리 제거", "운영 할 일 하나일 때 카드 전체 폭", "PC 경기 진행 화면: 신청 명단 표·팀·도우미 카드가 화면 높이에 맞게 표시"]],
   ["0.6.47", "2026.12.07", ["경기 결과 PC: 팀 순위 박스와 경기별 결과 박스를 같은 높이로"]],
   ["0.6.46", "2026.12.07", ["경기 결과 PC: 남는 높이를 팀 순위 1~3위 줄이 나눠 가짐 (글씨 크게) · 경기별 결과 칸은 내용만큼"]],
   ["0.6.45", "2026.12.07", ["PC: 전체 화면 스크롤 없이 한 화면에 — 2단은 두 열 높이 같게, 긴 목록(득점자 · 순위 · 시즌 기록 표 등)만 그 안에서 스크롤", "MY · 운영 설정 PC 2단 (왼쪽 내 정보·시즌 기록 · 오른쪽 알림·화면·버전)", "낮은 PC 화면: 홈 카드·달력 칸 높이 자동 축소", "기록 시트 원본 링크는 운영모드에서만", "유튜브 버튼 재생 아이콘 가운데 정렬"]],
@@ -9593,6 +9594,9 @@ function fitTables() {
   ws.forEach((w2) => fitOne(w2, ws.length === 1 ? 220 : 1e9, top0, nav));
 }
 function fitAp() {
+  const nb = document.querySelector(".nextbar");
+  const nv = document.querySelector(".tabs nav");
+  document.documentElement.style.setProperty("--nbh", (nb ? Math.max(0, Math.round((nv ? nv.getBoundingClientRect().top : innerHeight) - nb.getBoundingClientRect().top)) : 0) + "px");
   setTimeout(pcFit, 0);
   fitTables();
   const nav = innerWidth < 900 ? document.querySelector(".tabs")?.offsetHeight || 64 : 0;
@@ -9664,7 +9668,7 @@ function vApplyTable(s) {
   const prevB = c.base ? prevSessionId(s) : null;
   return h + `<div class="apnotes"><details class="rules-d"><summary>신청 ${c.sel.length + c.wait.length}${s.capacity ? " / " + s.capacity : ""}명 (선발 ${c.sel.length}명, 대기 ${c.wait.length}명)${c.base ? "" : " · <b>선착순 구장</b>"} · 순위 규칙·운영 도움말 보기</summary>${c.base ? "" : "<p><b>The Base 구장이 아니라서 순위 없이 신청 순서대로(선착순) 선발함.</b></p>"}<p>0순위 구장 예약자·경기 운영자(정원 무관) → 1순위 직전 용산 경기${prevB ? `(${fmtDate(prevB)})` : ""} 미참여 → 2순위 선착순 → 3순위 직전 경기(구장 상관없이) 신청 마감 후 취소자. 같은 순위 안에서는 신청 순서대로. 1순위는 다른 구장 경기를 따지지 않음. (순위는 The Base 구장에만 적용 · 다른 구장도 마감 후 취소자는 맨 뒤)</p>${tip}</details></div>`;
 }
-const PCFIT_SEL = ".hgrid, .board-table, .tcards, .rx-list, .tblwrap, .sheetwrap, .memwrap, .apscroll, .stl-groups, .rx-teams, .setsec, .capgrid, .ms-tbl, div:has(>table)";
+const PCFIT_SEL = ".hgrid, .rx-list, .tblwrap, .sheetwrap, .memwrap, .apscroll, .stl-groups, .rx-teams, .setsec, .capgrid, .ms-tbl, div:has(>table)";
 function pcFit() {
   document.querySelectorAll("[data-pcfit]").forEach((e) => {
     e.style.maxHeight = "";
@@ -9711,9 +9715,21 @@ function pcFit() {
     const e = C.find((x) => !C.some((y) => y !== x && x.contains(y) && y.getBoundingClientRect().height > x.getBoundingClientRect().height - over));
     if (!e) break;
     const h = e.getBoundingClientRect().height;
-    e.style.maxHeight = Math.max(160, Math.round(h - over)) + "px";
+    e.style.maxHeight = Math.max(e.matches(".tcards") ? 300 : 160, Math.round(h - over)) + "px";
     e.style.overflowY = "auto";
     e.setAttribute("data-pcfit", "1");
+  }
+  for (const F of document.querySelectorAll("[data-pcfit]")) {
+    innerHeight - document.documentElement.scrollHeight - (document.documentElement.scrollHeight > innerHeight ? 0 : 0);
+    innerHeight - Math.max(document.documentElement.scrollHeight, document.body.scrollHeight);
+    innerHeight - (document.querySelector(".tabs nav")?.getBoundingClientRect().top || innerHeight);
+    const cur2 = F.getBoundingClientRect().height, need = F.scrollHeight;
+    if (need > cur2 + 2) {
+      const btm = (document.querySelector(".nextbar")?.getBoundingClientRect().top || document.querySelector(".tabs nav")?.getBoundingClientRect().top || innerHeight) - 12;
+      const last = [...document.querySelectorAll(".wrap > *:not(.nb-sp):not(.nextbar):not(.chatdock):not(.chatdock-space)")].filter((e) => e.getBoundingClientRect().height).pop();
+      const free = last ? Math.floor(btm - last.getBoundingClientRect().bottom) : 0;
+      if (free > 4) F.style.maxHeight = Math.min(need, cur2 + free) + "px";
+    }
   }
   const left = document.documentElement.scrollHeight - innerHeight;
   if (left > 2) {

@@ -20,7 +20,7 @@ html.th-xmas.th-np .eg-wxbg.snow2{display:block}
 html.th-xmas.th-np :is(.gl,.panel,.card,.hp-card,.hero,.notice,.xpill,.mm-card,.lgcard,.steps button,.applied,.seat.hostbox,.board-table .seat:not(.host),.kpi,.apbox,.mm,.e-card){
   background:#121A2B!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;text-shadow:none!important;border-radius:16px!important}
 html.th-xmas.th-np :is(.gl,.e-card)::before,html.th-xmas.th-np :is(.gl,.e-card)::after{display:none!important}
-html.th-xmas.th-np .eg-hero{background:transparent!important;padding-left:4px!important;padding-right:4px!important}
+html.th-xmas.th-np .eg-hero{padding:18px 20px!important}
 html.th-xmas.th-np .rx-row{border-bottom-color:#1E2A42!important}
 html.th-xmas.th-np .rx-row.me{background:rgba(46,143,141,.14)!important}
 /* 버튼: 평평한 아쿠아 · 흰 글씨 */
@@ -244,3 +244,15 @@ html .e-home.eg.eg-2c .eg-misc .apbig.soon .applybtn{font-size:15px!important;pa
   .rx-cols-res.pcf>.rx-l>.rx-list:not(.rx-games)>.rx-row .rx-nm b{font-size:16px}
   .rx-cols-res.pcf>.rx-l>.rx-list:not(.rx-games)>.rx-row .rx-val b{font-size:24px}
 }
+
+/* 점검 수정: 빈 안내문 자리 제거 · 할 일 하나면 카드 전체 폭 */
+.hc .hp-list{min-height:0!important}
+.hc .hp-list:not(:has(> :not(.hp-empty))){display:none!important}
+@media (min-width:1024px){html .e-home.eg.eg-todo:not(:has(.eg-task:not(.now)))>.np-now{grid-column:1/-1!important}html .e-home.eg.eg-todo:not(:has(.eg-task:not(.now)))>.eg-tasks{display:none!important}}
+/* 아래 고정 바(다음 단계 · 채팅) 자리: 실제 높이만큼만 비움 (메뉴 자리는 화면 아래 여백이 따로 맡음) */
+html.th-xmas body:not(.e-dm):has(.nextbar) .wrap .nb-sp{height:calc(var(--cdh,0px) + var(--nbh,64px) + 8px)!important}
+html.th-xmas body:not(.e-dm):not(:has(.nextbar)) .wrap .nb-sp{height:calc(var(--cdh,0px) + 8px)!important}
+html.th-xmas body .wrap:has(.nb-sp) .chatdock-space{display:none!important}
+html.th-xmas body:not(.e-dm):not(:has(.chatdock)):has(.nextbar) .wrap .nb-sp{height:calc(var(--nbh,64px) + 8px)!important}
+html.th-xmas body:not(.e-dm):not(:has(.chatdock)):not(:has(.nextbar)) .wrap .nb-sp{height:0!important}
+html.th-xmas body:not(.e-dm):has(.chatdock):has(.nextbar) .wrap .nb-sp{height:calc(var(--nbh,64px) + 8px)!important}
