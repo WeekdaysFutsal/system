@@ -4230,4 +4230,21 @@ html.th-xmas.th-np body .mm-setup{border-radius:16px!important}
 html.th-xmas.th-np body .eg-tg>i{border-radius:8px!important}
 html.th-xmas.th-np body .eg-tg>i::after{border-radius:6px!important}
 @media (min-width:1024px){html.th-xmas body:not(.e-dm) .wrap{padding-bottom:var(--pbw,104px)!important}}
-@media (min-width:1024px){.rx-cols.pcf:not(.rx-cols-res)>.rx-l>.rx-me:last-child{flex:1 1 auto!important;display:flex;flex-direction:column;justify-content:center}}
+@media (min-width:1024px){.rx-cols.pcf:not(.rx-cols-res)>.rx-l>.rx-me:last-child{flex:1 1 auto!important;min-height:0;display:flex;flex-direction:column;justify-content:flex-start}
+.rx-cols.pcf:not(.rx-cols-res)>.rx-l>.rx-me:last-child .rx-me-h{flex:1 1 auto;min-height:0;max-height:none}
+.rx-cols.pcf:not(.rx-cols-res)>.rx-l>.rx-me:last-child .rx-me-hl{grid-template-columns:1fr 1fr;gap:6px 8px}
+.rx-cols.pcf:not(.rx-cols-res)>.rx-l>.rx-me:last-child .rx-me-hl span{padding:10px 14px;font-size:14px}}
+.rx-me-h{display:flex;flex-direction:column;gap:8px;margin-top:6px;padding-top:12px;border-top:1px solid rgba(255,255,255,.07);min-height:0;max-height:200px}
+.rx-me-ht{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;font-weight:700;color:var(--eg-sub)}
+.rx-me-ht small{font-size:11px;font-weight:600;opacity:.8}
+.rx-me-hl{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:6px;overflow:auto;min-height:0;align-content:start;padding-right:2px}
+.rx-me-hl span{display:flex;justify-content:space-between;align-items:baseline;gap:6px;padding:8px 10px;background:rgba(255,255,255,.035);border-radius:8px;font-size:13px}
+.rx-me-hl i{font-style:normal;color:var(--eg-sub);font-size:12px}
+.rx-me-hl b{font-weight:800;color:var(--eg-txt,#E8EDF5)}
+.rx-me-hl b small{font-size:11px;font-weight:600;color:var(--eg-sub)}
+.rx-me-hl span.hi{background:rgba(46,143,141,.16)}
+.rx-me-hl span.hi b{color:var(--np-t,#4FB0AD)}
+
+.rx-me-hl.dt{grid-template-columns:repeat(auto-fill,minmax(72px,1fr))!important}
+.rx-me-hl.dt span{justify-content:center}
+.rx-me-hl.dt i{color:var(--eg-txt,#E8EDF5);font-size:13px;font-weight:700}
