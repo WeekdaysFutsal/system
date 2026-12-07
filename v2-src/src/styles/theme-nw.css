@@ -1,0 +1,41 @@
+/* ═══════════ v2 · 화이트 (나이트 피치 레이아웃 · 밝은 바탕) ═══════════
+   자동 변환은 theme-nw.gen.css (scripts/gen-variants.py), 아래는 손으로 다듬은 규칙 */
+html.th-nw.th-xmas.th-np{color-scheme:light;background:#EEF1F5!important;
+  --bg:#EEF1F5;--surface:#FFFFFF;--surface2:#F4F6F9;--ink:#111827;--muted:#5B6577;--line:#DDE3EA;--line2:#E8ECF1;
+  --accent:#2E8F8D;--accent-ink:#FFFFFF;--np-t:#1F7472;--eg-acc:#1F7472;--eg-pilli:#1F7472;--e-t:#1F7472;--eg-ink:#111827;--eg-sub:#5B6577;--eg-mute:#6B7280;--eg-dim:#5B6577;--eg-line:#E3E8EF;--eg-hair:#E3E8EF;--eg-track:#E3E8EF}
+html.th-nw.th-xmas.th-np body{background:#EEF1F5!important;color:#111827}
+html.th-nw.th-xmas.th-np #boot{background:#EEF1F5!important}
+/* 면: 흰 카드 + 옅은 테두리 */
+html.th-nw.th-nw.th-xmas.th-np body :is(.gl,.panel,.card,.hp-card,.hero,.notice,.xpill,.lgcard,.applied,.kpi,.apbox,.e-card,.sheet,.inbox,.cappop){background:#FFFFFF!important;box-shadow:0 0 0 1px #E3E8EF, 0 1px 2px rgba(15,23,42,.04)!important}
+/* 위쪽 바 · 아래 바 · 경기 진행 상단 띠 */
+html.th-nw.th-nw.th-xmas.th-np body :is(.appbar,.abar,.nextbar,.tabs nav){background:rgba(255,255,255,.96)!important;border-color:#E3E8EF!important;box-shadow:0 1px 0 #E3E8EF!important}
+html.th-nw.th-nw.th-xmas.th-np body .abar :is(b,strong,h1,h2,.ttl){color:#111827!important}
+html.th-nw.th-nw.th-xmas.th-np body .abar :is(small,span,em){color:#5B6577}
+/* 기본 버튼 · 입력 */
+html.th-nw.th-nw.th-xmas.th-np body :is(.btn,button.btn,.chip,.opbtn,.eg-mini,.e-bell,.subnav button,.hbtn,.navb,.stepper button):not(.primary):not(.on):not(.danger):not([aria-current=page]):not([aria-selected=true]):not([aria-pressed=true]):not(.cta):not(.hc-go):not(.nb-go){background:#FFFFFF!important;color:#111827!important;box-shadow:inset 0 0 0 1px #DDE3EA!important}
+html.th-nw.th-nw.th-xmas.th-np body :is(.inp,input.inp,select,select.inp,textarea,input.cell,select.cell){background:#FFFFFF!important;color:#111827!important;box-shadow:inset 0 0 0 1px #DDE3EA!important}
+html.th-nw.th-nw.th-xmas.th-np body :is(.btn.danger,.eg-mini.danger){color:#C62828!important;background:#FFF1F1!important;box-shadow:inset 0 0 0 1px #F5C2C2!important}
+html.th-nw.th-nw.th-xmas.th-np body :is(.subnav,.tabs nav) button:not(.on):not([aria-current=page]):not([aria-selected=true]){color:#5B6577!important;background:transparent!important;box-shadow:none!important}
+html.th-nw.th-nw.th-xmas.th-np body .tabs nav>button[aria-current=page]:not(.mmtab){color:#1F7472!important;background:rgba(46,143,141,.12)!important}
+/* 포인트 글씨 진하게 */
+html.th-nw.th-nw.th-xmas.th-np body :is(.eg-lab,.eg-pill,.np-up-st,.np-ver,.rx-sec,.np-kick b,.np-kick .bc,.eg-cd b,.rx-row.me .rx-nm b,.rx-me-t em,.rx-me-hl span.hi b,.tierlink,.np-me em){color:#1F7472!important}
+html.th-nw.th-nw.th-xmas.th-np body :is(.eg-hero,.np-hero) :is(.bc,b){color:#111827}
+html.th-nw.th-nw.th-xmas.th-np body .eg-hero .bc.tn{color:#111827!important}
+/* 달력 주말 · 마감 아이콘 */
+html.th-nw.th-nw.th-xmas.th-np body :is(.sun,.scd.sun .dn,.dn.sun){color:#D93848!important}
+html.th-nw.th-nw.th-xmas.th-np body :is(.sat,.scd.sat .dn,.dn.sat){color:#3B5BDB!important}
+html.th-nw.th-nw.th-xmas.th-np body .amk-close{color:#C47A12!important}
+/* 경기 진행 단계 띠 */
+html.th-nw.th-nw.th-xmas.th-np body .rflow li.now button,html.th-nw.th-nw.th-xmas.th-np body .rflow li.now .rf-s{color:#FFFFFF!important}
+html.th-nw.th-nw.th-xmas.th-np body .rflow li.done i{background:rgba(46,143,141,.14)!important;color:#1F7472!important}
+html.th-nw.th-nw.th-xmas.th-np body .rflow li.done button{color:#111827!important;background:#FFFFFF!important}
+html.th-nw.th-nw.th-xmas.th-np body .rflow li:not(.done):not(.now) i{color:#5B6577!important;border-color:#DDE3EA!important}
+/* 상태 배지 */
+html.th-nw.th-nw.th-xmas.th-np body :is(.hc-st.ok,i.g,.nb-c.ok,b.ok){color:#1F7472!important;background:rgba(46,143,141,.12)!important}
+html.th-nw.th-nw.th-xmas.th-np body .hc-st:not(.ok){color:#A35A00!important;background:#FFF4E5!important}
+html.th-nw.th-nw.th-xmas.th-np body b.t2{color:#4338CA!important;background:#EEF0FF!important}
+html.th-nw.th-nw.th-xmas.th-np body b.t1{color:#1F7472!important}
+html.th-nw.th-nw.th-xmas.th-np body .subnav button[aria-selected=true]{background:#2E8F8D!important;color:#FFFFFF!important;box-shadow:none!important}
+html.th-nw.th-nw.th-xmas.th-np body :is(.chip,.opbtn,.stl-chip)[aria-pressed=true],html.th-nw.th-nw.th-xmas.th-np body :is(.chip,.opbtn).on{background:#2E8F8D!important;color:#FFFFFF!important;box-shadow:none!important}
+html.th-nw.th-nw.th-xmas.th-np body .rflow li.now button{background:#2E8F8D!important;color:#FFFFFF!important;border-color:#2E8F8D!important}
+html.th-nw.th-nw.th-xmas.th-np body .rflow li.now i{background:#FFFFFF!important;color:#1F7472!important}

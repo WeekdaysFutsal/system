@@ -515,7 +515,7 @@ document.addEventListener('click', async e => {
       { S.sheet = { type: 'adminpin' }; render(); setTimeout(() => document.getElementById('ap-pin')?.focus(), 60) } break;
     case 'adminpinok': { const pin = (document.getElementById('ap-pin')?.value || '').trim(); if (!(await adminPinOk(pin))) { toast('비밀번호가 다름.'); const x = document.getElementById('ap-pin'); if (x) { x.value = ''; x.focus() } break }
         document.activeElement?.blur(); S.sheet = null; S.adminOn = true; save('admin', true); S.tab = 'todo'; S.sid = null; S.step = null; S.openMatch = null; toast('운영모드로 전환함.'); render(); window.scrollTo(0, 0) } break;
-    case 'theme': { if (!canTheme()) break; const t = ['np', 'e', 'xmas'].includes(id) ? id : 'np'; S.theme = t; saveUI('theme', t); try { localStorage.setItem('wf:themeV', '2') } catch { } applyTheme(); render(); break }
+    case 'theme': { if (!canTheme()) break; const t = THEME_KEYS.includes(id) ? id : 'np'; S.theme = t; saveUI('theme', t); try { localStorage.setItem('wf:themeV', '2') } catch { } applyTheme(); render(); break }
     case 'whistle': { S.whistle = !S.whistle; saveUI('whistle', S.whistle); if (S.whistle) { audio(); whistle([.35]) } render(); break }
     case 'closesheet': document.activeElement?.blur?.(); S.sheet = null; render(); break;
   }

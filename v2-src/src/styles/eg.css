@@ -6,30 +6,17 @@ html:is(.th-e,.th-xmas){--body:'Noto Sans KR',sans-serif;--display:'Noto Sans KR
 html:is(.th-e,.th-xmas) body{font-family:'Noto Sans KR',sans-serif}
 html:is(.th-e,.th-xmas) .bc{font-family:'Barlow Condensed',sans-serif}
 html:is(.th-e,.th-xmas) .tn{font-variant-numeric:tabular-nums}
-
-/* 시안 색 */
-html.th-e{--eg-ink:#0F2E33;--eg-acc:#0E6E70;--eg-mute:#5E7A7E;--eg-sub:#4A6468;--eg-dim:#4A6A6E;--eg-chev:#8FA7AA;--eg-line:rgba(14,110,112,.12);--eg-hair:rgba(14,110,112,.14);
-  --eg-ring:#4BBFC3;--eg-track:rgba(14,110,112,.1);--eg-pill:rgba(111,208,208,.25);--eg-pilli:#0E6E70;--eg-danger:#B42318;
-  --eg-chk:linear-gradient(135deg,#9BE3E1,#4BBFC3);--eg-chki:#0F2E33;--eg-chksh:0 6px 14px -10px rgba(75,191,195,.3);
-  --eg-cta:linear-gradient(135deg,rgba(155,227,225,.75) 0%,rgba(111,208,208,.6) 55%,rgba(75,191,195,.7) 100%);--eg-ctai:#0F2E33;
-  --eg-ctash:inset 0 2px 1px -1px rgba(255,255,255,.95),inset -3px -3px 8px -4px rgba(14,110,112,.35),0 6px 14px -10px rgba(75,191,195,.35);--eg-ctats:0 1px 0 rgba(255,255,255,.5);
-  --eg-nav:linear-gradient(135deg,#9BE3E1,#6FD0D0 50%,#4BBFC3);--eg-navi:#0F2E33;--eg-badge:rgba(14,110,112,.08);--eg-seg:rgba(14,110,112,.12)}
 html.th-xmas{--eg-ink:#F3EFE6;--eg-acc:#E8C27A;--eg-mute:#9FB0AA;--eg-sub:#A9B8B2;--eg-dim:#A9B8B2;--eg-chev:#7F918B;--eg-line:rgba(30,107,69,.12);--eg-hair:rgba(255,255,255,.14);
   --eg-ring:#D63B3B;--eg-track:rgba(255,255,255,.12);--eg-pill:rgba(214,59,59,.25);--eg-pilli:#E8C27A;--eg-danger:#FF8A80;
   --eg-chk:linear-gradient(135deg,#F07A7A,#D63B3B);--eg-chki:#FFFFFF;--eg-chksh:0 6px 14px -10px rgba(214,59,59,.3);
   --eg-cta:linear-gradient(135deg,rgba(240,122,122,.85) 0%,rgba(214,59,59,.78) 55%,rgba(168,30,42,.85) 100%);--eg-ctai:#FFFFFF;
   --eg-ctash:inset 0 2px 1px -1px rgba(255,255,255,.95),inset -3px -3px 8px -4px rgba(30,107,69,.35),0 6px 14px -10px rgba(214,59,59,.35);--eg-ctats:0 1px 0 rgba(120,0,10,.25);
   --eg-nav:linear-gradient(135deg,#3F8F63,#1E6B45 50%,#14492F);--eg-navi:#FFFFFF;--eg-badge:rgba(255,255,255,.08);--eg-seg:rgba(30,107,69,.12)}
-
-/* 유리판 .gl — 시안 그대로 */
-html.th-e .gl{background:linear-gradient(135deg,rgba(255,255,255,.24) 0%,rgba(255,255,255,.05) 42%,rgba(255,255,255,.02) 62%,rgba(255,255,255,.14) 100%);-webkit-backdrop-filter:blur(5px) saturate(115%) brightness(1.03);backdrop-filter:blur(5px) saturate(115%) brightness(1.03);border:1px solid rgba(255,255,255,.7);box-shadow:inset 0 2px 1px -1px rgba(255,255,255,1),inset 4px 4px 8px -5px rgba(255,255,255,.95),inset -4px -4px 8px -5px rgba(40,120,125,.28),inset 0 0 0 4px rgba(255,255,255,.07),0 3px 0 -1px rgba(185,226,228,.5),0 4px 0 -1px rgba(255,255,255,.5),0 12px 24px -16px rgba(15,46,51,.13),0 8px 18px -12px rgba(111,208,208,.14);text-shadow:0 1px 0 rgba(255,255,255,.75)}
 html.th-xmas .gl{background:linear-gradient(135deg,rgba(255,255,255,.13) 0%,rgba(255,255,255,.04) 42%,rgba(255,255,255,.02) 62%,rgba(255,255,255,.09) 100%);-webkit-backdrop-filter:blur(2.5px) saturate(120%);backdrop-filter:blur(2.5px) saturate(120%);border:1px solid rgba(255,255,255,.16);box-shadow:inset 0 1.5px 1px -1px rgba(255,255,255,.55),inset 4px 4px 8px -5px rgba(255,255,255,.22),inset -4px -4px 8px -5px rgba(0,0,0,.35),0 3px 0 -1px rgba(255,255,255,.07),0 12px 24px -16px rgba(0,0,0,.45)}
 html:is(.th-e,.th-xmas) .gl{position:relative;isolation:isolate;border-radius:6px;color:var(--eg-ink)}
 html:is(.th-e,.th-xmas) .gl::before{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1.5px;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
-html.th-e .gl::before{background:linear-gradient(135deg,rgba(255,255,255,1) 0%,rgba(255,255,255,.3) 25%,rgba(255,255,255,0) 50%,rgba(120,200,205,.35) 78%,rgba(255,255,255,.9) 100%)}
 html.th-xmas .gl::before{background:linear-gradient(135deg,rgba(255,255,255,.55) 0%,rgba(255,255,255,.12) 25%,rgba(255,255,255,0) 50%,rgba(255,200,110,.18) 78%,rgba(255,255,255,.4) 100%)}
 html:is(.th-e,.th-xmas) .gl::after{content:"";position:absolute;inset:0;border-radius:inherit;z-index:-1;pointer-events:none;background-size:220% 100%;background-position:calc(50% + var(--tx,0) * 40%) 0}
-html.th-e .gl::after{background-image:linear-gradient(112deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.38) 37%,rgba(255,255,255,0) 44%,rgba(255,255,255,0) 58%,rgba(255,255,255,.2) 62%,rgba(255,255,255,0) 66%)}
 html.th-xmas .gl::after{background-image:linear-gradient(112deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.1) 37%,rgba(255,255,255,0) 44%,rgba(255,255,255,0) 58%,rgba(255,255,255,.06) 62%,rgba(255,255,255,0) 66%)}
 html.th-xmas .gl{text-shadow:none}
 
@@ -178,17 +165,6 @@ html:is(.th-e,.th-xmas) body:not(.e-dm) .nextbar.up,html:is(.th-e,.th-xmas) body
 html:is(.th-e,.th-xmas) body:not(.e-dm):not(.hasmm) .toast{bottom:calc(var(--egnav) + 12px)!important}
 html:is(.th-e,.th-xmas) body:not(.e-dm) .dmroot{bottom:calc(var(--egnav) + var(--dockh,160px))!important}
 
-/* 채도 올리기 (라이트): 배경 아쿠아·민트를 진하게, 유리판의 흰 기운 줄이기, 버튼·선택 색 진하게 */
-html.th-e{background:radial-gradient(70% 45% at 0% 0%,#B5ECEB 0%,rgba(181,236,235,0) 70%),radial-gradient(60% 40% at 100% 35%,#C6F1DC 0%,rgba(198,241,220,0) 70%),radial-gradient(80% 50% at 40% 100%,#B9E6F0 0%,rgba(185,230,240,0) 70%),#E4F5F5 fixed!important;
-  --eg-ink:#0B2A30;--eg-acc:#007A7E;--eg-mute:#4C7378;--eg-sub:#3D5F64;--eg-dim:#3D6267;--eg-ring:#1FAFB4;--eg-track:rgba(0,122,126,.13);--eg-pill:rgba(46,196,198,.28);--eg-pilli:#006A6E;--eg-line:rgba(0,122,126,.14);--eg-hair:rgba(0,122,126,.18);
-  --eg-chk:linear-gradient(135deg,#7FDCD8,#22B0B5);--eg-chksh:0 6px 14px -8px rgba(31,175,180,.45);
-  --eg-cta:linear-gradient(135deg,#86E0DC 0%,#4CC8CA 55%,#1FAFB4 100%);--eg-ctash:inset 0 2px 1px -1px rgba(255,255,255,.85),inset -3px -3px 8px -4px rgba(0,90,95,.35),0 8px 16px -10px rgba(31,175,180,.55);--eg-ctats:0 1px 0 rgba(255,255,255,.35);
-  --eg-nav:linear-gradient(135deg,#86E0DC,#4CC8CA 50%,#1FAFB4);--eg-badge:rgba(0,122,126,.1);--eg-seg:rgba(0,122,126,.14)}
-html.th-e body::after{background:radial-gradient(42% 22% at 78% 14%,rgba(60,200,200,.38),rgba(60,200,200,0) 70%),radial-gradient(40% 20% at 12% 44%,rgba(110,215,170,.32),rgba(110,215,170,0) 70%),radial-gradient(50% 18% at 60% 96%,rgba(60,190,205,.34),rgba(60,190,205,0) 70%)!important}
-html.th-e body::before{background:repeating-linear-gradient(135deg,rgba(0,122,126,.04) 0 1px,rgba(0,122,126,0) 1px 26px)!important}
-html.th-e .gl{background:linear-gradient(135deg,rgba(255,255,255,.34) 0%,rgba(255,255,255,.1) 42%,rgba(255,255,255,.06) 62%,rgba(255,255,255,.22) 100%);-webkit-backdrop-filter:blur(6px) saturate(160%);backdrop-filter:blur(6px) saturate(160%);border-color:rgba(255,255,255,.65)}
-html.th-e .eg-wxbg g{stroke:rgba(30,100,120,.4)}
-
 /* 상단 알림 버튼 (내 정보 버튼 자리) */
 html:is(.th-e,.th-xmas) .appbar .e-bell{position:relative;width:40px;height:40px;flex:none;border-radius:6px;display:flex;align-items:center;justify-content:center;color:var(--eg-ink)}
 html:is(.th-e,.th-xmas) .appbar .e-bell>i{position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#E5484D;color:#fff;font:700 11px/18px 'Noto Sans KR',sans-serif;font-style:normal;text-align:center;text-shadow:none;box-shadow:0 0 0 2px #fff}
@@ -212,7 +188,6 @@ html.th-xmas .eg-tg.on>i{background:#3F8F63}
 
 /* 경기모드 크게 보기: 상단 바·아래 메뉴 위로 전체 화면 */
 body:has(.mmfs) :is(.appbar,.tabs){display:none!important}
-html.xmas body:has(.mmfs) .wrap{z-index:auto!important}
 
 /* ── 기록 (15b-records.js): 표 대신 카드 목록, 곡률 6 통일 ── */
 html:is(.th-e,.th-xmas) .rx{display:flex;flex-direction:column;gap:12px;color:var(--eg-ink)}
@@ -223,7 +198,6 @@ html:is(.th-e,.th-xmas) .rx :is(.rx-dot,.rx-bar,.rx-bar>i){border-radius:3px}
 .rx-hd b{font-size:22px;font-weight:900;line-height:1.25}
 .rx-hd small{font-size:12px;color:var(--eg-sub)}
 html:is(.th-e,.th-xmas) .rx-hd .season-sel select{height:36px;padding:0 28px 0 12px;font-size:13px;font-weight:700;border-radius:6px!important;background-color:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);color:var(--eg-ink)}
-html.th-e .rx-hd .season-sel select{background-color:rgba(255,255,255,.5);border-color:rgba(255,255,255,.8)}
 .rx-sec{margin:8px 2px 0;display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--eg-acc)}
 .rx-sec .yt-btn,.rx-sec a{margin-left:auto}
 .rx-empty{padding:18px;font-size:14px;color:var(--eg-sub);text-align:center}

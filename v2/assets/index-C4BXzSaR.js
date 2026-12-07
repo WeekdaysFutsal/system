@@ -190,7 +190,7 @@ function courtMs(s, c) {
 const recTeams = (n) => n >= 22 ? 4 : n >= 13 ? 3 : 2;
 const PAIRS = [["A", "B"], ["B", "C"], ["C", "A"]];
 const STAGES = [["apply", "신청"], ["captain", "주장"], ["draft", "드래프트"], ["trade", "밸런스 조정"], ["notice", "공지"], ["match", "경기"]];
-const APP_VERSION = "0.6.60";
+const APP_VERSION = "0.6.61";
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 };
 const PALETTE = CFG.colors || [{ name: "BLUE", color: "#1E46C8" }, { name: "BLACK", color: "#16181C" }, { name: "RED", color: "#D7263D" }, { name: "WHITE", color: "#F2F3F5" }, { name: "YELLOW", color: "#F5C518" }, { name: "GREEN", color: "#1E9E57" }];
 const NEUTRAL = { A: "#5B6573", B: "#8A939E", C: "#B3BAC4", D: "#4A5260" };
@@ -4594,6 +4594,7 @@ function viewSheet() {
   return h;
 }
 const CHANGELOG = [
+  ["0.6.61", "2026.12.07", ["테마 정리: 나이트 피치 · 화이트 · 크리스마스 3가지 (모두 같은 레이아웃) — 설정 → 내 정보 → 화면·소리에서 선택", "화이트: 밝은 바탕 · 흰 카드 · 아쿠아 포인트", "크리스마스: 숲색 바탕 · 빨강/금색 포인트 · 위쪽 크리스마스 띠 · 눈 내리는 효과", "예전 라이트 글래스 · 크리스마스 테마 삭제 (쓰던 기기는 나이트 피치로)"]],
   ["0.6.60", "2026.12.07", ["전체 점검: 쓰지 않는 함수 14개 정리, 변경 기록 문구 간결체로 통일, 맞춤법(셋팅→세팅)", "PC 드래프트·팀 조정: 채팅 입력줄을 다음 단계 바와 한 줄로, 드래프트 판은 화면 높이에 맞춰 축소, 드래프트 다시하기를 버튼 줄로 옮김", "운영 할 일: 지금 할 일 · 다가오는 경기(단계·신청 인원) 2단 구성", "설정 운영·연습 탭 두 단 균형 배치, 알림·일정 상세·팀 공지 화면도 PC에서 페이지 스크롤 없이", "경기 진행 출석 체크 팀 이름을 색 점 + 흰 글씨로 (어두운 팀 색 대비 개선)", "숨김 라벨 때문에 생기던 불필요한 페이지 스크롤 제거"]],
   ["0.6.59", "2026.12.07", ["모서리 더 각지게: 큰 박스 16→10px · 버튼·입력 12→8px · 배지 8→6px · 아래 메뉴 18→12px"]],
   ["0.6.58", "2026.12.07", ["[마스터] 공당·물당 처리 기록: 뽑기 · 다시 뽑기 · 직접 추가/제외 · 물품 재배정 · 추천 채우기를 누가 언제 했는지 남기고, 경기 진행 화면 공당·물당 카드의 “🔒 처리 기록”에서 확인 (마스터 계정만 보임)"]],
@@ -15581,7 +15582,7 @@ ${ids.slice(0, 8).map(pname).join(", ")}${ids.length > 8 ? " …" : ""}
       }
       break;
     case "theme": {
-      const t2 = ["np", "e", "xmas"].includes(id) ? id : "np";
+      const t2 = THEME_KEYS.includes(id) ? id : "np";
       S.theme = t2;
       saveUI("theme", t2);
       try {
@@ -15609,24 +15610,31 @@ ${ids.slice(0, 8).map(pname).join(", ")}${ids.length > 8 ? " …" : ""}
       break;
   }
 });
-const THEMES = [["np", "나이트 피치"], ["e", "E안 · 라이트 글래스"], ["xmas", "크리스마스"]];
+const THEMES = [["np", "나이트 피치"], ["nw", "화이트"], ["nx", "크리스마스"]];
+const THEME_KEYS = THEMES.map((x) => x[0]);
 function curTheme() {
   const t2 = load("theme", "np");
-  return ["np", "e", "xmas"].includes(t2) ? t2 : "np";
+  return THEME_KEYS.includes(t2) ? t2 : "np";
 }
 function applyTheme() {
   const t2 = curTheme();
   const h = document.documentElement;
-  h.classList.toggle("th-xmas", t2 !== "e");
-  h.classList.toggle("th-np", t2 === "np");
-  h.classList.toggle("xmas", t2 === "xmas");
-  h.classList.toggle("th-e", t2 === "e");
+  h.classList.add("th-xmas", "th-np");
+  h.classList.toggle("th-nw", t2 === "nw");
+  h.classList.toggle("th-nx", t2 === "nx");
+  h.classList.remove("xmas", "th-e");
+  if (t2 === "nx" && !document.getElementById("nxsnow")) {
+    const d = document.createElement("div");
+    d.id = "nxsnow";
+    d.setAttribute("aria-hidden", "true");
+    document.body.prepend(d);
+  }
   const m = document.querySelector("meta[name=theme-color]");
-  if (m) m.content = t2 === "xmas" ? "#09130F" : t2 === "np" ? "#0A0F1C" : "#F6FBFB";
+  if (m) m.content = t2 === "nw" ? "#EEF1F5" : t2 === "nx" ? "#0A1712" : "#0A0F1C";
 }
 function themeRow() {
   const t2 = curTheme();
-  return `<div class="e-pref"><span>테마</span><div class="opchips">${THEMES.map(([k, l]) => `<button class="chip ${t2 === k ? "on" : ""}" data-act="theme" data-id="${k}" aria-pressed="${t2 === k}">${k === "e" ? "라이트 글래스" : l}</button>`).join("")}</div></div>`;
+  return `<div class="e-pref"><span>테마</span><div class="opchips">${THEMES.map(([k, l]) => `<button class="chip ${t2 === k ? "on" : ""}" data-act="theme" data-id="${k}" aria-pressed="${t2 === k}">${l}</button>`).join("")}</div></div>`;
 }
 function watchChat() {
   if (S.chatSid === S.sid) return;

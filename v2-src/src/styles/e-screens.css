@@ -12,12 +12,10 @@ html:is(.th-e,.th-xmas) .wrap h2 small{font-size:12px}
 html:is(.th-e,.th-xmas) .subnav{gap:4px;padding:4px;margin:8px 0 10px;border:1px solid rgba(255,255,255,.75)!important;border-radius:6px;background:var(--glass)!important;box-shadow:var(--glass-sh);overflow-x:auto}
 html.th-xmas .subnav{border-color:rgba(255,255,255,.14)!important}
 html:is(.th-e,.th-xmas) .subnav:first-child{margin:8px 0 10px!important;top:calc(var(--tabsb,58px) + 4px);-webkit-backdrop-filter:blur(14px) saturate(120%);backdrop-filter:blur(14px) saturate(120%)}
-html.th-e .subnav:first-child{background:rgba(246,251,251,.82)!important}
 html.th-xmas .subnav:first-child{background:rgba(9,19,15,.82)!important}
 html:is(.th-e,.th-xmas) .subnav:first-child::before{display:none}
 html:is(.th-e,.th-xmas) .subnav button{flex:1 0 auto;min-height:36px!important;padding:0 10px!important;font-size:13px!important;border-radius:6px!important}
 html:is(.th-e,.th-xmas) .subnav button::after{display:none!important}
-html.th-e .subnav button[aria-selected=true]{background:var(--cta)!important;color:var(--ink)!important;box-shadow:inset 0 2px 1px -1px rgba(255,255,255,.9)!important}
 html.th-xmas .subnav button[aria-selected=true]{background:linear-gradient(135deg,#3F8F63,#1E6B45 50%,#14492F)!important;color:#fff!important}
 
 /* 기록실 경기별 결과: 2칸으로 (세로 절반) */
@@ -35,22 +33,7 @@ html:is(.th-e,.th-xmas) .rd-ms .grow .gs{min-width:0;gap:3px}
 html:is(.th-e,.th-xmas) .rd-ms .grow .gs b{font-size:19px}
 html:is(.th-e,.th-xmas) .rd-ms .grow-sc{padding:0 8px 6px!important;font-size:11px;gap:4px}
 @media (min-width:700px){html:is(.th-e,.th-xmas) .rd-ms .grows{grid-template-columns:1fr 1fr 1fr}}
-
-/* 일정 달력: 아쿠아 선택 · 오늘 */
-html.th-e .scd.has.st-open,html.th-e .st-open{background:linear-gradient(135deg,#8ADCDC,#4BBFC3)!important}
-html.th-e .scd.has.st-open .dn,html.th-e .scd.has.st-open .ev,html.th-e .scd.has.st-open .ev *{color:#0F2E33!important}
-html.th-e .scd.has.st-open .ev{background:rgba(255,255,255,.35)!important}
-html.th-e .scd.sel{box-shadow:0 0 0 2px #fff,0 0 0 4px #23A3A7!important;outline:0!important}
-html.th-e .scd.today .dn{box-shadow:0 0 0 2px #23A3A7!important}
 html:is(.th-e,.th-xmas) .scd{border-radius:6px!important}
-html.th-e span.st.st-open{color:#0F2E33!important}
-
-/* 신청 현황 순위 배지 대비 */
-html.th-e .tb{color:#0F2E33!important;font-weight:800}
-html.th-e .tb.t0{background:#0F2E33!important;color:#fff!important}
-html.th-e .tb.t1{background:rgba(75,191,195,.28)!important}
-html.th-e .tb.t2{background:rgba(111,208,208,.16)!important}
-html.th-e .tb.t3{background:rgba(15,46,51,.08)!important}
 
 /* 내 정보: 프로필 한 줄 (이름 · 비밀번호 변경 · 로그아웃) */
 html:is(.th-e,.th-xmas) .logged{display:grid;grid-template-columns:auto 1fr;gap:8px 10px;align-items:center}
@@ -64,7 +47,6 @@ html:is(.th-e,.th-xmas) .ms-ring{width:84px!important;height:84px!important}
 
 /* 표: 유리 카드 안에서 */
 html:is(.th-e,.th-xmas) .tblwrap{border-radius:6px!important}
-html.th-e table thead th{background:rgba(246,251,251,.9)!important;color:var(--muted)}
 html.th-xmas table thead th{background:rgba(9,19,15,.9)!important}
 html:is(.th-e,.th-xmas) .rd-ms .grow-b{grid-template-columns:minmax(0,1fr) 52px minmax(0,1fr)!important}
 html:is(.th-e,.th-xmas) .rd-ms .grow .gs{justify-content:center;width:52px}

@@ -1,0 +1,32 @@
+/* ═══════════ v2 · 크리스마스 (나이트 피치 레이아웃 · 숲색 바탕 + 빨강·금색 포인트 + 눈) ═══════════
+   자동 변환은 theme-nx.gen.css (scripts/gen-variants.py), 아래는 손으로 다듬은 규칙 */
+html.th-nx.th-xmas.th-np{background:#0A1712!important;
+  --bg:#0A1712;--surface:#12251C;--surface2:#0F1F17;--line:#1F3A2D;--line2:#18301F;
+  --accent:#D9484C;--accent-soft:rgba(200,55,59,.16);--np-t:#E9C46A;--np-gold:#FFC83D;--eg-acc:#E9C46A;--eg-pilli:#E9C46A;--e-t:#E9C46A;--eg-ring:#C8373B;--eg-line:#1F3A2D;--eg-hair:#1F3A2D;--eg-track:#1F3A2D;--eg-nav:#C8373B;--cta:#C8373B}
+html.th-nx.th-xmas.th-np body,html.th-nx.th-xmas.th-np #boot{background:#0A1712!important}
+html.th-nx.th-nx.th-xmas.th-np body :is(.gl,.panel,.card,.hp-card,.hero,.notice,.xpill,.lgcard,.applied,.kpi,.apbox,.e-card,.sheet,.inbox,.cappop){background:#12251C!important}
+html.th-nx.th-nx.th-xmas.th-np body :is(.appbar,.abar,.nextbar,.tabs nav){background:rgba(10,23,18,.96)!important;border-color:#1F3A2D!important}
+/* 위쪽 바 아래 크리스마스 띠 (빨강 · 금 · 초록) */
+html.th-nx.th-nx.th-xmas.th-np body .appbar{box-shadow:none!important;border-bottom:0!important;position:sticky}
+html.th-nx.th-nx.th-xmas.th-np body .appbar::after{content:""!important;display:block!important;position:absolute;left:0;right:0;bottom:0;height:3px;background:repeating-linear-gradient(90deg,#C8373B 0 18px,#E9C46A 18px 24px,#2E7D4F 24px 42px,#E9C46A 42px 48px)!important;opacity:.85}
+/* 포인트 글씨 금색 */
+html.th-nx.th-nx.th-xmas.th-np body :is(.eg-lab,.eg-pill,.np-up-st,.np-ver,.rx-sec,.np-kick b,.np-kick .bc,.eg-cd b,.rx-row.me .rx-nm b,.rx-me-t em,.rx-me-hl span.hi b,.tierlink){color:#E9C46A!important}
+html.th-nx.th-nx.th-xmas.th-np body .np-up-st{background:rgba(233,196,106,.12)!important}
+html.th-nx.th-nx.th-xmas.th-np body .rflow li.done i{background:rgba(200,55,59,.22)!important;color:#F2C1C2!important}
+html.th-nx.th-nx.th-xmas.th-np body .rflow li.done button{border-color:rgba(200,55,59,.45)!important}
+html.th-nx.th-nx.th-xmas.th-np body .rflow li.now i{color:#C8373B!important}
+html.th-nx.th-nx.th-xmas.th-np body .tabs nav>button[aria-current=page]:not(.mmtab){background:rgba(200,55,59,.18)!important;color:#F4D58D!important}
+html.th-nx.th-nx.th-xmas.th-np body .rx-me-hl span.hi{background:rgba(233,196,106,.12)!important}
+/* 눈 내리는 효과 (터치 방해 없음) */
+#nxsnow{position:fixed;inset:0;pointer-events:none;z-index:0;display:none;opacity:.55;
+  background-image:radial-gradient(2px 2px at 20px 30px,#fff,transparent),radial-gradient(1.5px 1.5px at 90px 120px,#fff,transparent),radial-gradient(2.5px 2.5px at 160px 60px,#fff,transparent),radial-gradient(1.5px 1.5px at 230px 180px,#fff,transparent),radial-gradient(2px 2px at 300px 20px,#fff,transparent),radial-gradient(1px 1px at 50px 200px,#fff,transparent);
+  background-size:320px 240px;animation:nxsnow 14s linear infinite}
+#nxsnow::after{content:"";position:absolute;inset:0;background-image:radial-gradient(3px 3px at 60px 80px,rgba(255,255,255,.8),transparent),radial-gradient(2px 2px at 200px 150px,rgba(255,255,255,.7),transparent),radial-gradient(2.5px 2.5px at 340px 40px,rgba(255,255,255,.75),transparent);background-size:420px 300px;animation:nxsnow2 22s linear infinite}
+html.th-nx #nxsnow{display:block}
+html.th-nx .wrap,html.th-nx .appbar{position:relative;z-index:1}
+@keyframes nxsnow{from{background-position:0 0,0 0,0 0,0 0,0 0,0 0}to{background-position:40px 240px,-30px 240px,20px 240px,-20px 240px,30px 240px,-10px 240px}}
+@keyframes nxsnow2{from{background-position:0 0,0 0,0 0}to{background-position:-60px 300px,40px 300px,-30px 300px}}
+@media (prefers-reduced-motion:reduce){#nxsnow,#nxsnow::after{animation:none}}
+html.th-nx.th-nx.th-xmas.th-np body .rflow li.now i{background:#FFFFFF!important;color:#C8373B!important}
+html.th-nx.th-nx.th-xmas.th-np body .dday{color:#FFFFFF!important}
+html.th-nx.th-nx.th-xmas.th-np body b.ok{background:rgba(233,196,106,.16)!important;color:#E9C46A!important}
