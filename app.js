@@ -23,7 +23,7 @@ function courtMs(s, c) { const ms = sessMatches(s.date); return nC(s) === 2 ? ms
 const recTeams = n => n >= 22 ? 4 : n >= 13 ? 3 : 2; // 인원 기준 추천 팀 수 (팀당 5~7명)
 const PAIRS = [['A', 'B'], ['B', 'C'], ['C', 'A']];
 const STAGES = [['apply', '신청'], ['captain', '주장'], ['draft', '드래프트'], ['trade', '밸런스 조정'], ['notice', '공지'], ['match', '경기']];
-const APP_VERSION = '0.5.29';
+const APP_VERSION = '0.5.30';
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 }; // 전후반 6분 · GK 교체(하프타임) 3초 · 쉬는 시간 없음
 const PALETTE = CFG.colors || [{ name: 'BLUE', color: '#1E46C8' }, { name: 'BLACK', color: '#16181C' }, { name: 'RED', color: '#D7263D' }, { name: 'WHITE', color: '#F2F3F5' }, { name: 'YELLOW', color: '#F5C518' }, { name: 'GREEN', color: '#1E9E57' }];
 const NEUTRAL = { A: '#5B6573', B: '#8A939E', C: '#B3BAC4', D: '#4A5260' };
@@ -1417,6 +1417,7 @@ function viewSheet() {
   h += `<div class="row" style="margin-top:14px"><button class="btn" data-act="closesheet">닫기</button></div></div></div>`; return h;
 }
 const CHANGELOG = [
+  ['0.5.30','2026.12.07',['신청 오픈 전 버튼: 위에 날짜가 있어 버튼은 시각만 (13:00 Open · 정원 18명)']],
   ['0.5.29','2026.12.07',['신청 오픈 전 카드: 정원을 버튼 안에 넣고 아래 안내 줄 삭제']],
   ['0.5.28','2026.12.07',['시각 안내를 짧게: ○○에 열림 → ○○ Open, 신청이 마감됨 → 신청 마감']],
   ['0.5.27','2026.12.07',['화면 문구를 간결한 종결로 통일 (~해요 → ~함 · ~됨 · ~기)']],
@@ -2891,7 +2892,7 @@ function apListBtn(s) { return `<button class="aplist" data-act="applist" data-i
 function applyBox(s, compact, inHero) {
   const st = sStatus(s); const a = applyState(s); const c = appCounts(s);
   const nameBtn = a.noname ? `<button class="btn sm primary" data-act="appname" data-id="${s.date}">이름 입력하기</button>` : '';
-  if (st.k === 'soon') { const om = new Date(s.applyOpen).getTime(); const od = new Date(om); const sameDay = od.toDateString() === new Date(nowS()).toDateString(); return `<div class="apbig soon"><div class="aptop">${sameDay ? `<small>신청 오픈까지</small><b class="apcd" data-cd="${om}">${cdTxt(om - nowS())}</b>` : `<small>신청 오픈</small><b class="apcd apday">${od.getMonth() + 1}.${od.getDate()} (${DOW[od.getDay()]}) ${p2(od.getHours())}:${p2(od.getMinutes())}</b>`}</div><button class="applybtn soonbtn" disabled>${sameDay ? '' : `${od.getMonth() + 1}.${od.getDate()} `}${(s.applyOpen || '').slice(11, 16)} Open${s.capacity ? ` · 정원 ${s.capacity}명` : ''}</button></div>` }
+  if (st.k === 'soon') { const om = new Date(s.applyOpen).getTime(); const od = new Date(om); const sameDay = od.toDateString() === new Date(nowS()).toDateString(); return `<div class="apbig soon"><div class="aptop">${sameDay ? `<small>신청 오픈까지</small><b class="apcd" data-cd="${om}">${cdTxt(om - nowS())}</b>` : `<small>신청 오픈</small><b class="apcd apday">${od.getMonth() + 1}.${od.getDate()} (${DOW[od.getDay()]}) ${p2(od.getHours())}:${p2(od.getMinutes())}</b>`}</div><button class="applybtn soonbtn" disabled>${(s.applyOpen || '').slice(11, 16)} Open${s.capacity ? ` · 정원 ${s.capacity}명` : ''}</button></div>` }
   if (a.k === 'in' && a.auto) return `<div class="applied"><span>✓ 자동 신청 · 0순위<small>${a.role}(으)로 자동 참가 신청돼 있음. 빠지려면 운영진에게 ${a.role} 해제를 요청하기.</small></span></div>${(() => { const x = parkBox(s) + dutyBox(s); return x ? `<div class="extras">${x}</div>` : '' })()}`;
   const canLate = !a.auto && st.k !== 'open' && (s.draftStatus || 'ready') === 'ready' && ['apply', 'captain'].includes(s.stage);
   if (a.k === 'in' && a.n && !a.noname) return `<div class="apbig done"><div class="apno"><b>${a.n}</b><small>번째</small></div><div class="apinfo2"><b>신청 완료${a.tier != null && isBase(s) ? ` · <button class="tierlink" data-act="tierwhy" title="순위 사유 보기">${TIER[a.tier]} ⓘ</button>` : ''}</b><small>${st.k === 'open' ? '정원 안에 들어옴' : '이번 경기 참가자'}</small>${st.k === 'open' ? `<button class="btn sm" data-act="applycancel" data-id="${s.date}">신청 취소</button>` : canLate ? `<button class="btn sm" data-act="applycancel" data-id="${s.date}">참가 취소</button>` : ''}</div>${inHero ? '' : apListBtn(s)}</div>${(() => { const x = parkBox(s) + dutyBox(s); return x ? `<div class="extras">${x}</div>` : '' })()}`;
