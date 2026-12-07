@@ -161,3 +161,25 @@ html .e-home.eg.eg-2c .eg-misc .apbig.soon>*{flex:0 0 auto!important;min-width:a
 html .e-home.eg.eg-2c .eg-misc .apbig.soon .apcd{font-size:30px!important}
 html .e-home.eg.eg-2c .eg-misc .apbig.soon .applybtn{font-size:15px!important;padding:0 18px!important}
 @media (max-width:1200px){html .e-home.eg.eg-2c .eg-misc .apbig.soon .apcd{font-size:25px!important}html .e-home.eg.eg-2c .eg-misc .apbig.soon{gap:12px!important}html .e-home.eg.eg-2c .eg-misc .apbig.soon .applybtn{padding:0 14px!important;font-size:14px!important}}
+/* ── PC 공통 정리 ── */
+.rx-cols,.rx-l,.rx-r{display:contents}
+@media (min-width:1024px){
+  html .wrap{padding-top:16px!important}
+  .rx-cols{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:24px;align-items:start}
+  .rx-cols-res{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+  .rx-l,.rx-r{display:flex!important;flex-direction:column;gap:12px;min-width:0}
+  .rx-l>*,.rx-r>*{margin-top:0!important;margin-bottom:0!important}
+  .rx-cols:not(.rx-cols-res)>.rx-l{position:sticky;top:12px}
+  .rx-l .np-pod{margin:8px 0!important}
+  .setwrap{max-width:none!important;column-count:2;column-gap:24px}
+  .setwrap>.setsec{break-inside:avoid;-webkit-column-break-inside:avoid;display:inline-block;width:100%;margin-bottom:20px}
+  .subnav:has(+.subact.up){margin-right:320px!important}
+}
+@media (min-width:1024px){html .e-home.eg:is(.eg-2c,.eg-todo){max-width:none!important;width:100%}}
+@media (min-width:1024px){
+  html.th-xmas body .wrap .subnav.subnav:has(+.subact.up){margin-right:320px!important;width:auto!important}
+  html.th-xmas body .wrap .subnav:has(+.subact.up)+.subact.up{pointer-events:none}
+  html.th-xmas body .wrap .subnav:has(+.subact.up)+.subact.up>*{pointer-events:auto}
+  html .e-home.eg.eg-todo>.np-now{grid-column:1!important;grid-row:2!important}
+  html .e-home.eg.eg-todo>.eg-tasks{grid-column:2!important;grid-row:2!important}
+}

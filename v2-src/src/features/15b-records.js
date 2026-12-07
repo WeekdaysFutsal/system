@@ -11,6 +11,9 @@ function rxMe(label, big, unit, right, pct, sub, chips) {
 function rxPod(rows, val, unit) { const t = rows.filter(r => r.rank >= 1 && r.rank <= 3).slice(0, 3); if (t.length < 3) return ''; const me = myPid();
   const c = (r, cls) => `<div class="np-pc ${cls} ${r.id === me ? 'me' : ''}"><span class="np-card ${cls}"><b>${val(r)}</b><small>${unit}</small></span><b>${esc(pname(r.id))}</b><em class="bc tn">${r.rank}위</em></div>`;
   return `<section class="np-pod" aria-label="1~3위">${c(t[1], 's2')}${c(t[0], 's1')}${c(t[2], 's3')}</section>` }
+// PC 2단: 왼쪽(시상대·내 기록) · 오른쪽(순위 목록). 모바일은 그대로 한 줄 (CSS display:contents)
+function rxCols(h) { const i0 = h.indexOf('<!--L-->'), i1 = h.indexOf('<section class="gl rx-list">'); if (i0 < 0 || i1 < 0) return h; const i2 = h.lastIndexOf('</section>') + 10;
+  return h.slice(0, i0) + '<div class="rx-cols"><div class="rx-l">' + h.slice(i0 + 8, i1) + '</div><div class="rx-r">' + h.slice(i1, i2) + '</div></div>' + h.slice(i2) }
 function rxChips(list) { return list.length ? `<div class="rx-chips">${list.join('')}</div>` : '' }
 function rxRow(o) { // o: {act,id,rank,name,me,tag,val,unit,sub,open,more,cls}
   return `<button class="rx-row ${o.me ? 'me' : ''} ${o.cls || ''}" ${o.act ? `data-act="${o.act}" data-id="${o.id}" aria-expanded="${!!o.open}"` : ''}>${rxRank(o.rank)}<span class="rx-nm"><b>${o.name}</b>${o.me ? '<i class="rx-metag">나</i>' : ''}${o.tag || ''}${o.sub ? `<small>${o.sub}</small>` : ''}</span><span class="rx-val"><b class="bc tn">${o.val}</b>${o.unit ? `<small>${o.unit}</small>` : ''}</span></button>${o.open && o.more ? `<div class="rx-more">${o.more}</div>` : ''}` }
@@ -47,12 +50,13 @@ function vResultDetail(s) {
   const btn = m => { const [a, b] = score(m); const H = team(s, m.home), A = team(s, m.away); const w = m.status === 'done' ? (a > b ? H.color : a < b ? A.color : '') : '';
     return `<button class="rx-gb ${m === cur ? 'on' : ''} st-${m.status}" data-act="rxg" data-v="${m.n}" aria-pressed="${m === cur}" aria-label="${m.n}경기 ${esc(H.name)} ${m.status === 'pending' ? '대' : a + '대' + b} ${esc(A.name)}" style="--wc:${w || 'transparent'}"><b class="bc tn">${m.n}</b><small class="bc tn">${m.status === 'pending' ? '-' : m.status === 'live' ? 'LIVE' : a + ':' + b}</small></button>` };
   h += `<div class="rx-sec">경기별 결과${yt ? ytBtn(yt.pl, '전체 영상', true, 'h2') : ''}</div>${all.length ? `<div class="rx-gbs" style="--n:${Math.min(all.length, 9)}">${all.map(btn).join('')}</div><section class="gl rx-list rx-games rx-one">${grow(cur)}</section>` : '<section class="gl rx-empty">경기 기록이 없음.</section>'}`;
+  const hL = h; h = '';
   // 득점
   h += `<div class="rx-sec">득점${rk.ogN ? ` · 자책 ${rk.ogN}` : ''}</div>${rk.length ? `<section class="gl rx-list">${rk.map(r => rxRow({ rank: r.rank, name: esc(pname(r.id)), me: r.id === me, tag: r.tname ? `<i class="rx-dot" style="--tc:${r.color}" title="${esc(r.tname)}"></i>` : '', val: r.g, unit: '골' })).join('')}</section>` : '<section class="gl rx-empty">이름으로 기록된 골이 없음.</section>'}`;
   // 팀 구성
   h += `<div class="rx-sec">팀 구성</div><div class="rx-teams n${nT(s)}">${TK(s).map(k => { const t = team(s, k); const ps = teamPlayers(s, k); const rr = rows.find(r => r.k === k);
     return `<section class="gl rx-tm" style="--tc:${t.color};--ti:${inkOn(t.color)}"><div class="rx-tm-hd"><b class="bc">${esc(t.name)}</b><small>${rr && rr.p ? rr.rank + '위' : ''}</small></div><ul>${ps.map(id => `<li class="${id === me ? 'me' : ''}">${esc(pname(id))}${captainOf(s, k) === id ? '<em>C</em>' : ''}</li>`).join('')}</ul></section>` }).join('')}</div>`;
-  return h }
+  return `<div class="rx-cols rx-cols-res"><div class="rx-l">${hL}</div><div class="rx-r">${h}</div></div>` }
 
 /* 출석 현황 */
 function viewAttendance() { const per = seasonOf(S.attPer); const { ids, rows, total } = attRows(per, true); const me = myPid(); const mine = rows.find(r => r.id === me);
@@ -61,38 +65,40 @@ function viewAttendance() { const per = seasonOf(S.attPer); const { ids, rows, t
   if (S.admin) h += `<section class="gl rx-adm"><div class="e-pref"><span>회원에게 공개${ib(attPublic() ? '회원도 모든 사람의 출석 순위를 볼 수 있음.' : '회원은 자기 출석 기록만 볼 수 있음.')}</span>${egToggle('attpub', attPublic(), '회원에게 출석 현황 공개')}</div><div class="rx-adm-b"><button class="btn sm" data-act="attimp">지난 출석 기록 올리기</button>${sheetLink()}</div>${sheetUrl() && S.sheetRec && !(S.sheetRec.attendance || []).length ? '<p class="notice warn">기록 시트에 아직 출석 기록이 없음. 설정 → 기록 시트에서 기록을 옮기거나 출석부 엑셀을 다시 올리기.</p>' : ''}</section>`;
   if (!total) return h + `<section class="gl rx-empty">이 기간에 끝난 경기가 없음.</section></div>`;
   const priv = !S.admin && !attPublic(); const m2 = mine || (priv && me ? { n: 0, rate: 0, dates: [], last: null, streak: 0 } : null);
+  h += '<!--L-->';
   if (m2 && !S.admin) h += rxMe('나의 출석', m2.n, `/ ${total}경기`, `${pct(m2)}%`, pct(m2), `${m2.last ? `최근 ${rxMd(m2.last)}` : '아직 출석 기록이 없음'}${m2.streak > 1 ? ` · ${m2.streak}경기 연속` : ''}`, rxChips(m2.dates.slice().reverse().slice(0, 12).map(id => `<span>${rxMd(id)}</span>`)));
   if (priv) return h + `<section class="gl rx-empty">다른 회원의 출석 기록은 운영진만 볼 수 있음.</section></div>`;
   h += `<section class="gl rx-list">${rows.map(r => { const op = S.attOpen === r.id;
     return rxRow({ act: 'attopen', id: r.id, rank: r.n ? r.rank : 0, name: esc(pname(r.id)), me: r.id === me, cls: r.n ? '' : 'zero', tag: r.streak > 2 ? `<i class="rx-stk">${r.streak}연속</i>` : '', sub: rxBar(pct(r)), val: `${pct(r)}%`, unit: `${r.n}회`, open: op, more: r.dates.length ? rxChips(r.dates.slice().reverse().map(id => `<span>${rxMd(id)}</span>`)) : '<small>출석한 경기가 없음.</small>' }) }).join('')}</section>${ibm('팀에 들어가 경기를 뛴 날을 출석으로 셈. 이름을 누르면 출석한 날짜가 나옴.')}</div>`;
-  return h }
+  return rxCols(h) }
 
 /* 개인 승점 (승률 방식이면 아래 viewRateRank) */
 function viewWinRate() { if (rankMode() === 'rate') return viewRateRank(); const per = seasonOf(S.winPer); const { ids, rows } = winRows(per); const me = myPid();
   let h = `<div class="rx">${rxHd('개인 승점', `${per} 시즌 · 경기 ${ids.length}회 · 1위 3점 · 2위 1점`, seasonSel(per, rankYears(), 'winPer'))}`;
   if (!rows.length) return h + `<section class="gl rx-empty">이 기간에 끝난 경기가 없음.</section></div>`;
   const mine = rows.find(r => r.id === me); const top = Math.max(1, ...rows.map(r => r.pts));
-  h += rxPod(rows, r => r.pts, '승점');
+  h += '<!--L-->' + rxPod(rows, r => r.pts, '승점');
   if (mine) h += rxMe('나의 승점', mine.pts, `점 · ${mine.n}경기`, `${mine.rank}위`, mine.pts / top * 100, `3점 ${mine.c3}회 · 1점 ${mine.c1}회 · 0점 ${mine.c0}회 · 평균 ${mine.avg.toFixed(1)}`);
   h += `<section class="gl rx-list">${rows.map(r => rxRow({ act: 'winopen', id: r.id, rank: r.rank, name: esc(pname(r.id)), me: r.id === me, sub: `${r.n}경기 · 평균 ${r.avg.toFixed(1)}`, val: r.pts, unit: '점', open: S.winOpen === r.id, more: rxChips(r.days.slice().reverse().map(d => `<span class="${d.rk === 1 ? 'w1' : ''}">${rxMd(d.sid)} <b>${d.rk ? d.rk + '위' : '-'}</b> +${d.pt}</span>`)) })).join('')}</section>${ibm('경기일마다 내가 뛴 팀의 순위로 승점을 받음. 3팀 이상이면 1위 3점 · 2위 1점, 2팀이면 1위 3점. 승점이 같으면 1위 횟수, 평균 순. 이름을 누르면 날짜별 순위가 나옴.')}</div>`;
-  return h }
+  return rxCols(h) }
 function viewRateRank() { const per = seasonOf(S.winPer); const { ids, rows } = rateRows(per); const me = myPid(); const pct = r => Math.round(r.rate * 100);
   let h = `<div class="rx">${rxHd('개인 승률', `${per} 시즌 · 경기 ${ids.length}회 · 그날 1위 = 승`, seasonSel(per, rankYears(), 'winPer'))}`;
   if (!rows.length) return h + `<section class="gl rx-empty">이 기간에 끝난 경기가 없음.</section></div>`;
   const mine = rows.find(r => r.id === me);
+  h += '<!--L-->';
   if (mine) h += rxMe('나의 승률', mine.w, `/ ${mine.n}경기`, `${pct(mine)}%`, pct(mine), mine.ok ? `${rows.filter(r => r.ok).length}명 중 ${mine.rank}위` : `${WIN_MIN}경기 이상 뛰면 순위에 들어감`);
   const row = r => rxRow({ act: 'winopen', id: r.id, rank: r.ok ? r.rank : 0, name: esc(pname(r.id)), me: r.id === me, cls: r.ok ? '' : 'zero', sub: `${r.w} / ${r.n}경기`, val: `${pct(r)}%`, open: S.winOpen === r.id, more: rxChips(r.days.slice().reverse().map(d => `<span class="${d.rk === 1 ? 'w1' : ''}">${rxMd(d.sid)} <b>${d.rk ? d.rk + '위' : '-'}</b></span>`)) });
   const A = rows.filter(r => r.ok), B = rows.filter(r => !r.ok);
   h += `<section class="gl rx-list">${A.map(row).join('')}${B.length ? `<div class="rx-sep">${WIN_MIN}경기 미만 · 순위 제외 ${B.length}명</div>${B.map(row).join('')}` : ''}</section></div>`;
-  return h }
+  return rxCols(h) }
 
 /* 득점 순위 */
 function viewGoalRank() { const per = seasonOf(S.goalPer); const { sids, rows } = goalRows(per); const me = myPid();
   let h = `<div class="rx">${rxHd('득점 순위', `${per} 시즌 · 경기 ${sids.length}회 · 자책골 제외`, seasonSel(per, rankYears(), 'goalPer'))}`;
   if (!rows.length) return h + `<section class="gl rx-empty">이 기간에 기록된 골이 없음.</section></div>`;
   const top = Math.max(1, ...rows.map(r => r.g)); const mine = rows.find(r => r.id === me);
-  h += rxPod(rows, r => r.g, '골');
+  h += '<!--L-->' + rxPod(rows, r => r.g, '골');
   if (mine) h += rxMe('나의 득점', mine.g, `골 · ${mine.n}경기`, `${mine.rank}위`, mine.g / top * 100, `경기당 ${mine.gpd.toFixed(2)}골`);
   h += `<section class="gl rx-list">${rows.map(r => { const ds = Object.entries(r.days).sort((a, b) => b[0].localeCompare(a[0]));
     return rxRow({ act: 'goalopen', id: r.id, rank: r.rank, name: esc(pname(r.id)), me: r.id === me, sub: `${r.n}경기 · 경기당 ${r.gpd.toFixed(2)}`, val: r.g, unit: '골', open: S.goalOpen === r.id, more: rxChips(ds.map(([d, n]) => `<span class="w1">${rxMd(d)} <b>${n}골</b></span>`)) }) }).join('')}</section></div>`;
-  return h }
+  return rxCols(h) }
