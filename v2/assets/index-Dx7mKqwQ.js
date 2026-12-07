@@ -190,7 +190,7 @@ function courtMs(s, c) {
 const recTeams = (n) => n >= 22 ? 4 : n >= 13 ? 3 : 2;
 const PAIRS = [["A", "B"], ["B", "C"], ["C", "A"]];
 const STAGES = [["apply", "신청"], ["captain", "주장"], ["draft", "드래프트"], ["trade", "밸런스 조정"], ["notice", "공지"], ["match", "경기"]];
-const APP_VERSION = "0.6.31";
+const APP_VERSION = "0.6.32";
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 };
 const PALETTE = CFG.colors || [{ name: "BLUE", color: "#1E46C8" }, { name: "BLACK", color: "#16181C" }, { name: "RED", color: "#D7263D" }, { name: "WHITE", color: "#F2F3F5" }, { name: "YELLOW", color: "#F5C518" }, { name: "GREEN", color: "#1E9E57" }];
 const NEUTRAL = { A: "#5B6573", B: "#8A939E", C: "#B3BAC4", D: "#4A5260" };
@@ -4587,6 +4587,7 @@ function viewSheet() {
   return h;
 }
 const CHANGELOG = [
+  ["0.6.32", "2026.12.07", ["이전에 저장된 테마(라이트 글래스 · 크리스마스)를 나이트 피치로 한 번 전환 — 이후 설정에서 다시 선택 가능"]],
   ["0.6.31", "2026.12.07", ["나이트 피치 테마 적용 (기본): 네이비 바탕 · 톤다운 아쿠아 #2E8F8D 포인트 · 테두리 없는 평평한 면", "홈: 내 시즌 카드 (금색 카드 · 승점 순위 · 누르면 개인 승점)", "개인 승점 · 득점 순위: 1~3위 시상대 카드", "설정 테마: 나이트 피치 / 라이트 글래스 / 크리스마스"]],
   ["0.6.30", "2026.12.07", ["경기모드 전체화면 재점검: 시계 숫자와 위쪽 버튼 겹침, 팀 이름 잘림(Y.. · BL...), 세로 화면 제목 잘림, 점수와 팀 이름 겹침 수정", "알림은 켜기 · 끄기만: 예전에 항목별로 꺼 둔 알림도 켜진 상태면 모두 받아요"]],
   ["0.6.29", "2026.12.03", ["드래프트 참관자 기능 삭제 (지정 메뉴 · 참관 입장 모두)", "운영 메뉴: 신청 안내 글 삭제, 알림 보내기 → 알림, 경기별 입출금 → 정산", "설명 문구 정리: 사다리 안내 · 선수 맞바꾸기 안내 · 골 입력 안내 · 신청 현황 순서 안내 등 삭제"]],
@@ -15182,6 +15183,10 @@ ${ids.slice(0, 8).map(pname).join(", ")}${ids.length > 8 ? " …" : ""}
       const t2 = ["np", "e", "xmas"].includes(id) ? id : "np";
       S.theme = t2;
       saveUI("theme", t2);
+      try {
+        localStorage.setItem("wf:themeV", "2");
+      } catch {
+      }
       applyTheme();
       render();
       break;
