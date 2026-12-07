@@ -23,7 +23,7 @@ function courtMs(s, c) { const ms = sessMatches(s.date); return nC(s) === 2 ? ms
 const recTeams = n => n >= 22 ? 4 : n >= 13 ? 3 : 2; // 인원 기준 추천 팀 수 (팀당 5~7명)
 const PAIRS = [['A', 'B'], ['B', 'C'], ['C', 'A']];
 const STAGES = [['apply', '신청'], ['captain', '주장'], ['draft', '드래프트'], ['trade', '밸런스 조정'], ['notice', '공지'], ['match', '경기']];
-const APP_VERSION = '0.5.25';
+const APP_VERSION = '0.5.26';
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 }; // 전후반 6분 · GK 교체(하프타임) 3초 · 쉬는 시간 없음
 const PALETTE = CFG.colors || [{ name: 'BLUE', color: '#1E46C8' }, { name: 'BLACK', color: '#16181C' }, { name: 'RED', color: '#D7263D' }, { name: 'WHITE', color: '#F2F3F5' }, { name: 'YELLOW', color: '#F5C518' }, { name: 'GREEN', color: '#1E9E57' }];
 const NEUTRAL = { A: '#5B6573', B: '#8A939E', C: '#B3BAC4', D: '#4A5260' };
@@ -1417,6 +1417,7 @@ function viewSheet() {
   h += `<div class="row" style="margin-top:14px"><button class="btn" data-act="closesheet">닫기</button></div></div></div>`; return h;
 }
 const CHANGELOG = [
+  ['0.5.26','2026.12.07',['경기모드 전체화면 재점검: 시계 숫자가 위쪽 버튼과 겹치던 것, 팀 이름이 YE… 처럼 잘리던 것, 세로 화면 제목 잘림, 점수와 팀 이름이 붙어 겹치던 것을 고쳤어요 (휴대폰 세로·가로, 태블릿, PC 10가지 화면 크기 점검)','알림은 켜기 · 끄기만 있어요. 항목별로 고르는 목록을 없앴고, 예전에 항목별로 꺼 둔 알림도 켜진 상태면 모두 받아요']],
   ['0.5.25','2026.12.02',['드래프트 중 "서버 응답이 늦어요/연결이 불안정해요"로 선수 선택이 안 되던 문제: 폰이 잠들었다 깨거나 오래 켜 둔 화면에서 서버 연결이 멈춰 있던 경우예요. 저장이 늦으면 자동으로 서버에 다시 연결해서 한 번 더 시도하고, 앱으로 돌아올 때(30초 이상 지난 뒤)와 인터넷이 다시 연결될 때도 자동으로 다시 연결해요 (새로고침하지 않아도 돼요)','같은 폰에서 앱을 두 개 이상 열어 둬도 저장이 막히지 않아요']],
   ['0.5.24','2026.12.02',['마스터 계정에 드래프트 진행 알림: 2명 뽑힐 때마다 순위 · 팀 · 이름, 드래프트 확정 뒤 팀별 결과','모바일 드래프트 화면의 축구장도 PC처럼 가로로 보여요','드래프트 화면에서 채팅창이 맨 아래에 붙지 않고 위로 떠 있던 문제를 고쳤어요']],
   ['0.5.23','2026.12.02',['드래프트가 시작되면(사다리로 순번이 정해지면) 마스터 계정과 박종현 회원에게 알림이 가요 (경기마다 한 번)']],
@@ -1719,7 +1720,7 @@ async function pushEnable() { const sup = pushSupport(); if (sup !== 'ok') { toa
   try { const M = await fcm(); const reg = await navigator.serviceWorker.ready; const token = await M.getToken(M.getMessaging(S.fbApp), { vapidKey: VAPID_KEY, serviceWorkerRegistration: reg });
     if (!token) throw new Error('no token'); save('pushToken', token); save('pushOff', false);
     await S.store.set('pushTokens/' + token, { pid, at: Date.now(), ua: navigator.userAgent.slice(0, 120), ios: isIOS() });
-    S.np = { ...Object.fromEntries(NOTI_TYPES.map(([k]) => [k, true])), ...(S.np || {}), on: true }; await S.store.set('notifPrefs/' + pid, { ...S.np, at: Date.now() }); pushListen(); toast('알림을 켰어요! 🔔'); render() }
+    S.np = { ...(S.np || {}), ...Object.fromEntries(NOTI_TYPES.map(([k]) => [k, true])), on: true }; await S.store.set('notifPrefs/' + pid, { ...S.np, at: Date.now() }); pushListen(); toast('알림을 켰어요! 🔔'); render() }
   catch (e) { console.error(e); toast('알림을 켜지 못했어요: ' + (e.code || e.message || '알 수 없음')) } }
 async function pushDisable() { save('pushOff', true); const pid = myPid(); const t = load('pushToken', null); try { if (t) await S.store.del('pushTokens/' + t) } catch { } save('pushToken', null); if (pid) { try { await S.store.set('notifPrefs/' + pid, { ...(S.np || {}), on: false, at: Date.now() }) } catch { } S.np = { ...(S.np || {}), on: false } } toast('이 폰의 알림을 껐어요.'); render() }
 // 개인 설정(휘슬·전체화면 방향 등)은 이 폰과 서버(notifPrefs/회원.ui)에 같이 저장해서, 업데이트·저장공간 정리 뒤에도 그대로 복원돼요.
@@ -1732,7 +1733,7 @@ let PUSH_SYNCED = ''; async function pushResync() { const pid = myPid(); if (!pi
   try { const M = await fcm(); const reg = await navigator.serviceWorker.ready; const token = await M.getToken(M.getMessaging(S.fbApp), { vapidKey: VAPID_KEY, serviceWorkerRegistration: reg }); if (!token) return;
     if (token !== old) { save('pushToken', token); if (old) { try { await S.store.del('pushTokens/' + old) } catch { } } }
     await S.store.set('pushTokens/' + token, { pid, at: Date.now(), ua: navigator.userAgent.slice(0, 120), ios: isIOS() });
-    if (!S.np?.on) { S.np = { ...Object.fromEntries(NOTI_TYPES.map(([k]) => [k, true])), ...(S.np || {}), on: true }; await S.store.set('notifPrefs/' + pid, { ...S.np, at: Date.now() }) }
+    if (!S.np?.on) { S.np = { ...(S.np || {}), ...Object.fromEntries(NOTI_TYPES.map(([k]) => [k, true])), on: true }; await S.store.set('notifPrefs/' + pid, { ...S.np, at: Date.now() }) }
     pushListen(); render() } catch (e) { PUSH_SYNCED = ''; console.warn('push resync', e) } }
 let PUSH_LISTEN = false; async function pushListen() { if (PUSH_LISTEN || pushSupport() !== 'ok' || Notification.permission !== 'granted') return; PUSH_LISTEN = true; try { const M = await fcm(); M.onMessage(M.getMessaging(S.fbApp), m => { const n = m.notification || {}; toast(`${n.title || '알림'} · ${n.body || ''}`) }) } catch (e) { console.warn(e) } }
 // 알림 기본 켜짐: 로그인한 회원이 아직 알림 허용을 안 정했으면(permission=default), 첫 터치 때 한 번 허용을 물어봐요(아이폰은 터치가 있어야 물어볼 수 있어요).
@@ -1740,13 +1741,13 @@ function pushAutoAsk() { if (S.pushAsking || !myPid() || isTest() || isMaster() 
   S.pushAsking = true; save('pushAsked', Date.now()); pushEnable().finally(() => { S.pushAsking = false }) }
 document.addEventListener('pointerup', () => { if (S.npLoaded) pushAutoAsk() }, { passive: true });
 if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener?.('controllerchange', () => { PUSH_SYNCED = ''; setTimeout(() => pushResync(), 1500) }); // 앱 업데이트(서비스워커 교체) 뒤에도 알림 토큰을 다시 맞춰요
-async function loadPrefs() { const pid = myPid(); if (!pid || S.npLoaded === pid) return; S.npLoaded = pid; try { S.np = (await S.store.get('notifPrefs/' + pid)) || null } catch { S.np = null } restoreUI(); render(); pushResync() }
+async function loadPrefs() { const pid = myPid(); if (!pid || S.npLoaded === pid) return; S.npLoaded = pid; try { S.np = (await S.store.get('notifPrefs/' + pid)) || null } catch { S.np = null } if (S.np && S.np.on !== false && NOTI_TYPES.some(([k]) => S.np[k] === false)) { S.np = { ...S.np, ...Object.fromEntries(NOTI_TYPES.map(([k]) => [k, true])) }; S.store.set('notifPrefs/' + pid, { ...S.np, at: Date.now() }).catch(() => { }) } /* 알림은 켜기·끄기만: 예전에 항목별로 꺼 둔 알림도 켜진 상태면 모두 받게 해요 */ restoreUI(); render(); pushResync() }
 function notiCard() { const sup = pushSupport(); const on = typeof Notification !== 'undefined' && Notification.permission === 'granted' && !!load('pushToken', null) && S.np?.on !== false;
   if (sup === 'preview') return `<div class="panel pad"><p class="note" style="margin:0">알림은 실제 앱 주소(GitHub)에서 켤 수 있어요.</p></div>`;
   if (sup === 'ios-browser') return `<div class="panel pad"><b>📱 아이폰은 홈 화면 앱에서만 알림을 받을 수 있어요</b><p class="note" style="margin:6px 0 0">사파리 아래 공유 버튼 → <b>홈 화면에 추가</b> → 홈 화면의 WD_FUTSAL 아이콘으로 열고, 여기서 알림을 켜 주세요. (iOS 16.4 이상)</p></div>`;
   if (sup !== 'ok') return `<div class="panel pad"><p class="note" style="margin:0">이 기기·브라우저는 알림을 지원하지 않아요. 크롬이나 홈 화면 앱으로 열어 주세요.</p></div>`;
-  const np = S.np || {}; return `<div class="panel pad"><div class="betarow"><div><b>${on ? '🔔 이 폰에서 알림 받는 중' : '🔕 알림 꺼짐'}</b><small>${on ? '아래에서 받을 알림을 고를 수 있어요.' : '켜면 신청 오픈, 선발, 팀 발표 등을 알려 드려요.'}</small></div>${on ? '<button class="btn" data-act="pushoff">끄기</button>' : '<button class="btn primary cta" data-act="pushon">알림 켜기</button>'}</div>
-    ${on ? `<div class="ntypes">${NOTI_TYPES.map(([k, n, d]) => `<label class="ntype"><span><b>${n}</b><small>${d}</small></span><input type="checkbox" data-in="npref" data-k="${k}" ${np[k] !== false ? 'checked' : ''}></label>`).join('')}</div>` : ''}</div>` }
+  const np = S.np || {}; return `<div class="panel pad"><div class="betarow"><div><b>${on ? '🔔 이 폰에서 알림 받는 중' : '🔕 알림 꺼짐'}</b><small>${on ? '신청 오픈, 선발, 팀 발표 등 모든 알림을 받아요.' : '켜면 신청 오픈, 선발, 팀 발표 등을 알려 드려요.'}</small></div>${on ? '<button class="btn" data-act="pushoff">끄기</button>' : '<button class="btn primary cta" data-act="pushon">알림 켜기</button>'}</div>
+    </div>` }
 function selSet(s0) { if (!s0) return new Set(); return new Set(s0.stage === 'apply' ? classify(s0).sel.map(r => r.pid).filter(Boolean) : (s0.applicants || [])) }
 function watchPromote(sid, before, exclude) { const s0 = S.sessions[sid], q0 = S.q?.[sid]; let n = 0; // 서버 반영이 늦어도 최대 12초까지 기다렸다가 확인해요
   const chk = () => { const s1 = S.sessions[sid]; if ((s1 === s0 && S.q?.[sid] === q0) && ++n < 8) return setTimeout(chk, 1500); const after = selSet(s1); const up = [...after].filter(p0 => !before.has(p0) && !(exclude || []).includes(p0)); if (up.length) queuePush({ type: 'promote', pids: up, sid }) }; setTimeout(chk, 1500) }
@@ -3641,7 +3642,7 @@ function fsScale() { const el = document.querySelector('.mmfs'); if (!el) return
   const k = Math.max(1, Math.min(W / rw, H / rh)); const vw = W / k, vh = H / k;
   Object.assign(el.style, { inset: 'auto', top: '0', left: '0', width: vw + 'px', height: vh + 'px', transform: k > 1 ? `scale(${k})` : '', transformOrigin: '0 0' }); el.style.setProperty('--fvw', vw / 100 + 'px'); el.style.setProperty('--fvh', vh / 100 + 'px') }
 function fsFit() { fsScale(); const box = document.querySelector('.fs-cl'), el = box?.querySelector('.fs-clock'); if (!box || !el) return; const bw = box.clientWidth, bh = box.clientHeight; if (!bw || !bh) return;
-  el.style.fontSize = '100px'; const w = el.scrollWidth || 1, h = el.offsetHeight || 1; const k = Math.min(bw * 0.97 / w, bh * 0.98 / h); el.style.fontSize = Math.max(40, Math.floor(100 * k)) + 'px' }
+  el.style.fontSize = '100px'; const w = el.scrollWidth || 1, h = el.offsetHeight || 1; const k = Math.min(bw * 0.96 / w, bh * 0.94 / h); /* 글자가 넘쳐 위쪽 버튼과 겹치지 않게 상자 안에만 맞춰요 */ el.style.fontSize = Math.max(40, Math.floor(100 * k)) + 'px' }
 addEventListener('resize', () => requestAnimationFrame(fsFit)); addEventListener('orientationchange', () => setTimeout(fsFit, 250)); document.fonts?.ready?.then(() => fsFit());
 async function fsEnter() { S.fs = true; if (S.whistle) { try { const c = audio(); if (c && c.state !== 'running') c.resume().then(() => render()).catch(() => { }) } catch { } } render(); try { const el = document.documentElement; if (!document.fullscreenElement && el.requestFullscreen) await el.requestFullscreen({ navigationUI: 'hide' }) } catch { } try { await screen.orientation?.lock?.('landscape') } catch { } }
 async function fsExit() { S.fs = false; try { screen.orientation?.unlock?.() } catch { } try { if (document.fullscreenElement) await document.exitFullscreen() } catch { } render() }

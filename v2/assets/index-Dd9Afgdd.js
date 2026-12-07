@@ -190,7 +190,7 @@ function courtMs(s, c) {
 const recTeams = (n) => n >= 22 ? 4 : n >= 13 ? 3 : 2;
 const PAIRS = [["A", "B"], ["B", "C"], ["C", "A"]];
 const STAGES = [["apply", "신청"], ["captain", "주장"], ["draft", "드래프트"], ["trade", "밸런스 조정"], ["notice", "공지"], ["match", "경기"]];
-const APP_VERSION = "0.6.29";
+const APP_VERSION = "0.6.30";
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 };
 const PALETTE = CFG.colors || [{ name: "BLUE", color: "#1E46C8" }, { name: "BLACK", color: "#16181C" }, { name: "RED", color: "#D7263D" }, { name: "WHITE", color: "#F2F3F5" }, { name: "YELLOW", color: "#F5C518" }, { name: "GREEN", color: "#1E9E57" }];
 const NEUTRAL = { A: "#5B6573", B: "#8A939E", C: "#B3BAC4", D: "#4A5260" };
@@ -4587,6 +4587,7 @@ function viewSheet() {
   return h;
 }
 const CHANGELOG = [
+  ["0.6.30", "2026.12.07", ["경기모드 전체화면 재점검: 시계 숫자와 위쪽 버튼 겹침, 팀 이름 잘림(Y.. · BL...), 세로 화면 제목 잘림, 점수와 팀 이름 겹침 수정", "알림은 켜기 · 끄기만: 예전에 항목별로 꺼 둔 알림도 켜진 상태면 모두 받아요"]],
   ["0.6.29", "2026.12.03", ["드래프트 참관자 기능 삭제 (지정 메뉴 · 참관 입장 모두)", "운영 메뉴: 신청 안내 글 삭제, 알림 보내기 → 알림, 경기별 입출금 → 정산", "설명 문구 정리: 사다리 안내 · 선수 맞바꾸기 안내 · 골 입력 안내 · 신청 현황 순서 안내 등 삭제"]],
   ["0.6.28", "2026.12.03", ["운영모드 아래 플로팅 메뉴를 한 줄로: 할 일 · 일정 · 경기 · 운영 · 회원 · 설정 (하위 메뉴 줄 없앰)"]],
   ["0.6.27", "2026.12.03", ["운영모드 정리: 경기 진행 화면의 지금 할 일 안내 카드, 할 일 화면의 일정 · 경기 진행 · 운영 바로가기 목록을 없앴어요 (아래 플로팅 하위 메뉴로 이동)"]],
@@ -5004,7 +5005,7 @@ async function pushEnable() {
     save("pushToken", token);
     save("pushOff", false);
     await S.store.set("pushTokens/" + token, { pid, at: Date.now(), ua: navigator.userAgent.slice(0, 120), ios: isIOS() });
-    S.np = { ...Object.fromEntries(NOTI_TYPES.map(([k]) => [k, true])), ...S.np || {}, on: true };
+    S.np = { ...S.np || {}, ...Object.fromEntries(NOTI_TYPES.map(([k]) => [k, true])), on: true };
     await S.store.set("notifPrefs/" + pid, { ...S.np, at: Date.now() });
     pushListen();
     toast("알림을 켰어요! 🔔");
@@ -5087,7 +5088,7 @@ async function pushResync() {
     }
     await S.store.set("pushTokens/" + token, { pid, at: Date.now(), ua: navigator.userAgent.slice(0, 120), ios: isIOS() });
     if (!S.np?.on) {
-      S.np = { ...Object.fromEntries(NOTI_TYPES.map(([k]) => [k, true])), ...S.np || {}, on: true };
+      S.np = { ...S.np || {}, ...Object.fromEntries(NOTI_TYPES.map(([k]) => [k, true])), on: true };
       await S.store.set("notifPrefs/" + pid, { ...S.np, at: Date.now() });
     }
     pushListen();
@@ -5134,6 +5135,11 @@ async function loadPrefs() {
     S.np = await S.store.get("notifPrefs/" + pid) || null;
   } catch {
     S.np = null;
+  }
+  if (S.np && S.np.on !== false && NOTI_TYPES.some(([k]) => S.np[k] === false)) {
+    S.np = { ...S.np, ...Object.fromEntries(NOTI_TYPES.map(([k]) => [k, true])) };
+    S.store.set("notifPrefs/" + pid, { ...S.np, at: Date.now() }).catch(() => {
+    });
   }
   restoreUI();
   render();
@@ -10654,7 +10660,7 @@ function fsFit() {
   if (!bw || !bh) return;
   el.style.fontSize = "100px";
   const w2 = el.scrollWidth || 1, h = el.offsetHeight || 1;
-  const k = Math.min(bw * 0.97 / w2, bh * 0.98 / h);
+  const k = Math.min(bw * 0.96 / w2, bh * 0.94 / h);
   el.style.fontSize = Math.max(40, Math.floor(100 * k)) + "px";
 }
 addEventListener("resize", () => requestAnimationFrame(fsFit));

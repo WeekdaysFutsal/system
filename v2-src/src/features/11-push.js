@@ -11,7 +11,7 @@ async function pushEnable() { const sup = pushSupport(); if (sup !== 'ok') { toa
   try { const M = await fcm(); const reg = await navigator.serviceWorker.ready; const token = await M.getToken(M.getMessaging(S.fbApp), { vapidKey: VAPID_KEY, serviceWorkerRegistration: reg });
     if (!token) throw new Error('no token'); save('pushToken', token); save('pushOff', false);
     await S.store.set('pushTokens/' + token, { pid, at: Date.now(), ua: navigator.userAgent.slice(0, 120), ios: isIOS() });
-    S.np = { ...Object.fromEntries(NOTI_TYPES.map(([k]) => [k, true])), ...(S.np || {}), on: true }; await S.store.set('notifPrefs/' + pid, { ...S.np, at: Date.now() }); pushListen(); toast('알림을 켰어요! 🔔'); render() }
+    S.np = { ...(S.np || {}), ...Object.fromEntries(NOTI_TYPES.map(([k]) => [k, true])), on: true }; await S.store.set('notifPrefs/' + pid, { ...S.np, at: Date.now() }); pushListen(); toast('알림을 켰어요! 🔔'); render() }
   catch (e) { console.error(e); toast('알림을 켜지 못했어요: ' + (e.code || e.message || '알 수 없음')) } }
 async function pushDisable() { save('pushOff', true); const pid = myPid(); const t = load('pushToken', null); try { if (t) await S.store.del('pushTokens/' + t) } catch { } save('pushToken', null); if (pid) { try { await S.store.set('notifPrefs/' + pid, { ...(S.np || {}), on: false, at: Date.now() }) } catch { } S.np = { ...(S.np || {}), on: false } } toast('이 폰의 알림을 껐어요.'); render() }
 // 개인 설정(휘슬·전체화면 방향 등)은 이 폰과 서버(notifPrefs/회원.ui)에 같이 저장해서, 업데이트·저장공간 정리 뒤에도 그대로 복원돼요.
@@ -24,7 +24,7 @@ let PUSH_SYNCED = ''; async function pushResync() { const pid = myPid(); if (!pi
   try { const M = await fcm(); const reg = await navigator.serviceWorker.ready; const token = await M.getToken(M.getMessaging(S.fbApp), { vapidKey: VAPID_KEY, serviceWorkerRegistration: reg }); if (!token) return;
     if (token !== old) { save('pushToken', token); if (old) { try { await S.store.del('pushTokens/' + old) } catch { } } }
     await S.store.set('pushTokens/' + token, { pid, at: Date.now(), ua: navigator.userAgent.slice(0, 120), ios: isIOS() });
-    if (!S.np?.on) { S.np = { ...Object.fromEntries(NOTI_TYPES.map(([k]) => [k, true])), ...(S.np || {}), on: true }; await S.store.set('notifPrefs/' + pid, { ...S.np, at: Date.now() }) }
+    if (!S.np?.on) { S.np = { ...(S.np || {}), ...Object.fromEntries(NOTI_TYPES.map(([k]) => [k, true])), on: true }; await S.store.set('notifPrefs/' + pid, { ...S.np, at: Date.now() }) }
     pushListen(); render() } catch (e) { PUSH_SYNCED = ''; console.warn('push resync', e) } }
 let PUSH_LISTEN = false; async function pushListen() { if (PUSH_LISTEN || pushSupport() !== 'ok' || Notification.permission !== 'granted') return; PUSH_LISTEN = true; try { const M = await fcm(); M.onMessage(M.getMessaging(S.fbApp), m => { const n = m.notification || {}; toast(`${n.title || '알림'} · ${n.body || ''}`) }) } catch (e) { console.warn(e) } }
 // 알림 기본 켜짐: 로그인한 회원이 아직 알림 허용을 안 정했으면(permission=default), 첫 터치 때 한 번 허용을 물어봐요(아이폰은 터치가 있어야 물어볼 수 있어요).
@@ -32,7 +32,7 @@ function pushAutoAsk() { if (S.pushAsking || !myPid() || isTest() || isMaster() 
   S.pushAsking = true; save('pushAsked', Date.now()); pushEnable().finally(() => { S.pushAsking = false }) }
 document.addEventListener('pointerup', () => { if (S.npLoaded) pushAutoAsk() }, { passive: true });
 if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener?.('controllerchange', () => { PUSH_SYNCED = ''; setTimeout(() => pushResync(), 1500) }); // 앱 업데이트(서비스워커 교체) 뒤에도 알림 토큰을 다시 맞춰요
-async function loadPrefs() { const pid = myPid(); if (!pid || S.npLoaded === pid) return; S.npLoaded = pid; try { S.np = (await S.store.get('notifPrefs/' + pid)) || null } catch { S.np = null } restoreUI(); render(); pushResync() }
+async function loadPrefs() { const pid = myPid(); if (!pid || S.npLoaded === pid) return; S.npLoaded = pid; try { S.np = (await S.store.get('notifPrefs/' + pid)) || null } catch { S.np = null } if (S.np && S.np.on !== false && NOTI_TYPES.some(([k]) => S.np[k] === false)) { S.np = { ...S.np, ...Object.fromEntries(NOTI_TYPES.map(([k]) => [k, true])) }; S.store.set('notifPrefs/' + pid, { ...S.np, at: Date.now() }).catch(() => { }) } /* 알림은 켜기·끄기만: 예전에 항목별로 꺼 둔 알림도 켜진 상태면 모두 받게 해요 */ restoreUI(); render(); pushResync() }
 function notiCard() { const sup = pushSupport(); const on = typeof Notification !== 'undefined' && Notification.permission === 'granted' && !!load('pushToken', null) && S.np?.on !== false;
   if (sup === 'preview') return `<div class="panel pad"><p class="note" style="margin:0">알림은 실제 앱 주소(GitHub)에서 켤 수 있어요.</p></div>`;
   if (sup === 'ios-browser') return `<div class="panel pad"><b>📱 아이폰은 홈 화면 앱에서만 알림을 받을 수 있어요</b><p class="note" style="margin:6px 0 0">사파리 아래 공유 버튼 → <b>홈 화면에 추가</b> → 홈 화면의 WD_FUTSAL 아이콘으로 열고, 여기서 알림을 켜 주세요. (iOS 16.4 이상)</p></div>`;

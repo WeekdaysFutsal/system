@@ -521,3 +521,18 @@ html.th-xmas .tabs nav[style*="repeat(6"]{gap:3px!important;padding:5px!importan
 html.th-xmas .tabs nav[style*="repeat(6"]>button:not(.mmtab){font-size:13px!important;padding:0 2px!important;letter-spacing:-.02em;white-space:nowrap}
 /* 0.6.29 설명 문구 제거 */
 html.th-xmas :is(.vtog small,.mm-cbar span>small,.mm-gtip,.hp-empty,.tswap-hint){display:none!important}
+
+/* 0.6.30 경기모드 전체화면 깨짐 재점검: 시계 숫자가 위 버튼과 겹치지 않게 · 팀 이름 잘림(Y.., BL...) 없애기 · 세로 화면 제목 잘림 · 점수와 팀 이름 겹침 */
+.mmfs .fs-clock{line-height:1!important;padding:0}
+.mmfs .fs-cl{padding-top:4px}
+.mmfs .fs-top{flex-wrap:wrap;row-gap:6px}
+.mmfs .fs-top .fs-tt{white-space:normal;overflow:visible;text-overflow:clip;word-break:keep-all;line-height:1.25}
+.mmfs .fs-tx{flex-direction:column;align-items:flex-start;gap:4px;min-width:0}
+.mmfs .fs-nm{overflow:visible;text-overflow:clip;white-space:nowrap;font-size:clamp(13px,calc(3.6*var(--fvh,1vh)),28px);letter-spacing:1px}
+.mmfs .fs-sc{line-height:1}
+@media (orientation:portrait){
+  .mmfs .fs-top .fs-tt{flex:1 0 100%;order:-1;font-size:14px;opacity:.85}
+  .mmfs .fs-top .fs-ph{margin-right:auto}
+  .mmfs .fs-tx{align-items:center;gap:6px}
+  .mmfs .fs-nm{font-size:clamp(16px,calc(2.6*var(--fvh,1vh)),30px)}
+}
