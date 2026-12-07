@@ -3920,8 +3920,8 @@ html.th-xmas.th-np .rx-row{border-bottom-color:#1E2A42!important}
 html.th-xmas.th-np .rx-row.me{background:rgba(46,143,141,.14)!important}
 /* 버튼: 평평한 아쿠아 · 흰 글씨 */
 html.th-xmas.th-np :is(.btn.cta:not(:disabled),.btn.primary.cta:not(:disabled),.fx .btn.cta:not(:disabled),.btn.primary:not(:disabled),.eg-cta,.mmtab .mmball,.mmtop .mmball,.capico,.opchips .chip.on,.hbtn.undo){
-  background:#2E8F8D!important;color:#fff!important;border:0!important;box-shadow:none!important;text-shadow:none!important;border-radius:14px!important}
-html.th-xmas.th-np .btn{border-radius:14px!important}
+  background:#2E8F8D!important;color:#fff!important;border:0!important;box-shadow:none!important;text-shadow:none!important;border-radius:12px!important}
+html.th-xmas.th-np .btn{border-radius:12px!important}
 html.th-xmas.th-np .btn:not(.cta):not(.primary){background:transparent;border:1px solid #1E2A42;color:#F2F5FA}
 html.th-xmas.th-np :is(.inp,input,select,textarea){background:#0F1626;border-color:#1E2A42;color:#F2F5FA}
 /* 상단 · 하단 메뉴 */
@@ -4211,3 +4211,18 @@ html.th-xmas.th-np body .wrap .e-home.eg.eg:not(.x){max-width:none!important;wid
 @media (min-width:1024px) and (max-width:1279px){.gc-sb{gap:8px;padding:10px 12px 12px}.gc-emb{width:36px;height:36px}.gc-t b{font-size:15px}.gc-s{font-size:38px}.gc-t{gap:6px}.gc-st{padding:4px 8px;font-size:11px}}
 /* PC 포스터 미리보기: 화면 높이에 맞춰 축소 (오른쪽 단 버튼까지 한 화면) */
 @media (min-width:1024px){html body .wrap img.poster{max-height:calc(100vh - 420px)!important;width:auto!important;height:auto!important;max-width:100%!important;display:block;margin:0 auto}}
+/* ── 모서리 곡률 통일: 큰 면 16 · 버튼·입력·칸 12 · 작은 배지 8 · 원형은 원 ── */
+html.th-xmas.th-np body :is(.gl,.panel,.card,.hc,.mm,.mm-card,.lgcard,.e-card,.eg-team,.rx-champ,.rx-tm,.rx-list,.rx-me,.np-now,.seat,.tcard,.tchd,.capcard,.md-box,.verbox,.apbox,.kpi,.sheet,.inbox,.cappop,.att-pub,.subnav,.tabs nav,.felt,.board-table .seat,.stl-g,.notice,.dbnudge,details.panel){border-radius:16px!important}
+html.th-xmas.th-np body :is(.btn,button.btn,.eg-cta,.eg-mini,.eg-tile,.chip,.opbtn,.e-opbtn,.e-bell,.inp,input.inp,select,select.inp,textarea,.rx-gb,.scd,.subnav button,.tabs nav>button,.nb-left,.seg,.seg>button,.hp-pill,.tierbtn,.mm-pick,.fs-b,.rx-row.me,.rx-row.rx-team,.np-me,.mr-p,.tok,.sb-p,.hc-acts .btn,.stl-steps button,.rflow button){border-radius:12px!important}
+html.th-xmas.th-np body :is(.rx-rk,.rx-metag,.st,.dday,.bib,.rx-pill,.eg-pill,.metag,.tb,.cc-tag,.badge,.tag,.pill,.nb-c,.hc-st,.mm-st,.src,i.r1,i.r2,i.r3,.gc-st,em.ev,.scd .ev,.rx-tm-hd){border-radius:8px!important}
+html.th-xmas.th-np body .rx-tm-hd{border-radius:0!important}
+html.th-xmas.th-np body :is(.gc-emb,.rx-dot,.np-ver,.eg-ring,.eg-check,.e-bell.round,.eg-tg>i,.rflow i,.av,.hb-av,.capico){border-radius:50%!important}
+html.th-xmas.th-np body .eg-tg>i,html.th-xmas.th-np body .eg-tg{border-radius:999px!important}
+html.th-xmas.th-np body .np-card{border-radius:0!important}
+html.th-xmas.th-np body .rx-list>.rx-row:not(.me):not(.rx-team){border-radius:0!important}
+html.th-xmas.th-np body :is(.plink,input.cell,select.cell,.tcol,.pth,.navb,.nt-opt,.stepper,.hbtn,.cd-bar .btn,.cd-bar input,.cd-bar .inp,.tradehost,.tp,.gsc,.fx,img.poster,.e-opbtn,.chip.on,.btn.primary,.btn.cta,.eg-cta){border-radius:12px!important}
+html.th-xmas.th-np body :is(.eg-chips>span,i.g,b.t1,b.t2,b.t0,b.ok,.stl-chip,.pth-ph,.tchd i,.hc-n){border-radius:8px!important}
+html.th-xmas.th-np body :is(.ib,.ib.inl){border-radius:50%!important}
+html.th-xmas.th-np body .gc-sc{border-radius:0!important}
+html.th-xmas.th-np body:not(.e-dm) .chatdock .cd-bar :is(.btn,input,.inp){border-radius:12px!important}
+html.th-xmas.th-np body .mm-setup{border-radius:16px!important}
