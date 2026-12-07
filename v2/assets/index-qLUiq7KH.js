@@ -190,7 +190,7 @@ function courtMs(s, c) {
 const recTeams = (n) => n >= 22 ? 4 : n >= 13 ? 3 : 2;
 const PAIRS = [["A", "B"], ["B", "C"], ["C", "A"]];
 const STAGES = [["apply", "신청"], ["captain", "주장"], ["draft", "드래프트"], ["trade", "밸런스 조정"], ["notice", "공지"], ["match", "경기"]];
-const APP_VERSION = "0.6.34";
+const APP_VERSION = "0.6.35";
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 };
 const PALETTE = CFG.colors || [{ name: "BLUE", color: "#1E46C8" }, { name: "BLACK", color: "#16181C" }, { name: "RED", color: "#D7263D" }, { name: "WHITE", color: "#F2F3F5" }, { name: "YELLOW", color: "#F5C518" }, { name: "GREEN", color: "#1E9E57" }];
 const NEUTRAL = { A: "#5B6573", B: "#8A939E", C: "#B3BAC4", D: "#4A5260" };
@@ -614,8 +614,14 @@ const isSuper = () => isMaster() || !!S.auth && !isTest() && SUPER_NAMES.include
 const canOp = () => S.admin || !S.auth || isSuper() || ["staff", "special"].includes(mstatus(S.players[myPid()]));
 const FIG_SVG = '<svg class="pfs" viewBox="0 0 80 72" aria-hidden="true"><path class="pf-body" d="M27 4Q40 11 53 4L66 7Q73 9 76 17L79 33L65 35L64 67Q40 71 16 67L15 35L1 33L4 17Q7 9 14 7Z"/><path class="pf-cuff" d="M1.9 28.6L15 30.6V35L1 33ZM78.1 28.6L65 30.6V35L79 33Z"/><path class="pf-seam" d="M15 31V21M65 31V21"/><path class="pf-colw" d="M27 4Q40 12.5 53 4"/><path class="pf-coll" d="M27 4Q40 11 53 4M25.5 5.4Q40 15.5 54.5 5.4"/></svg>';
 const figHTML = (n) => {
-  const L = Math.max(2, [...String(n)].length);
-  return `${FIG_SVG}<b class="pfn" style="--nl:${L}">${esc(n)}</b>`;
+  let t2 = String(n);
+  const x = / ✕$/.test(t2);
+  if (x) t2 = t2.replace(/ ✕$/, "");
+  const g = /\(게\)$/.test(t2);
+  if (g) t2 = t2.replace(/\(게\)$/, "");
+  const L = [...t2].length;
+  const sq = L > 3 ? ` sq" style="--sq:${(3 / L).toFixed(3)}` : "";
+  return `${FIG_SVG}<b class="pfn${sq}">${esc(t2)}</b>${g ? '<i class="pfg" aria-label="게스트">G</i>' : ""}${x ? '<i class="pfx" aria-hidden="true">✕</i>' : ""}`;
 };
 const DKC = {};
 function isDarkC(c) {
@@ -3549,7 +3555,7 @@ function adminBar() {
     const done = stepDone(s, k);
     const now = cur0 ? cur0 === k : !done && RS.slice(0, j).every(([kk]) => stepDone(s, kk));
     const SH = { apply: "신청", captain: "팀·도우미", draft: "드래프트", trade: "팀 확정", match: "경기", result: "결과", settle: "정산" };
-    return `<li class="${done ? "done" : ""} ${now ? "now" : ""}"><button data-act="flowgo" data-v="${k}" title="${n}" ${now ? 'aria-current="step"' : ""} aria-label="${j + 1}단계 ${n}${done ? " (완료)" : now ? " (지금)" : ""}"><i>${done && !now ? "✓" : j + 1}</i><span class="rf-l">${n}</span><span class="rf-s">${SH[k] || n}</span></button></li>`;
+    return `<li class="${done ? "done" : ""} ${now ? "now" : ""}"><button data-act="flowgo" data-v="${k}" title="${n}" ${now ? 'aria-current="step"' : ""} aria-label="${j + 1}단계 ${n}${done ? " (완료)" : now ? " (지금)" : ""}"><i>${done && !now ? '<svg class="rf-ck" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>' : j + 1}</i><span class="rf-l">${n}</span><span class="rf-s">${SH[k] || n}</span></button></li>`;
   }).join("");
   setTimeout(() => {
     const n = document.querySelector(".rflow li.now");
@@ -4587,6 +4593,7 @@ function viewSheet() {
   return h;
 }
 const CHANGELOG = [
+  ["0.6.35", "2026.12.07", ["유니폼 이름: 모두 같은 글씨 크기 · 유니폼 안에만 표시 (긴 이름은 가로로만 좁힘)", "게스트: 이름의 (게) 대신 왼쪽 어깨 G 견장 · 선택 취소 ✕는 오른쪽 어깨 동그라미", "운영 단계 막대: 완료 체크를 아이콘으로 바꾸고 글씨 대비 높임", "나이트 피치: 공통 화면에 남아 있던 라임·초록 포인트를 아쿠아로 통일 · 일정 달력 칸 글씨 대비 개선"]],
   ["0.6.34", "2026.12.07", ["흐름 재정립 반영 — 회원: 신청 → 확정 → 경기 당일 → 결과, 운영진: 준비 → 모집 → 팀 → 경기·정산", "회원 홈: 신청 후 마감 후 취소 안내 · 경기 당일 킥오프 카운트다운 · 내 미션(당번·주차) · 내 경기 순서 · 경기 후 3일간 내 결과 카드(팀 순위 · 승점 · 내 골 · 시즌 순위 변화 · 오늘의 득점왕)", "신청 마감 결과 알림 자동 발송 (선발 · 대기, 한 번만)", "운영 할 일: 4단계 막대 + 지금 할 일 카드", "경기 추가: 같은 요일 매주 반복 4 · 8 · 12주 선택", "팀·도우미 단계: 추천으로 채우기 (운영자 · 주장 · 자원한 당번, 빈자리만)", "운영비 정산 4단계 → 2단계 (지출 확인 / 금액 확정 · 입금)"]],
   ["0.6.33", "2026.12.07", ["PC 홈 배치: 왼쪽 열 경기 카드 · 내 시즌 카드 · 다가오는 경기, 오른쪽 열 내 팀 · 신청 — 빈 공간 제거"]],
   ["0.6.32", "2026.12.07", ["이전에 저장된 테마(라이트 글래스 · 크리스마스)를 나이트 피치로 한 번 전환 — 이후 설정에서 다시 선택 가능"]],

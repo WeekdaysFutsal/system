@@ -6,7 +6,7 @@ html.th-xmas.th-np{color-scheme:dark;
   --bg:#0A0F1C;--surface:#121A2B;--surface2:#0F1626;--ink:#F2F5FA;--muted:#8C98AE;--line:#1E2A42;--line2:#172238;
   --accent:#2E8F8D;--accent-ink:#FFFFFF;--accent-soft:rgba(46,143,141,.16);--amber:#2E8F8D;--np-t:#4FB0AD;--np-gold:#FFC83D;
   --glass:#121A2B;--glass-sh:none;--cta:#2E8F8D;
-  --eg-ink:#F2F5FA;--eg-acc:#4FB0AD;--eg-mute:#8C98AE;--eg-sub:#AEB8CA;--eg-dim:#AEB8CA;--eg-chev:#4A5873;--eg-line:#1E2A42;--eg-hair:#1E2A42;
+  --eg-ink:#F2F5FA;--eg-acc:#4FB0AD;--eg-mute:#8C98AE;--eg-sub:#AEB8CA;--eg-dim:#AEB8CA;--eg-chev:#7A879F;--eg-line:#1E2A42;--eg-hair:#1E2A42;
   --eg-ring:#2E8F8D;--eg-track:#1E2A42;--eg-pill:rgba(46,143,141,.18);--eg-pilli:#4FB0AD;--eg-danger:#FF8A80;
   --eg-chk:#2E8F8D;--eg-chki:#fff;--eg-chksh:none;--eg-cta:#2E8F8D;--eg-ctai:#fff;--eg-ctash:none;--eg-ctats:none;
   --eg-nav:#2E8F8D;--eg-navi:#fff;--eg-badge:rgba(255,255,255,.06);--eg-seg:rgba(46,143,141,.14);--e-t:#4FB0AD}
@@ -108,3 +108,24 @@ html .e-home.eg .eg-up>button:only-child{grid-column:1/-1}
 .np-ph span{font-size:12px;font-weight:600;color:var(--eg-mute,var(--muted));white-space:nowrap}.np-ph .cur span{font-weight:900;color:var(--eg-ink,var(--ink))}
 .np-now~.eg-tasks .eg-task.now{display:none}
 .np-rep{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:12px}.np-rep>span{font-size:14px;font-weight:700;margin-right:4px}
+/* 운영 단계 막대: 완료 체크는 글꼴 대신 아이콘, 대비 높임 */
+.rflow i .rf-ck{display:block}
+html.th-xmas.th-np .rflow li.done i{background:rgba(46,143,141,.28)!important;color:#7FD3CF!important;border-color:transparent!important}
+html.th-xmas.th-np .rflow li.done button{border-color:rgba(46,143,141,.45)!important;color:#F2F5FA!important}
+html.th-xmas.th-np .rflow li:not(.done):not(.now) i{color:#AEB8CA!important;border-color:#2A3650!important}
+html.th-xmas.th-np .rflow li.now i{background:#fff!important;color:#1F6664!important}
+/* 일정 달력: 지난·예정 경기 칸 글씨 대비 */
+html.th-xmas.th-np .scd.has:not(.st-open){background:#24304A!important}
+html.th-xmas.th-np .scd.has:not(.st-open) :is(.dn,.ev,.ev *){color:#F2F5FA!important}
+html.th-xmas.th-np .scd.has.st-open{background:#22706E!important}
+/* 유니폼: 모든 정보는 유니폼 안, 이름 글씨 크기 통일 */
+html body .jf b.pfn.pfn.pfn,html body .board-table:not(.dmbt) .stk .jf.mini b.pfn.pfn,html body .stk .jf.mini b.pfn.pfn.pfn,html body .jf.pfb b.pfn.pfn{
+  top:56%!important;font-size:calc(var(--fw)*.19)!important;letter-spacing:-.06em!important;line-height:1!important;white-space:nowrap!important;max-width:none!important;overflow:visible!important;
+  transform:translate(-50%,-50%)!important;text-shadow:none!important;z-index:2}
+html body .jf b.pfn.sq.sq,html body .board-table:not(.dmbt) .stk .jf.mini b.pfn.sq.sq{transform:translate(-50%,-50%) scaleX(var(--sq))!important}
+html body .board-table:not(.dmbt) .stk .jf.mini b.pfn.pfn{color:var(--ti,#fff)!important}
+html body .board-table:not(.dmbt) .stk .jf.mini{--fw:64px}
+.jf{position:relative}
+.jf .pfg,.jf .pfx{position:absolute;top:2%;display:grid;place-items:center;width:calc(var(--fw)*.26);height:calc(var(--fw)*.26);border-radius:50%;font:900 calc(var(--fw)*.16)/1 'Noto Sans KR',sans-serif;font-style:normal;z-index:3;pointer-events:none}
+.jf .pfg{left:4%;background:#FFC83D;color:#2A1A00;box-shadow:0 0 0 1.5px rgba(0,0,0,.35)}
+.jf .pfx{right:4%;background:rgba(10,15,28,.85);color:#fff;box-shadow:0 0 0 1.5px rgba(255,255,255,.5)}

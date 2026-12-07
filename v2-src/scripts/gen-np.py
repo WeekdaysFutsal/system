@@ -57,7 +57,24 @@ def emit(bl):
         sel2 = ','.join(re.sub(r'html\.th-xmas(?![-\w])', 'html.th-xmas.th-np', p) for p in keep)
         o.append(sel2 + '{' + ';'.join(COL.sub(lambda m: remap(m.group(0)), d.strip()) for d in decls) + '}')
     return o
+def green(c):
+    r,g,b,a = parse(c); h,l,s = colorsys.rgb_to_hls(r/255,g/255,b/255); return s >= .25 and 55/360 <= h <= 170/360
+def emit_base(bl):
+    # base.css(공통 다크 규칙)의 라임·초록 포인트 → 아쿠아 (다른 색은 그대로)
+    o = []
+    for sel, body in bl:
+        if isinstance(body, list):
+            inner = emit_base(body)
+            if inner: o.append(sel + '{' + ''.join(inner) + '}')
+            continue
+        if sel.startswith('@') or ':root' in sel or 'html.' in sel or not sel: continue
+        decls = [d for d in body.split(';') if any(green(m.group(0)) for m in COL.finditer(d))]
+        if not decls: continue
+        sel2 = ','.join('html.th-xmas.th-np ' + p for p in split_sel(sel))
+        o.append(sel2 + '{' + ';'.join(COL.sub(lambda m: remap(m.group(0)) if green(m.group(0)) else m.group(0), d.strip()) for d in decls) + '}')
+    return o
 res = ['/* 자동 생성: scripts/gen-np.py — 직접 고치지 말고 theme-np.css에 덧붙여요 */']
+res += emit_base(blocks(open(os.path.join(D, 'base.css')).read()))
 for f in FILES: res += emit(blocks(open(os.path.join(D, f)).read()))
 open(os.path.join(D, 'theme-np.gen.css'), 'w').write('\n'.join(res) + '\n')
 print(len(res), 'rules')

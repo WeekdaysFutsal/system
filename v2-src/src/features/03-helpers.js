@@ -40,7 +40,11 @@ const MASTER_PID = '__master', MASTER_P = { name: '마스터', status: 'staff', 
 const SUPER_NAMES = ['박종현']; const isSuper = () => isMaster() || (!!S.auth && !isTest() && SUPER_NAMES.includes(S.players[myPid()]?.name));
 const canOp = () => S.admin || !S.auth || isSuper() || ['staff', 'special'].includes(mstatus(S.players[myPid()]));
 const FIG_SVG = '<svg class="pfs" viewBox="0 0 80 72" aria-hidden="true"><path class="pf-body" d="M27 4Q40 11 53 4L66 7Q73 9 76 17L79 33L65 35L64 67Q40 71 16 67L15 35L1 33L4 17Q7 9 14 7Z"/><path class="pf-cuff" d="M1.9 28.6L15 30.6V35L1 33ZM78.1 28.6L65 30.6V35L79 33Z"/><path class="pf-seam" d="M15 31V21M65 31V21"/><path class="pf-colw" d="M27 4Q40 12.5 53 4"/><path class="pf-coll" d="M27 4Q40 11 53 4M25.5 5.4Q40 15.5 54.5 5.4"/></svg>';
-const figHTML = n => { const L = Math.max(2, [...String(n)].length); return `${FIG_SVG}<b class="pfn" style="--nl:${L}">${esc(n)}</b>` }; // 반팔 유니폼 아이콘 + 가슴에 전체 이름 (글자 수에 맞춰 크기 자동 조절)
+// 반팔 유니폼 아이콘 + 가슴에 이름: 모든 이름 같은 글씨 크기(3글자 기준), 더 긴 이름은 가로로만 좁혀 유니폼 안에 맞춤
+// 게스트 "(게)"는 이름에서 빼고 왼쪽 어깨에 G 견장, 선택 취소 " ✕"는 오른쪽 어깨 작은 동그라미
+const figHTML = n => { let t = String(n); const x = / ✕$/.test(t); if (x) t = t.replace(/ ✕$/, ''); const g = /\(게\)$/.test(t); if (g) t = t.replace(/\(게\)$/, '');
+  const L = [...t].length; const sq = L > 3 ? ` sq" style="--sq:${(3 / L).toFixed(3)}` : '';
+  return `${FIG_SVG}<b class="pfn${sq}">${esc(t)}</b>${g ? '<i class="pfg" aria-label="게스트">G</i>' : ''}${x ? '<i class="pfx" aria-hidden="true">✕</i>' : ''}` };
 const PICO = '<i class="pico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.2" r="4.3"/><path d="M3.6 21.5c0-4.6 3.8-8 8.4-8s8.4 3.4 8.4 8z"/></svg></i>'; // 드래프트 이름표의 사람 아이콘
 const DKC = {}; // 어두운 팀 색(예: BLACK)은 어두운 배경에서 안 보여서 밝은 테두리를 붙여요
 function isDarkC(c) { c = String(c || '').trim(); if (c in DKC) return DKC[c]; let r = null;
