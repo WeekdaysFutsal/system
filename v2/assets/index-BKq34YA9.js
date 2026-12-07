@@ -190,7 +190,7 @@ function courtMs(s, c) {
 const recTeams = (n) => n >= 22 ? 4 : n >= 13 ? 3 : 2;
 const PAIRS = [["A", "B"], ["B", "C"], ["C", "A"]];
 const STAGES = [["apply", "신청"], ["captain", "주장"], ["draft", "드래프트"], ["trade", "밸런스 조정"], ["notice", "공지"], ["match", "경기"]];
-const APP_VERSION = "0.6.43";
+const APP_VERSION = "0.6.44";
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 };
 const PALETTE = CFG.colors || [{ name: "BLUE", color: "#1E46C8" }, { name: "BLACK", color: "#16181C" }, { name: "RED", color: "#D7263D" }, { name: "WHITE", color: "#F2F3F5" }, { name: "YELLOW", color: "#F5C518" }, { name: "GREEN", color: "#1E9E57" }];
 const NEUTRAL = { A: "#5B6573", B: "#8A939E", C: "#B3BAC4", D: "#4A5260" };
@@ -3582,9 +3582,9 @@ function appbar() {
   S.sid ? S.sessions[S.sid] : null;
   return `<header class="appbar"><div class="in">${`<img src="${EMBLEM_SRC}" alt="홈으로" data-act="gohome" style="cursor:pointer">`}
   <div class="ttl" data-act="gohome" role="button" tabindex="0" aria-label="홈으로"><b>WD FUTSAL</b></div>
-  ${!S.dm && !S.admin && S.auth && mmOpenNow() ? `<button class="mmtop ${S.tab === "mm" ? "on" : ""}" data-act="mmtoggle" aria-label="${S.tab === "mm" ? "일반모드로 돌아가기" : "경기모드 열기"}"><span class="mmball">${XICO.mm}</span><b>${S.tab === "mm" ? "일반모드" : "경기모드"}</b>${liveAny() ? '<i class="mmlive"></i>' : ""}</button>` : ""}${!S.admin && installable() ? `<button class="instbtn" data-act="appinstall" aria-label="앱으로 설치" title="홈 화면에 앱으로 설치">📲<b>앱 설치</b></button>` : ""}${!S.admin && capSid() ? `<button class="capico" data-act="gocap" data-id="${capSid()}" aria-label="팀 드래프트 입장" title="팀 드래프트 입장">👑<b>드래프트</b></button>` : ""}${S.admin ? `<button class="opbtn on e-exit" data-act="opmode">종료</button>` : S.auth ? (() => {
+  ${!S.dm && !S.admin && S.auth && mmOpenNow() ? `<button class="mmtop ${S.tab === "mm" ? "on" : ""}" data-act="mmtoggle" aria-label="${S.tab === "mm" ? "일반모드로 돌아가기" : "경기모드 열기"}"><span class="mmball">${XICO.mm}</span><b>${S.tab === "mm" ? "일반모드" : "경기모드"}</b>${liveAny() ? '<i class="mmlive"></i>' : ""}</button>` : ""}${!S.admin && installable() ? `<button class="instbtn" data-act="appinstall" aria-label="앱으로 설치" title="홈 화면에 앱으로 설치">📲<b>앱 설치</b></button>` : ""}${!S.admin && capSid() ? `<button class="capico" data-act="gocap" data-id="${capSid()}" aria-label="팀 드래프트 입장" title="팀 드래프트 입장">👑<b>드래프트</b></button>` : ""}${S.admin ? `<span class="np-ver" aria-label="앱 버전">v${APP_VERSION}</span><button class="opbtn on e-exit" data-act="opmode">종료</button>` : S.auth ? (() => {
     const n = (S.inbox || []).filter((x) => !x.read).length;
-    return `<button class="gl e-bell" data-act="inbox" aria-label="받은 알림${n ? " " + n + "개 안 읽음" : ""}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>${n ? `<i>${n > 9 ? "9+" : n}</i>` : ""}</button>`;
+    return `<span class="np-ver" aria-label="앱 버전">v${APP_VERSION}</span><button class="gl e-bell" data-act="inbox" aria-label="받은 알림${n ? " " + n + "개 안 읽음" : ""}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>${n ? `<i>${n > 9 ? "9+" : n}</i>` : ""}</button>`;
   })() : canOp() ? `<button class="opbtn" data-act="opmode">운영모드</button>` : ""}</div>${capStrip()}${mmReqGlobal()}</header>`;
 }
 function tabs() {
@@ -4593,6 +4593,7 @@ function viewSheet() {
   return h;
 }
 const CHANGELOG = [
+  ["0.6.44", "2026.12.07", ["상단 오른쪽 알림 버튼 왼쪽에 앱 버전 표시"]],
   ["0.6.43", "2026.12.07", ["PC 화면 정리: 상단 여백 62 → 16px, 홈·할 일 폭을 다른 화면과 통일", "기록(출석 · 개인 승점 · 승률 · 득점) PC 2단: 왼쪽 시상대·내 기록(고정) · 오른쪽 순위 목록", "경기 결과 PC 2단: 왼쪽 우승·팀 순위·경기별 결과 · 오른쪽 득점·팀 구성", "MY · 운영 설정 PC 2단 배치", "일정 메뉴: 달력/목록 탭과 오른쪽 버튼 겹침 해결", "운영 할 일 PC: 지금 할 일 카드 왼쪽 · 나머지 목록 오른쪽"]],
   ["0.6.42", "2026.12.07", ["신청 카드 높이 축소: 카드 안 이중 테두리 제거, 고정 높이 해제, PC는 오픈 시각과 버튼 가로 배치", "PC 홈: 내 팀 카드 늘리지 않음 · 2줄 높이 274 → 124", "신청 오픈 전 버튼은 시각만 (13:00 Open · 정원 18명)"]],
   ["0.6.41", "2026.12.07", ["PC 홈: 왼쪽 = 다음 경기(경기 카드 · 내 팀 · 경기 현황), 오른쪽 = 지난 경기·시즌 기록 · 다음 신청"]],

@@ -4078,3 +4078,7 @@ html .e-home.eg.eg-2c .eg-misc .apbig.soon .applybtn{font-size:15px!important;pa
   html .e-home.eg.eg-todo>.np-now{grid-column:1!important;grid-row:2!important}
   html .e-home.eg.eg-todo>.eg-tasks{grid-column:2!important;grid-row:2!important}
 }
+/* 상단 바: 알림 왼쪽 앱 버전 */
+.appbar .np-ver{align-self:center;margin-left:auto;margin-right:8px;font:600 12px/1 'Barlow Condensed','Noto Sans KR',sans-serif;letter-spacing:.3px;color:var(--eg-mute,var(--muted));white-space:nowrap}
+.appbar .np-ver~.e-bell{margin-left:0!important}
+.appbar .np-ver~.e-exit{margin-left:0!important}
