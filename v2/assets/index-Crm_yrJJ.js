@@ -190,7 +190,7 @@ function courtMs(s, c) {
 const recTeams = (n) => n >= 22 ? 4 : n >= 13 ? 3 : 2;
 const PAIRS = [["A", "B"], ["B", "C"], ["C", "A"]];
 const STAGES = [["apply", "신청"], ["captain", "주장"], ["draft", "드래프트"], ["trade", "밸런스 조정"], ["notice", "공지"], ["match", "경기"]];
-const APP_VERSION = "0.6.35";
+const APP_VERSION = "0.6.36";
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 };
 const PALETTE = CFG.colors || [{ name: "BLUE", color: "#1E46C8" }, { name: "BLACK", color: "#16181C" }, { name: "RED", color: "#D7263D" }, { name: "WHITE", color: "#F2F3F5" }, { name: "YELLOW", color: "#F5C518" }, { name: "GREEN", color: "#1E9E57" }];
 const NEUTRAL = { A: "#5B6573", B: "#8A939E", C: "#B3BAC4", D: "#4A5260" };
@@ -4593,6 +4593,7 @@ function viewSheet() {
   return h;
 }
 const CHANGELOG = [
+  ["0.6.36", "2026.12.07", ["홈 경기 당일: 내 경기 순서 카드 제거 (경기 현황에서 확인)"]],
   ["0.6.35", "2026.12.07", ["유니폼 이름: 모두 같은 글씨 크기 · 유니폼 안에만 표시 (긴 이름은 가로로만 좁힘)", "게스트: 이름의 (게) 대신 왼쪽 어깨 G 견장 · 선택 취소 ✕는 오른쪽 어깨 동그라미", "운영 단계 막대: 완료 체크를 아이콘으로 바꾸고 글씨 대비 높임", "나이트 피치: 공통 화면에 남아 있던 라임·초록 포인트를 아쿠아로 통일 · 일정 달력 칸 글씨 대비 개선"]],
   ["0.6.34", "2026.12.07", ["흐름 재정립 반영 — 회원: 신청 → 확정 → 경기 당일 → 결과, 운영진: 준비 → 모집 → 팀 → 경기·정산", "회원 홈: 신청 후 마감 후 취소 안내 · 경기 당일 킥오프 카운트다운 · 내 미션(당번·주차) · 내 경기 순서 · 경기 후 3일간 내 결과 카드(팀 순위 · 승점 · 내 골 · 시즌 순위 변화 · 오늘의 득점왕)", "신청 마감 결과 알림 자동 발송 (선발 · 대기, 한 번만)", "운영 할 일: 4단계 막대 + 지금 할 일 카드", "경기 추가: 같은 요일 매주 반복 4 · 8 · 12주 선택", "팀·도우미 단계: 추천으로 채우기 (운영자 · 주장 · 자원한 당번, 빈자리만)", "운영비 정산 4단계 → 2단계 (지출 확인 / 금액 확정 · 입금)"]],
   ["0.6.33", "2026.12.07", ["PC 홈 배치: 왼쪽 열 경기 카드 · 내 시즌 카드 · 다가오는 경기, 오른쪽 열 내 팀 · 신청 — 빈 공간 제거"]],
@@ -6341,15 +6342,6 @@ function eMatchday(s, sid, mt, live) {
   if (me) {
     const L = [(d.ball || []).includes(me) && ["ball", "공 당번", "공 챙기기"], (d.drink || []).includes(me) && ["drink", "물 당번", drinkTaskOf(s, me) || "물·음료 준비"], (s.parkWin || []).includes(me) && ["park", "주차", "주차 당첨"]].filter(Boolean);
     if (L.length) h += `<section class="gl np-mis"><small>내 미션</small>${L.map(([k, n, t2]) => `<div class="np-mrow"><i class="eg-ri">${EG_RI[k]}</i><span>${n}</span><b>${esc(t2)}</b></div>`).join("")}</section>`;
-  }
-  if (mt) {
-    const ms = sessMatches(sid).filter((m) => m.home === mt || m.away === mt).sort((a, b) => a.n - b.n);
-    if (ms.length) h += `<section class="gl np-fx"><small>내 경기 순서</small><div>${ms.map((m) => {
-      const o = team(s, m.home === mt ? m.away : m.home);
-      const [a, b] = score(m);
-      const my = m.home === mt ? a : b, op = m.home === mt ? b : a;
-      return `<span class="st-${m.status}"><em class="bc tn">${m.n}경기</em><b>vs ${esc(o.name)}</b><i class="bc tn">${m.status === "pending" ? "-" : m.status === "live" ? "LIVE" : my + ":" + op}</i></span>`;
-    }).join("")}</div></section>`;
   }
   return h;
 }
