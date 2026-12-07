@@ -190,7 +190,7 @@ function courtMs(s, c) {
 const recTeams = (n) => n >= 22 ? 4 : n >= 13 ? 3 : 2;
 const PAIRS = [["A", "B"], ["B", "C"], ["C", "A"]];
 const STAGES = [["apply", "신청"], ["captain", "주장"], ["draft", "드래프트"], ["trade", "밸런스 조정"], ["notice", "공지"], ["match", "경기"]];
-const APP_VERSION = "0.6.46";
+const APP_VERSION = "0.6.47";
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 };
 const PALETTE = CFG.colors || [{ name: "BLUE", color: "#1E46C8" }, { name: "BLACK", color: "#16181C" }, { name: "RED", color: "#D7263D" }, { name: "WHITE", color: "#F2F3F5" }, { name: "YELLOW", color: "#F5C518" }, { name: "GREEN", color: "#1E9E57" }];
 const NEUTRAL = { A: "#5B6573", B: "#8A939E", C: "#B3BAC4", D: "#4A5260" };
@@ -4593,6 +4593,7 @@ function viewSheet() {
   return h;
 }
 const CHANGELOG = [
+  ["0.6.47", "2026.12.07", ["경기 결과 PC: 팀 순위 박스와 경기별 결과 박스를 같은 높이로"]],
   ["0.6.46", "2026.12.07", ["경기 결과 PC: 남는 높이를 팀 순위 1~3위 줄이 나눠 가짐 (글씨 크게) · 경기별 결과 칸은 내용만큼"]],
   ["0.6.45", "2026.12.07", ["PC: 전체 화면 스크롤 없이 한 화면에 — 2단은 두 열 높이 같게, 긴 목록(득점자 · 순위 · 시즌 기록 표 등)만 그 안에서 스크롤", "MY · 운영 설정 PC 2단 (왼쪽 내 정보·시즌 기록 · 오른쪽 알림·화면·버전)", "낮은 PC 화면: 홈 카드·달력 칸 높이 자동 축소", "기록 시트 원본 링크는 운영모드에서만", "유튜브 버튼 재생 아이콘 가운데 정렬"]],
   ["0.6.44", "2026.12.07", ["상단 오른쪽 알림 버튼 왼쪽에 앱 버전 표시"]],

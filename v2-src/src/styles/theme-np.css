@@ -236,3 +236,11 @@ html .e-home.eg.eg-2c .eg-misc .apbig.soon .applybtn{font-size:15px!important;pa
   .rx-cols-res.pcf>.rx-l>.rx-list:not(.rx-games)>.rx-row .rx-nm b{font-size:18px}
   .rx-cols-res.pcf>.rx-l>.rx-list:not(.rx-games)>.rx-row .rx-val b{font-size:30px}
 }
+/* 경기 결과 PC 왼쪽: 팀 순위 박스와 경기별 결과 박스를 같은 높이로 나눔 */
+@media (min-width:1024px){
+  .rx-cols-res.pcf>.rx-l>.rx-list:not(.rx-games),.rx-cols-res.pcf>.rx-l>.rx-list.rx-games{flex:1 1 0!important;min-height:0}
+  .rx-cols-res.pcf>.rx-l>.rx-list.rx-games{display:flex!important;flex-direction:column;justify-content:center;overflow-y:auto}
+  .rx-cols-res.pcf>.rx-l>.rx-list:not(.rx-games)>.rx-row{min-height:0}
+  .rx-cols-res.pcf>.rx-l>.rx-list:not(.rx-games)>.rx-row .rx-nm b{font-size:16px}
+  .rx-cols-res.pcf>.rx-l>.rx-list:not(.rx-games)>.rx-row .rx-val b{font-size:24px}
+}
