@@ -1,8 +1,8 @@
 /* ───────── admin views ───────── */
-async function deleteSessionBy(sid) { if (!confirm(fmtDate(sid) + ' 경기를 통째로 지울까요? 신청자, 경기 기록도 함께 지워지고 되돌릴 수 없어요.')) return;
+async function deleteSessionBy(sid) { if (!confirm(fmtDate(sid) + ' 경기를 통째로 지울까요? 신청자, 경기 기록도 함께 지워지고 되돌릴 수 없음.')) return;
   const ok = await w(async () => { const evs = new Set(Object.entries(S.events).filter(([, ev]) => ev.session === sid).map(([eid]) => eid)), mts = new Set(sessMatches(sid).map(m => m.id));
-    try { (await S.store.query('events', [['session', '==', sid]])).forEach(d => evs.add(d.id)); (await S.store.query('matches', [['session', '==', sid]])).forEach(d => mts.add(d.id)) } catch { } // 90일 지난 기록도 함께 지워요
-    for (const eid of evs) await S.store.del('events/' + eid); for (const id of mts) await S.store.del(mp(id)); await S.store.del(sp(sid)) }, '삭제했어요.');
+    try { (await S.store.query('events', [['session', '==', sid]])).forEach(d => evs.add(d.id)); (await S.store.query('matches', [['session', '==', sid]])).forEach(d => mts.add(d.id)) } catch { } // 90일 지난 기록도 함께 지움
+    for (const eid of evs) await S.store.del('events/' + eid); for (const id of mts) await S.store.del(mp(id)); await S.store.del(sp(sid)) }, '삭제함.');
   if (ok && S.sid === sid) S.sid = null; render() }
 const RUN_STEPS = [['apply', '신청접수'], ['captain', '팀·도우미'], ['draft', '드래프트'], ['trade', '팀 확정·공지'], ['match', '경기진행'], ['result', '경기결과'], ['settle', '운영비 정산']];
 // 운영비 정산은 2027년 경기부터 써요. 2026년까지 경기는 정산 단계를 건너뛰고(완료로 봐요) 화면에서도 숨겨요
@@ -17,11 +17,11 @@ function viewManageList() {
   let ids = Object.keys(S.sessions).sort(); if (f === 'up') ids = ids.filter(id => id >= t); else if (f === 'past') ids = ids.filter(id => id < t).reverse();
   const all = Object.keys(S.sessions); const up = all.filter(id => id >= t).length;
   let h = `<div class="seg" role="tablist" style="margin-top:12px">${[['up', `예정 ${up}`], ['past', `지난 ${all.length - up}`], ['all', `전체 ${all.length}`]].map(([k, n]) => `<button role="tab" data-act="mfilter" data-k="${k}" aria-selected="${f === k}">${n}</button>`).join('')}</div>`;
-  if (!ids.length) return h + `<div class="panel"><p class="empty">${f === 'up' ? '예정된 경기가 없어요. 달력에서 경기를 추가해 보세요.' : '경기가 없어요.'}</p></div>`;
+  if (!ids.length) return h + `<div class="panel"><p class="empty">${f === 'up' ? '예정된 경기가 없음. 달력에서 경기를 추가해 보기.' : '경기가 없음.'}</p></div>`;
   h += `<div class="panel sheetwrap"><table class="grid"><thead><tr><th class="stick">날짜</th><th>회차</th><th>시간</th><th>장소</th><th>정원</th><th>예약자 · 운영자</th><th>예약비 · 사례금</th><th>신청</th><th>공당 · 물당</th><th>주차</th><th>신청 오픈</th><th>신청 마감</th><th>상태</th><th>관리</th></tr></thead><tbody>
   ${ids.map(id => { const s = S.sessions[id]; const st = sStatus(s); const movable = !sessMatches(id).length;
-    return `<tr><td class="stick"><button class="cellbtn" data-act="calmove" data-id="${id}" ${movable ? '' : 'disabled'} title="${movable ? '눌러서 날짜 변경' : '경기 기록이 있어 날짜를 바꿀 수 없어요'}"><b>${id.slice(5).replace('-', '.')}</b> <span class="dw${dow(id) === '일' ? ' sun' : dow(id) === '토' ? ' sat' : ''}">${dow(id)}</span></button></td>
-      <td><input class="cell w-num" type="number" min="1" value="${s.no || ''}" placeholder="${(s._nn = nextNoFor(id)) || '-'}" title="비어 있으면 이전 회차 다음 번호(${s._nn || '없음'})를 추천해요" data-in="cell" data-sid="${id}" data-f="no"></td>
+    return `<tr><td class="stick"><button class="cellbtn" data-act="calmove" data-id="${id}" ${movable ? '' : 'disabled'} title="${movable ? '눌러서 날짜 변경' : '경기 기록이 있어 날짜를 바꿀 수 없음'}"><b>${id.slice(5).replace('-', '.')}</b> <span class="dw${dow(id) === '일' ? ' sun' : dow(id) === '토' ? ' sat' : ''}">${dow(id)}</span></button></td>
+      <td><input class="cell w-num" type="number" min="1" value="${s.no || ''}" placeholder="${(s._nn = nextNoFor(id)) || '-'}" title="비어 있으면 이전 회차 다음 번호(${s._nn || '없음'})를 추천함" data-in="cell" data-sid="${id}" data-f="no"></td>
       <td><input class="cell" type="time" value="${esc(s.time || '')}" data-in="cell" data-sid="${id}" data-f="time"></td>
       <td><input class="cell w-venue" type="text" value="${esc(venueTxt(s) || '')}" list="venue-list" data-in="cell" data-sid="${id}" data-f="venue"></td>
       <td><input class="cell w-num" type="number" min="3" max="60" value="${s.capacity || ''}" data-in="cell" data-sid="${id}" data-f="capacity"></td>
@@ -34,7 +34,7 @@ function viewManageList() {
       <td><input class="cell w-dt" type="datetime-local" value="${esc(s.applyClose || '')}" data-in="cell" data-sid="${id}" data-f="applyClose"></td>
       <td><span class="st st-${st.k}">${st.label}</span></td>
       <td class="acts"><button class="btn sm" data-act="gorun" data-id="${id}">진행</button><button class="btn sm" data-act="gonotice" data-id="${id}">공지</button><button class="btn sm danger" data-act="delrow" data-id="${id}" aria-label="삭제">삭제</button></td></tr>` }).join('')}</tbody></table></div>
-  ${ibm(`칸을 눌러 바로 고치면 저장돼요. 날짜를 누르면 달력에서 바꿀 수 있어요(경기 기록이 생기기 전까지). 표는 옆으로 밀어서 볼 수 있어요.`)}`;
+  ${ibm(`칸을 눌러 바로 고치면 저장됨. 날짜를 누르면 달력에서 바꿀 수 있음(경기 기록이 생기기 전까지). 표는 옆으로 밀어서 볼 수 있음.`)}`;
   return h;
 }
 function calendarHTML() {
@@ -48,51 +48,51 @@ function calendarHTML() {
 }
 function calSheet() {
   const c = S.cal; const f = c.f;
-  if (c.mode === 'move') return `<h4>${fmtDate(c.from)} 경기 날짜 변경</h4><p>새 날짜를 누르세요.</p>${calendarHTML()}<div class="row" style="margin-top:12px"><button class="btn primary" data-act="calmovego" ${c.sel.length ? '' : 'disabled'}>${c.sel.length ? fmtDate(c.sel[0]) + '로 변경' : '날짜를 고르세요'}</button></div>`;
-  return `<h4>경기 추가${ib(`날짜를 여러 개 눌러서 한 번에 추가할 수 있어요.`)}</h4>${calendarHTML()}
+  if (c.mode === 'move') return `<h4>${fmtDate(c.from)} 경기 날짜 변경</h4><p>새 날짜를 누르기.</p>${calendarHTML()}<div class="row" style="margin-top:12px"><button class="btn primary" data-act="calmovego" ${c.sel.length ? '' : 'disabled'}>${c.sel.length ? fmtDate(c.sel[0]) + '로 변경' : '날짜를 고르기'}</button></div>`;
+  return `<h4>경기 추가${ib(`날짜를 여러 개 눌러서 한 번에 추가할 수 있음.`)}</h4>${calendarHTML()}
   <div class="panel" style="margin-top:12px"><div class="field grid2c"><label>시간<input class="inp" type="time" value="${esc(f.time)}" data-in="calf" data-f="time"></label><label>정원<input class="inp" type="number" min="3" max="60" value="${f.capacity}" data-in="calf" data-f="capacity"></label></div>
   <div class="field"><label>장소</label>${venuePicker(f.venueCustom ? (f.venue || '__custom') : f.venue, 'data-in="calfvenue"', 'data-in="calf" data-f="venue" id="calf-venue"')}</div>
-  <div class="field"><label>회차 ${c.sel.length > 1 ? '(첫 경기, 이후 날짜 순으로 +1)' : ''}<input class="inp w-num" type="number" min="1" placeholder="${c.sel.length ? '이전 회차가 없어요' : '날짜를 먼저 고르세요'}" value="${f.no || ''}" data-in="calf" data-f="no" data-noauto="1"></label><span class="note" style="margin:0">${f.noAuto !== false && f.no ? '이전 회차에 이어서 자동으로 넣었어요. 고칠 수 있어요.' : ''}</span></div>
+  <div class="field"><label>회차 ${c.sel.length > 1 ? '(첫 경기, 이후 날짜 순으로 +1)' : ''}<input class="inp w-num" type="number" min="1" placeholder="${c.sel.length ? '이전 회차가 없음' : '날짜를 먼저 고르기'}" value="${f.no || ''}" data-in="calf" data-f="no" data-noauto="1"></label><span class="note" style="margin:0">${f.noAuto !== false && f.no ? '이전 회차에 이어서 자동으로 넣음. 고칠 수 있음.' : ''}</span></div>
   <div class="field"><label>구장 예약자 (신청하면 0순위)<input class="inp" type="text" list="mem-list" placeholder="이름 (여러 명은 쉼표로)" value="${esc(f.res || '')}" data-in="calf" data-f="res"></label></div>
-  <p class="note" style="margin:-2px 0 10px">경기 운영자는 신청을 다 받은 뒤 ‘팀·도우미 지정’ 단계에서 참가자 중에서 정해요.</p>
+  <p class="note" style="margin:-2px 0 10px">경기 운영자는 신청을 다 받은 뒤 ‘팀·도우미 지정’ 단계에서 참가자 중에서 정함.</p>
   <datalist id="mem-list">${memberNames().map(n => `<option value="${esc(n)}">`).join('')}</datalist>
   ${feeFields({ fee: f.fee, paid: !!f.paid, reward: f.reward, attr: f => `data-in="calf" data-f="${f}"`, hasRes: true })}
   <div class="field"><span>신청 오픈</span><div class="offs">경기 <input class="inp w-num" type="number" min="0" max="30" value="${f.openD}" data-in="calf" data-f="openD">일 전 <input class="inp" type="time" value="${esc(f.openT)}" data-in="calf" data-f="openT"></div></div>
   <div class="field"><span>신청 마감</span><div class="offs">경기 <input class="inp w-num" type="number" min="0" max="30" value="${f.closeD}" data-in="calf" data-f="closeD">일 전 <input class="inp" type="time" value="${esc(f.closeT)}" data-in="calf" data-f="closeT"></div></div></div>
   ${c.sel.length ? `<div class="np-rep"><span>${dow(c.sel.slice().sort()[0])}요일 매주 반복</span>${[4, 8, 12].map(n => `<button class="chip" data-act="calrep" data-v="${n}">${n}주</button>`).join('')}</div><p class="note">${c.sel.slice().sort().map(id => fmtDate(id)).join(', ')}</p>` : ''}
-  <div class="row" style="margin-top:12px"><button class="btn primary" data-act="caladdgo" ${c.sel.length ? '' : 'disabled'}>${c.sel.length ? `${c.sel.length}개 경기 추가` : '날짜를 고르세요'}</button></div>`;
+  <div class="row" style="margin-top:12px"><button class="btn primary" data-act="caladdgo" ${c.sel.length ? '' : 'disabled'}>${c.sel.length ? `${c.sel.length}개 경기 추가` : '날짜를 고르기'}</button></div>`;
 }
 // 경기 등록·수정: 구장 예약비(+예약자에게 지급했는지)와 예약자 사례금 — 정산 화면에 그대로 불러와요
 function feeFields({ fee, paid, reward, attr, hasRes, two, fee2, paid2 }) { const m = v => v != null && v !== '' && +v ? (+v).toLocaleString('ko-KR') : ''; const dflt = wn(+stlCfg().reward || 0);
   const row = (lab, f, v, pf, pv) => `<div class="fee-it"><span class="fee-t">${lab}</span><div class="fee-ctl"><span class="stl-m"><input class="inp" inputmode="numeric" placeholder="0" value="${m(v)}" ${attr(f)} aria-label="${lab}"><em>원</em></span><label class="fee-paid ${hasRes ? '' : 'off'}"><input type="checkbox" ${pv ? 'checked' : ''} ${hasRes ? '' : 'disabled'} ${attr(pf)}><span>예약자에게 지급 완료 <small>(예약비 + 사례금)</small></span></label></div></div>`;
-  return `<div class="field"><span>구장 예약비 · 예약자 사례금${ib('여기 넣은 금액이 경기 정산에 그대로 불러와져요. 예약비는 구장을 예약하며 먼저 낸 예약자에게 모임 돈으로 보내 주는 돈이에요. 사례금(운영진이 예약하면 없음)도 그때 함께 보내요. 보냈으면 “지급 완료”를 체크해요. 경기 정산에서는 사례금을 참가자가 나눠 내고(예약자 제외), 미리 받았으니 예약자에게 다시 빼 주지 않아요.')}</span><div class="fee-box">
+  return `<div class="field"><span>구장 예약비 · 예약자 사례금${ib('여기 넣은 금액이 경기 정산에 그대로 불러와짐. 예약비는 구장을 예약하며 먼저 낸 예약자에게 모임 돈으로 보내 주는 돈. 사례금(운영진이 예약하면 없음)도 그때 함께 보냄. 보냈으면 “지급 완료”를 체크함. 경기 정산에서는 사례금을 참가자가 나눠 내고(예약자 제외), 미리 받았으니 예약자에게 다시 빼 주지 않음.')}</span><div class="fee-box">
     ${two ? row('1구장 예약비', 'fee', fee, 'paid', paid) + row('2구장 예약비', 'fee2', fee2, 'paid2', paid2) : row('구장 예약비', 'fee', fee, 'paid', paid)}
-    ${hasRes ? '' : '<small class="muted">지급 완료 체크는 구장 예약자를 정하면 할 수 있어요.</small>'}
-    <div class="fee-it"><span class="fee-t">예약자 사례금 <small>1인당 · 예약비와 함께 미리 지급 · 참가자가 나눠 내요(예약자 제외) · 운영진이 예약하면 없음</small></span><div class="fee-ctl"><span class="stl-m"><input class="inp" inputmode="numeric" placeholder="${dflt}" value="${reward != null && reward !== '' ? (+reward).toLocaleString('ko-KR') : ''}" ${attr('reward')} aria-label="예약자 사례금 1인당"><em>원</em></span>${reward == null || reward === '' ? `<small class="muted">비우면 기본 ${dflt}원</small>` : ''}</div></div></div></div>` }
+    ${hasRes ? '' : '<small class="muted">지급 완료 체크는 구장 예약자를 정하면 할 수 있음.</small>'}
+    <div class="fee-it"><span class="fee-t">예약자 사례금 <small>1인당 · 예약비와 함께 미리 지급 · 참가자가 나눠 냄(예약자 제외) · 운영진이 예약하면 없음</small></span><div class="fee-ctl"><span class="stl-m"><input class="inp" inputmode="numeric" placeholder="${dflt}" value="${reward != null && reward !== '' ? (+reward).toLocaleString('ko-KR') : ''}" ${attr('reward')} aria-label="예약자 사례금 1인당"><em>원</em></span>${reward == null || reward === '' ? `<small class="muted">비우면 기본 ${dflt}원</small>` : ''}</div></div></div></div>` }
 // 운영모드: 게스트 정보 고치기 (이름·연락처·메모, 정회원 전환, 이미 있는 회원과 합치기)
-function guestEditSheet(sh) { const id = sh.pid; const p = S.players[id]; if (!p) return '<h4>게스트</h4><p>정보를 찾지 못했어요.</p>'; const c = S.contacts?.[id] || {}; const d = S.gDraft || {};
+function guestEditSheet(sh) { const id = sh.pid; const p = S.players[id]; if (!p) return '<h4>게스트</h4><p>정보를 찾지 못함.</p>'; const c = S.contacts?.[id] || {}; const d = S.gDraft || {};
   const mem = byName(Object.keys(S.players).filter(x => x !== id && !isGone(S.players[x]) && mstatus(S.players[x]) !== 'guest'));
   return `<h4>✏️ 게스트 정보 <small class="muted">${esc(pname(id))}</small></h4>
   <div class="field"><label for="ge-name">이름</label><input id="ge-name" class="inp" maxlength="20" value="${esc(d.name ?? p.name)}"></div>
   <div class="field"><label for="ge-phone">연락처 <small class="muted">(선택)</small></label><input id="ge-phone" class="inp" inputmode="tel" maxlength="20" value="${esc(d.phone ?? c.phone ?? '')}" placeholder="010-0000-0000"></div>
   <div class="field"><label for="ge-memo">메모 <small class="muted">(선택 · 예: 홍길동 지인)</small></label><input id="ge-memo" class="inp" maxlength="40" value="${esc(d.memo ?? c.memo ?? '')}"></div>
-  <div class="ge-chk"><label><input type="checkbox" id="ge-member" ${d.member ? 'checked' : ''}><span>정회원으로 바꾸기<small>이름 뒤 (게) 표시가 빠져요</small></span></label></div>
+  <div class="ge-chk"><label><input type="checkbox" id="ge-member" ${d.member ? 'checked' : ''}><span>정회원으로 바꾸기<small>이름 뒤 (게) 표시가 빠짐</small></span></label></div>
   <div class="row" style="margin-top:8px"><button class="btn primary block" data-act="gesave" data-id="${id}">저장</button></div>
-  <details class="ge-merge"><summary>이미 있는 회원이었나요? 회원과 합치기</summary><p class="note">게스트로 들어간 사람이 사실 회원이면, 그 회원으로 합쳐요. 신청·팀·경기 기록·골이 모두 회원 쪽으로 옮겨지고 게스트는 지워져요.</p>
+  <details class="ge-merge"><summary>이미 있는 회원이었나요? 회원과 합치기</summary><p class="note">게스트로 들어간 사람이 사실 회원이면, 그 회원으로 합침. 신청·팀·경기 기록·골이 모두 회원 쪽으로 옮겨지고 게스트는 지워짐.</p>
     <div class="stl-add"><input id="ge-to" class="inp" list="ge-list" placeholder="회원 이름"><datalist id="ge-list">${mem.map(x => `<option value="${esc(S.players[x].name)}">`).join('')}</datalist><button class="btn sm" data-act="gemerge" data-id="${id}">합치기</button></div></details>` }
 function feeEditSheet(sid) { const s = S.sessions[sid]; if (!s) return ''; const st = stlGet(sid); const L = stlPayList(s); const two = nC(s) === 2; const d = S.feeDraft || {};
   const pd = i => d['paid' + (i ? 2 : '')] ?? !!L[i]?.done;
   return `<h4>💰 ${fmtDate(sid)} 구장 예약비 · 사례금</h4><p class="muted" style="margin-top:-4px">예약자: ${esc(idsToNames(s.p0) || '없음')}</p>
   ${feeFields({ fee: d.fee ?? st.fee, fee2: d.fee2 ?? st.fee2, paid: pd(0), paid2: pd(1), reward: d.reward !== undefined ? d.reward : st.reward, two, hasRes: L.length > 0, attr: f => `data-in="feef" data-f="${f}"` })}
-  ${s.closed ? '<p class="stl-warn">정산이 끝나 잠긴 경기라 금액은 바꿀 수 없어요. 지급 완료 체크만 바꿀 수 있어요.</p>' : ''}
+  ${s.closed ? '<p class="stl-warn">정산이 끝나 잠긴 경기라 금액은 바꿀 수 없음. 지급 완료 체크만 바꿀 수 있음.</p>' : ''}
   <div class="row" style="margin-top:12px"><button class="btn primary block" data-act="feesave" data-id="${sid}">저장</button></div>` }
 function nextNoFor(date) { const prev = Object.keys(S.sessions).filter(id => id < date && +S.sessions[id].no).sort().pop(); if (prev) return +S.sessions[prev].no + 1;
   const after = Object.keys(S.sessions).filter(id => id > date && +S.sessions[id].no).sort()[0]; if (after) { const k = Object.keys(S.sessions).filter(id => id >= date && id < after).length; return Math.max(1, +S.sessions[after].no - k - 1) } return '' }
 async function fillNos() { const ids = Object.keys(S.sessions).sort(); let n = 0; const todo = [];
   for (const id of ids) { const v = +S.sessions[id].no; if (v) { n = v; continue } if (n) { n++; todo.push([id, n]) } }
-  if (!todo.length) { toast(Object.values(S.sessions).some(x => +x.no) ? '비어 있는 회차가 없어요.' : '먼저 한 경기에 회차를 입력하면 그 뒤로 이어서 채워져요.'); return }
+  if (!todo.length) { toast(Object.values(S.sessions).some(x => +x.no) ? '비어 있는 회차가 없음.' : '먼저 한 경기에 회차를 입력하면 그 뒤로 이어서 채워짐.'); return }
   if (!confirm(`회차가 빈 ${todo.length}경기에 이전 회차에 이어서 번호를 넣을까요?\n${todo.slice(0, 6).map(([id, v]) => `${fmtDate(id)} → ${v}회`).join('\n')}${todo.length > 6 ? '\n…' : ''}`)) return;
-  await w(async () => { for (const [id, v] of todo) await S.store.update(sp(id), { no: v }) }, '회차를 채웠어요.') }
+  await w(async () => { for (const [id, v] of todo) await S.store.update(sp(id), { no: v }) }, '회차를 채움.') }
 const numOf = v => { const r = String(v ?? '').replace(/[^\d]/g, ''); return r === '' ? null : +r };
 function feeInit(f, res) { const fee = numOf(f.fee) || 0, rw = numOf(f.reward); const settle = {}; if (fee) settle.fee = fee; if (rw != null) settle.reward = rw; if (f.paid && res[0]) settle.payout = { [res[0]]: { done: true, amt: fee, at: Date.now(), by: S.me || '운영진', paidAt: null } }; return Object.keys(settle).length ? { settle } : {} }
 async function addSessions() {
@@ -102,26 +102,26 @@ async function addSessions() {
       applyOpen: shiftDate(sid, +f.openD || 0, f.openT), applyClose: shiftDate(sid, +f.closeD || 0, f.closeT),
       stage: 'apply', applicants: [], captains: { A: null, B: null, C: null }, captainTokens: { A: null, B: null, C: null }, order: [...K3], picks: [], draftStatus: 'ready',
       teams: { A: { players: [] }, B: { players: [] }, C: { players: [] } }, timing: DEF_TIMING, mom: {}, p0: res, ops, no: no0 ? no0 + sorted.indexOf(sid) : 0, createdAt: Date.now(), ...feeInit(f, res) }); n++ } });
-  if (ok && f.paid && !res[0]) setTimeout(() => toast('구장 예약자가 없어 “지급 완료”는 기록하지 않았어요.'), 600);
-  if (ok) { if (c.sel.some(id => id < today())) S.mfilter = 'all'; S.sheet = null; S.cal = null; toast(n ? `${n}개 경기를 추가했어요.` : '이미 경기가 있는 날짜라 추가하지 않았어요.'); render() }
+  if (ok && f.paid && !res[0]) setTimeout(() => toast('구장 예약자가 없어 “지급 완료”는 기록하지 않음.'), 600);
+  if (ok) { if (c.sel.some(id => id < today())) S.mfilter = 'all'; S.sheet = null; S.cal = null; toast(n ? `${n}개 경기를 추가함.` : '이미 경기가 있는 날짜라 추가하지 않음.'); render() }
 }
 async function moveSession() {
   const c = S.cal; const from = c.from, to = c.sel[0]; if (!to || S.sessions[to]) return; const s = S.sessions[from];
   const ok = await w(async () => { const d = JSON.parse(JSON.stringify(s)); d.date = to;
     if (s.applyOpen) { const diff = (new Date(to) - new Date(from)) / 864e5; const mv = x => { const t = new Date(x); t.setDate(t.getDate() + diff); return `${t.getFullYear()}-${p2(t.getMonth() + 1)}-${p2(t.getDate())}T${p2(t.getHours())}:${p2(t.getMinutes())}` }; d.applyOpen = mv(s.applyOpen); if (s.applyClose) d.applyClose = mv(s.applyClose) }
     await S.store.set(sp(to), d); await S.store.del(sp(from)) });
-  if (ok) { if (S.sid === from) S.sid = to; S.sheet = null; S.cal = null; toast(`${fmtDate(to)}로 옮겼어요.`); render() }
+  if (ok) { if (S.sid === from) S.sid = to; S.sheet = null; S.cal = null; toast(`${fmtDate(to)}로 옮김.`); render() }
 }
 function viewRun() {
-  const sid = adminSid(); if (!sid) return `<div class="panel" style="margin-top:14px"><p class="empty">경기가 없어요. 일정 메뉴에서 먼저 추가하세요.</p></div>`;
+  const sid = adminSid(); if (!sid) return `<div class="panel" style="margin-top:14px"><p class="empty">경기가 없음. 일정 메뉴에서 먼저 추가하기.</p></div>`;
   S.sid = sid; const s = S.sessions[sid]; const ms = sessMatches(sid);
   let step = S.step || (s.stage === 'match' && ms.length && ms.every(m => m.status === 'done') ? 'result' : s.stage);
   if (step === 'draft' && S.dm) return `<div class="dmroot">${adminBar()}${vDraft(s)}</div>${s.draftStatus === 'done' ? nextBar(s, 'draft') : ''}`;
   let h = adminBar();
   if (step === 'notice') step = 'trade';
   // 지금 할 일 안내 카드는 0.6.27부터 숨김 (단계 표시줄 · 아래 버튼으로 충분)
-  if (step === 'settle') h += stlOn(s) ? vSettle(s) : '<div class="panel pad"><p class="note" style="margin:0">운영비 정산은 2027년 경기부터 사용해요.</p></div>';
-  else if (step === 'result') h += ms.length ? vResultDetail(s) + `` : `<div class="panel pad" style="margin-top:14px"><p class="empty" style="padding:8px 0">아직 경기 기록이 없어요. 팀 확정 단계에서 경기 일정을 만들거나, "기록 붙여넣기"로 지난 기록을 넣을 수 있어요.</p><button class="btn sm" style="margin-top:8px" data-act="impopen">📋 기록 붙여넣기</button></div>`;
+  if (step === 'settle') h += stlOn(s) ? vSettle(s) : '<div class="panel pad"><p class="note" style="margin:0">운영비 정산은 2027년 경기부터 사용함.</p></div>';
+  else if (step === 'result') h += ms.length ? vResultDetail(s) + `` : `<div class="panel pad" style="margin-top:14px"><p class="empty" style="padding:8px 0">아직 경기 기록이 없음. 팀 확정 단계에서 경기 일정을 만들거나, "기록 붙여넣기"로 지난 기록을 넣을 수 있음.</p><button class="btn sm" style="margin-top:8px" data-act="impopen">📋 기록 붙여넣기</button></div>`;
   else h += ({ apply: vApply, captain: vCaptain, draft: vDraft, trade: vTrade, match: vMatchDay })[step](s);
   return h + nextBar(s, step);
 }

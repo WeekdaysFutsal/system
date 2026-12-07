@@ -67,41 +67,41 @@ function recolorBtns(s, my) {
 }
 function feltHTML(s, ph) {
   const my = myTeam(s);
-  if (ph === 'closed') return `<div class="fx"><b>드래프트 방이 아직 열리지 않았어요</b><p>${S.admin ? '주장이 모두 정해졌으면 방을 열어 드래프트를 시작해요.' : '운영진이 방을 열면 입장할 수 있어요.'}</p>${S.admin ? `<button class="btn primary" data-act="openroom">▶ 드래프트 방 열기</button>` : ''}</div>`;
+  if (ph === 'closed') return `<div class="fx"><b>드래프트 방이 아직 열리지 않음</b><p>${S.admin ? '주장이 모두 정해졌으면 방을 열어 드래프트를 시작함.' : '운영진이 방을 열면 입장할 수 있음.'}</p>${S.admin ? `<button class="btn primary" data-act="openroom">▶ 드래프트 방 열기</button>` : ''}</div>`;
   if (ph === 'lobby') { const n = joinedCount(s);
-    return `<div class="fx"><div class="rnd">READY</div><div class="big">${n}<small>/${TK(s).length}</small></div><b>${n < TK(s).length ? '주장 입장을 기다리는 중' : `주장 ${TK(s).length}명이 모두 입장했어요`}</b><p>${S.admin ? '준비되면 색 선택을 시작해 주세요.' : '운영진이 색 선택을 시작하면 팀 색을 고를 수 있어요.'}</p>
+    return `<div class="fx"><div class="rnd">READY</div><div class="big">${n}<small>/${TK(s).length}</small></div><b>${n < TK(s).length ? '주장 입장을 기다리는 중' : `주장 ${TK(s).length}명이 모두 입장함`}</b><p>${S.admin ? '준비되면 색 선택을 시작하기.' : '운영진이 색 선택을 시작하면 팀 색을 고를 수 있음.'}</p>
       ${S.admin ? `<button class="btn primary" data-act="coloropen">색 선택 시작</button>` : ''}</div>` }
   if (ph === 'color') { const n = joinedCount(s); const can = S.admin ? !!S.adminTeam : (my && s.room?.[my]?.in && !team(s, my).picked);
-    return `<div class="fx"><div class="rnd">STEP 1 · 팀 색 선택</div><b>${my && !s.room?.[my]?.in ? '입장하기를 누르면 팀 색을 고를 수 있어요' : my && team(s, my).picked ? '다른 주장들이 색을 고르는 중이에요' : my ? '우리 팀 색을 골라 주세요!' : '주장들이 팀 색을 고르는 중이에요'}</b><p>주장 입장 ${n}/3, 먼저 고른 팀이 그 색을 가져가요.</p>
+    return `<div class="fx"><div class="rnd">STEP 1 · 팀 색 선택</div><b>${my && !s.room?.[my]?.in ? '입장하기를 누르면 팀 색을 고를 수 있음' : my && team(s, my).picked ? '다른 주장들이 색을 고르는 중' : my ? '우리 팀 색을 고르기!' : '주장들이 팀 색을 고르는 중'}</b><p>주장 입장 ${n}/3, 먼저 고른 팀이 그 색을 가져감.</p>
       <div class="cswatch sm">${PALETTE.map(p => { const by = KEYS.find(o => s.teams?.[o]?.colorName === p.name);
         return `<button class="csw" style="background:${p.color};color:${inkOn(p.color)}" data-act="pickcolor" data-c="${p.name}" ${by || !can ? 'disabled' : ''}>${p.name}${by ? `<small>${by}팀</small>` : ''}</button>` }).join('')}</div>
       ${S.admin ? `<div class="admsel"><small>대신 고르기</small>${TK(s).filter(k => !team(s, k).picked).map(k => `<button class="btn sm${S.adminTeam === k ? ' primary' : ''}" data-act="adminteam" data-k="${k}">${k}팀</button>`).join('')}</div>` : ''}${recolorBtns(s, my)}</div>` }
   if (ph === 'order') { const n = joinedCount(s); const rc = recolorBtns(s, my);
-    return `<div class="fx"><div class="rnd">STEP 2 · 순번 정하기</div><b>팀 색이 모두 정해졌어요!</b><p>${S.admin ? '순번 정하는 방법을 골라 주세요.' : '운영진이 순번 정하기를 시작하면 참여할 수 있어요.'}</p>${rc}
+    return `<div class="fx"><div class="rnd">STEP 2 · 순번 정하기</div><b>팀 색이 모두 정해짐!</b><p>${S.admin ? '순번 정하는 방법을 고르기.' : '운영진이 순번 정하기를 시작하면 참여할 수 있음.'}</p>${rc}
       ${S.admin ? `<div class="row" style="justify-content:center"><button class="btn primary" data-act="cardstart">🃏 카드 뽑기${n < TK(s).length ? ` (입장 ${n}/${TK(s).length})` : ''}</button><button class="btn" data-act="ladder">사다리 타기</button></div>` : ''}</div>` }
   if (ph === 'cards') { const g = s.cardgame; const drawn = TK(s).filter(k => g.picks?.[k] != null).length; const my2 = S.admin ? S.adminTeam : my;
     const canDraw = my2 && g.picks?.[my2] == null && (S.admin || s.room?.[my2]?.in);
-    return `<div class="fx"><div class="rnd">STEP 2 · 순번 카드 뽑기 ${drawn}/${TK(s).length}</div><b>${my && g.picks?.[my] != null ? `${g.deck[g.picks[my]]}번 카드! 다른 주장을 기다리는 중` : my ? '카드를 한 장 골라 뒤집어 주세요!' : '주장들이 카드를 뽑는 중이에요'}</b>
+    return `<div class="fx"><div class="rnd">STEP 2 · 순번 카드 뽑기 ${drawn}/${TK(s).length}</div><b>${my && g.picks?.[my] != null ? `${g.deck[g.picks[my]]}번 카드! 다른 주장을 기다리는 중` : my ? '카드를 한 장 골라 뒤집기!' : '주장들이 카드를 뽑는 중'}</b>
       <div class="ocards">${(g.deck || [1, 2, 3]).map((_, i) => i).map(i => { const by = TK(s).find(k => g.picks?.[k] === i);
         if (by) { const t = team(s, by); const rk = s.date + ':oc' + i; const nw = !(S.seenStk ??= new Set()).has(rk); S.seenStk.add(rk); return `<div class="ocard up ${nw ? 'new' : ''}" style="--tc:${t.color};--ti:${inkOn(t.color)}"><em>${g.deck[i]}</em><small>${esc(t.name)}</small></div>` }
         return `<button class="ocard back" data-act="drawcard" data-i="${i}" ${canDraw ? '' : 'disabled'} aria-label="${i + 1}번째 카드 뽑기"><span>WF</span></button>` }).join('')}</div>
       ${S.admin ? `<div class="admsel"><small>대신 뽑기</small>${TK(s).filter(k => g.picks?.[k] == null).map(k => `<button class="btn sm${S.adminTeam === k ? ' primary' : ''}" data-act="adminteam" data-k="${k}">${esc(team(s, k).name)}</button>`).join('')}</div>` : ''}</div>` }
   if (ph === 'cardsrev') { if (!S.revT) S.revT = setTimeout(() => { S.revT = null; render() }, Math.max(50, s.cardgame.doneAt + CARD_REVEAL_MS - Date.now() + 60)); const g = s.cardgame;
-    return `<div class="fx"><div class="rnd">STEP 2 · 순번 결정</div><div class="ocards">${(s.order || TK(s)).map(k => { const t = team(s, k); return `<div class="ocard up big2" style="--tc:${t.color};--ti:${inkOn(t.color)}"><em>${g.deck[g.picks[k]]}</em><small>${esc(t.name)}</small></div>` }).join('')}</div><b>곧 팀원 선택을 시작해요!</b></div>` }
+    return `<div class="fx"><div class="rnd">STEP 2 · 순번 결정</div><div class="ocards">${(s.order || TK(s)).map(k => { const t = team(s, k); return `<div class="ocard up big2" style="--tc:${t.color};--ti:${inkOn(t.color)}"><em>${g.deck[g.picks[k]]}</em><small>${esc(t.name)}</small></div>` }).join('')}</div><b>곧 팀원 선택을 시작함!</b></div>` }
   if (ph === 'ladder') { if (!S.ladderT) S.ladderT = setTimeout(() => { S.ladderT = null; render() }, Math.max(50, s.ladder.at + LADDER_MS - Date.now() + 60)); return `<div class="fx"><div class="rnd">STEP 2 · 순번 정하기</div>${ladderSVG(s)}<p>순번을 정하는 중…</p></div>` }
-  if (ph === 'draft' && allIn(s)) return `<div class="fx fx-allin"><div class="ai-ico">🏁</div><b>모든 선수 배치 완료!</b><div class="ai-sub">${S.admin ? '배치를 확인하고 확정하면 드래프트가 끝나요. 고칠 게 있으면 되돌리기를 눌러 주세요.' : '운영진이 확정하면 드래프트가 끝나요. 잠시만 기다려 주세요.'}</div>${S.admin ? '<button class="btn primary cta done-btn" data-act="finishdraft">✅ 드래프트 확정</button>' : '<div class="ai-wait">운영진 확정 대기 중…</div>'}</div>`;
+  if (ph === 'draft' && allIn(s)) return `<div class="fx fx-allin"><div class="ai-ico">🏁</div><b>모든 선수 배치 완료!</b><div class="ai-sub">${S.admin ? '배치를 확인하고 확정하면 드래프트가 끝나요. 고칠 게 있으면 되돌리기를 누르기.' : '운영진이 확정하면 드래프트가 끝나요. 잠시만 기다리기.'}</div>${S.admin ? '<button class="btn primary cta done-btn" data-act="finishdraft">✅ 드래프트 확정</button>' : '<div class="ai-wait">운영진 확정 대기 중…</div>'}</div>`;
   if (ph === 'draft') { const i = (s.picks || []).length, tot = draftTotal(s); const k = pickTeamAt(s, i); const pd = s.pending && s.pending.t === k ? s.pending.p : null;
     const from = Math.max(0, i - 3), to = Math.min(tot, from + 10);
     const flow = `<div class="flow2" aria-label="지명 순서 ${i + 1} / ${tot}">${from > 0 ? '<em>…</em>' : ''}${Array.from({ length: to - from }, (_, x) => { const j = from + x; const tt = team(s, pickTeamAt(s, j));
       return `<i class="${j < i ? 'past' : j === i ? 'cur' : ''}" style="--tc:${tt.color}" title="${j + 1}번째 · ${esc(tt.name)}">${j === i ? `<b>${j + 1}</b>` : ''}</i>` }).join('')}${to < tot ? '<em>…</em>' : ''}<small>${i + 1}/${tot}</small></div>`;
     return `<div class="fx fx-draft">${flow}
       ${S.poolHTML || ''}
-      ${my === k || S.admin ? `<div class="row" style="justify-content:center"><button class="btn primary cta done-btn" data-act="nextturn" ${pd ? '' : 'disabled'}>${pd ? `${esc(pname(pd))} 선택 완료 ▶` : '선수를 고르세요'}</button></div>` : ''}</div>` }
-  return `<div class="fx"><b>드래프트 완료! 🎉</b><p>팀원조정 단계에서 밸런스를 맞춰요.</p></div>`;
+      ${my === k || S.admin ? `<div class="row" style="justify-content:center"><button class="btn primary cta done-btn" data-act="nextturn" ${pd ? '' : 'disabled'}>${pd ? `${esc(pname(pd))} 선택 완료 ▶` : '선수를 고르기'}</button></div>` : ''}</div>` }
+  return `<div class="fx"><b>드래프트 완료! 🎉</b><p>팀원조정 단계에서 밸런스를 맞춤.</p></div>`;
 }
 function vDraft(s) {
   const ph = roomPhase(s); const my = myTeam(s); const turnK = ph === 'draft' && pool(s).length ? pickTeamAt(s, (s.picks || []).length) : null;
-  { const mine = !!my && turnK === my; if (mine && !S.wasMyTurn) { try { navigator.vibrate?.([120, 80, 120]) } catch { } toast('내 차례예요! 선수를 골라 주세요.') } S.wasMyTurn = mine }
+  { const mine = !!my && turnK === my; if (mine && !S.wasMyTurn) { try { navigator.vibrate?.([120, 80, 120]) } catch { } toast('내 차례! 선수를 고르기.') } S.wasMyTurn = mine }
   const canPick = ph === 'draft' && (S.admin || (my && my === turnK && s.room?.[my]?.in));
   if (S.admin && !isMaster() && s.room?.open && !s.room?.admin?.in && !S.adminJoin?.[S.sid]) { (S.adminJoin ??= {})[S.sid] = 1; w(() => S.store.update(sp(S.sid), { 'room.admin': { in: true, name: S.me || '운영진', at: Date.now() } })) }
   let h = '';
@@ -109,11 +109,11 @@ function vDraft(s) {
   // top: applicant buttons
   const pk = {}; (s.picks || []).forEach((x, i) => pk[x.p] = { t: x.t, n: i + 1 }); const caps = captainsOf(s);
   const inTeam = new Set(KEYS.flatMap(k => teamPlayers(s, k))); const list = byName((s.applicants || []).filter(id => !caps.includes(id) && !pk[id] && !inTeam.has(id)));
-  S.poolHTML = ph === 'draft' ? `<div class="pool"><div class="pool-hd">남은 선수 ${list.length}명 · ${canPick ? '눌러서 선택' : '내 차례에만 선택할 수 있어요'}</div><div class="namegrid">${list.map(id => { const pend = s.pending?.p === id; const pt = pend ? team(s, s.pending.t) : null;
+  S.poolHTML = ph === 'draft' ? `<div class="pool"><div class="pool-hd">남은 선수 ${list.length}명 · ${canPick ? '눌러서 선택' : '내 차례에만 선택할 수 있음'}</div><div class="namegrid">${list.map(id => { const pend = s.pending?.p === id; const pt = pend ? team(s, s.pending.t) : null;
     return `<button class="jf pfb ${pend ? 'pend vest' : ''}" ${pt ? `style="--tc:${pt.color};--ti:${inkOn(pt.color)}"` : ''} data-act="pick" data-id="${id}" ${canPick ? '' : 'disabled'}>${figHTML(pname(id))}</button>` }).join('')}</div></div>` : '';
   // middle: board
   const o = s.order && orderDecided(s) && ph !== 'ladder' && ph !== 'cards' ? s.order : TK(s); const [L, B, R] = o; const n3 = nT(s) === 3;
-  const hIn = presAdmins().length > 0, hNm = '', np = (s.picks || []).length; // 운영진 접속 표시는 실제로 화면을 보고 있는 운영진(15초마다 신호)만 기준으로 해요
+  const hIn = presAdmins().length > 0, hNm = '', np = (s.picks || []).length; // 운영진 접속 표시는 실제로 화면을 보고 있는 운영진(15초마다 신호)만 기준으로 함
   const hostH = `<div class="seat host hostbox ${hIn ? '' : 'off'}">${bubbleFor(m => m.admin)}<div class="hb-id"><span class="hb-av">운영</span><span class="hb-nm"><b>운영진${presAdmins().length > 1 ? ` ${presAdmins().length}명` : ''}</b>${(() => { const ns = presAdmins().filter(n => n !== '운영진'); const list = ns.length ? ns : hNm ? [hNm] : []; return list.length ? `<span class="hb-names">${list.map(n => `<i>${esc(n)}</i>`).join('')}</span>` : '' })()}</span><i class="dot ${hIn ? 'on' : ''}" title="${hIn ? '진행 중' : '대기 중'}"></i></div>
     ${S.admin && ph !== 'closed' ? `<div class="hb-act">${ph === 'draft' && allIn(s) ? '<button class="hbtn ok" data-act="finishdraft">✅ 확정</button>' : ''}${ph === 'draft' && np ? '<button class="hbtn undo" data-act="undo">↶ 되돌리기</button>' : ''}${ph === 'draft' && !np ? '<button class="hbtn" data-act="ordedit">✎ 순번 바꾸기</button>' : ''}<button class="hbtn more" data-act="roommenu" aria-label="진행 메뉴">⋯ 메뉴</button></div>` : `<span class="hb-st">${hIn ? '진행 중' : '대기 중'}</span>`}</div>`;
   const seatsRow = `<div class="seatrow sr-n${nT(s)}">${o.map(k => `<div class="pos-x">${seatHTML(s, k, ph)}</div>`).join('')}</div>`;
@@ -126,70 +126,70 @@ function vDraft(s) {
   h += chatPanel(true);
   return h;
 }
-async function redoDraft() { const s = cur(); if (!s) return; if (sessMatches(s.date).some(m => m.status !== 'pending')) { toast('이미 진행된 경기가 있어서 드래프트를 다시 할 수 없어요.'); return }
-  if (!confirm('드래프트를 다시 할까요?\n주장과 팀 색은 그대로 두고, 순번 정하기부터 팀원 선택까지 다시 해요. 지금 팀 구성은 지워져요.')) return;
+async function redoDraft() { const s = cur(); if (!s) return; if (sessMatches(s.date).some(m => m.status !== 'pending')) { toast('이미 진행된 경기가 있어서 드래프트를 다시 할 수 없음.'); return }
+  if (!confirm('드래프트를 다시 할까요?\n주장과 팀 색은 그대로 두고, 순번 정하기부터 팀원 선택까지 다시 함. 지금 팀 구성은 지워짐.')) return;
   const teams = Object.fromEntries(KEYS.map(k => [k, { ...(s.teams?.[k] || {}), players: [] }]));
   const ok = await w(() => S.store.update(sp(S.sid), { stage: 'draft', draftStatus: 'ready', picks: [], pending: null, ladder: null, cardgame: null, order: [...TK(s)], teams,
     room: { open: true, A: { in: false }, B: { in: false }, C: { in: false }, admin: { in: true, name: S.me || '운영진', at: Date.now() } } }));
-  if (ok) { sysChat('드래프트를 다시 해요. 주장님들 다시 입장해 주세요! 순번부터 새로 정해요.'); toast('드래프트를 다시 시작했어요.'); S.step = 'draft'; render(); window.scrollTo(0, 0) } }
+  if (ok) { sysChat('드래프트를 다시 함. 주장님들 다시 입장하기! 순번부터 새로 정함.'); toast('드래프트를 다시 시작함.'); S.step = 'draft'; render(); window.scrollTo(0, 0) } }
 async function openRoom() {
-  const s = cur(); if (TK(s).some(k => !s.captains?.[k])) { toast(`주장 ${TK(s).length}명을 먼저 정하세요.`); return }
+  const s = cur(); if (TK(s).some(k => !s.captains?.[k])) { toast(`주장 ${TK(s).length}명을 먼저 정하기.`); return }
   const tokens = { ...(s.captainTokens || {}) }; TK(s).forEach(k => { if (!tokens[k]) tokens[k] = rand() });
   const ok = await w(() => S.store.update(sp(S.sid), { stage: 'draft', draftStatus: 'ready', picks: [], pending: null, ladder: null, cardgame: null, order: [...TK(s)], captainTokens: tokens,
     room: { open: true, ...Object.fromEntries(KEYS.map(k => [k, { in: !!s.room?.[k]?.in }])), admin: { in: true, name: S.me || '운영진', at: Date.now() } }, teams: Object.fromEntries(KEYS.map(k => [k, { players: [], colorName: null }])) }));
-  if (ok) { sysChat('드래프트 대기 중… 주장님들 입장해 주세요!'); S.step = 'draft'; render() }
+  if (ok) { sysChat('드래프트 대기 중… 주장님들 입장하기!'); S.step = 'draft'; render() }
 }
 async function joinRoom(k) { const s = cur(); if (myTeam(s) !== k) return; if (await w(() => S.store.update(sp(S.sid), { [`room.${k}`]: { in: true, at: Date.now() } }))) sysChat(`👑 ${pname(s.captains[k])} 주장 입장`) }
 async function leaveRoom() {
   const s = cur(); const k = myTeam(s);
-  if (k && s.room?.[k]?.in) { await w(() => S.store.update(sp(S.sid), { [`room.${k}`]: { in: false, at: Date.now() } })); sysChat(`${pname(s.captains[k])} 주장이 나갔어요`) }
+  if (k && s.room?.[k]?.in) { await w(() => S.store.update(sp(S.sid), { [`room.${k}`]: { in: false, at: Date.now() } })); sysChat(`${pname(s.captains[k])} 주장이 나감`) }
   if (S.admin && s.room?.admin?.in) { await w(() => S.store.update(sp(S.sid), { 'room.admin': { in: false, at: Date.now() } })); if (S.adminJoin) delete S.adminJoin[S.sid] }
   if (S.admin) { S.step = 'captain' } else { S.tab = 'mhome'; S.sub = null } render(); window.scrollTo(0, 0);
 }
 async function startCards() {
-  const s = cur(); if (!allPicked(s)) { toast('팀 색을 먼저 모두 정해 주세요.'); return }
-  if (joinedCount(s) < TK(s).length && !confirm('아직 모든 주장이 입장하지 않았어요. 그래도 카드 뽑기를 시작할까요?')) return;
+  const s = cur(); if (!allPicked(s)) { toast('팀 색을 먼저 모두 정하기.'); return }
+  if (joinedCount(s) < TK(s).length && !confirm('아직 모든 주장이 입장하지 않음. 그래도 카드 뽑기를 시작할까요?')) return;
   const deck = TK(s).map((_, i) => i + 1); for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [deck[i], deck[j]] = [deck[j], deck[i]] }
   if (await w(() => S.store.update(sp(S.sid), { cardgame: { deck, picks: { A: null, B: null, C: null }, at: Date.now(), doneAt: null }, ladder: null, draftStatus: 'ready', picks: [], pending: null })))
-    sysChat('순번 카드 뽑기! 각 주장님이 카드를 한 장씩 골라 주세요. 숫자가 작을수록 먼저 뽑아요.');
+    sysChat('순번 카드 뽑기! 각 주장님이 카드를 한 장씩 고르기. 숫자가 작을수록 먼저 뽑음.');
 }
 async function drawCard(i) {
   const s = cur(); const k = S.admin ? S.adminTeam : myTeam(s);
-  if (!k) { toast(S.admin ? '먼저 어느 팀 대신 뽑을지 고르세요.' : '주장만 뽑을 수 있어요.'); return }
-  if (!S.admin && !s.room?.[k]?.in) { toast('먼저 입장해 주세요.'); return }
+  if (!k) { toast(S.admin ? '먼저 어느 팀 대신 뽑을지 고르기.' : '주장만 뽑을 수 있음.'); return }
+  if (!S.admin && !s.room?.[k]?.in) { toast('먼저 입장하기.'); return }
   let got = null, order = null;
   const ok = await w(() => S.store.txn(sp(S.sid), d => { const g = d?.cardgame; if (!g || g.doneAt) return null; g.picks = g.picks || {};
     if (g.picks[k] != null || Object.values(g.picks).includes(i)) return null; g.picks[k] = i; got = g.deck[i];
     if (TK(d).every(t => g.picks[t] != null)) { order = [...TK(d)].sort((a, b) => g.deck[g.picks[a]] - g.deck[g.picks[b]]); d.order = order; g.doneAt = nowS(); d.draftStatus = 'live'; d.picks = []; d.pending = null }
     d.cardgame = g; return d }));
-  if (!ok) { if (String(S.lastErr?.message || 'aborted') === 'aborted') toast('이미 뽑힌 카드예요. 다른 카드를 골라 주세요.'); return }
+  if (!ok) { if (String(S.lastErr?.message || 'aborted') === 'aborted') toast('이미 뽑힌 카드. 다른 카드를 고르기.'); return }
   S.adminTeam = null; sysChat(`${team(s, k).name}(${pname(s.captains[k])}) ${got}번 카드!`);
-  if (order) sysChat(`순번 결정: ${order.map((t, n) => `${n + 1}번 ${team(s, t).name}`).join(', ')}. 1순위부터 팀원을 골라요!`);
+  if (order) sysChat(`순번 결정: ${order.map((t, n) => `${n + 1}번 ${team(s, t).name}`).join(', ')}. 1순위부터 팀원을 고름!`);
 }
 async function resetOrder() {
-  const s = cur(); if ((s.picks || []).length) { toast('이미 지명이 시작돼서 순번을 다시 정할 수 없어요.'); return }
-  if (await w(() => S.store.update(sp(S.sid), { ladder: null, cardgame: null, draftStatus: 'ready', order: [...TK(cur())], picks: [], pending: null }))) sysChat('순번을 다시 정해요.');
+  const s = cur(); if ((s.picks || []).length) { toast('이미 지명이 시작돼서 순번을 다시 정할 수 없음.'); return }
+  if (await w(() => S.store.update(sp(S.sid), { ladder: null, cardgame: null, draftStatus: 'ready', order: [...TK(cur())], picks: [], pending: null }))) sysChat('순번을 다시 정함.');
 }
 // 드래프트가 시작되면(사다리로 순번이 정해지면) 마스터 계정과 박종현 회원에게 알림을 보내요. 같은 경기는 한 번만
 const DRAFT_WATCH = () => [MASTER_PID, findPlayer('박종현')].filter(Boolean);
 async function draftStartPush(s) { try { if (!s?.date || s.draftPushAt) return; const pids = DRAFT_WATCH(); if (!pids.length) return;
-  await queuePush({ type: 'notice', title: '👑 드래프트 시작', body: `${fmtDate(s.date)} 경기 드래프트가 시작됐어요. (${TK(s).map(k => team(s, k).name).join(' · ')})`, target: 'pids', pids, sid: s.date });
+  await queuePush({ type: 'notice', title: '👑 드래프트 시작', body: `${fmtDate(s.date)} 경기 드래프트가 시작됨. (${TK(s).map(k => team(s, k).name).join(' · ')})`, target: 'pids', pids, sid: s.date });
   await S.store.update(sp(s.date), { draftPushAt: Date.now() }) } catch (e) { console.warn('draft push', e) } }
 // 마스터 계정에는 드래프트 진행도 알려요: 2명 뽑힐 때마다(마지막 홀수 1명 포함) · 드래프트 확정 뒤 팀 결과
 async function draftPickPush(n, last, picks) { try { if (n % 2 && !last) return; const s = cur(); const P = (picks || s.picks || []).slice(0, n).slice(n % 2 ? -1 : -2);
   if (!P.length) return; await queuePush({ type: 'notice', title: `👑 드래프트 ${n}순위까지`, body: P.map((x, i) => `${n - P.length + i + 1}순위 ${team(s, x.t).name}: ${pname(x.p)}`).join('\n') + (last ? '\n모든 선수 배치 완료 · 운영진 확정 대기' : ''), target: 'pids', pids: [MASTER_PID], sid: s.date }) } catch (e) { console.warn('draft push', e) } }
 async function draftDonePush(s) { try { await queuePush({ type: 'notice', title: '👑 드래프트 완료 · 팀 결과', body: `${fmtDate(s.date)} 경기\n` + TK(s).map(k => `${team(s, k).name}: ${pickOrder(s, k).length ? [pname(s.captains?.[k]) + '(C)', ...pickOrder(s, k).map(pname)].join(', ') : pname(s.captains?.[k])}`).join('\n'), target: 'pids', pids: [MASTER_PID], sid: s.date }) } catch (e) { console.warn('draft push', e) } }
 async function runLadder() {
-  const s = cur(); if (!allPicked(s)) { toast('팀 색을 먼저 모두 정해 주세요.'); return }
-  if (joinedCount(s) < TK(s).length && !confirm('아직 모든 주장이 입장하지 않았어요. 그래도 사다리를 탈까요?')) return;
+  const s = cur(); if (!allPicked(s)) { toast('팀 색을 먼저 모두 정하기.'); return }
+  if (joinedCount(s) < TK(s).length && !confirm('아직 모든 주장이 입장하지 않음. 그래도 사다리를 탈까요?')) return;
   const L = makeLadder(TK(s).length); const order = ladderOrder(L);
   if (await w(() => S.store.update(sp(S.sid), { ladder: L, order, cardgame: null, draftStatus: 'live', picks: [], pending: null }))) {
     draftStartPush(s);
-    setTimeout(() => sysChat(`사다리 결과: ${order.map((k, i) => `${i + 1}번 ${team(s, k).name}(${pname(s.captains[k])})`).join(', ')}. 1순위부터 팀원을 골라요!`), LADDER_MS) }
+    setTimeout(() => sysChat(`사다리 결과: ${order.map((k, i) => `${i + 1}번 ${team(s, k).name}(${pname(s.captains[k])})`).join(', ')}. 1순위부터 팀원을 고름!`), LADDER_MS) }
 }
 async function setPending(pid) {
   const s = cur(); const k = pickTeamAt(s, (s.picks || []).length);
-  if (!(S.admin || (myTeam(s) === k && s.room?.[k]?.in))) { toast('내 차례에만 고를 수 있어요.'); return }
+  if (!(S.admin || (myTeam(s) === k && s.room?.[k]?.in))) { toast('내 차례에만 고를 수 있음.'); return }
   await w(() => S.store.txn(sp(S.sid), d => { if (!d || d.draftStatus !== 'live') return null; if (pickTeamAt(d, (d.picks || []).length) !== k || !pool(d).includes(pid)) return null; d.pending = { t: k, p: pid, at: Date.now() }; return d }));
 }
 async function nextTurn() {
@@ -202,36 +202,36 @@ async function nextTurn() {
   if (ok && info) { sysChat(`${info.n}순위 ${team(s, info.t).name}: ${pname(info.p)}`); if (done) sysChat('모든 선수 배치 완료! 운영진이 확정하면 드래프트가 끝나요.'); draftPickPush(info.n, done, info.picks) }
 }
 function allIn(s) { return !!s && s.draftStatus === 'live' && (s.picks || []).length > 0 && !pool(s).length && !s.pending }
-async function finishDraft() { if (!needAdmin()) return; const s = cur(); if (!allIn(s)) { toast('아직 배치되지 않은 선수가 있어요.'); return }
-  if (!confirm('이 팀 구성으로 드래프트를 확정할까요?\n확정하면 팀원조정 단계로 넘어가요.')) return;
+async function finishDraft() { if (!needAdmin()) return; const s = cur(); if (!allIn(s)) { toast('아직 배치되지 않은 선수가 있음.'); return }
+  if (!confirm('이 팀 구성으로 드래프트를 확정할까요?\n확정하면 팀원조정 단계로 넘어감.')) return;
   const ok = await w(() => S.store.txn(sp(S.sid), d => { if (!d || d.draftStatus !== 'live' || pool(d).length || d.pending) return null; d.draftStatus = 'done'; d.stage = 'trade'; d.teams = d.teams || {};
     TK(d).forEach(t => { d.teams[t] = { ...(d.teams[t] || {}), players: [d.captains[t], ...(d.picks || []).filter(x => x.t === t).map(x => x.p)] } }); return d }));
-  if (ok) { sysChat('드래프트 완료! 🎉'); toast('드래프트를 확정했어요.'); draftDonePush(s) } }
+  if (ok) { sysChat('드래프트 완료! 🎉'); toast('드래프트를 확정함.'); draftDonePush(s) } }
 
 function myUid() { return load('uid', null) || (() => { const u = Math.random().toString(36).slice(2, 10); save('uid', u); return u })() }
 function chatMsgs() { const uid = myUid();
   return `<div class="msgs" aria-live="polite">${S.chat.length ? S.chat.map(m => m.uid === 'sys' ? `<div class="msg sys"><div class="b">${esc(m.text)}</div></div>` :
-    `<div class="msg ${m.uid === uid ? 'me' : ''}"><div class="n">${m.team ? '👑 ' : m.admin ? '🛡️ ' : ''}${esc(m.name)}${m.team ? ` (${esc(team(cur(), m.team).name)} 주장)` : m.admin && m.name !== '운영진' ? ' (운영진)' : ''}<time>${new Date(m.at).toTimeString().slice(0, 5)}</time></div><div class="b">${esc(m.text)}</div></div>`).join('') : '<p class="empty">아직 메시지가 없어요.</p>'}</div>` }
+    `<div class="msg ${m.uid === uid ? 'me' : ''}"><div class="n">${m.team ? '👑 ' : m.admin ? '🛡️ ' : ''}${esc(m.name)}${m.team ? ` (${esc(team(cur(), m.team).name)} 주장)` : m.admin && m.name !== '운영진' ? ' (운영진)' : ''}<time>${new Date(m.at).toTimeString().slice(0, 5)}</time></div><div class="b">${esc(m.text)}</div></div>`).join('') : '<p class="empty">아직 메시지가 없음.</p>'}</div>` }
 function chatLines() {
   const uid = myUid(); const c = cur(); const list = S.chat.slice(-60);
-  if (!list.length) return '<p class="cl-empty">아직 메시지가 없어요. 첫 메시지를 남겨 보세요.</p>';
+  if (!list.length) return '<p class="cl-empty">아직 메시지가 없음. 첫 메시지를 남겨 보기.</p>';
   return list.map(m => { if (m.uid === 'sys') return `<div class="cl sys">${esc(m.text)}</div>`;
     const t = m.team ? team(c, m.team) : null; const who = m.team ? `${esc(m.name)}` : m.admin ? `운영진${m.name && m.name !== '운영진' ? ' ' + esc(m.name) : ''}` : esc(m.name);
     return `<div class="cl ${m.uid === uid ? 'me' : ''}"><b ${t ? `style="--tc:${t.color};--ti:${inkOn(t.color)}" class="tm"` : m.admin ? 'class="ad"' : ''}>${who}</b><span>${esc(m.text)}</span><time>${new Date(m.at).toTimeString().slice(0, 5)}</time></div>` }).join('');
 }
 function chatPanel(room, nolog) {
   const me = S.me; const mk = myTeam(cur());
-  const ph = mk ? esc(pname(cur().captains[mk])) + ' 주장으로' : S.admin ? '운영진에게' : me ? esc(me) + '(으)로' : '메시지 (처음엔 이름을 물어봐요)';
-  if (!S.admin && !mk && quietView()) return `<div class="chatdock${nolog ? ' nolog' : ''}"><div class="cd-log msgs" aria-live="polite" aria-label="최근 채팅">${chatLines()}</div><div class="cd-bar"><button type="button" class="btn cd-ic" data-act="chatlog" aria-label="메시지 전체 내역">💬</button><span class="cd-ro">보기 전용이에요</span></div></div><div class="chatdock-space"></div>`;
+  const ph = mk ? esc(pname(cur().captains[mk])) + ' 주장으로' : S.admin ? '운영진에게' : me ? esc(me) + '(으)로' : '메시지 (처음엔 이름을 물어봄)';
+  if (!S.admin && !mk && quietView()) return `<div class="chatdock${nolog ? ' nolog' : ''}"><div class="cd-log msgs" aria-live="polite" aria-label="최근 채팅">${chatLines()}</div><div class="cd-bar"><button type="button" class="btn cd-ic" data-act="chatlog" aria-label="메시지 전체 내역">💬</button><span class="cd-ro">보기 전용</span></div></div><div class="chatdock-space"></div>`;
   return `<div class="chatdock${nolog ? ' nolog' : ''}"><div class="cd-log msgs" aria-live="polite" aria-label="최근 채팅">${chatLines()}</div>
     <form data-form="chat" class="cd-bar"><button type="button" class="btn cd-ic" data-act="chatlog" aria-label="메시지 전체 내역">💬</button><label class="sr" for="chatin">메시지</label><input id="chatin" class="inp" type="text" placeholder="${ph}" maxlength="300" autocomplete="off" enterkeyhint="send"><button class="btn primary" type="submit">보내기</button>${room ? '<button type="button" class="btn cd-out" data-act="leaveroom">나가기</button>' : ''}</form></div><div class="chatdock-space"></div>`;
 }
 function vTrade(s) {
   const ad = S.admin && s.draftStatus === 'done'; const my = myTeam(s);
-  let h = s.draftStatus !== 'done' ? `<div class="notice">드래프트가 끝나면 팀 구성을 볼 수 있어요.</div>` : '';
-  h += `<div class="tradehd"><b>밸런스 조정</b>${ib(ad ? '선수 한 명을 누르고 다른 팀 선수를 누르면 맞바꿔요. 팀 색 이름을 누르면 색을 바꿀 수 있어요.' : my ? '팀 색 이름을 누르면 우리 팀 색을 바꿀 수 있어요. 운영진이 밸런스를 조정하는 중이에요.' : '운영진이 팀 밸런스를 조정하는 중이에요.')}</div>`;
+  let h = s.draftStatus !== 'done' ? `<div class="notice">드래프트가 끝나면 팀 구성을 볼 수 있음.</div>` : '';
+  h += `<div class="tradehd"><b>밸런스 조정</b>${ib(ad ? '선수 한 명을 누르고 다른 팀 선수를 누르면 맞바꿈. 팀 색 이름을 누르면 색을 바꿀 수 있음.' : my ? '팀 색 이름을 누르면 우리 팀 색을 바꿀 수 있음. 운영진이 밸런스를 조정하는 중.' : '운영진이 팀 밸런스를 조정하는 중.')}</div>`;
   h += `<div class="tradehost">${bubbleFor(m => m.admin)}<span class="av on hostav">운영</span><b>운영진</b></div>`;
-  const selK = S.sel ? TK(s).find(k => teamPlayers(s, k).includes(S.sel)) : null; if (ad) h += `<p class="tswap-hint ${S.sel ? 'on' : ''}">${S.sel ? `<b>${esc(pname(S.sel))}</b> 선택 · 바꿀 선수를 누르세요` : '선수를 누르고, 다른 팀 선수를 누르면 서로 맞바꿔요'}</p>`;
+  const selK = S.sel ? TK(s).find(k => teamPlayers(s, k).includes(S.sel)) : null; if (ad) h += `<p class="tswap-hint ${S.sel ? 'on' : ''}">${S.sel ? `<b>${esc(pname(S.sel))}</b> 선택 · 바꿀 선수를 누르기` : '선수를 누르고, 다른 팀 선수를 누르면 서로 맞바꿈'}</p>`;
   h += `<div class="tcards${' n' + nT(s)}">${TK(s).map(k => { const t = team(s, k); const ps = teamPlayers(s, k).slice(0, 1).concat(pickOrder(s, k)); const canC = S.admin || my === k;
     return `<div class="tcard ${my === k ? 'me' : ''}" style="--tc:${t.color};--ti:${inkOn(t.color)}">${bubbleFor(m => m.team === k)}
       <button class="tchd" data-act="${canC ? 'colorpick' : 'noop'}" data-k="${k}" ${canC ? '' : 'tabindex="-1"'}><span>${esc(t.name)}</span>${canC ? '<i>색 변경 ▾</i>' : ''}<small>${ps.length}명</small></button>
@@ -239,20 +239,20 @@ function vTrade(s) {
         const on = S.sel === id, tgt = ad && selK && selK !== k; return `<li>${ad ? `<button class="tp ${on ? 'on' : ''} ${tgt ? 'tgt' : ''} ${ad && selK === k && !on ? 'dim' : ''}" data-act="selswap" data-id="${id}" aria-pressed="${on}"><b>${esc(pname(id))}</b></button>` : `<span class="tp"><b>${esc(pname(id))}</b></span>`}</li>` }).join('')}</ol></div>` }).join('')}</div>`;
   if (ad) h += `<div class="trd-btns"><button class="btn" data-act="substopen">🔁 불참 교체</button><button class="btn" data-act="goposter" data-id="${s.date}" ${allPicked(s) ? '' : 'disabled'}>👥 팀 공지 이미지</button><button class="btn" data-act="teamnoti" ${allPicked(s) ? '' : 'disabled'}>🔔 팀 발표 알림${s.teamNoticeAt ? ' ✓' : ''}</button></div>${(s.subs || []).length ? `<p class="subs-log">교체 기록 · ${(s.subs || []).map(x => `${esc(pname(x.out))} → <b>${esc(pname(x.in))}</b>`).join(' · ')}</p>` : ''}`;
   h += chatPanel(!!(my || S.admin), S.dm);
-  if (ad) h += `<div class="panel pad redobar"><div><b>↺ 드래프트 다시하기</b>${ibm(`주장과 팀 색은 그대로 두고, 순번 정하기부터 팀원 선택까지 다시 해요. 지금 팀 구성은 지워져요.`)}</div><button class="btn primary" data-act="redodraft">드래프트 다시하기</button></div>`;
+  if (ad) h += `<div class="panel pad redobar"><div><b>↺ 드래프트 다시하기</b>${ibm(`주장과 팀 색은 그대로 두고, 순번 정하기부터 팀원 선택까지 다시 함. 지금 팀 구성은 지워짐.`)}</div><button class="btn primary" data-act="redodraft">드래프트 다시하기</button></div>`;
   if (S.admin) h += resetBar(s);
   return h;
 }
 function vNotice(s, inMenu) {
   const ad = S.admin; const img = S.poster[S.sid]; const ready = allPicked(s);
-  const form = ad ? `<h2>포스터에 들어갈 내용${ib(`입력하면 바로 반영돼요`)}</h2><div class="panel pad pform">
+  const form = ad ? `<h2>포스터에 들어갈 내용${ib(`입력하면 바로 반영됨`)}</h2><div class="panel pad pform">
     <div class="field"><label for="f-ev">🔒 엘리베이터(E/V) 비밀번호</label><input id="f-ev" class="inp" type="text" inputmode="text" maxlength="20" placeholder="예: 1234*" value="${esc(s.evpw || '')}" data-in="sfield" data-f="evpw"></div>
-    <div class="field"><label for="f-nt">📢 공지사항 <small class="muted">최대 3줄 · { }로 감싼 글자는 강조색</small></label><textarea id="f-nt" class="inp" rows="3" maxlength="120" placeholder="예: {조끼 지참} 부탁드려요\n주차는 B2 이용" data-in="sfield" data-f="notice">${esc(s.notice || '')}</textarea></div></div>` : '';
-  if (!ready) return form + `<div class="notice warn" style="margin-top:12px">아직 팀 색을 고르지 않은 팀이 있어요. 팀 색이 정해지면 포스터가 만들어져요. 위 내용은 미리 입력해 둘 수 있어요.</div>`;
+    <div class="field"><label for="f-nt">📢 공지사항 <small class="muted">최대 3줄 · { }로 감싼 글자는 강조색</small></label><textarea id="f-nt" class="inp" rows="3" maxlength="120" placeholder="예: {조끼 지참} 부탁드림\n주차는 B2 이용" data-in="sfield" data-f="notice">${esc(s.notice || '')}</textarea></div></div>` : '';
+  if (!ready) return form + `<div class="notice warn" style="margin-top:12px">아직 팀 색을 고르지 않은 팀이 있음. 팀 색이 정해지면 포스터가 만들어짐. 위 내용은 미리 입력해 둘 수 있음.</div>`;
   if (!img) queueMicrotask(refreshPoster);
   const picker = ad ? designPanel('team', S.sid, teamDesign(s)) : '';
   if (ad) queueMicrotask(() => fillThumbs('team', S.sid));
-  const my0 = myTeam(s); const crow = (ad || my0) ? `<h2>팀 색${ib('팀 색을 누르면 바꿀 수 있어요. 바꾸면 포스터도 새로 만들어져요.')}</h2><div class="tcolrow" style="--n:${nT(s)}">${TK(s).map(k => { const t = team(s, k); const can = ad || my0 === k; return `<button class="tcol" style="--tc:${t.color};--ti:${inkOn(t.color)}" ${can ? `data-act="colorpick" data-k="${k}"` : 'disabled'}><b>${esc(t.name)}</b>${can ? '<small>색 변경 ▾</small>' : ''}</button>` }).join('')}</div>` : '';
+  const my0 = myTeam(s); const crow = (ad || my0) ? `<h2>팀 색${ib('팀 색을 누르면 바꿀 수 있음. 바꾸면 포스터도 새로 만들어짐.')}</h2><div class="tcolrow" style="--n:${nT(s)}">${TK(s).map(k => { const t = team(s, k); const can = ad || my0 === k; return `<button class="tcol" style="--tc:${t.color};--ti:${inkOn(t.color)}" ${can ? `data-act="colorpick" data-k="${k}"` : 'disabled'}><b>${esc(t.name)}</b>${can ? '<small>색 변경 ▾</small>' : ''}</button>` }).join('')}</div>` : '';
   let h = `<div class="dgrid"><section>${crow}${form}${picker}</section><section><h2>포스터 미리보기</h2><img class="poster" alt="매치데이 공지 이미지 미리보기" src="${img || ''}" width="1086" height="1448">
   <div class="row" style="margin-top:10px"><button class="btn primary" data-act="share">공유하기</button><button class="btn" data-act="download">이미지 저장</button></div>
   <button class="btn block" style="margin-top:8px" data-act="copytext">공지 텍스트 복사</button>`;
@@ -261,20 +261,20 @@ function vNotice(s, inMenu) {
 }
 function pairSheet() { const s = cur(); const ms = s ? sessMatches(s.date) : []; const D = S.pairDraft || {};
   const opt = (sel, mid, side) => `<select class="inp" data-in="pairsel" data-id="${mid}" data-side="${side}" aria-label="${side === 'h' ? '왼쪽' : '오른쪽'} 팀">${TK(s).map(k => `<option value="${k}" ${k === sel ? 'selected' : ''}>${esc(team(s, k).name)}</option>`).join('')}</select>`;
-  return `<h4>1~${NG(s)}경기 대진 변경${ib(`경기마다 맞붙는 두 팀을 골라요. 좌우만 바꾸면 골 기록은 그대로예요. 끝난 경기에서 한 팀을 다른 팀으로 바꾸면, 빠진 팀의 골 기록이 새로 들어온 팀으로 옮겨져서 점수는 그대로 유지돼요.`)}</h4><div class="pairlist">${ms.map(m => { const [hh, aa] = D[m.id] || [m.home, m.away]; const bad = hh === aa; const ch = hh !== m.home || aa !== m.away; const [a, b] = (() => { const [x, y] = score(m); return hh === m.away && aa === m.home ? [y, x] : [x, y] })();
+  return `<h4>1~${NG(s)}경기 대진 변경${ib(`경기마다 맞붙는 두 팀을 고름. 좌우만 바꾸면 골 기록은 그대로. 끝난 경기에서 한 팀을 다른 팀으로 바꾸면, 빠진 팀의 골 기록이 새로 들어온 팀으로 옮겨져서 점수는 그대로 유지됨.`)}</h4><div class="pairlist">${ms.map(m => { const [hh, aa] = D[m.id] || [m.home, m.away]; const bad = hh === aa; const ch = hh !== m.home || aa !== m.away; const [a, b] = (() => { const [x, y] = score(m); return hh === m.away && aa === m.home ? [y, x] : [x, y] })();
     return `<div class="pairrow${bad ? ' bad' : ''}${ch ? ' ch' : ''}"><b class="pn">${m.n}경기<small>${m.status === 'done' ? `종료 ${a}:${b}` : m.status === 'live' ? '진행 중' : `${m.round}R`}</small></b>${bib(team(s, hh).color)}${opt(hh, m.id, 'h')}<button class="btn sm" data-act="pairswap" data-id="${m.id}" aria-label="좌우 바꾸기">⇄</button>${opt(aa, m.id, 'a')}${bib(team(s, aa).color)}</div>` }).join('')}</div>
     <div class="row" style="margin-top:12px"><button class="btn primary cta" data-act="pairsave">변경 저장</button></div>` }
 async function pairSave() { const s = cur(); const ms = sessMatches(s.date); const D = S.pairDraft || {};
   const ch = ms.filter(m => D[m.id] && (D[m.id][0] !== m.home || D[m.id][1] !== m.away));
   if (!ch.length) { S.sheet = null; S.pairDraft = null; render(); return }
-  const bad = ch.find(m => D[m.id][0] === D[m.id][1]); if (bad) { toast(`${bad.n}경기는 같은 팀끼리 붙을 수 없어요.`); return }
-  const started = ch.filter(m => m.status !== 'pending'); if (started.length && !confirm(`${started.map(m => m.n + '경기').join(', ')}는 이미 진행됐거나 끝난 경기예요. 대진을 바꾸고 골 기록도 바뀐 팀으로 옮길까요?`)) return;
+  const bad = ch.find(m => D[m.id][0] === D[m.id][1]); if (bad) { toast(`${bad.n}경기는 같은 팀끼리 붙을 수 없음.`); return }
+  const started = ch.filter(m => m.status !== 'pending'); if (started.length && !confirm(`${started.map(m => m.n + '경기').join(', ')}는 이미 진행됐거나 끝난 경기. 대진을 바꾸고 골 기록도 바뀐 팀으로 옮길까요?`)) return;
   const ok = await w(async () => { for (const m of ch) { const [nh, na] = D[m.id]; const nw = [nh, na], od = [m.home, m.away]; const add = nw.find(t => !od.includes(t)); const map = Object.fromEntries(od.map(t => [t, nw.includes(t) ? t : add])); // 남은 팀은 골 유지, 빠진 팀의 골만 새 팀으로
     await withTimeout(S.store.update(mp(m.id), { home: nh, away: na }), 10000);
     for (const e of evsOf(m.id)) if (map[e.team] && map[e.team] !== e.team) await withTimeout(S.store.update('events/' + e.id, { team: map[e.team] }), 10000) } });
-  if (ok) { S.sheet = null; S.pairDraft = null; toast(`${ch.map(m => m.n + '경기').join(', ')} 대진을 바꿨어요.`); render() } }
+  if (ok) { S.sheet = null; S.pairDraft = null; toast(`${ch.map(m => m.n + '경기').join(', ')} 대진을 바꿈.`); render() } }
 function vMatchDay(s) {
-  const ms = sessMatches(S.sid); if (!ms.length) return `<div class="notice">아직 경기 일정이 없어요. ${S.admin ? `<button class="btn sm primary" data-act="mkmatches">${NG(S.sessions[S.sid])}경기 일정 만들기</button>` : ''}</div>`;
+  const ms = sessMatches(S.sid); if (!ms.length) return `<div class="notice">아직 경기 일정이 없음. ${S.admin ? `<button class="btn sm primary" data-act="mkmatches">${NG(S.sessions[S.sid])}경기 일정 만들기</button>` : ''}</div>`;
   const done = ms.filter(m => m.status === 'done').length; const T = timing(s);
   let h = attPanel(s) + (S.admin ? '' : `<p class="note" style="margin-top:12px">전반 ${T.h1 / 60}분, GK 교체 ${T.gk}초, 후반 ${T.h2 / 60}분</p>`);
   const live = ms.filter(m => m.status === 'live'); const nx = live.length ? live : ms.filter(m => m.status === 'pending').slice(0, 1);
@@ -285,7 +285,7 @@ function vMatchDay(s) {
   ${ibm(`승 3점, 무 1점. 승점이 같으면 골득실, 다득점, 승자승 순.`)}`;
   let sch = `<h2>경기 일정<small>${done}/${ms.length} 완료</small></h2><div class="gstrip gsched" style="--gc:${nT(s) === 4 ? 4 : 3}">${[...ms].sort((x, y) => x.n - y.n).map(m => gameCard(s, m)).join('')}</div>`;
   if (S.admin) { const st = (key, lab, val, unit) => `<div class="vstep"><button class="vs-b" data-act="tstep" data-key="${key}" data-d="1" aria-label="${lab} 늘리기">＋</button><span class="vs-v"><small>${lab}</small><b>${val}<i>${unit}</i></b></span><button class="vs-b" data-act="tstep" data-key="${key}" data-d="-1" aria-label="${lab} 줄이기">−</button></div>`;
-    sch += `<h2>경기 설정 · 관리${ib(`경기 수·전반·하프타임·후반은 “바꾸기”로 정해요. 이미 한 경기는 그대로 두고 남은 경기만 바뀌어요. 대진 삭제는 경기 일정(대진표)과 경기 기록만 지워요. 신청자, 팀 구성, 공지는 그대로 남고, 다시 “경기 일정 만들기”로 새 대진을 만들 수 있어요.`)}</h2><div class="mm-setup adm"><div><b>⚙️ 오늘 경기 설정</b><small>${NG(s)}경기 · 전반 ${T.h1 / 60}분 · 하프타임 ${T.gk}초 · 후반 ${T.h2 / 60}분</small></div><div class="mm-setup-b"><button class="btn sm primary" data-act="admsetup">바꾸기</button></div></div><div class="mg-row"><div class="mg-btns"><button class="btn" data-act="substopen">🔁 불참 교체</button><button class="btn primary" data-act="pairedit">⇄ 대진 변경</button><button class="btn danger" data-act="delmatches">대진 삭제</button></div></div>` }
+    sch += `<h2>경기 설정 · 관리${ib(`경기 수·전반·하프타임·후반은 “바꾸기”로 정함. 이미 한 경기는 그대로 두고 남은 경기만 바뀜. 대진 삭제는 경기 일정(대진표)과 경기 기록만 지움. 신청자, 팀 구성, 공지는 그대로 남고, 다시 “경기 일정 만들기”로 새 대진을 만들 수 있음.`)}</h2><div class="mm-setup adm"><div><b>⚙️ 오늘 경기 설정</b><small>${NG(s)}경기 · 전반 ${T.h1 / 60}분 · 하프타임 ${T.gk}초 · 후반 ${T.h2 / 60}분</small></div><div class="mm-setup-b"><button class="btn sm primary" data-act="admsetup">바꾸기</button></div></div><div class="mg-row"><div class="mg-btns"><button class="btn" data-act="substopen">🔁 불참 교체</button><button class="btn primary" data-act="pairedit">⇄ 대진 변경</button><button class="btn danger" data-act="delmatches">대진 삭제</button></div></div>` }
   return `<div class="dgrid"><section>${h}</section><section>${sch}</section></div>`;
 }
 function viewMatch() {
@@ -301,17 +301,17 @@ function viewMatch() {
     if (m.status !== 'done') { h += run ? `<button class="btn" data-act="pause">일시정지</button>` : `<button class="btn primary" data-act="start">${m.status === 'pending' ? '휘슬, 경기 시작' : '다시 시작'}</button>`;
       h += `<button class="btn" data-act="reset" ${elapsed(m) < 1 ? 'disabled' : ''}>초기화</button></div><div class="row ctrl"><button class="btn block" data-act="end" ${m.status === 'pending' ? 'disabled' : ''}>경기 종료, 순위 반영</button>` }
     else { h += `<button class="btn" data-act="reopen">종료 취소</button>`; if (next) h += `<button class="btn primary" data-act="open" data-id="${next.id}">다음 경기</button>` }
-    h += '</div>' } else h += `<p class="note">기록은 운영진 모드에서 할 수 있어요.</p>`;
+    h += '</div>' } else h += `<p class="note">기록은 운영진 모드에서 할 수 있음.</p>`;
   const evs = evsOf(m.id).reverse();
   h += `</section><section><h2>골 기록</h2><div class="panel">${evs.length ? evs.map(e => { const t = team(s, e.team); const second = e.half === 'h2' || e.half === 'full' || e.sec >= T.h1 + T.gk; const mn = second ? Math.floor((e.sec - T.h1 - T.gk) / 60) + 1 : Math.floor(e.sec / 60) + 1;
-    return `<div class="ev"><span class="min">${second ? '후' : '전'} ${Math.max(1, mn)}'</span>${bib(t.color)}<span class="who"><b>${e.scorer ? esc(pname(e.scorer)) : esc(t.name) + ' 골'}</b>${e.scorer ? `<small>${e.og ? esc(t.name) + ' 득점 · 자책골' : esc(t.name)}</small>` : ''}</span>${can ? `<button class="x" data-act="delev" data-id="${e.id}" aria-label="골 기록 삭제">×</button>` : ''}</div>` }).join('') : '<p class="empty">골이 나면 위의 팀 버튼을 누르세요.</p>'}</div></section></div></div></div>`;
+    return `<div class="ev"><span class="min">${second ? '후' : '전'} ${Math.max(1, mn)}'</span>${bib(t.color)}<span class="who"><b>${e.scorer ? esc(pname(e.scorer)) : esc(t.name) + ' 골'}</b>${e.scorer ? `<small>${e.og ? esc(t.name) + ' 득점 · 자책골' : esc(t.name)}</small>` : ''}</span>${can ? `<button class="x" data-act="delev" data-id="${e.id}" aria-label="골 기록 삭제">×</button>` : ''}</div>` }).join('') : '<p class="empty">골이 나면 위의 팀 버튼을 누르기.</p>'}</div></section></div></div></div>`;
   return h;
 }
 function viewSheet() {
   const sh = S.sheet; let h = `<div class="scrim" data-act="closesheet"><div class="sheet${sh.type === 'stltbl' ? ' wide' : ''}" role="dialog" aria-modal="true" data-stop><div class="grab"></div>`;
-  if (sh.type === 'adminpin') h += `<h4>운영모드</h4><p>운영진 비밀번호를 입력하세요.</p><div class="panel"><div class="field"><label for="ap-pin">비밀번호</label><input id="ap-pin" class="inp pin" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off" placeholder="••••"></div></div><div class="row" style="margin-top:12px"><button class="btn primary cta" data-act="adminpinok">운영모드 들어가기</button></div>`;
+  if (sh.type === 'adminpin') h += `<h4>운영모드</h4><p>운영진 비밀번호를 입력하기.</p><div class="panel"><div class="field"><label for="ap-pin">비밀번호</label><input id="ap-pin" class="inp pin" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off" placeholder="••••"></div></div><div class="row" style="margin-top:12px"><button class="btn primary cta" data-act="adminpinok">운영모드 들어가기</button></div>`;
   else if (sh.type === 'cappop') { const s = S.sessions[sh.sid]; const k = myTeam(s);
-    h += `<div class="cappop"><div class="cp-crown">👑</div><h4>${esc(pname(myPid()))} 님, 주장으로 지정됐어요!</h4><p>${fmtDate(sh.sid)} ${esc(s.time || '')} 경기의 <b>${esc(team(s, k).name)}</b> 주장이에요.<br>${s.room?.open ? (s.draftStatus === 'live' ? '드래프트 진행 중… 지금 입장해 주세요.' : '드래프트 대기 중… 지금 입장해 주세요.') : '운영진이 드래프트 방을 열면 팀원을 선정해요.'}</p><button class="btn primary block cta" data-act="gocap" data-id="${sh.sid}">팀 선정 화면으로 가기</button></div>` }
+    h += `<div class="cappop"><div class="cp-crown">👑</div><h4>${esc(pname(myPid()))} 님, 주장으로 지정됨!</h4><p>${fmtDate(sh.sid)} ${esc(s.time || '')} 경기의 <b>${esc(team(s, k).name)}</b> 주장.<br>${s.room?.open ? (s.draftStatus === 'live' ? '드래프트 진행 중… 지금 입장하기.' : '드래프트 대기 중… 지금 입장하기.') : '운영진이 드래프트 방을 열면 팀원을 선정함.'}</p><button class="btn primary block cta" data-act="gocap" data-id="${sh.sid}">팀 선정 화면으로 가기</button></div>` }
   else if (sh.type === 'import') h += importSheet();
   else if (sh.type === 'attimp') h += attImpSheet();
   else if (sh.type === 'attp') h += attPersonSheet(sh.id);
@@ -321,44 +321,44 @@ function viewSheet() {
   else if (sh.type === 'mmgoal') { h += mmGoalSheet(sh) }
   else if (sh.type === 'gedit') { h += guestEditSheet(sh) }
   else if (sh.type === 'mmsetup') { const ss = S.sessions[sh.sid]; if (ss) { S.mmSid = sh.sid; h += mmSetupView(ss, true) } }
-  else if (sh.type === 'stltbl') { const s1 = S.sessions[sh.sid]; if (s1) { const C1 = stlCalc(s1); h += `<h4>📋 정산표 <small class="muted">${fmtDate(sh.sid)}</small>${ib(`정산 금액은 계산 금액을 ${wn(C1.unit)}원 단위로 맞춘 값이에요. ${wn(C1.unit)}원으로 나눈 나머지가 ${wn(C1.cut)}원 미만이면 버리고, 이상이면 올려요. 벌금은 그대로 더해요. 칩을 눌러 역할을 바꾸면 바로 다시 계산돼요.`)}</h4><div id="stl-tb">${stlTable(s1, C1)}</div>` } }
+  else if (sh.type === 'stltbl') { const s1 = S.sessions[sh.sid]; if (s1) { const C1 = stlCalc(s1); h += `<h4>📋 정산표 <small class="muted">${fmtDate(sh.sid)}</small>${ib(`정산 금액은 계산 금액을 ${wn(C1.unit)}원 단위로 맞춘 값. ${wn(C1.unit)}원으로 나눈 나머지가 ${wn(C1.cut)}원 미만이면 버리고, 이상이면 올림. 벌금은 그대로 더함. 칩을 눌러 역할을 바꾸면 바로 다시 계산됨.`)}</h4><div id="stl-tb">${stlTable(s1, C1)}</div>` } }
   else if (sh.type === 'feeedit') { h += feeEditSheet(sh.sid) }
-  else if (sh.type === 'mmpair') { const m = M(sh.mid), s = S.sessions[S.mmSid] || cur(); h += m && s && (m.status === 'pending' || m.status === 'live') ? mmPairPick(s, m) : '<p class="empty">대진을 바꿀 수 있는 경기가 없어요.</p>' }
-  else if (sh.type === 'rcpt') { const v = S.sessions[sh.sid]?.drinkBuy?.[sh.pid] || {}; const L = sh.imgs; h += `<h4>🧾 ${esc(pname(sh.pid))} 님 영수증${L?.length > 1 ? ` <small class="muted">${L.length}장</small>` : ''}</h4><p>${fmtDate(sh.sid)} 경기 · 구입 금액 ${wn(+v.amt || 0)}원</p>${v.memo ? `<p class="rc-memo">📝 ${esc(v.memo)}</p>` : ''}${L === null ? '<p class="empty">불러오는 중…</p>' : L.length ? L.map((u, i) => `<img class="rcpt-big" src="${u}" alt="영수증 ${i + 1}" referrerpolicy="no-referrer">${sh.drives?.[i] ? `<a class="btn sm" style="margin:6px 0 14px" href="https://drive.google.com/file/d/${esc(sh.drives[i])}/view" target="_blank" rel="noopener">구글 드라이브에서 보기${L.length > 1 ? ` (${i + 1})` : ''}</a>` : ''}`).join('') : '<p class="empty">영수증 사진이 없어요.</p>'}` }
+  else if (sh.type === 'mmpair') { const m = M(sh.mid), s = S.sessions[S.mmSid] || cur(); h += m && s && (m.status === 'pending' || m.status === 'live') ? mmPairPick(s, m) : '<p class="empty">대진을 바꿀 수 있는 경기가 없음.</p>' }
+  else if (sh.type === 'rcpt') { const v = S.sessions[sh.sid]?.drinkBuy?.[sh.pid] || {}; const L = sh.imgs; h += `<h4>🧾 ${esc(pname(sh.pid))} 님 영수증${L?.length > 1 ? ` <small class="muted">${L.length}장</small>` : ''}</h4><p>${fmtDate(sh.sid)} 경기 · 구입 금액 ${wn(+v.amt || 0)}원</p>${v.memo ? `<p class="rc-memo">📝 ${esc(v.memo)}</p>` : ''}${L === null ? '<p class="empty">불러오는 중…</p>' : L.length ? L.map((u, i) => `<img class="rcpt-big" src="${u}" alt="영수증 ${i + 1}" referrerpolicy="no-referrer">${sh.drives?.[i] ? `<a class="btn sm" style="margin:6px 0 14px" href="https://drive.google.com/file/d/${esc(sh.drives[i])}/view" target="_blank" rel="noopener">구글 드라이브에서 보기${L.length > 1 ? ` (${i + 1})` : ''}</a>` : ''}`).join('') : '<p class="empty">영수증 사진이 없음.</p>'}` }
   else if (sh.type === 'rcptsetup') { h += rcptSetupSheet() }
-  else if (sh.type === 'parkapply') { h += `<h4>🚗 주차 신청${ib(`${fmtDate(sh.sid)} 경기 주차를 신청해요. 신청자 중 ${parkN(S.sessions[sh.sid])}명을 추첨해요.`)}</h4><div class="panel"><div class="field"><label for="pk-car2">차량번호</label><input id="pk-car2" class="inp" type="text" maxlength="12" placeholder="예: 12가3456" value="${esc(myCar())}"></div>${ibm(`내 정보에 차량번호를 저장해 두면 자동으로 채워져요.`)}</div><div class="row" style="margin-top:12px"><button class="btn primary" data-act="parksave">신청</button></div>` }
+  else if (sh.type === 'parkapply') { h += `<h4>🚗 주차 신청${ib(`${fmtDate(sh.sid)} 경기 주차를 신청함. 신청자 중 ${parkN(S.sessions[sh.sid])}명을 추첨함.`)}</h4><div class="panel"><div class="field"><label for="pk-car2">차량번호</label><input id="pk-car2" class="inp" type="text" maxlength="12" placeholder="예: 12가3456" value="${esc(myCar())}"></div>${ibm(`내 정보에 차량번호를 저장해 두면 자동으로 채워짐.`)}</div><div class="row" style="margin-top:12px"><button class="btn primary" data-act="parksave">신청</button></div>` }
   else if (sh.type === 'tier') h += tierSheet(sh);
-  else if (sh.type === 'tierwhy') { const ss = S.sessions[sh.sid]; const c = ss && classify(ss); const r = c && c.rows.find(x => x.k === sh.k); h += !r ? '<h4>순위 사유</h4><p>신청 정보를 찾지 못했어요.</p>' : `<h4>${r.pid ? esc(pname(r.pid)) : '이름 입력 대기'} · ${c.base ? `<b class="t${r.tier}">${TIER[r.tier]}</b>` : r.tier === 3 ? '<b class="t3">후순위</b>' : '선착순'}</h4><p class="tier-why big">💡 ${esc(r.why)}</p><p class="muted">${r.sel ? '지금 선발이에요.' : `지금 대기 ${r.wn}번이에요.`}</p>${c.base ? `<details class="rules-d"><summary>순위 규칙 보기</summary><ul class="tier-rules">${[0, 1, 2, 3].map(t => `<li><b class="t${t}">${TIER[t]}</b> ${TIER_DESC[t]}</li>`).join('')}</ul><p class="muted">같은 순위 안에서는 신청 순서대로 선발돼요.</p></details>` : ''}` }
-  else if (sh.type === 'calpick') h += `<h4>📅 캘린더에 추가${ib(`${fmtDate(sh.id)} ${esc(S.sessions[sh.id]?.time || '')} 경기를 내 캘린더에 넣어요. 경기 2시간 전에 알림이 와요.`)}</h4><div class="pick" style="grid-template-columns:1fr"><button data-act="calics" data-id="${sh.id}">🍎 아이폰·기본 캘린더 (일정 파일)</button><button data-act="calgoo" data-id="${sh.id}">📆 구글 캘린더</button></div>`;
+  else if (sh.type === 'tierwhy') { const ss = S.sessions[sh.sid]; const c = ss && classify(ss); const r = c && c.rows.find(x => x.k === sh.k); h += !r ? '<h4>순위 사유</h4><p>신청 정보를 찾지 못함.</p>' : `<h4>${r.pid ? esc(pname(r.pid)) : '이름 입력 대기'} · ${c.base ? `<b class="t${r.tier}">${TIER[r.tier]}</b>` : r.tier === 3 ? '<b class="t3">후순위</b>' : '선착순'}</h4><p class="tier-why big">💡 ${esc(r.why)}</p><p class="muted">${r.sel ? '지금 선발.' : `지금 대기 ${r.wn}번.`}</p>${c.base ? `<details class="rules-d"><summary>순위 규칙 보기</summary><ul class="tier-rules">${[0, 1, 2, 3].map(t => `<li><b class="t${t}">${TIER[t]}</b> ${TIER_DESC[t]}</li>`).join('')}</ul><p class="muted">같은 순위 안에서는 신청 순서대로 선발됨.</p></details>` : ''}` }
+  else if (sh.type === 'calpick') h += `<h4>📅 캘린더에 추가${ib(`${fmtDate(sh.id)} ${esc(S.sessions[sh.id]?.time || '')} 경기를 내 캘린더에 넣음. 경기 2시간 전에 알림이 옴.`)}</h4><div class="pick" style="grid-template-columns:1fr"><button data-act="calics" data-id="${sh.id}">🍎 아이폰·기본 캘린더 (일정 파일)</button><button data-act="calgoo" data-id="${sh.id}">📆 구글 캘린더</button></div>`;
   else if (sh.type === 'inbox') h += inboxSheet();
   else if (sh.type === 'subst') h += substSheet();
   else if (sh.type === 'rule') h += ruleSheet();
   else if (sh.type === 'kakao') { const L = S.kk || null;
-    h += `<h4>📋 카톡 투표 명단 반영</h4>${S.ocrBusy ? `<div class="ocrbox"><div class="ocrspin"></div><b>${S.ocrMsg || '글자 읽는 중…'}</b>${ib(`처음 한 번은 한글 인식 데이터를 받느라 조금 걸려요.`)}</div>` : !L ? `<p>카톡 투표 <b>참여자 목록 화면</b>을 캡처해서 올려 주세요. 스크롤해서 여러 장이면 <b>위에서부터 순서대로</b> 모두 골라 주세요. 겹치는 이름은 한 번만 읽어요.</p>
+    h += `<h4>📋 카톡 투표 명단 반영</h4>${S.ocrBusy ? `<div class="ocrbox"><div class="ocrspin"></div><b>${S.ocrMsg || '글자 읽는 중…'}</b>${ib(`처음 한 번은 한글 인식 데이터를 받느라 조금 걸림.`)}</div>` : !L ? `<p>카톡 투표 <b>참여자 목록 화면</b>을 캡처해서 올리기. 스크롤해서 여러 장이면 <b>위에서부터 순서대로</b> 모두 고르기. 겹치는 이름은 한 번만 읽음.</p>
       <label class="btn primary block" style="cursor:pointer">📷 캡처 이미지 올리기 (여러 장 가능)<input type="file" accept="image/*" multiple data-in="kkimg" hidden></label>
       <details class="kk-alt" ${S.sid === '2026-10-29' ? 'open' : ''}><summary>글자로 붙여넣기</summary><textarea id="kk-text" class="inp" rows="6" placeholder="예)\n김민혁\n이도형\n안준영">${S.sid === '2026-10-29' ? '창민\n양성필\n손준민\nHY\n강휘민\n고광원\n도형\n이도형\nF.M. 한준호\n정광호\nF.M. 이영수\nF.M. 김민준\nF.M. 김바우\nF.M. 이정욱\nF.M. 조덕기\nF.M. 강래형\n태현\njb\nF.M. 권순업\nF.M. 손효석\nF.M. 김희태\nDean\nF.M. 백종성\n동환\n알레' : ''}</textarea><button class="btn block" style="margin-top:8px" data-act="kakaoparse">이름 확인하기</button></details>`
-      : `<p>${L.filter(x => x.use).length}명을 이 순서대로 맨 앞에 놓아요. 이름이 맞는지 확인하고 반영을 눌러 주세요.${S.kkFromImg ? ' 카톡 화면에 보이는 순서(위→아래)대로 읽었어요. 투표 순서가 반대라면 <b>순서 뒤집기</b>를 눌러 주세요.' : ''}</p>${S.kkFromImg ? '<button class="btn sm" data-act="kakaorev" style="margin-bottom:8px">⇅ 순서 뒤집기</button>' : ''}<div class="kk-list">${L.map((x, i) => `<div class="kk-row ${x.pid ? '' : x.guess ? 'warn' : 'bad'}"><em>${i + 1}</em><span>${esc(x.raw)}</span><select class="inp" data-in="kkpick" data-i="${i}"><option value="">${x.pid || x.guess ? '건너뛰기' : '명단에 없음 · 건너뛰기'}</option>${byName(Object.keys(S.players)).map(id => `<option value="${id}" ${x.use === id ? 'selected' : ''}>${esc(pname(id))}${x.guess === id && !x.pid ? ' (혹시?)' : ''}</option>`).join('')}</select></div>`).join('')}</div>
+      : `<p>${L.filter(x => x.use).length}명을 이 순서대로 맨 앞에 놓음. 이름이 맞는지 확인하고 반영을 누르기.${S.kkFromImg ? ' 카톡 화면에 보이는 순서(위→아래)대로 읽음. 투표 순서가 반대라면 <b>순서 뒤집기</b>를 누르기.' : ''}</p>${S.kkFromImg ? '<button class="btn sm" data-act="kakaorev" style="margin-bottom:8px">⇅ 순서 뒤집기</button>' : ''}<div class="kk-list">${L.map((x, i) => `<div class="kk-row ${x.pid ? '' : x.guess ? 'warn' : 'bad'}"><em>${i + 1}</em><span>${esc(x.raw)}</span><select class="inp" data-in="kkpick" data-i="${i}"><option value="">${x.pid || x.guess ? '건너뛰기' : '명단에 없음 · 건너뛰기'}</option>${byName(Object.keys(S.players)).map(id => `<option value="${id}" ${x.use === id ? 'selected' : ''}>${esc(pname(id))}${x.guess === id && !x.pid ? ' (혹시?)' : ''}</option>`).join('')}</select></div>`).join('')}</div>
       <div class="row" style="margin-top:10px"><button class="btn" data-act="kakaoback">← 다시 하기</button><button class="btn primary" data-act="kakaoapply">반영하기</button></div>` }` }
   else if (sh.type === 'colf') h += colFilterSheet(sh.k);
   else if (sh.type === 'rosters') { const s = S.sessions[sh.sid]; h += s ? `<h4>팀 명단 · ${fmtDate(s.date)}</h4>${rosterGrid(s)}` : '' }
   else if (sh.type === 'flow') h += flowSheet();
   else if (sh.type === 'parkladder') h += parkLadderSheet(sh.sid);
-  else if (sh.type === 'changelog') h += `<h4>업데이트 내용</h4>${sh.fresh ? `<p class="cl-new">🎉 ${APP_VERSION} 버전으로 업데이트됐어요</p>` : ''}<div class="cl">${CHANGELOG.map(([v, d, items], i) => `<section class="${i === 0 ? 'cur' : ''}"><div class="cl-hd"><b>${v}</b><small>${d}</small>${v === APP_VERSION ? '<em>현재</em>' : ''}</div><ul>${items.map(t => `<li>${esc(t)}</li>`).join('')}</ul></section>`).join('')}</div>`;
+  else if (sh.type === 'changelog') h += `<h4>업데이트 내용</h4>${sh.fresh ? `<p class="cl-new">🎉 ${APP_VERSION} 버전으로 업데이트됨</p>` : ''}<div class="cl">${CHANGELOG.map(([v, d, items], i) => `<section class="${i === 0 ? 'cur' : ''}"><div class="cl-hd"><b>${v}</b><small>${d}</small>${v === APP_VERSION ? '<em>현재</em>' : ''}</div><ul>${items.map(t => `<li>${esc(t)}</li>`).join('')}</ul></section>`).join('')}</div>`;
   else if (sh.type === 'staffedit') { const ss = S.sessions[sh.sid];
-    h += `<h4>${fmtDate(sh.sid)} ${sh.only === 'p0' ? '구장 예약자' : sh.only === 'ops' ? '경기 운영자' : '예약자 · 운영자'}${ib(`구장 예약자는 직접 참가 신청을 하면 0순위가 돼요(신청하지 않으면 명단에 나오지 않아요). 경기 운영자는 신청을 다 받은 뒤 참가자 중에서 정해요(자동 신청·0순위 없음). 여러 명은 쉼표로 구분해요.`)}</h4><div class="panel">
+    h += `<h4>${fmtDate(sh.sid)} ${sh.only === 'p0' ? '구장 예약자' : sh.only === 'ops' ? '경기 운영자' : '예약자 · 운영자'}${ib(`구장 예약자는 직접 참가 신청을 하면 0순위가 됨(신청하지 않으면 명단에 나오지 않음). 경기 운영자는 신청을 다 받은 뒤 참가자 중에서 정함(자동 신청·0순위 없음). 여러 명은 쉼표로 구분함.`)}</h4><div class="panel">
        <div class="field" ${sh.only === 'ops' ? 'hidden' : ''}><label>구장 예약자<input id="se-res" class="inp" type="text" list="mem-list2" value="${esc(idsToNames(ss.p0))}"></label></div>
-       <div class="field" ${sh.only === 'p0' ? 'hidden' : ''}>${opsLocked(ss) ? `<span>경기 운영자</span><p class="note" style="margin:4px 0 0">신청 마감(${fmtDT(ss.applyClose)}) 뒤에 참가자 중에서 정해요.</p><input id="se-ops" type="hidden" value="${esc(idsToNames(ss.ops))}">` : `<label>경기 운영자<input id="se-ops" class="inp" type="text" list="ops-list2" value="${esc(idsToNames(ss.ops))}" placeholder="참가자 중에서 골라요"></label>${opsPickChips(ss)}`}</div>
+       <div class="field" ${sh.only === 'p0' ? 'hidden' : ''}>${opsLocked(ss) ? `<span>경기 운영자</span><p class="note" style="margin:4px 0 0">신청 마감(${fmtDT(ss.applyClose)}) 뒤에 참가자 중에서 정함.</p><input id="se-ops" type="hidden" value="${esc(idsToNames(ss.ops))}">` : `<label>경기 운영자<input id="se-ops" class="inp" type="text" list="ops-list2" value="${esc(idsToNames(ss.ops))}" placeholder="참가자 중에서 고름"></label>${opsPickChips(ss)}`}</div>
       <datalist id="ops-list2">${opsPool(ss).map(p => `<option value="${esc(pname(p))}">`).join('')}</datalist><datalist id="mem-list2">${memberNames().map(n => `<option value="${esc(n)}">`).join('')}</datalist></div>${sh.only === 'ops' && opsLocked(ss) ? '' : `<div class="row" style="margin-top:12px"><button class="btn primary" data-act="staffsave">저장</button></div>`}` }
   else if (sh.type === 'appname') { const names = memberNames();
-    h += `<h4>신청 순번 확보 완료! 🎉${ib(`이름과 비밀번호 4자리로 로그인하면 신청이 확정돼요. 팀 명단에 쓰이는 이름 그대로 적어 주세요.`)}</h4><div class="panel">${myPid() ? `<div class="field"><span>이름</span><b>${esc(pname(myPid()))}</b></div>` : loginFields('an', S.me)}${parkFields(S.sessions[sh.sid], myPid())}</div><div class="row" style="margin-top:12px"><button class="btn primary" data-act="appnamego">${myPid() ? '신청 확정' : '로그인하고 신청 확정'}</button></div>${ibm(`지금 닫아도 순번은 유지돼요. 나중에 홈의 "이름 입력하기"로 입력할 수 있어요.`)}` }
+    h += `<h4>신청 순번 확보 완료! 🎉${ib(`이름과 비밀번호 4자리로 로그인하면 신청이 확정됨. 팀 명단에 쓰이는 이름 그대로 적기.`)}</h4><div class="panel">${myPid() ? `<div class="field"><span>이름</span><b>${esc(pname(myPid()))}</b></div>` : loginFields('an', S.me)}${parkFields(S.sessions[sh.sid], myPid())}</div><div class="row" style="margin-top:12px"><button class="btn primary" data-act="appnamego">${myPid() ? '신청 확정' : '로그인하고 신청 확정'}</button></div>${ibm(`지금 닫아도 순번은 유지됨. 나중에 홈의 "이름 입력하기"로 입력할 수 있음.`)}` }
   else if (sh.type === 'colorpick') { const s = cur(); const cur0 = s.teams?.[sh.k]?.colorName;
-    h += `<h4>${esc(team(s, sh.k).name)} 팀 색 바꾸기</h4><p>다른 팀이 쓰는 색은 고를 수 없어요.</p><div class="pick cpick">${PALETTE.map(p => { const by = KEYS.find(o => o !== sh.k && s.teams?.[o]?.colorName === p.name);
+    h += `<h4>${esc(team(s, sh.k).name)} 팀 색 바꾸기</h4><p>다른 팀이 쓰는 색은 고를 수 없음.</p><div class="pick cpick">${PALETTE.map(p => { const by = KEYS.find(o => o !== sh.k && s.teams?.[o]?.colorName === p.name);
       return `<button class="${cur0 === p.name ? 'cur' : ''}" style="background:${p.color};color:${inkOn(p.color)}" data-act="colorset" data-c="${p.name}" ${by ? 'disabled' : ''}>${p.name}${by ? '<small>사용 중</small>' : cur0 === p.name ? '<small>지금 색</small>' : ''}</button>` }).join('')}</div>` }
   else if (sh.type === 'roommenu') { const s = cur(); const ph = roomPhase(s);
-    h += `<h4>진행 메뉴</h4><p>드래프트 진행을 조정해요.</p><div class="pick" style="grid-template-columns:1fr">${ph === 'draft' && (s.picks || []).length ? '<button data-act="undo">↶ 마지막 지명 되돌리기</button>' : ''}${ph === 'draft' && !(s.picks || []).length ? '<button data-act="ordedit">✎ 순번 직접 바꾸기</button>' : ''}${(ph === 'draft' || ph === 'cards') && !(s.picks || []).length ? '<button data-act="reorder">순번 다시 정하기</button>' : ''}<button class="alt" data-act="resetroom">드래프트 처음부터 다시</button><button class="alt" data-act="stageback" data-v="captain">↺ 주장 지정 단계로 되돌리기</button><button class="alt" data-act="stageback" data-v="apply">↺ 신청 단계로 되돌리기</button></div>` }
+    h += `<h4>진행 메뉴</h4><p>드래프트 진행을 조정함.</p><div class="pick" style="grid-template-columns:1fr">${ph === 'draft' && (s.picks || []).length ? '<button data-act="undo">↶ 마지막 지명 되돌리기</button>' : ''}${ph === 'draft' && !(s.picks || []).length ? '<button data-act="ordedit">✎ 순번 직접 바꾸기</button>' : ''}${(ph === 'draft' || ph === 'cards') && !(s.picks || []).length ? '<button data-act="reorder">순번 다시 정하기</button>' : ''}<button class="alt" data-act="resetroom">드래프트 처음부터 다시</button><button class="alt" data-act="stageback" data-v="captain">↺ 주장 지정 단계로 되돌리기</button><button class="alt" data-act="stageback" data-v="apply">↺ 신청 단계로 되돌리기</button></div>` }
   else if (sh.type === 'order') { const s = cur(); const o = S.ordDraft || s.order || TK(s); const can = roomPhase(s) === 'draft' && !(s.picks || []).length;
-    h += `<h4>순번 직접 바꾸기${ib(`${s.ladder ? '사다리' : s.cardgame ? '카드' : ''} 결과로 정해진 순번을 바꿔요. 첫 지명 전까지만 바꿀 수 있고, 지명은 1→2→3→3→2→1 순서로 돌아가요.`)}</h4><div class="ordlist">${o.map((k, i) => { const t = team(s, k); return `<div class="ordrow"><b class="ordn">${i + 1}번</b><span class="tok" style="background:${t.color};color:${inkOn(t.color)}">${esc(t.name)}</span><span class="ordc">${esc(pname(s.captains?.[k]))} 주장</span><button class="btn sm" data-act="ordmv" data-i="${i}" data-d="-1" ${i ? '' : 'disabled'} aria-label="위로">▲</button><button class="btn sm" data-act="ordmv" data-i="${i}" data-d="1" ${i < o.length - 1 ? '' : 'disabled'} aria-label="아래로">▼</button></div>` }).join('')}</div>
-      <div class="row" style="margin-top:12px"><button class="btn primary cta" data-act="ordsave" ${can ? '' : 'disabled'}>이 순번으로 확정</button></div>${can ? '' : '<p class="note">이미 지명이 시작돼서 바꿀 수 없어요.</p>'}` }
+    h += `<h4>순번 직접 바꾸기${ib(`${s.ladder ? '사다리' : s.cardgame ? '카드' : ''} 결과로 정해진 순번을 바꿈. 첫 지명 전까지만 바꿀 수 있고, 지명은 1→2→3→3→2→1 순서로 돌아감.`)}</h4><div class="ordlist">${o.map((k, i) => { const t = team(s, k); return `<div class="ordrow"><b class="ordn">${i + 1}번</b><span class="tok" style="background:${t.color};color:${inkOn(t.color)}">${esc(t.name)}</span><span class="ordc">${esc(pname(s.captains?.[k]))} 주장</span><button class="btn sm" data-act="ordmv" data-i="${i}" data-d="-1" ${i ? '' : 'disabled'} aria-label="위로">▲</button><button class="btn sm" data-act="ordmv" data-i="${i}" data-d="1" ${i < o.length - 1 ? '' : 'disabled'} aria-label="아래로">▼</button></div>` }).join('')}</div>
+      <div class="row" style="margin-top:12px"><button class="btn primary cta" data-act="ordsave" ${can ? '' : 'disabled'}>이 순번으로 확정</button></div>${can ? '' : '<p class="note">이미 지명이 시작돼서 바꿀 수 없음.</p>'}` }
   else if (sh.type === 'pairs') h += pairSheet();
   else if (sh.type === 'chatlog') { (S.chatSeen ??= {})[S.sid] = S.chat.length; h += `<h4>메시지 내역</h4><div class="panel chat logsheet">${chatMsgs()}</div>` }
   else if (sh.type === 'cal') h += calSheet();
@@ -366,16 +366,17 @@ function viewSheet() {
     <div class="field"><label>연락처<input id="ma-phone" class="inp" type="tel" placeholder="010-0000-0000"></label></div>
     <div class="field"><label>구분<select id="ma-st" class="inp">${Object.entries(MSTAT).map(([k, n]) => `<option value="${k}">${n}</option>`).join('')}</select></label></div>
     <div class="field"><label>메모<input id="ma-memo" class="inp" type="text"></label></div></div><div class="row" style="margin-top:12px"><button class="btn primary" data-act="maddgo">추가</button></div>`;
-  else if (sh.type === 'mbulk') h += `<h4>명단 붙여넣기${ib(`한 줄에 한 명씩 "이름 생년월일" 또는 "이름 연락처" 형식으로 붙여넣으세요(예: 김환석 890331, 나강일 90). 생년월일·연락처는 없어도 되고, 게스트는 이름 뒤에 (게)를 붙여요. 이미 있는 이름은 정보만 보태요. 회원 명단에 있는 사람만 앱에 로그인할 수 있어요.`)}</h4>
+  else if (sh.type === 'mbulk') h += `<h4>명단 붙여넣기${ib(`한 줄에 한 명씩 "이름 생년월일" 또는 "이름 연락처" 형식으로 붙여넣기(예: 김환석 890331, 나강일 90). 생년월일·연락처는 없어도 되고, 게스트는 이름 뒤에 (게)를 붙임. 이미 있는 이름은 정보만 보탬. 회원 명단에 있는 사람만 앱에 로그인할 수 있음.`)}</h4>
     <textarea id="mb-txt" class="inp" style="min-height:180px" placeholder="김민혁 010-1234-5678&#10;이도형 01023456789&#10;배기문(게)"></textarea><div class="row" style="margin-top:12px"><button class="btn primary" data-act="mbulkgo">등록</button></div>`;
   else if (sh.type === 'capslot') { const s = cur(); const taken = KEYS.filter(k => k !== sh.k).map(k => s.captains?.[k]);
-    h += `<h4>${esc(team(s, sh.k).name)} 주장</h4><p>신청자 중에서 고르세요.</p><div class="pick">${byName(s.applicants || []).map(id => `<button class="${s.captains?.[sh.k] === id ? 'cur' : ''}" data-act="pickcap" data-id="${id}" ${taken.includes(id) ? 'disabled' : ''}>${esc(pname(id))}</button>`).join('')}${s.captains?.[sh.k] ? '<button class="alt" data-act="pickcap" data-id="">선택 취소</button>' : ''}</div>` }
+    h += `<h4>${esc(team(s, sh.k).name)} 주장</h4><p>신청자 중에서 고르기.</p><div class="pick">${byName(s.applicants || []).map(id => `<button class="${s.captains?.[sh.k] === id ? 'cur' : ''}" data-act="pickcap" data-id="${id}" ${taken.includes(id) ? 'disabled' : ''}>${esc(pname(id))}</button>`).join('')}${s.captains?.[sh.k] ? '<button class="alt" data-act="pickcap" data-id="">선택 취소</button>' : ''}</div>` }
   else if (sh.type === 'goal') { const m = M(sh.match); const s = S.sessions[m.session]; const t = team(s, sh.team); const ps = teamPlayers(s, sh.team); const ci = clockInfo(m);
-    if (sh.step === 'scorer') h += `<h4>${esc(t.name)} 골! 누가 넣었나요?</h4><p>${esc(ci.label)} ${esc(ci.time)} 시점으로 기록돼요.</p><div class="pick">${ps.map(id => `<button data-act="pickscorer" data-id="${id}">${captainOf(s, sh.team) === id ? '👑 ' : ''}${esc(pname(id))}</button>`).join('')}<button class="alt" data-act="pickscorer" data-id="">선수 미지정</button><button class="alt" data-act="pickog">상대 자책골</button></div>`;
+    if (sh.step === 'scorer') h += `<h4>${esc(t.name)} 골! 누가 넣었나요?</h4><p>${esc(ci.label)} ${esc(ci.time)} 시점으로 기록됨.</p><div class="pick">${ps.map(id => `<button data-act="pickscorer" data-id="${id}">${captainOf(s, sh.team) === id ? '👑 ' : ''}${esc(pname(id))}</button>`).join('')}<button class="alt" data-act="pickscorer" data-id="">선수 미지정</button><button class="alt" data-act="pickog">상대 자책골</button></div>`;
     else h += `<h4>도움은 누가 했나요?</h4><p>득점 ${esc(pname(sh.scorer))}</p><div class="pick">${ps.filter(id => id !== sh.scorer).map(id => `<button data-act="pickassist" data-id="${id}">${esc(pname(id))}</button>`).join('')}<button class="alt" data-act="pickassist" data-id="">도움 없음</button></div>` }
   h += `<div class="row" style="margin-top:14px"><button class="btn" data-act="closesheet">닫기</button></div></div></div>`; return h;
 }
 const CHANGELOG = [
+  ['0.6.37','2026.12.07',['화면 문구를 간결한 종결로 통일 (~해요 → ~함 · ~됨 · ~기) · 확인 질문(~할까요?)은 유지']],
   ['0.6.36','2026.12.07',['홈 경기 당일: 내 경기 순서 카드 제거 (경기 현황에서 확인)']],
   ['0.6.35','2026.12.07',['유니폼 이름: 모두 같은 글씨 크기 · 유니폼 안에만 표시 (긴 이름은 가로로만 좁힘)','게스트: 이름의 (게) 대신 왼쪽 어깨 G 견장 · 선택 취소 ✕는 오른쪽 어깨 동그라미','운영 단계 막대: 완료 체크를 아이콘으로 바꾸고 글씨 대비 높임','나이트 피치: 공통 화면에 남아 있던 라임·초록 포인트를 아쿠아로 통일 · 일정 달력 칸 글씨 대비 개선']],
   ['0.6.34','2026.12.07',['흐름 재정립 반영 — 회원: 신청 → 확정 → 경기 당일 → 결과, 운영진: 준비 → 모집 → 팀 → 경기·정산','회원 홈: 신청 후 마감 후 취소 안내 · 경기 당일 킥오프 카운트다운 · 내 미션(당번·주차) · 내 경기 순서 · 경기 후 3일간 내 결과 카드(팀 순위 · 승점 · 내 골 · 시즌 순위 변화 · 오늘의 득점왕)','신청 마감 결과 알림 자동 발송 (선발 · 대기, 한 번만)','운영 할 일: 4단계 막대 + 지금 할 일 카드','경기 추가: 같은 요일 매주 반복 4 · 8 · 12주 선택','팀·도우미 단계: 추천으로 채우기 (운영자 · 주장 · 자원한 당번, 빈자리만)','운영비 정산 4단계 → 2단계 (지출 확인 / 금액 확정 · 입금)']],

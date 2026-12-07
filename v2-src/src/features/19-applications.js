@@ -17,7 +17,7 @@ function rosterOf(id) { const x = S.sessions[id]; if (!x) return []; const tp = 
 function prevSessionId(s) { const ids = Object.keys(S.sessions).filter(id => id < s.date && (!isBase(s) || isBase(S.sessions[id]))).sort().reverse(); return ids.find(id => rosterOf(id).length) || null }
 // 0.5.0부터 경기 운영자는 신청을 다 받은 뒤(마감 후) 참가자 중에서 운영진이 지정해요 → 자동 신청·0순위 없음. 그 전에 신청이 열린 경기는 예전 규칙(운영자 자동 0순위) 그대로
 const OPS_RULE_AT = '2026-11-29T00:00'; function opsAuto(s) { return !!(s && s.applyOpen && s.applyOpen < OPS_RULE_AT) }
-function opsLocked(s) { return !opsAuto(s) && s.stage === 'apply' && !!s.applyClose && nowS() < dt(s.applyClose).getTime() } // 신청 마감 전에는 경기 운영자를 정하지 않아요
+function opsLocked(s) { return !opsAuto(s) && s.stage === 'apply' && !!s.applyClose && nowS() < dt(s.applyClose).getTime() } // 신청 마감 전에는 경기 운영자를 정하지 않음
 function staffSet(s) { return new Set([...(s.p0 || []), ...(opsAuto(s) ? s.ops || [] : [])]) } // 0순위: 그 경기의 구장 예약자(직접 신청 시)만 (예전 경기는 경기 운영자도)
 function autoIds(s) { return opsAuto(s) ? [...new Set([...(s.ops || [])])].filter(id => S.players[id]) : [] } // 구장 예약자는 직접 신청해야 0순위(0.21.17)
 function opsPool(s) { const L = s.stage === 'apply' && hasApps(s) ? classify(s).sel.map(r => r.pid) : (s.applicants || []); return [...new Set(L)].filter(p => p && S.players[p]) }
@@ -34,11 +34,11 @@ function classify0(s) {
   const ov = (base && s.tierOv) || {};
   const rows = [...autos, ...apps.map((a, i) => { const t0 = !base ? (a.pid && late.has(a.pid) ? 3 : 2) : a.tier != null ? a.tier : !a.pid ? 2 : staff.has(a.pid) ? 0 : late.has(a.pid) ? 3 : (played && !played.has(a.pid)) ? 1 : 2; const o = ov[a.k]; const has = base && [0, 1, 2, 3].includes(o); return { ...a, n: i + 1, tier0: t0, tierOv: has, tier: has ? o : t0 } })];
   const lp = prevAnyId(s); const fd = id => id ? `${+id.slice(5, 7)}/${+id.slice(8, 10)}` : '';
-  const why0 = r => { if (r.auto) return '이 경기 경기 운영자라 자동으로 신청되고 0순위예요.'; if (!base) return r.pid && late.has(r.pid) ? `직전 경기(${fd(lp)})에서 신청 마감 후 취소해서 맨 뒤로 밀렸어요.` : '이 구장은 순위 없이 신청한 순서대로 선발해요.';
-    if (!r.pid) return '이름을 아직 넣지 않아 선착순(2순위)으로 봐요.'; if (staff.has(r.pid)) return (s.p0 || []).includes(r.pid) ? '이 경기 구장 예약자이고 직접 신청해서 0순위예요. 정원과 상관없이 선발돼요.' : '이 경기 경기 운영자라 0순위예요. 정원과 상관없이 선발돼요.';
-    if (late.has(r.pid)) return `직전 경기(${fd(lp)})에서 신청 마감 후 취소해서 3순위(맨 뒤)예요.`; if (!prev) return '직전 용산 경기 기록이 없어 선착순(2순위)이에요.';
-    return played.has(r.pid) ? `직전 용산 경기(${fd(prev)})에 참가해서 선착순(2순위)이에요.` : `직전 용산 경기(${fd(prev)})에 참가하지 않아 1순위예요.` };
-  rows.forEach(r => { r.why0 = why0(r); r.why = r.tierOv ? `운영진이 ${TIER[r.tier]}로 직접 정했어요. (자동 계산이면 ${TIER[r.tier0]}: ${r.why0})` : r.why0 });
+  const why0 = r => { if (r.auto) return '이 경기 경기 운영자라 자동으로 신청되고 0순위.'; if (!base) return r.pid && late.has(r.pid) ? `직전 경기(${fd(lp)})에서 신청 마감 후 취소해서 맨 뒤로 밀림.` : '이 구장은 순위 없이 신청한 순서대로 선발함.';
+    if (!r.pid) return '이름을 아직 넣지 않아 선착순(2순위)으로 봄.'; if (staff.has(r.pid)) return (s.p0 || []).includes(r.pid) ? '이 경기 구장 예약자이고 직접 신청해서 0순위. 정원과 상관없이 선발됨.' : '이 경기 경기 운영자라 0순위. 정원과 상관없이 선발됨.';
+    if (late.has(r.pid)) return `직전 경기(${fd(lp)})에서 신청 마감 후 취소해서 3순위(맨 뒤)예요.`; if (!prev) return '직전 용산 경기 기록이 없어 선착순(2순위).';
+    return played.has(r.pid) ? `직전 용산 경기(${fd(prev)})에 참가해서 선착순(2순위).` : `직전 용산 경기(${fd(prev)})에 참가하지 않아 1순위.` };
+  rows.forEach(r => { r.why0 = why0(r); r.why = r.tierOv ? `운영진이 ${TIER[r.tier]}로 직접 정함. (자동 계산이면 ${TIER[r.tier0]}: ${r.why0})` : r.why0 });
   const cap = s.capacity || Infinity; const sel = new Set();
   for (const t of [0, 1, 2, 3]) for (const r of rows) if (r.tier === t && ((t === 0 && base) || sel.size < cap)) sel.add(r.k);
   rows.forEach(r => r.sel = sel.has(r.k)); const wait = rows.filter(r => !r.sel).sort((a, b) => a.tier - b.tier || a.n - b.n); wait.forEach((r, i) => r.wn = i + 1);
@@ -55,27 +55,27 @@ function apListBtn(s) { return `<button class="aplist" data-act="applist" data-i
 function applyBox(s, compact, inHero) {
   const st = sStatus(s); const a = applyState(s); const c = appCounts(s);
   const nameBtn = a.noname ? `<button class="btn sm primary" data-act="appname" data-id="${s.date}">이름 입력하기</button>` : '';
-  if (st.k === 'soon') { const om = new Date(s.applyOpen).getTime(); const od = new Date(om); const sameDay = od.toDateString() === new Date(nowS()).toDateString(); return `<div class="apbig soon"><div class="aptop">${sameDay ? `<small>신청 오픈까지</small><b class="apcd" data-cd="${om}">${cdTxt(om - nowS())}</b>` : `<small>신청 오픈</small><b class="apcd apday">${od.getMonth() + 1}.${od.getDate()} (${DOW[od.getDay()]}) ${p2(od.getHours())}:${p2(od.getMinutes())}</b>`}</div><button class="applybtn soonbtn" disabled>${sameDay ? '' : `${od.getMonth() + 1}.${od.getDate()} `}${(s.applyOpen || '').slice(11, 16)}에 열려요</button><div class="apfoot soon"><span>${sameDay ? fmtDT(s.applyOpen) + (s.capacity ? ` · 정원 ${s.capacity}명` : '') : `당일 0시부터 카운트다운이 시작돼요${s.capacity ? ` · 정원 ${s.capacity}명` : ''}`}</span></div></div>` }
-  if (a.k === 'in' && a.auto) return `<div class="applied"><span>✓ 자동 신청 · 0순위<small>${a.role}(으)로 자동 참가 신청돼 있어요. 빠지려면 운영진에게 ${a.role} 해제를 요청해 주세요.</small></span></div>${(() => { const x = parkBox(s) + dutyBox(s); return x ? `<div class="extras">${x}</div>` : '' })()}`;
+  if (st.k === 'soon') { const om = new Date(s.applyOpen).getTime(); const od = new Date(om); const sameDay = od.toDateString() === new Date(nowS()).toDateString(); return `<div class="apbig soon"><div class="aptop">${sameDay ? `<small>신청 오픈까지</small><b class="apcd" data-cd="${om}">${cdTxt(om - nowS())}</b>` : `<small>신청 오픈</small><b class="apcd apday">${od.getMonth() + 1}.${od.getDate()} (${DOW[od.getDay()]}) ${p2(od.getHours())}:${p2(od.getMinutes())}</b>`}</div><button class="applybtn soonbtn" disabled>${sameDay ? '' : `${od.getMonth() + 1}.${od.getDate()} `}${(s.applyOpen || '').slice(11, 16)}에 열림</button><div class="apfoot soon"><span>${sameDay ? fmtDT(s.applyOpen) + (s.capacity ? ` · 정원 ${s.capacity}명` : '') : `당일 0시부터 카운트다운이 시작됨${s.capacity ? ` · 정원 ${s.capacity}명` : ''}`}</span></div></div>` }
+  if (a.k === 'in' && a.auto) return `<div class="applied"><span>✓ 자동 신청 · 0순위<small>${a.role}(으)로 자동 참가 신청돼 있음. 빠지려면 운영진에게 ${a.role} 해제를 요청하기.</small></span></div>${(() => { const x = parkBox(s) + dutyBox(s); return x ? `<div class="extras">${x}</div>` : '' })()}`;
   const canLate = !a.auto && st.k !== 'open' && (s.draftStatus || 'ready') === 'ready' && ['apply', 'captain'].includes(s.stage);
-  if (a.k === 'in' && a.n && !a.noname) return `<div class="apbig done"><div class="apno"><b>${a.n}</b><small>번째</small></div><div class="apinfo2"><b>신청 완료${a.tier != null && isBase(s) ? ` · <button class="tierlink" data-act="tierwhy" title="순위 사유 보기">${TIER[a.tier]} ⓘ</button>` : ''}</b><small>${st.k === 'open' ? '정원 안에 들어왔어요' : '이번 경기 참가자예요'}</small>${st.k === 'open' ? `<button class="btn sm" data-act="applycancel" data-id="${s.date}">신청 취소</button>` : canLate ? `<button class="btn sm" data-act="applycancel" data-id="${s.date}">참가 취소</button>` : ''}</div>${inHero ? '' : apListBtn(s)}</div>${(() => { const x = parkBox(s) + dutyBox(s); return x ? `<div class="extras">${x}</div>` : '' })()}`;
-  if (a.k === 'in') return `<div class="applied"><span>✓ 신청 완료${a.tier != null && isBase(s) ? ` · <button class="tierlink" data-act="tierwhy" title="순위 사유 보기">${TIER[a.tier]} ⓘ</button>` : ''}<small>${a.noname ? `${a.n}번째 신청 순번을 확보했어요. 이름을 입력해 주세요!` : a.n ? `${a.n}번째로 신청했어요` : '이번 경기 참가자예요'}</small></span>${nameBtn}${st.k === 'open' ? `<button class="btn sm" data-act="applycancel" data-id="${s.date}">취소</button>` : canLate ? `<button class="btn sm" data-act="applycancel" data-id="${s.date}">참가 취소</button>` : ''}</div>${a.noname ? '' : (() => { const x = parkBox(s) + dutyBox(s); return x ? `<div class="extras">${x}</div>` : '' })()}`;
-  if (a.k === 'wait') { const canW = st.k !== 'done'; /* 대기 취소는 언제든 */ if (!a.noname) return `<div class="apbig done wait"><div class="apno"><b>${a.n}</b><small>대기</small></div><div class="apinfo2"><b>대기 신청${a.tier != null && isBase(s) && s.stage === 'apply' ? ` · <button class="tierlink" data-act="tierwhy" title="순위 사유 보기">${TIER[a.tier]} ⓘ</button>` : ''}</b><small>${st.k === 'open' ? '자리가 나면 자동으로 선발돼요' : '자리가 나면 운영진이 알려 드려요'}</small>${canW ? `<button class="btn sm" data-act="applycancel" data-id="${s.date}">${st.k === 'open' ? '취소' : '대기 취소'}</button>` : ''}</div>${inHero ? '' : apListBtn(s)}</div>${(() => { const x = parkBox(s) + dutyBox(s); return x ? `<div class="extras">${x}</div>` : '' })()}`; return `<div class="applied wait"><span>대기 ${a.n}번${a.tier != null && isBase(s) && s.stage === 'apply' ? ` · ${TIER[a.tier]}` : ''}<small>${a.noname ? '이름을 입력해 주세요!' : st.k === 'open' ? '자리가 나면 자동으로 선발돼요' : '신청이 마감됐어요. 자리가 나면 운영진이 알려 드려요'}</small></span>${nameBtn}${canW ? `<button class="btn sm" data-act="applycancel" data-id="${s.date}">${st.k === 'open' ? '취소' : '대기 취소'}</button>` : ''}</div>${a.noname ? '' : (() => { const x = parkBox(s) + dutyBox(s); return x ? `<div class="extras">${x}</div>${ibm(`대기 중에도 미리 신청해 둘 수 있어요. 선발되면 주차 추첨·당번 후보에 자동으로 들어가요.`)}` : '' })()}` }
+  if (a.k === 'in' && a.n && !a.noname) return `<div class="apbig done"><div class="apno"><b>${a.n}</b><small>번째</small></div><div class="apinfo2"><b>신청 완료${a.tier != null && isBase(s) ? ` · <button class="tierlink" data-act="tierwhy" title="순위 사유 보기">${TIER[a.tier]} ⓘ</button>` : ''}</b><small>${st.k === 'open' ? '정원 안에 들어옴' : '이번 경기 참가자'}</small>${st.k === 'open' ? `<button class="btn sm" data-act="applycancel" data-id="${s.date}">신청 취소</button>` : canLate ? `<button class="btn sm" data-act="applycancel" data-id="${s.date}">참가 취소</button>` : ''}</div>${inHero ? '' : apListBtn(s)}</div>${(() => { const x = parkBox(s) + dutyBox(s); return x ? `<div class="extras">${x}</div>` : '' })()}`;
+  if (a.k === 'in') return `<div class="applied"><span>✓ 신청 완료${a.tier != null && isBase(s) ? ` · <button class="tierlink" data-act="tierwhy" title="순위 사유 보기">${TIER[a.tier]} ⓘ</button>` : ''}<small>${a.noname ? `${a.n}번째 신청 순번을 확보함. 이름을 입력하기!` : a.n ? `${a.n}번째로 신청함` : '이번 경기 참가자'}</small></span>${nameBtn}${st.k === 'open' ? `<button class="btn sm" data-act="applycancel" data-id="${s.date}">취소</button>` : canLate ? `<button class="btn sm" data-act="applycancel" data-id="${s.date}">참가 취소</button>` : ''}</div>${a.noname ? '' : (() => { const x = parkBox(s) + dutyBox(s); return x ? `<div class="extras">${x}</div>` : '' })()}`;
+  if (a.k === 'wait') { const canW = st.k !== 'done'; /* 대기 취소는 언제든 */ if (!a.noname) return `<div class="apbig done wait"><div class="apno"><b>${a.n}</b><small>대기</small></div><div class="apinfo2"><b>대기 신청${a.tier != null && isBase(s) && s.stage === 'apply' ? ` · <button class="tierlink" data-act="tierwhy" title="순위 사유 보기">${TIER[a.tier]} ⓘ</button>` : ''}</b><small>${st.k === 'open' ? '자리가 나면 자동으로 선발됨' : '자리가 나면 운영진이 알림'}</small>${canW ? `<button class="btn sm" data-act="applycancel" data-id="${s.date}">${st.k === 'open' ? '취소' : '대기 취소'}</button>` : ''}</div>${inHero ? '' : apListBtn(s)}</div>${(() => { const x = parkBox(s) + dutyBox(s); return x ? `<div class="extras">${x}</div>` : '' })()}`; return `<div class="applied wait"><span>대기 ${a.n}번${a.tier != null && isBase(s) && s.stage === 'apply' ? ` · ${TIER[a.tier]}` : ''}<small>${a.noname ? '이름을 입력하기!' : st.k === 'open' ? '자리가 나면 자동으로 선발됨' : '신청이 마감됨. 자리가 나면 운영진이 알림'}</small></span>${nameBtn}${canW ? `<button class="btn sm" data-act="applycancel" data-id="${s.date}">${st.k === 'open' ? '취소' : '대기 취소'}</button>` : ''}</div>${a.noname ? '' : (() => { const x = parkBox(s) + dutyBox(s); return x ? `<div class="extras">${x}</div>${ibm(`대기 중에도 미리 신청해 둘 수 있음. 선발되면 주차 추첨·당번 후보에 자동으로 들어감.`)}` : '' })()}` }
   if (st.k !== 'open') return '';
   const full = s.capacity && c.sel >= s.capacity; const cap = s.capacity || 0; const left = Math.max(0, cap - c.sel); const cm = s.applyClose ? new Date(s.applyClose).getTime() : 0;
   const seats = cap && cap <= 40 ? `<div class="apseats" role="img" aria-label="정원 ${cap}자리 중 ${Math.min(cap, c.sel)}자리 찼음" style="--n:${cap}">${Array.from({ length: cap }, (_, i) => `<i class="${i < c.sel ? 'on' : ''}"></i>`).join('')}</div>` : '';
-  return `<div class="apbig open"><div class="aptop"><div class="apnums"><div><small>지금 신청</small><b>${c.sel}${cap ? `<em> / ${cap}</em>` : ''}</b></div><div class="r"><small>${full ? '대기' : '남은 자리'}</small><b class="${full ? 'w' : 'g'}">${full ? c.wait : left}</b></div></div>${seats}</div><button class="btn primary block applybtn cta" data-act="apply" data-id="${s.date}" ${S.applyBusy === s.date ? 'disabled aria-busy="true"' : ''}>${S.applyBusy === s.date ? '신청 저장 중…' : `<span>${full ? '대기 신청하기' : '경기 신청하기'}</span><small>누르는 순간 순번이 정해져요</small>`}</button><div class="apfoot">${cm ? `<span>마감 ${fmtDT(s.applyClose)}</span><span>남은 시간 <b data-cd="${cm}">${cdTxt(cm - nowS())}</b></span>` : ''}</div></div>`;
+  return `<div class="apbig open"><div class="aptop"><div class="apnums"><div><small>지금 신청</small><b>${c.sel}${cap ? `<em> / ${cap}</em>` : ''}</b></div><div class="r"><small>${full ? '대기' : '남은 자리'}</small><b class="${full ? 'w' : 'g'}">${full ? c.wait : left}</b></div></div>${seats}</div><button class="btn primary block applybtn cta" data-act="apply" data-id="${s.date}" ${S.applyBusy === s.date ? 'disabled aria-busy="true"' : ''}>${S.applyBusy === s.date ? '신청 저장 중…' : `<span>${full ? '대기 신청하기' : '경기 신청하기'}</span><small>누르는 순간 순번이 정해짐</small>`}</button><div class="apfoot">${cm ? `<span>마감 ${fmtDT(s.applyClose)}</span><span>남은 시간 <b data-cd="${cm}">${cdTxt(cm - nowS())}</b></span>` : ''}</div></div>`;
 }
 // 오픈 시각보다 먼저 서버에 도착한 신청(휴대폰 시계 보정 오차 등)은 무효라서, 바로 다시 보내 오픈 이후 시각으로 다시 찍어요.
 async function fixEarly(sid, qp, doc) { const open = S.sessions[sid]?.applyOpen ? new Date(S.sessions[sid].applyOpen).getTime() : 0; if (!open) return;
   for (let i = 0; i < 4; i++) { let at = null; try { at = tsMs((await S.store.get(qp))?.at) } catch { return } if (at == null || at >= open) return;
     await new Promise(r => setTimeout(r, Math.min(1500, open - at + 5))); try { await S.store.set(qp, { ...doc, at: S.store.stamp() }) } catch { return } } }
-async function doApply(sid, cancel) { if (isMaster()) { toast('마스터 계정은 신청 기록을 남기지 않아요.'); return } if (isTest()) { toast('테스트 계정은 보기만 할 수 있어요. 신청은 저장되지 않아요.'); return } const tap0 = S.applyTap && Date.now() - S.applyTap.local < 2000 ? S.applyTap.srv : nowS(); S.applyTap = null; // 손가락이 닿은 순간
-  const s = S.sessions[sid]; if (!s) { toast('경기 정보를 찾지 못했어요. 화면을 새로고침해 주세요.'); return }
-  if (cancel) { const mine = myApp(s); if (!mine) return; if (mine.auto) { toast('자동 신청은 운영진에게 말해 주세요.'); return } await cancelApp(sid, mine.pid, mine.k, false); return }
+async function doApply(sid, cancel) { if (isMaster()) { toast('마스터 계정은 신청 기록을 남기지 않음.'); return } if (isTest()) { toast('테스트 계정은 보기만 할 수 있음. 신청은 저장되지 않음.'); return } const tap0 = S.applyTap && Date.now() - S.applyTap.local < 2000 ? S.applyTap.srv : nowS(); S.applyTap = null; // 손가락이 닿은 순간
+  const s = S.sessions[sid]; if (!s) { toast('경기 정보를 찾지 못함. 화면을 새로고침하기.'); return }
+  if (cancel) { const mine = myApp(s); if (!mine) return; if (mine.auto) { toast('자동 신청은 운영진에게 말하기.'); return } await cancelApp(sid, mine.pid, mine.k, false); return }
   if (S.applyBusy && Date.now() - S.applyBusyAt < 20000) return;
-  const st = sStatus(s); if (st.k === 'soon') { toast(`아직 신청 시간이 아니에요. ${fmtDT(s.applyOpen)}에 열려요.`); return } if (st.k !== 'open' || s.stage !== 'apply') { toast('신청이 마감됐어요.'); return }
-  if (myApp(s) && !myApp(s).auto) { toast('이미 신청돼 있어요.'); return }
+  const st = sStatus(s); if (st.k === 'soon') { toast(`아직 신청 시간이 아님. ${fmtDT(s.applyOpen)}에 열림.`); return } if (st.k !== 'open' || s.stage !== 'apply') { toast('신청이 마감됨.'); return }
+  if (myApp(s) && !myApp(s).auto) { toast('이미 신청돼 있음.'); return }
   const uid = myUid(), pid = myPid(); const entry = { k: rand() + rand(), pid: pid || null, uid, at: tap0 };
   S.applyBusy = sid; S.applyBusyAt = Date.now();
   // 화면 다시 그리기는 저장 요청을 보낸 뒤로 미뤄요(그리는 시간 때문에 요청이 늦게 출발하지 않게). 버튼만 바로 '저장 중'으로 바꿔요.
@@ -87,10 +87,10 @@ async function doApply(sid, cancel) { if (isMaster()) { toast('마스터 계정�
       const qid = pid || uid; const qp = sp(sid) + '/q/' + qid; const doc = { pid: pid || null, uid, at: S.store.stamp(), tap: entry.at };
       // 처음 신청이면 왕복 1번(바로 쓰기)으로 저장해 지연을 줄여요. 이미 기록이 있을 수 있으면 트랜잭션으로 덮어쓰기를 막아요.
       const pr = S.q?.[sid] && !S.q[sid][qid] ? S.store.set(qp, doc) : S.store.txn(qp, d => d ? null : doc);
-      try { await withTimeout(pr, 9000); ok = true; await fixEarly(sid, qp, doc) } catch (e) { if (String(e?.message) === 'aborted') { ok = true } else if (String(e?.code).includes('deadline')) { slow = true; pr.then(() => { toast('신청이 저장됐어요!'); render() }).catch(e2 => { if (String(e2?.message) !== 'aborted') toast(errMsg(e2).replace(/\.$/, '') + '. 신청이 저장되지 않았어요. 다시 눌러 주세요.') }) } else err = e }
+      try { await withTimeout(pr, 9000); ok = true; await fixEarly(sid, qp, doc) } catch (e) { if (String(e?.message) === 'aborted') { ok = true } else if (String(e?.code).includes('deadline')) { slow = true; pr.then(() => { toast('신청이 저장됨!'); render() }).catch(e2 => { if (String(e2?.message) !== 'aborted') toast(errMsg(e2).replace(/\.$/, '') + '. 신청이 저장되지 않음. 다시 누르기.') }) } else err = e }
     } else if (Array.isArray(s.apps)) {
       const pr = S.store.patch(sp(sid), { union: { apps: [entry] } });
-      try { await withTimeout(pr, 9000); ok = true } catch (e) { if (String(e?.code).includes('deadline')) { slow = true; pr.then(() => { toast('신청이 저장됐어요!'); render() }).catch(e2 => toast(errMsg(e2).replace(/\.$/, '') + '. 신청이 저장되지 않았어요. 다시 눌러 주세요.')) } else err = e }
+      try { await withTimeout(pr, 9000); ok = true } catch (e) { if (String(e?.code).includes('deadline')) { slow = true; pr.then(() => { toast('신청이 저장됨!'); render() }).catch(e2 => toast(errMsg(e2).replace(/\.$/, '') + '. 신청이 저장되지 않음. 다시 누르기.')) } else err = e }
     } else {
       await S.store.txn(sp(sid), d => { if (!d) return null; const apps = appsOf(d); if (apps.some(a => pid ? a.pid === pid : (!a.pid && a.uid === uid))) return null; d.apps = [...apps, entry]; return d }); ok = true
     }
@@ -98,37 +98,37 @@ async function doApply(sid, cancel) { if (isMaster()) { toast('마스터 계정�
   finally { S.applyBusy = null }
   render();
   if (ok) { const s2 = S.sessions[sid] || s; const cur = appsOf(s2); const mineNow = cur.find(a => pid ? a.pid === pid : a.uid === uid); const pos = mineNow ? cur.indexOf(mineNow) + 1 : appsOf0({ apps: [...cur, entry] }).findIndex(a => a.k === entry.k) + 1;
-    toast(pos > 0 ? `${pos}번째 신청 순번을 확보했어요!` : '신청했어요!'); if (!pid) { S.sheet = { type: 'appname', sid, key: S.store.stamp ? 'q' + uid : entry.k }; render() } return }
-  if (slow) { toast('연결이 느려서 저장을 기다리고 있어요. 앱을 닫지 말고 잠시만 기다려 주세요.'); return }
-  console.error(err); toast(errMsg(err).replace(/\.$/, '') + '. 신청이 저장되지 않았어요. 다시 눌러 주세요.');
+    toast(pos > 0 ? `${pos}번째 신청 순번을 확보함!` : '신청함!'); if (!pid) { S.sheet = { type: 'appname', sid, key: S.store.stamp ? 'q' + uid : entry.k }; render() } return }
+  if (slow) { toast('연결이 느려서 저장을 기다리고 있음. 앱을 닫지 말고 잠시만 기다리기.'); return }
+  console.error(err); toast(errMsg(err).replace(/\.$/, '') + '. 신청이 저장되지 않음. 다시 누르기.');
 }
 async function setAppName(sid, key, name) {
   name = name.replace(/\(\s*게(스트)?\s*\)/g, '').trim().slice(0, 20); if (!name) return false;
-  let pid = findPlayer(name); if (!pid && !S.admin) { toast('회원 명단에 없는 이름이에요.'); return false } if (!pid) { if (!confirm(`"${name}" 이름이 회원 명단에 없어요. 새 회원으로 등록할까요?`)) return false; pid = await S.store.add('players', { name, guest: false, status: 'active', createdAt: Date.now() }); S.players[pid] = { name } }
+  let pid = findPlayer(name); if (!pid && !S.admin) { toast('회원 명단에 없는 이름.'); return false } if (!pid) { if (!confirm(`"${name}" 이름이 회원 명단에 없음. 새 회원으로 등록할까요?`)) return false; pid = await S.store.add('players', { name, guest: false, status: 'active', createdAt: Date.now() }); S.players[pid] = { name } }
   let merged = false;
   if (String(key).startsWith('q') && S.q?.[sid]?.[key.slice(1)]) { const qid = key.slice(1); const all = appsOf(S.sessions[sid]); const me = all.findIndex(a => a.k === key); const j = all.findIndex(a => a.pid === pid && a.k !== key);
     const ok = await w(async () => { if (j >= 0 && j < me) { await S.store.del(sp(sid) + '/q/' + qid); merged = true; return }
       await S.store.update(sp(sid) + '/q/' + qid, { pid }); if (j >= 0) { const o = all[j]; if (o.q) await S.store.del(sp(sid) + '/q/' + o.q); else await S.store.patch(sp(sid), { remove: { apps: (S.sessions[sid].apps || []).filter(a => a && a.k === o.k) } }); merged = true } });
-    if (ok) { if (!S.admin) { S.me = name; save('me', name) } toast(merged ? '이미 신청된 이름이라 앞선 순번 하나로 합쳤어요.' : `${name} 이름으로 신청됐어요.`) } return ok }
+    if (ok) { if (!S.admin) { S.me = name; save('me', name) } toast(merged ? '이미 신청된 이름이라 앞선 순번 하나로 합침.' : `${name} 이름으로 신청됨.`) } return ok }
   const ok = await w(() => S.store.txn(sp(sid), d => { if (!d) return null; const apps = appsOf(d); const i = apps.findIndex(a => a.k === key); if (i < 0) return null;
     const j = apps.findIndex(a => a.pid === pid && a.k !== key);
     if (j >= 0) { if (j < i) { apps.splice(i, 1) } else { apps[i] = { ...apps[i], pid }; apps.splice(j, 1) } merged = true } else apps[i] = { ...apps[i], pid };
     d.apps = apps; return d }));
-  if (ok) { if (!S.admin) { S.me = name; save('me', name) } toast(merged ? '이미 신청된 이름이라 앞선 순번 하나로 합쳤어요.' : `${name} 이름으로 신청됐어요.`) }
+  if (ok) { if (!S.admin) { S.me = name; save('me', name) } toast(merged ? '이미 신청된 이름이라 앞선 순번 하나로 합침.' : `${name} 이름으로 신청됨.`) }
   return ok;
 }
 const STAGE_BACK = { apply: '신청 단계', captain: '주장 지정 단계' };
 function resetBar(s) { if (!S.admin || !s) return ''; const cur0 = stageIdx(s.stage); const opts = ['apply', 'captain'].filter(st => stageIdx(st) < cur0); if (!opts.length || s.stage === 'match') return '';
-  return `<div class="panel pad resetbar"><b>↺ 이전 단계로 되돌리기</b>${ibm(`${opts.includes('captain') ? '주장 지정 단계로 되돌리면 드래프트(팀 색·순번·지명)가 지워지고 주장은 그대로 남아요. ' : ''}신청 단계로 되돌리면 주장 지정과 드래프트가 모두 지워지고, 신청자 명단을 다시 고칠 수 있어요. 신청 기록 자체는 지워지지 않아요.`)}<div class="row">${opts.slice().reverse().map(st => `<button class="btn sm${st === 'apply' ? ' danger' : ''}" data-act="stageback" data-v="${st}">${STAGE_BACK[st]}로 되돌리기</button>`).join('')}</div></div>` }
+  return `<div class="panel pad resetbar"><b>↺ 이전 단계로 되돌리기</b>${ibm(`${opts.includes('captain') ? '주장 지정 단계로 되돌리면 드래프트(팀 색·순번·지명)가 지워지고 주장은 그대로 남음. ' : ''}신청 단계로 되돌리면 주장 지정과 드래프트가 모두 지워지고, 신청자 명단을 다시 고칠 수 있음. 신청 기록 자체는 지워지지 않음.`)}<div class="row">${opts.slice().reverse().map(st => `<button class="btn sm${st === 'apply' ? ' danger' : ''}" data-act="stageback" data-v="${st}">${STAGE_BACK[st]}로 되돌리기</button>`).join('')}</div></div>` }
 async function stageBack(st) { const s = cur(); if (!s || !STAGE_BACK[st] || stageIdx(st) >= stageIdx(s.stage)) return;
-  if (sessMatches(s.date).length) { toast('경기 대진이 이미 만들어져 있어요. 경기진행 화면에서 대진을 먼저 삭제해 주세요.'); return }
-  if (!confirm(st === 'apply' ? '신청 단계로 되돌릴까요?\n주장 지정·드래프트(팀 색, 순번, 지명, 팀 구성)가 모두 지워지고 신청자 명단을 다시 고칠 수 있어요.' : '주장 지정 단계로 되돌릴까요?\n드래프트(팀 색, 순번, 지명, 팀 구성)가 지워지고 주장은 그대로 남아요.')) return;
+  if (sessMatches(s.date).length) { toast('경기 대진이 이미 만들어져 있음. 경기진행 화면에서 대진을 먼저 삭제하기.'); return }
+  if (!confirm(st === 'apply' ? '신청 단계로 되돌릴까요?\n주장 지정·드래프트(팀 색, 순번, 지명, 팀 구성)가 모두 지워지고 신청자 명단을 다시 고칠 수 있음.' : '주장 지정 단계로 되돌릴까요?\n드래프트(팀 색, 순번, 지명, 팀 구성)가 지워지고 주장은 그대로 남음.')) return;
   const clear = { draftStatus: 'ready', picks: [], pending: null, ladder: null, cardgame: null, order: [...TK(s)], room: null, teams: Object.fromEntries(KEYS.map(k => [k, { players: [], colorName: null }])), stage: st };
   if (st === 'apply') Object.assign(clear, { captains: { A: null, B: null, C: null }, captainTokens: { A: null, B: null, C: null } });
-  if (await w(() => S.store.update(sp(s.date), clear), `${STAGE_BACK[st]}로 되돌렸어요.`)) { if (S.adminJoin) delete S.adminJoin[s.date]; S.step = st; S.sheet = null; render(); window.scrollTo(0, 0) } }
+  if (await w(() => S.store.update(sp(s.date), clear), `${STAGE_BACK[st]}로 되돌림.`)) { if (S.adminJoin) delete S.adminJoin[s.date]; S.step = st; S.sheet = null; render(); window.scrollTo(0, 0) } }
 async function freezeApps(s) {
   if (!hasApps(s) || s.stage !== 'apply') return true; const c = classify(s); const nn = c.rows.filter(r => !r.pid).length;
-  if (nn && !confirm(`이름을 입력하지 않은 신청 ${nn}건은 드래프트 명단에서 빠져요. 계속할까요?`)) return false;
+  if (nn && !confirm(`이름을 입력하지 않은 신청 ${nn}건은 드래프트 명단에서 빠짐. 계속할까요?`)) return false;
   return await w(() => S.store.update(sp(s.date), { applicants: c.sel.filter(r => r.pid).map(r => r.pid), waitlist: c.wait.filter(r => r.pid).map(r => r.pid) }));
 }
 

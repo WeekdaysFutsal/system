@@ -2390,3 +2390,4 @@ html.xmas body:has(.chatdock)::after{bottom:calc(58px + env(safe-area-inset-bott
   .mmfs .fs-nm{font-size:clamp(16px,calc(2.6*var(--fvh,1vh)),30px)}
 }
 :root{--cssv:"0.5.26"}
+:root{--cssv:"0.5.27"}

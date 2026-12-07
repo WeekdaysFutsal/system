@@ -190,7 +190,7 @@ function courtMs(s, c) {
 const recTeams = (n) => n >= 22 ? 4 : n >= 13 ? 3 : 2;
 const PAIRS = [["A", "B"], ["B", "C"], ["C", "A"]];
 const STAGES = [["apply", "신청"], ["captain", "주장"], ["draft", "드래프트"], ["trade", "밸런스 조정"], ["notice", "공지"], ["match", "경기"]];
-const APP_VERSION = "0.6.36";
+const APP_VERSION = "0.6.37";
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 };
 const PALETTE = CFG.colors || [{ name: "BLUE", color: "#1E46C8" }, { name: "BLACK", color: "#16181C" }, { name: "RED", color: "#D7263D" }, { name: "WHITE", color: "#F2F3F5" }, { name: "YELLOW", color: "#F5C518" }, { name: "GREEN", color: "#1E9E57" }];
 const NEUTRAL = { A: "#5B6573", B: "#8A939E", C: "#B3BAC4", D: "#4A5260" };
@@ -198,7 +198,7 @@ const VENUES = CFG.venues || ["용산 아이파크몰 The Base 1구장", "용산
 function venuePicker(value, attrs, customAttrs) {
   const custom = value && !VENUES.includes(value);
   const sel = custom ? "__custom" : value || "";
-  return `<select class="inp" ${attrs}>${!value ? '<option value="">장소를 고르세요</option>' : ""}${VENUES.map((v) => `<option value="${esc(v)}" ${sel === v ? "selected" : ""}>${esc(v)}</option>`).join("")}<option value="__custom" ${sel === "__custom" ? "selected" : ""}>✏️ 직접 입력…</option></select>${sel === "__custom" ? `<input class="inp" type="text" style="margin-top:6px" placeholder="구장 이름을 입력하세요" value="${esc(value === "__custom" ? "" : value || "")}" ${customAttrs}>` : ""}`;
+  return `<select class="inp" ${attrs}>${!value ? '<option value="">장소를 고르기</option>' : ""}${VENUES.map((v) => `<option value="${esc(v)}" ${sel === v ? "selected" : ""}>${esc(v)}</option>`).join("")}<option value="__custom" ${sel === "__custom" ? "selected" : ""}>✏️ 직접 입력…</option></select>${sel === "__custom" ? `<input class="inp" type="text" style="margin-top:6px" placeholder="구장 이름을 입력하기" value="${esc(value === "__custom" ? "" : value || "")}" ${customAttrs}>` : ""}`;
 }
 const venueList = () => `<datalist id="venue-list">${VENUES.map((v) => `<option value="${esc(v)}">`).join("")}</datalist>`;
 const isBase = (s) => /the\s*base/i.test(s?.venue || "");
@@ -702,7 +702,7 @@ function toast(t2) {
 }
 function needAdmin() {
   if (!S.admin) {
-    toast("운영진만 할 수 있어요.");
+    toast("운영진만 할 수 있음.");
     return false;
   }
   return true;
@@ -847,7 +847,7 @@ function loadScript(src) {
     const sc = document.createElement("script");
     sc.src = src;
     sc.onload = res;
-    sc.onerror = () => rej(new Error("스크립트를 불러오지 못했어요"));
+    sc.onerror = () => rej(new Error("스크립트를 불러오지 못함"));
     document.head.appendChild(sc);
   });
 }
@@ -968,7 +968,7 @@ async function applyKakao(sid, list) {
   const picks = list.map((x) => x.use).filter(Boolean);
   const uniq = [...new Set(picks)];
   if (!uniq.length) {
-    toast("반영할 회원이 없어요.");
+    toast("반영할 회원이 없음.");
     return false;
   }
   const now = nowS();
@@ -997,7 +997,7 @@ async function applyKakao(sid, list) {
     return d;
   }));
   if (ok) {
-    toast(`카톡 투표 순서대로 ${uniq.length}명을 반영했어요${added ? ` (새로 추가 ${added}명)` : ""}.`);
+    toast(`카톡 투표 순서대로 ${uniq.length}명을 반영함${added ? ` (새로 추가 ${added}명)` : ""}.`);
     const al = { ...S.meta?.kakaoAlias || {} };
     let ch = 0;
     list.forEach((x) => {
@@ -1071,13 +1071,13 @@ async function moveApp(sid, key, to) {
     clamped = true;
   }
   if (i === j) {
-    toast(clamped ? `${TIER[me.tier] || "같은 순위"} 안에서만 순서를 바꿀 수 있어요.` : "이미 그 자리예요.");
+    toast(clamped ? `${TIER[me.tier] || "같은 순위"} 안에서만 순서를 바꿀 수 있음.` : "이미 그 자리.");
     return;
   }
   const keys = rows.map((r) => r.k);
   keys.splice(j, 0, keys.splice(i, 1)[0]);
   const rest = appsOf(s0).map((a) => a.k).filter((k) => !keys.includes(k));
-  if (await w(() => S.store.update(sp(sid), { appOrder: [...keys, ...rest] }))) toast(clamped ? `${TIER[me.tier] || "같은 순위"} 안에서만 옮길 수 있어서, 그 순위의 ${j === lo ? "맨 앞" : "맨 뒤"}으로 옮겼어요.` : "순번을 바꿨어요.");
+  if (await w(() => S.store.update(sp(sid), { appOrder: [...keys, ...rest] }))) toast(clamped ? `${TIER[me.tier] || "같은 순위"} 안에서만 옮길 수 있어서, 그 순위의 ${j === lo ? "맨 앞" : "맨 뒤"}으로 옮김.` : "순번을 바꿈.");
 }
 function runSid() {
   const ids = Object.keys(S.sessions).filter((id) => !S.sessions[id].practice).sort();
@@ -1099,12 +1099,12 @@ function defaultSid() {
 }
 function errMsg(e) {
   const c = String(e?.code || ""), m = String(e?.message || "");
-  if (c.includes("permission-denied") || /permission/i.test(m)) return "저장 권한이 없어요. 운영진에게 알려 주세요 (Firebase 보안 규칙 확인 필요).";
-  if (c.includes("deadline") || /timeout/i.test(m)) return "서버 응답이 늦어요. 인터넷 연결을 확인해 주세요.";
-  if (c.includes("unavailable") || /offline|network/i.test(m)) return "인터넷 연결이 불안정해요. 연결을 확인하고 다시 눌러 주세요.";
-  if (c.includes("aborted") || c.includes("failed-precondition") || /contention|busy/i.test(m)) return "동시에 여러 명이 저장하고 있어요. 잠시 후 다시 눌러 주세요.";
-  if (c.includes("invalid-argument")) return "저장할 수 없는 값이 있어요. 운영진에게 알려 주세요.";
-  return `저장하지 못했어요 (오류: ${c || m.slice(0, 40) || "알 수 없음"}). 잠시 후 다시 시도해 주세요.`;
+  if (c.includes("permission-denied") || /permission/i.test(m)) return "저장 권한이 없음. 운영진에게 알리기 (Firebase 보안 규칙 확인 필요).";
+  if (c.includes("deadline") || /timeout/i.test(m)) return "서버 응답이 늦음. 인터넷 연결을 확인하기.";
+  if (c.includes("unavailable") || /offline|network/i.test(m)) return "인터넷 연결이 불안정함. 연결을 확인하고 다시 누르기.";
+  if (c.includes("aborted") || c.includes("failed-precondition") || /contention|busy/i.test(m)) return "동시에 여러 명이 저장하고 있음. 잠시 후 다시 누르기.";
+  if (c.includes("invalid-argument")) return "저장할 수 없는 값이 있음. 운영진에게 알리기.";
+  return `저장하지 못함 (오류: ${c || m.slice(0, 40) || "알 수 없음"}). 잠시 후 다시 시도하기.`;
 }
 async function w(fn, ok) {
   S.lastErr = null;
@@ -1481,9 +1481,9 @@ document.addEventListener("visibilitychange", () => {
 });
 window.addEventListener("online", () => {
   syncClock();
-  toast("인터넷이 다시 연결됐어요.");
+  toast("인터넷이 다시 연결됨.");
 });
-window.addEventListener("offline", () => toast("인터넷 연결이 끊겼어요. 신청·취소는 연결된 뒤에 해 주세요."));
+window.addEventListener("offline", () => toast("인터넷 연결이 끊김. 신청·취소는 연결된 뒤에 하기."));
 function watchPhases() {
   awakeCheck();
   scheduleWhistles();
@@ -1558,7 +1558,7 @@ async function addApplicants(names) {
     if (id) ids.push(id);
   }
   S.rejNames = rejected.length ? rejected : null;
-  if (rejected.length) toast(`회원 명단에 없는 이름이에요: ${rejected.join(", ")}. 오타가 아니라면 아래 "게스트로 추가"를 눌러 주세요.`);
+  if (rejected.length) toast(`회원 명단에 없는 이름: ${rejected.join(", ")}. 오타가 아니라면 아래 "게스트로 추가"를 누르기.`);
   if (!ids.length) {
     render();
     return;
@@ -1574,7 +1574,7 @@ async function addApplicants(names) {
       }
       d.apps = apps;
       return d;
-    })) && !rejected.length) toast(n2 === ids.length ? `${n2}명을 반영했어요.` : n2 ? `${n2}명을 반영했어요. (${ids.length - n2}명은 이미 신청돼 있어요)` : "이미 모두 신청돼 있어요.");
+    })) && !rejected.length) toast(n2 === ids.length ? `${n2}명을 반영함.` : n2 ? `${n2}명을 반영함. (${ids.length - n2}명은 이미 신청돼 있음)` : "이미 모두 신청돼 있음.");
     render();
     return;
   }
@@ -1584,7 +1584,7 @@ async function addApplicants(names) {
     cur0.push(id);
     n++;
   }
-  await w(() => S.store.update(sp(S.sid), { applicants: cur0 }), rejected.length ? null : `${n}명을 추가했어요.`);
+  await w(() => S.store.update(sp(S.sid), { applicants: cur0 }), rejected.length ? null : `${n}명을 추가함.`);
   render();
 }
 async function sysChat(text) {
@@ -1611,7 +1611,7 @@ async function undoPick(byCap) {
     });
     return d;
   }))) {
-    sysChat(`운영진이 ${pname(last.p)} 지명을 되돌렸어요.`);
+    sysChat(`운영진이 ${pname(last.p)} 지명을 되돌림.`);
   }
 }
 async function swapPlayers(a, b) {
@@ -1619,7 +1619,7 @@ async function swapPlayers(a, b) {
   const ta = KEYS.find((k) => teamPlayers(s, k).includes(a)), tb = KEYS.find((k) => teamPlayers(s, k).includes(b));
   if (!ta || !tb || ta === tb) return;
   const pa = teamPlayers(s, ta).map((x) => x === a ? b : x), pb = teamPlayers(s, tb).map((x) => x === b ? a : x);
-  if (await w(() => S.store.update(sp(S.sid), { [`teams.${ta}.players`]: pa, [`teams.${tb}.players`]: pb }), "선수를 맞바꿨어요."))
+  if (await w(() => S.store.update(sp(S.sid), { [`teams.${ta}.players`]: pa, [`teams.${tb}.players`]: pb }), "선수를 맞바꿈."))
     sysChat(`교환: ${pname(a)}(${team(s, ta).name}) ↔ ${pname(b)}(${team(s, tb).name})`);
 }
 async function createMatches() {
@@ -1643,7 +1643,7 @@ async function createMatches() {
     }
     await Promise.all(jobs);
     await S.store.update(sp(S.sid), { stage: "match" });
-  }, `${NG(s)}경기 일정을 만들었어요.`);
+  }, `${NG(s)}경기 일정을 만듦.`);
   if (ok) {
     S.tab = "run";
     S.step = "match";
@@ -1664,13 +1664,13 @@ async function resetClock(m) {
   await w(() => S.store.update(mp(m.id), { timer: { running: false, startedAt: 0, acc: 0 } }));
 }
 async function endMatch(m) {
-  await w(() => S.store.update(mp(m.id), { status: "done", endedAt: nowS(), timer: { running: false, startedAt: 0, acc: Math.floor(elapsed(m)) } }), "경기를 종료했어요.");
+  await w(() => S.store.update(mp(m.id), { status: "done", endedAt: nowS(), timer: { running: false, startedAt: 0, acc: Math.floor(elapsed(m)) } }), "경기를 종료함.");
 }
 async function addGoal(m, t2, scorer, assist, og) {
   let id = null;
   await w(async () => {
     id = await S.store.add("events", { session: m.session, match: m.id, team: t2, scorer: scorer || null, assist: assist || null, og: !!og, sec: Math.floor(elapsed(m)), half: clockInfo(m).phase, at: Date.now() });
-  }, "골을 기록했어요.");
+  }, "골을 기록함.");
   return id;
 }
 let EMBLEM = null;
@@ -1757,12 +1757,12 @@ const FONT_FILES = [
 ];
 async function setPosterFont(kind, v) {
   if (!POSTER_FONTS.some((x) => x[0] === v)) return;
-  toast("글꼴을 불러오는 중이에요…");
+  toast("글꼴을 불러오는 중…");
   const base = kind === "team" ? teamDesign(cur()) : schedDesign();
   const d = { ...base, font: v };
   S.cand[kind] = candList(kind).map((x) => ({ ...x, font: v }));
   await applyDesign(kind, d);
-  toast(`${POSTER_FONTS.find((x) => x[0] === v)[1]} 글꼴로 바꿨어요.`);
+  toast(`${POSTER_FONTS.find((x) => x[0] === v)[1]} 글꼴로 바꿈.`);
   render();
 }
 const POSTER_FONTS = [["auto", "디자인 추천", ""], ["paperlogy", "페이퍼로지", '"PaperlogyH"'], ["paperlogyk", "페이퍼로지 블랙", '"PaperlogyK"'], ["scdream", "에스코어드림", '"SCDreamH"'], ["pretendard", "프리텐다드", '"PretendardH"'], ["nanumgothic", "나눔고딕", '"Nanum Gothic"'], ["nanummyeongjo", "나눔명조", '"Nanum Myeongjo"'], ["nanumpen", "나눔손글씨 펜", '"Nanum Pen Script"'], ["nanumbrush", "나눔손글씨 붓", '"Nanum Brush Script"']];
@@ -2916,13 +2916,13 @@ function designPanel(kind, key, curD) {
   const L = candList(kind);
   const on = dKey(curD);
   const curF = curD.font || "auto";
-  return `<h2>포스터 시안${ib(`마음에 드는 시안을 고르세요`)}</h2><div class="pthemes dz" data-kind="${kind}" style="--n:${L.length}">${L.map((d, i) => {
+  return `<h2>포스터 시안${ib(`마음에 드는 시안을 고르기`)}</h2><div class="pthemes dz" data-kind="${kind}" style="--n:${L.length}">${L.map((d, i) => {
     const t2 = S.dthumb?.[`${kind}:${key}:${dKey(d)}`];
     const sel = dKey(d) === on || d.lay === curD.lay && d.pal === curD.pal && d.seed === curD.seed;
     return `<button class="pth ${sel ? "on" : ""}" data-act="pdesign" data-k="${kind}" data-i="${i}" aria-pressed="${sel}">${t2 ? `<img src="${t2}" alt="">` : `<span class="pth-ph" style="background:linear-gradient(160deg,${PAL[d.pal].bg} 0 55%,${PAL[d.pal].acc} 55%)"></span>`}<b>${dName(kind, d)}</b></button>`;
   }).join("")}</div>
   <div class="row" style="margin:4px 0 14px;gap:8px"><button class="btn" data-act="pnew" data-k="${kind}">🎲 새 시안 보기</button>${S.candNew?.[kind] ? `<button class="btn sm" data-act="preset" data-k="${kind}">기본 시안으로</button>` : ""}</div>
-  <h2>포스터 글꼴${ib(`모두 무료 글꼴이에요`)}</h2><label class="sr" for="pfsel-${kind}">포스터 글꼴</label><select id="pfsel-${kind}" class="inp pfsel" data-in="pfontsel" data-k="${kind}">${POSTER_FONTS.map(([k, n]) => `<option value="${k}" ${k === curF ? "selected" : ""}>${n}${k === "auto" ? ` (${POSTER_FONTS.find((x) => x[0] === fontOf({ ...curD, font: "auto" }))?.[1] || ""})` : ""}</option>`).join("")}</select>`;
+  <h2>포스터 글꼴${ib(`모두 무료 글꼴`)}</h2><label class="sr" for="pfsel-${kind}">포스터 글꼴</label><select id="pfsel-${kind}" class="inp pfsel" data-in="pfontsel" data-k="${kind}">${POSTER_FONTS.map(([k, n]) => `<option value="${k}" ${k === curF ? "selected" : ""}>${n}${k === "auto" ? ` (${POSTER_FONTS.find((x) => x[0] === fontOf({ ...curD, font: "auto" }))?.[1] || ""})` : ""}</option>`).join("")}</select>`;
 }
 async function fillThumbs(kind, key) {
   if (S.thumbBusy?.[kind]) return;
@@ -2998,9 +2998,9 @@ async function sharePoster(download) {
   if (S.store?.dl) {
     try {
       await S.store.dl.save({ filename: name, data: b });
-      toast("이미지를 저장했어요.");
+      toast("이미지를 저장함.");
     } catch (e) {
-      if (e?.code !== "declined") toast("이 화면에서는 저장할 수 없어요.");
+      if (e?.code !== "declined") toast("이 화면에서는 저장할 수 없음.");
     }
     return;
   }
@@ -3013,7 +3013,7 @@ async function sharePoster(download) {
     URL.revokeObjectURL(a.href);
     a.remove();
   }, 1e3);
-  toast("이미지를 저장했어요.");
+  toast("이미지를 저장함.");
 }
 function noticeText(s) {
   const lines = [`[${CFG.club?.short || "WF"}] ${fmtDate(s.date)} ${s.time || ""} ${s.venue || ""}`.trim(), ""];
@@ -3051,7 +3051,7 @@ function isTyping() {
 }
 window.addEventListener("error", (e) => {
   try {
-    toast("오류가 생겼어요: " + (e.message || "알 수 없음"));
+    toast("오류가 생김: " + (e.message || "알 수 없음"));
   } catch {
   }
 });
@@ -3320,7 +3320,7 @@ function drawPres() {
     el.id = "presBox";
     document.body.appendChild(el);
   }
-  el.innerHTML = `<button class="pres-pill" data-act="presopen">👥 접속 ${list.length}</button>${S.presOpen ? `<div class="pres-list"><b>지금 드래프트 화면에 있는 사람 <small>Master 전용</small></b>${list.length ? list.map((d) => `<div class="pres-row ${d.role === "숨김 참관" ? "hid" : ""}"><span>${d.dev || ""} ${esc(d.name || "")}${d.uid === myUid() ? " <i>(나)</i>" : ""}</span><em>${esc(d.role || "")}</em><small>${Math.max(0, Math.round((now - d.at) / 1e3))}초 전</small></div>`).join("") : "<p>아무도 없어요</p>"}</div>` : ""}`;
+  el.innerHTML = `<button class="pres-pill" data-act="presopen">👥 접속 ${list.length}</button>${S.presOpen ? `<div class="pres-list"><b>지금 드래프트 화면에 있는 사람 <small>Master 전용</small></b>${list.length ? list.map((d) => `<div class="pres-row ${d.role === "숨김 참관" ? "hid" : ""}"><span>${d.dev || ""} ${esc(d.name || "")}${d.uid === myUid() ? " <i>(나)</i>" : ""}</span><em>${esc(d.role || "")}</em><small>${Math.max(0, Math.round((now - d.at) / 1e3))}초 전</small></div>`).join("") : "<p>아무도 없음</p>"}</div>` : ""}`;
 }
 window.addEventListener("pagehide", () => {
   if (S.presId) try {
@@ -3357,7 +3357,7 @@ function render() {
   if (S.auth && !S.admin && S.players[S.auth.pid] && isGone(S.players[S.auth.pid])) {
     S.auth = null;
     saveAuth(null);
-    setTimeout(() => toast("탈퇴·제명 처리되어 로그아웃됐어요."), 0);
+    setTimeout(() => toast("탈퇴·제명 처리되어 로그아웃됨."), 0);
   }
   if (isTyping()) {
     S.pending = true;
@@ -3373,7 +3373,7 @@ function render() {
     S.store.set("meta/fixes", { ...S.meta.fixes || {}, p0_1021: true }).catch(() => {
     });
     const ss = S.sessions["2026-10-21"], pid = findPlayer("도현우");
-    if (ss && pid && !((ss.p0 || []).length === 1 && ss.p0[0] === pid)) S.store.update(sp("2026-10-21"), { p0: [pid] }).then(() => toast("10월 21일 경기 예약자를 도현우 님으로 바로잡았어요.")).catch(() => {
+    if (ss && pid && !((ss.p0 || []).length === 1 && ss.p0[0] === pid)) S.store.update(sp("2026-10-21"), { p0: [pid] }).then(() => toast("10월 21일 경기 예약자를 도현우 님으로 바로잡음.")).catch(() => {
       S.fixP0 = false;
     });
   }
@@ -3426,8 +3426,8 @@ function render() {
   else if (S.tab === "run") h += viewRun();
   else if (S.tab === "notice") h += viewNoticeMenu();
   else if (S.tab === "members") h += viewMembers();
-  else if (S.tab === "draft" && (capSid() || viewSid()) && (S.sid = capSid() || viewSid()) && S.dm && cur().draftStatus !== "done") h += `<div class="dmroot">${eDraftBar(cur())}${myTeam(cur()) ? "" : '<div class="viewbar">👀 참관 중 · 보기만 할 수 있어요</div>'}${vDraft(cur())}</div>`;
-  else if (S.tab === "draft" && !capSid() && viewSid() && (S.sid = viewSid()) && cur().draftStatus !== "done") h += `<div class="viewbar">👀 참관 중 · 보기만 할 수 있어요</div>${vDraft(cur())}`;
+  else if (S.tab === "draft" && (capSid() || viewSid()) && (S.sid = capSid() || viewSid()) && S.dm && cur().draftStatus !== "done") h += `<div class="dmroot">${eDraftBar(cur())}${myTeam(cur()) ? "" : '<div class="viewbar">👀 참관 중 · 보기만 할 수 있음</div>'}${vDraft(cur())}</div>`;
+  else if (S.tab === "draft" && !capSid() && viewSid() && (S.sid = viewSid()) && cur().draftStatus !== "done") h += `<div class="viewbar">👀 참관 중 · 보기만 할 수 있음</div>${vDraft(cur())}`;
   else if (S.tab === "draft") h += withSession((s) => myTeam(s) ? s.draftStatus === "done" ? vTrade(s) : vDraft(s) : vMemberNotice(s));
   else if (S.tab === "mhome") h += S.sub === "applist" && cur() ? viewApplicants() : viewMHome();
   else if (S.tab === "sched") h += viewSchedule();
@@ -3526,7 +3526,7 @@ const FLOW = [
   ["운영비 정산", "ops", "경기 후", "구장비(일정 등록 때 넣은 금액, 4팀은 두 구장 합산)·음료 계산 → 확정 → 정산 이미지 공유 · 이 경기 입출금(매입·지출) 정리 (예약자 사례금은 정산에 안 넣고 입출금의 지출로만)"]
 ];
 function flowSheet() {
-  return `<h4>경기 운영 흐름</h4><p>기본은 3팀 풀리그(9경기)이고, 인원에 따라 2팀 맞대결·4팀 리그로 바꿀 수 있어요.</p><ol class="flowtl">${FLOW.map(([t2, w2, when, d], i) => `<li><i>${i + 1}</i><div><b>${t2}</b>${who(w2)}<small>${when}</small><p>${d}</p></div></li>`).join("")}</ol>
+  return `<h4>경기 운영 흐름</h4><p>기본은 3팀 풀리그(9경기)이고, 인원에 따라 2팀 맞대결·4팀 리그로 바꿀 수 있음.</p><ol class="flowtl">${FLOW.map(([t2, w2, when, d], i) => `<li><i>${i + 1}</i><div><b>${t2}</b>${who(w2)}<small>${when}</small><p>${d}</p></div></li>`).join("")}</ol>
   <table class="fmt"><thead><tr><th>팀 수</th><th>방식</th><th>경기 수</th></tr></thead><tbody><tr><td>2팀</td><td>맞대결 반복 (홈/원정 교대)</td><td>1~15 (기본 6)</td></tr><tr><td>3팀</td><td>풀리그 3라운드</td><td>9</td></tr><tr><td>4팀</td><td>구장 2면 동시 · 풀리그 (1~3바퀴)</td><td>6 × 바퀴 (구장마다 3 × 바퀴)</td></tr></tbody></table>`;
 }
 function attPanel(s) {
@@ -3537,7 +3537,7 @@ function attPanel(s) {
     const r = stlRoles(s, p);
     return `<div class="att-r ${r.absent ? "ab" : r.late ? "lt" : ""}"><span>${esc(pname(p))}</span><button class="stl-chip r-late" data-act="stlrole" data-id="${p}" data-k="late" aria-pressed="${!!r.late}" ${lock ? "disabled" : ""}>지각</button><button class="stl-chip r-absent" data-act="stlrole" data-id="${p}" data-k="absent" aria-pressed="${!!r.absent}" ${lock ? "disabled" : ""}>불참</button></div>`;
   }).join("")}</div>`).join("");
-  return `<details class="panel attp" ${S.attOpen ? "open" : ""}><summary data-act="atttog"><b>출석 체크</b>${ib("지각·불참은 정산에 그대로 반영돼요")}<small>지각 ${at.late} · 불참 ${at.ab}</small></summary><div class="att-g n${nT(s)}">${rows}</div></details>`;
+  return `<details class="panel attp" ${S.attOpen ? "open" : ""}><summary data-act="atttog"><b>출석 체크</b>${ib("지각·불참은 정산에 그대로 반영됨")}<small>지각 ${at.late} · 불참 ${at.ab}</small></summary><div class="att-g n${nT(s)}">${rows}</div></details>`;
 }
 function adminBar() {
   if (!S.admin || S.ready < 3 || S.tab !== "run") return "";
@@ -3576,7 +3576,7 @@ function capStrip() {
   if (!cs) return "";
   const s = S.sessions[cs];
   const k = myTeam(s);
-  return `<button class="capstrip" data-act="gocap" data-id="${cs}">👑 ${fmtDate(cs)} 경기 <b>${esc(team(s, k).name)} 주장</b>이에요 · ${s.room?.open && s.draftStatus !== "done" ? s.draftStatus === "live" ? "드래프트 진행 중…" : "드래프트 대기 중…" : s.draftStatus === "done" ? "밸런스 조정 중" : "팀 선정 준비 중"} <span>팀 선정 화면 ›</span></button>`;
+  return `<button class="capstrip" data-act="gocap" data-id="${cs}">👑 ${fmtDate(cs)} 경기 <b>${esc(team(s, k).name)} 주장</b> · ${s.room?.open && s.draftStatus !== "done" ? s.draftStatus === "live" ? "드래프트 진행 중…" : "드래프트 대기 중…" : s.draftStatus === "done" ? "밸런스 조정 중" : "팀 선정 준비 중"} <span>팀 선정 화면 ›</span></button>`;
 }
 function appbar() {
   S.sid ? S.sessions[S.sid] : null;
@@ -3602,20 +3602,20 @@ function sessionPicker() {
 }
 function withSession(fn) {
   const s = cur();
-  if (!s) return `<p class="empty">아직 경기일이 없어요. 운영진이 만들면 여기에 보여요.</p>`;
+  if (!s) return `<p class="empty">아직 경기일이 없음. 운영진이 만들면 여기에 보임.</p>`;
   return sessionPicker() + fn(s);
 }
 function vMemberNotice(s) {
   if (stageIdx(s.stage) >= stageIdx("notice")) return vNotice(s);
   if (!canDraftView(s) && (s.draftStatus === "live" || s.draftStatus === "done" || s.room?.open)) return draftSteps(s);
-  if (s.draftStatus === "live") return `<div class="notice"><span class="dot"></span> 지금 드래프트가 진행 중이에요. 실시간으로 볼 수 있어요.</div>` + vDraft(s);
-  if (s.draftStatus === "done") return `<div class="notice">드래프트가 끝나고 팀 밸런스를 조정하는 중이에요. 곧 공지가 올라와요.</div>` + vTrade(s);
+  if (s.draftStatus === "live") return `<div class="notice"><span class="dot"></span> 지금 드래프트가 진행 중. 실시간으로 볼 수 있음.</div>` + vDraft(s);
+  if (s.draftStatus === "done") return `<div class="notice">드래프트가 끝나고 팀 밸런스를 조정하는 중. 곧 공지가 올라옴.</div>` + vTrade(s);
   const ids = s.applicants || [];
   const caps = KEYS.filter((k) => s.captains?.[k]);
   return `<h2>${fmtDate(s.date)} 경기</h2><div class="panel list2"><div><span>시간</span><b>${esc(s.time || "-")}</b></div><div><span>장소</span><b>${esc(venueTxt(s) || "-")}</b></div><div><span>진행 단계</span><b>${STAGES[stageIdx(s.stage)][1]}</b></div></div>
   ${caps.length && canDraftView(s) ? `<h2>주장</h2><div class="panel list2">${caps.map((k) => `<div><span>${tag(team(s, k))}</span><b>👑 ${esc(pname(s.captains[k]))}</b></div>`).join("")}</div>` : ""}
-  <h2>신청자<small>${ids.length}명</small></h2><div class="panel"><div class="chips">${byName(ids).map((id) => `<span class="chip ${id === myPid() ? "sel" : ""}">${esc(pname(id))}</span>`).join("") || '<span class="muted">아직 신청자가 없어요.</span>'}</div></div>
-  ${ibm(`드래프트가 시작되면 이 화면에서 실시간으로 볼 수 있어요.`)}` + chatPanel();
+  <h2>신청자<small>${ids.length}명</small></h2><div class="panel"><div class="chips">${byName(ids).map((id) => `<span class="chip ${id === myPid() ? "sel" : ""}">${esc(pname(id))}</span>`).join("") || '<span class="muted">아직 신청자가 없음.</span>'}</div></div>
+  ${ibm(`드래프트가 시작되면 이 화면에서 실시간으로 볼 수 있음.`)}` + chatPanel();
 }
 function vApply(s) {
   const ad = S.admin;
@@ -3647,7 +3647,7 @@ function vApply(s) {
   if (ad && ast.k === "open" && s.stage !== "apply") h += `<div class="row" style="margin-top:10px"><button class="btn" data-act="closenow">지금 신청 마감하기</button></div>`;
   {
     const nT2 = TK(s).length;
-    if (s.stage !== "apply" && ids.length % nT2 && ids.length) h += `<p class="note">${ids.length}명은 ${nT2}팀으로 딱 나눠지지 않아서 ${TK(s).map((_, i) => Math.floor(ids.length / nT2) + (i < ids.length % nT2 ? 1 : 0)).join("·")}명으로 나뉘어요.</p>`;
+    if (s.stage !== "apply" && ids.length % nT2 && ids.length) h += `<p class="note">${ids.length}명은 ${nT2}팀으로 딱 나눠지지 않아서 ${TK(s).map((_, i) => Math.floor(ids.length / nT2) + (i < ids.length % nT2 ? 1 : 0)).join("·")}명으로 나뉨.</p>`;
   }
   h += notes;
   if (ad && s.stage !== "apply") h += resetBar(s);
@@ -3662,7 +3662,7 @@ function courtSec(s) {
     const op = (s.ops || [])[c - 1] || "", rs = (s.p0 || [])[c - 1] || "";
     return `<div class="ct-row"><b class="ct-n">${c}구장</b><label class="ct-v"><small>구장</small><input class="inp" data-in="ctvenue" data-c="${c}" value="${esc(c === 1 ? s.venue || "" : s.venue2 || "")}" placeholder="${c === 2 ? "예: The Base 8구장" : ""}" ${ad ? "" : "disabled"}></label><label><small>경기 운영자</small><select class="inp ${op ? "" : "need"}" data-in="ctset" data-c="${c}" data-f="ops" ${ad ? "" : "disabled"}>${opt(op)}</select></label><label><small>구장 예약자</small><select class="inp ${rs ? "" : "need"}" data-in="ctset" data-c="${c}" data-f="p0" ${ad ? "" : "disabled"}>${opt(rs)}</select></label></div>`;
   };
-  return `<section class="hp-sec hp-courts"><div class="hp-hd"><b>🏟 구장 2면 운영${ib(`4팀은 두 구장에서 동시에 경기해요. 구장마다 경기 운영자(정산 0원)와 구장 예약자(사례금)를 1명씩 정해요`)}</b></div>${row(1)}${row(2)}</section>`;
+  return `<section class="hp-sec hp-courts"><div class="hp-hd"><b>🏟 구장 2면 운영${ib(`4팀은 두 구장에서 동시에 경기함. 구장마다 경기 운영자(정산 0원)와 구장 예약자(사례금)를 1명씩 정함`)}</b></div>${row(1)}${row(2)}</section>`;
 }
 function vCaptain(s) {
   const ad = S.admin && (s.draftStatus || "ready") === "ready" && !s.ladder;
@@ -3678,27 +3678,27 @@ function vCaptain(s) {
     1,
     "hc-nt",
     "팀 구성",
-    `팀 수는 드래프트 방을 열기 전까지 바꿀 수 있어요. 신청 ${nA}명 기준 ${rec}팀을 추천해요.`,
+    `팀 수는 드래프트 방을 열기 전까지 바꿀 수 있음. 신청 ${nA}명 기준 ${rec}팀을 추천함.`,
     true,
     `${cur2}팀${cur2 !== rec ? ` · 추천 ${rec}팀` : ""}`,
     `<div class="nt-opts">${OPT.map(([v, tt, d]) => `<button class="nt-opt ${cur2 === v ? "on" : ""}" data-act="nteams" data-v="${v}" aria-pressed="${cur2 === v}" ${ad ? "" : "disabled"}><span class="ntc">${["#2F5BEA", "#E5483B", "#F2F4F7", "#F5C400"].slice(0, v).map((c) => `<i style="background:${c}"></i>`).join("")}</span><b>${tt}${v === rec ? "<i>추천</i>" : ""}</b><small>${d}</small></button>`).join("")}</div>`
   );
   const nOp = (s.ops || []).filter((p) => p && S.players[p]).length;
-  const opsCard = nC(s) === 2 ? card(2, "hc-ops", "구장 2면 운영", "4팀은 두 구장에서 동시에 경기해요. 구장마다 경기 운영자(정산 0원)와 구장 예약자(사례금)를 1명씩 정해요", nOp >= 2, `운영자 ${Math.min(nOp, 2)}/2`, courtSec(s).replace(/<div class="hp-hd">.*?<\/div>/, "")) : card(
+  const opsCard = nC(s) === 2 ? card(2, "hc-ops", "구장 2면 운영", "4팀은 두 구장에서 동시에 경기함. 구장마다 경기 운영자(정산 0원)와 구장 예약자(사례금)를 1명씩 정함", nOp >= 2, `운영자 ${Math.min(nOp, 2)}/2`, courtSec(s).replace(/<div class="hp-hd">.*?<\/div>/, "")) : card(
     2,
     "hc-ops",
     "경기 운영자",
-    "신청을 다 받은 뒤 참가자 중에서 정해요. 운영비 정산에서 0원이에요",
+    "신청을 다 받은 뒤 참가자 중에서 정함. 운영비 정산에서 0원",
     nOp > 0,
     nOp ? `${nOp}명` : "미지정",
-    `<div class="hc-row"><span class="hc-names ${nOp ? "" : "muted"}">${idsToNames(s.ops) || "아직 지정하지 않았어요"}</span>${S.admin ? `<button class="btn sm" data-act="staffedit" data-id="${sid}" data-v="ops">${nOp ? "변경" : "지정"}</button>` : ""}</div>`
+    `<div class="hc-row"><span class="hc-names ${nOp ? "" : "muted"}">${idsToNames(s.ops) || "아직 지정하지 않음"}</span>${S.admin ? `<button class="btn sm" data-act="staffedit" data-id="${sid}" data-v="ops">${nOp ? "변경" : "지정"}</button>` : ""}</div>`
   );
   const nCap = TK(s).filter((k) => s.captains?.[k]).length;
   const capCard = card(
     3,
     "hc-cap",
     "주장",
-    "카드를 눌러 팀마다 주장을 정해요. 주장은 드래프트에서 팀 색과 선수를 골라요",
+    "카드를 눌러 팀마다 주장을 정함. 주장은 드래프트에서 팀 색과 선수를 고름",
     nCap === nT(s),
     `${nCap}/${nT(s)}`,
     `<div class="capgrid${" n" + nT(s)}">${TK(s).map((k) => {
@@ -3712,10 +3712,10 @@ function vCaptain(s) {
     const pN = parkN(s);
     const need = Math.min(pa.length, pN);
     const pStep = `<div class="hc-row"><span class="hc-lab">자리</span><div class="stepper sm"><button class="btn sm" data-act="parkn" data-d="-1" data-id="${sid}" ${pN <= 0 ? "disabled" : ""} aria-label="줄이기">−</button><b>${pN ? pN + "대" : "없음"}</b><button class="btn sm" data-act="parkn" data-d="1" data-id="${sid}" aria-label="늘리기">＋</button></div></div>`;
-    h += card(4, "hc-park", "주차", pN ? `신청자 중 ${pN}명을 사다리로 뽑아요. 신청자가 자리보다 많으면 지난 경기 당첨자는 빠져요. 0으로 줄이면 이번 경기는 주차 신청을 받지 않아요.` : "이번 경기는 주차 자리가 없어요. 회원 화면에서 주차 신청이 숨겨져요.", !pN || !pa.length || win.length >= need, !pN ? "주차 없음" : pa.length ? `${win.length}/${need} · 신청 ${pa.length}` : "신청 없음", pStep + `<div class="hp-list">${win.length ? win.map((id) => {
+    h += card(4, "hc-park", "주차", pN ? `신청자 중 ${pN}명을 사다리로 뽑음. 신청자가 자리보다 많으면 지난 경기 당첨자는 빠짐. 0으로 줄이면 이번 경기는 주차 신청을 받지 않음.` : "이번 경기는 주차 자리가 없음. 회원 화면에서 주차 신청이 숨겨짐.", !pN || !pa.length || win.length >= need, !pN ? "주차 없음" : pa.length ? `${win.length}/${need} · 신청 ${pa.length}` : "신청 없음", pStep + `<div class="hp-list">${win.length ? win.map((id) => {
       const a = (s.park || {})[id] || {};
       return `<span class="hp-pill win"><b>${esc(pname(id))}</b>${a.car ? `<small>${esc(a.car)}</small>` : ""}</span>`;
-    }).join("") : `<span class="hp-empty">${!pN ? "이번 경기는 주차 없음" : pa.length ? closed ? "사다리를 타서 정해요" : "신청이 마감되면 사다리를 타요" : "주차 신청자가 없어요"}</span>`}</div>
+    }).join("") : `<span class="hp-empty">${!pN ? "이번 경기는 주차 없음" : pa.length ? closed ? "사다리를 타서 정함" : "신청이 마감되면 사다리를 탐" : "주차 신청자가 없음"}</span>`}</div>
       <div class="hc-acts">${closed && pa.length ? `<button class="btn sm hc-go" data-act="parkdraw" data-id="${sid}">${win.length ? "사다리 다시 타기" : "사다리 타기"}</button>` : ""}${s.parkLadder ? `<button class="btn sm" data-act="parkview" data-id="${sid}">결과 · 이미지</button>` : ""}<button class="btn sm" data-act="parkedit" data-id="${sid}">명단 · 직접 지정</button></div>`);
     const d = s.duty || {};
     const ps0 = participants(s);
@@ -3730,11 +3730,11 @@ function vCaptain(s) {
         n0,
         "hc-duty",
         nm,
-        `${req.length === n ? `신청자 ${n}명을 그대로 확정해요.` : req.length > n ? `신청자 ${req.length}명 중 ${n}명을 추첨해요.` : req.length ? `신청자 ${req.length}명은 자동 포함, 부족한 ${n - req.length}명은 추첨해요.` : `참가자 중에서 ${n}명을 추첨해요.`}${kind === "drink" ? " 공당은 제외돼요." : ""}`,
+        `${req.length === n ? `신청자 ${n}명을 그대로 확정함.` : req.length > n ? `신청자 ${req.length}명 중 ${n}명을 추첨함.` : req.length ? `신청자 ${req.length}명은 자동 포함, 부족한 ${n - req.length}명은 추첨함.` : `참가자 중에서 ${n}명을 추첨함.`}${kind === "drink" ? " 공당은 제외됨." : ""}`,
         sel.length >= n,
         sel.length ? `${sel.length}/${n}` : `미정 · 신청 ${req.length}`,
         `${kind === "drink" ? drinkEditor(s, sid) : ""}${kind === "drink" && drinkItems(s).length ? `<div class="hc-row"><span class="hc-lab">인원</span><b class="di-n">${n}명 <small>구입 목록 수만큼</small></b></div>` : `<div class="hc-row"><span class="hc-lab">인원</span><div class="stepper sm"><button class="btn sm" data-act="dutyn" data-kind="${kind}" data-d="-1" data-id="${sid}" ${n <= 1 ? "disabled" : ""} aria-label="줄이기">−</button><b>${n}명</b><button class="btn sm" data-act="dutyn" data-kind="${kind}" data-d="1" data-id="${sid}" aria-label="늘리기">＋</button></div></div>`}
-        <div class="hp-list">${show.length ? show.map((id) => sp0 ? `<span class="hp-pill ${spin.hl.includes(id) ? "win" : ""} ${(spin.fixed || []).includes(id) ? "fixed" : spin.hl.includes(id) ? "spin" : ""}"><b>${esc(pname(id))}</b>${req.includes(id) ? "<small>신청</small>" : ""}</span>` : closed ? `<button class="hp-pill tog ${sel.includes(id) ? "win" : ""}" data-act="dutytog" data-kind="${kind}" data-id="${id}" data-sid="${sid}">${sel.includes(id) ? "✓ " : ""}<b>${esc(pname(id))}</b>${kind === "drink" && sel.includes(id) && drinkTaskOf(s, id) ? `<small class="di-task">${esc(drinkTaskOf(s, id))}</small>` : req.includes(id) ? "<small>신청</small>" : ""}</button>` : `<span class="hp-pill"><b>${esc(pname(id))}</b><small>신청</small></span>`).join("") : '<span class="hp-empty">아직 신청자가 없어요</span>'}</div>
+        <div class="hp-list">${show.length ? show.map((id) => sp0 ? `<span class="hp-pill ${spin.hl.includes(id) ? "win" : ""} ${(spin.fixed || []).includes(id) ? "fixed" : spin.hl.includes(id) ? "spin" : ""}"><b>${esc(pname(id))}</b>${req.includes(id) ? "<small>신청</small>" : ""}</span>` : closed ? `<button class="hp-pill tog ${sel.includes(id) ? "win" : ""}" data-act="dutytog" data-kind="${kind}" data-id="${id}" data-sid="${sid}">${sel.includes(id) ? "✓ " : ""}<b>${esc(pname(id))}</b>${kind === "drink" && sel.includes(id) && drinkTaskOf(s, id) ? `<small class="di-task">${esc(drinkTaskOf(s, id))}</small>` : req.includes(id) ? "<small>신청</small>" : ""}</button>` : `<span class="hp-pill"><b>${esc(pname(id))}</b><small>신청</small></span>`).join("") : '<span class="hp-empty">아직 신청자가 없음</span>'}</div>
         <div class="hc-acts"><button class="btn sm hc-go" data-act="dutydraw" data-kind="${kind}" data-id="${sid}" ${closed && !spin && dutyPool(s, kind).length ? "" : "disabled"}>${sel.length ? "다시 뽑기" : `${n}명 뽑기`}</button><button class="btn sm" data-act="dutyedit" data-id="${sid}">직접 고르기</button>${kind === "drink" && sel.length && drinkItems(s).length ? `<button class="btn sm" data-act="drinkshuffle" data-id="${sid}">🎲 물품 다시 배정</button>` : ""}</div>`
       );
     };
@@ -3898,16 +3898,16 @@ function recolorBtns(s, my) {
 }
 function feltHTML(s, ph) {
   const my = myTeam(s);
-  if (ph === "closed") return `<div class="fx"><b>드래프트 방이 아직 열리지 않았어요</b><p>${S.admin ? "주장이 모두 정해졌으면 방을 열어 드래프트를 시작해요." : "운영진이 방을 열면 입장할 수 있어요."}</p>${S.admin ? `<button class="btn primary" data-act="openroom">▶ 드래프트 방 열기</button>` : ""}</div>`;
+  if (ph === "closed") return `<div class="fx"><b>드래프트 방이 아직 열리지 않음</b><p>${S.admin ? "주장이 모두 정해졌으면 방을 열어 드래프트를 시작함." : "운영진이 방을 열면 입장할 수 있음."}</p>${S.admin ? `<button class="btn primary" data-act="openroom">▶ 드래프트 방 열기</button>` : ""}</div>`;
   if (ph === "lobby") {
     const n = joinedCount(s);
-    return `<div class="fx"><div class="rnd">READY</div><div class="big">${n}<small>/${TK(s).length}</small></div><b>${n < TK(s).length ? "주장 입장을 기다리는 중" : `주장 ${TK(s).length}명이 모두 입장했어요`}</b><p>${S.admin ? "준비되면 색 선택을 시작해 주세요." : "운영진이 색 선택을 시작하면 팀 색을 고를 수 있어요."}</p>
+    return `<div class="fx"><div class="rnd">READY</div><div class="big">${n}<small>/${TK(s).length}</small></div><b>${n < TK(s).length ? "주장 입장을 기다리는 중" : `주장 ${TK(s).length}명이 모두 입장함`}</b><p>${S.admin ? "준비되면 색 선택을 시작하기." : "운영진이 색 선택을 시작하면 팀 색을 고를 수 있음."}</p>
       ${S.admin ? `<button class="btn primary" data-act="coloropen">색 선택 시작</button>` : ""}</div>`;
   }
   if (ph === "color") {
     const n = joinedCount(s);
     const can = S.admin ? !!S.adminTeam : my && s.room?.[my]?.in && !team(s, my).picked;
-    return `<div class="fx"><div class="rnd">STEP 1 · 팀 색 선택</div><b>${my && !s.room?.[my]?.in ? "입장하기를 누르면 팀 색을 고를 수 있어요" : my && team(s, my).picked ? "다른 주장들이 색을 고르는 중이에요" : my ? "우리 팀 색을 골라 주세요!" : "주장들이 팀 색을 고르는 중이에요"}</b><p>주장 입장 ${n}/3, 먼저 고른 팀이 그 색을 가져가요.</p>
+    return `<div class="fx"><div class="rnd">STEP 1 · 팀 색 선택</div><b>${my && !s.room?.[my]?.in ? "입장하기를 누르면 팀 색을 고를 수 있음" : my && team(s, my).picked ? "다른 주장들이 색을 고르는 중" : my ? "우리 팀 색을 고르기!" : "주장들이 팀 색을 고르는 중"}</b><p>주장 입장 ${n}/3, 먼저 고른 팀이 그 색을 가져감.</p>
       <div class="cswatch sm">${PALETTE.map((p) => {
       const by = KEYS.find((o) => s.teams?.[o]?.colorName === p.name);
       return `<button class="csw" style="background:${p.color};color:${inkOn(p.color)}" data-act="pickcolor" data-c="${p.name}" ${by || !can ? "disabled" : ""}>${p.name}${by ? `<small>${by}팀</small>` : ""}</button>`;
@@ -3917,7 +3917,7 @@ function feltHTML(s, ph) {
   if (ph === "order") {
     const n = joinedCount(s);
     const rc = recolorBtns(s, my);
-    return `<div class="fx"><div class="rnd">STEP 2 · 순번 정하기</div><b>팀 색이 모두 정해졌어요!</b><p>${S.admin ? "순번 정하는 방법을 골라 주세요." : "운영진이 순번 정하기를 시작하면 참여할 수 있어요."}</p>${rc}
+    return `<div class="fx"><div class="rnd">STEP 2 · 순번 정하기</div><b>팀 색이 모두 정해짐!</b><p>${S.admin ? "순번 정하는 방법을 고르기." : "운영진이 순번 정하기를 시작하면 참여할 수 있음."}</p>${rc}
       ${S.admin ? `<div class="row" style="justify-content:center"><button class="btn primary" data-act="cardstart">🃏 카드 뽑기${n < TK(s).length ? ` (입장 ${n}/${TK(s).length})` : ""}</button><button class="btn" data-act="ladder">사다리 타기</button></div>` : ""}</div>`;
   }
   if (ph === "cards") {
@@ -3925,7 +3925,7 @@ function feltHTML(s, ph) {
     const drawn = TK(s).filter((k) => g.picks?.[k] != null).length;
     const my2 = S.admin ? S.adminTeam : my;
     const canDraw = my2 && g.picks?.[my2] == null && (S.admin || s.room?.[my2]?.in);
-    return `<div class="fx"><div class="rnd">STEP 2 · 순번 카드 뽑기 ${drawn}/${TK(s).length}</div><b>${my && g.picks?.[my] != null ? `${g.deck[g.picks[my]]}번 카드! 다른 주장을 기다리는 중` : my ? "카드를 한 장 골라 뒤집어 주세요!" : "주장들이 카드를 뽑는 중이에요"}</b>
+    return `<div class="fx"><div class="rnd">STEP 2 · 순번 카드 뽑기 ${drawn}/${TK(s).length}</div><b>${my && g.picks?.[my] != null ? `${g.deck[g.picks[my]]}번 카드! 다른 주장을 기다리는 중` : my ? "카드를 한 장 골라 뒤집기!" : "주장들이 카드를 뽑는 중"}</b>
       <div class="ocards">${(g.deck || [1, 2, 3]).map((_, i) => i).map((i) => {
       const by = TK(s).find((k) => g.picks?.[k] === i);
       if (by) {
@@ -3948,7 +3948,7 @@ function feltHTML(s, ph) {
     return `<div class="fx"><div class="rnd">STEP 2 · 순번 결정</div><div class="ocards">${(s.order || TK(s)).map((k) => {
       const t2 = team(s, k);
       return `<div class="ocard up big2" style="--tc:${t2.color};--ti:${inkOn(t2.color)}"><em>${g.deck[g.picks[k]]}</em><small>${esc(t2.name)}</small></div>`;
-    }).join("")}</div><b>곧 팀원 선택을 시작해요!</b></div>`;
+    }).join("")}</div><b>곧 팀원 선택을 시작함!</b></div>`;
   }
   if (ph === "ladder") {
     if (!S.ladderT) S.ladderT = setTimeout(() => {
@@ -3957,7 +3957,7 @@ function feltHTML(s, ph) {
     }, Math.max(50, s.ladder.at + LADDER_MS - Date.now() + 60));
     return `<div class="fx"><div class="rnd">STEP 2 · 순번 정하기</div>${ladderSVG(s)}<p>순번을 정하는 중…</p></div>`;
   }
-  if (ph === "draft" && allIn(s)) return `<div class="fx fx-allin"><div class="ai-ico">🏁</div><b>모든 선수 배치 완료!</b><div class="ai-sub">${S.admin ? "배치를 확인하고 확정하면 드래프트가 끝나요. 고칠 게 있으면 되돌리기를 눌러 주세요." : "운영진이 확정하면 드래프트가 끝나요. 잠시만 기다려 주세요."}</div>${S.admin ? '<button class="btn primary cta done-btn" data-act="finishdraft">✅ 드래프트 확정</button>' : '<div class="ai-wait">운영진 확정 대기 중…</div>'}</div>`;
+  if (ph === "draft" && allIn(s)) return `<div class="fx fx-allin"><div class="ai-ico">🏁</div><b>모든 선수 배치 완료!</b><div class="ai-sub">${S.admin ? "배치를 확인하고 확정하면 드래프트가 끝나요. 고칠 게 있으면 되돌리기를 누르기." : "운영진이 확정하면 드래프트가 끝나요. 잠시만 기다리기."}</div>${S.admin ? '<button class="btn primary cta done-btn" data-act="finishdraft">✅ 드래프트 확정</button>' : '<div class="ai-wait">운영진 확정 대기 중…</div>'}</div>`;
   if (ph === "draft") {
     const i = (s.picks || []).length, tot = draftTotal(s);
     const k = pickTeamAt(s, i);
@@ -3970,9 +3970,9 @@ function feltHTML(s, ph) {
     }).join("")}${to < tot ? "<em>…</em>" : ""}<small>${i + 1}/${tot}</small></div>`;
     return `<div class="fx fx-draft">${flow}
       ${S.poolHTML || ""}
-      ${my === k || S.admin ? `<div class="row" style="justify-content:center"><button class="btn primary cta done-btn" data-act="nextturn" ${pd ? "" : "disabled"}>${pd ? `${esc(pname(pd))} 선택 완료 ▶` : "선수를 고르세요"}</button></div>` : ""}</div>`;
+      ${my === k || S.admin ? `<div class="row" style="justify-content:center"><button class="btn primary cta done-btn" data-act="nextturn" ${pd ? "" : "disabled"}>${pd ? `${esc(pname(pd))} 선택 완료 ▶` : "선수를 고르기"}</button></div>` : ""}</div>`;
   }
-  return `<div class="fx"><b>드래프트 완료! 🎉</b><p>팀원조정 단계에서 밸런스를 맞춰요.</p></div>`;
+  return `<div class="fx"><b>드래프트 완료! 🎉</b><p>팀원조정 단계에서 밸런스를 맞춤.</p></div>`;
 }
 function vDraft(s) {
   const ph = roomPhase(s);
@@ -3985,7 +3985,7 @@ function vDraft(s) {
         navigator.vibrate?.([120, 80, 120]);
       } catch {
       }
-      toast("내 차례예요! 선수를 골라 주세요.");
+      toast("내 차례! 선수를 고르기.");
     }
     S.wasMyTurn = mine;
   }
@@ -4000,7 +4000,7 @@ function vDraft(s) {
   const caps = captainsOf(s);
   const inTeam = new Set(KEYS.flatMap((k) => teamPlayers(s, k)));
   const list = byName((s.applicants || []).filter((id) => !caps.includes(id) && !pk[id] && !inTeam.has(id)));
-  S.poolHTML = ph === "draft" ? `<div class="pool"><div class="pool-hd">남은 선수 ${list.length}명 · ${canPick ? "눌러서 선택" : "내 차례에만 선택할 수 있어요"}</div><div class="namegrid">${list.map((id) => {
+  S.poolHTML = ph === "draft" ? `<div class="pool"><div class="pool-hd">남은 선수 ${list.length}명 · ${canPick ? "눌러서 선택" : "내 차례에만 선택할 수 있음"}</div><div class="namegrid">${list.map((id) => {
     const pend = s.pending?.p === id;
     const pt = pend ? team(s, s.pending.t) : null;
     return `<button class="jf pfb ${pend ? "pend vest" : ""}" ${pt ? `style="--tc:${pt.color};--ti:${inkOn(pt.color)}"` : ""} data-act="pick" data-id="${id}" ${canPick ? "" : "disabled"}>${figHTML(pname(id))}</button>`;
@@ -4026,10 +4026,10 @@ async function redoDraft() {
   const s = cur();
   if (!s) return;
   if (sessMatches(s.date).some((m) => m.status !== "pending")) {
-    toast("이미 진행된 경기가 있어서 드래프트를 다시 할 수 없어요.");
+    toast("이미 진행된 경기가 있어서 드래프트를 다시 할 수 없음.");
     return;
   }
-  if (!confirm("드래프트를 다시 할까요?\n주장과 팀 색은 그대로 두고, 순번 정하기부터 팀원 선택까지 다시 해요. 지금 팀 구성은 지워져요.")) return;
+  if (!confirm("드래프트를 다시 할까요?\n주장과 팀 색은 그대로 두고, 순번 정하기부터 팀원 선택까지 다시 함. 지금 팀 구성은 지워짐.")) return;
   const teams = Object.fromEntries(KEYS.map((k) => [k, { ...s.teams?.[k] || {}, players: [] }]));
   const ok = await w(() => S.store.update(sp(S.sid), {
     stage: "draft",
@@ -4043,8 +4043,8 @@ async function redoDraft() {
     room: { open: true, A: { in: false }, B: { in: false }, C: { in: false }, admin: { in: true, name: S.me || "운영진", at: Date.now() } }
   }));
   if (ok) {
-    sysChat("드래프트를 다시 해요. 주장님들 다시 입장해 주세요! 순번부터 새로 정해요.");
-    toast("드래프트를 다시 시작했어요.");
+    sysChat("드래프트를 다시 함. 주장님들 다시 입장하기! 순번부터 새로 정함.");
+    toast("드래프트를 다시 시작함.");
     S.step = "draft";
     render();
     window.scrollTo(0, 0);
@@ -4053,7 +4053,7 @@ async function redoDraft() {
 async function openRoom() {
   const s = cur();
   if (TK(s).some((k) => !s.captains?.[k])) {
-    toast(`주장 ${TK(s).length}명을 먼저 정하세요.`);
+    toast(`주장 ${TK(s).length}명을 먼저 정하기.`);
     return;
   }
   const tokens = { ...s.captainTokens || {} };
@@ -4073,7 +4073,7 @@ async function openRoom() {
     teams: Object.fromEntries(KEYS.map((k) => [k, { players: [], colorName: null }]))
   }));
   if (ok) {
-    sysChat("드래프트 대기 중… 주장님들 입장해 주세요!");
+    sysChat("드래프트 대기 중… 주장님들 입장하기!");
     S.step = "draft";
     render();
   }
@@ -4088,7 +4088,7 @@ async function leaveRoom() {
   const k = myTeam(s);
   if (k && s.room?.[k]?.in) {
     await w(() => S.store.update(sp(S.sid), { [`room.${k}`]: { in: false, at: Date.now() } }));
-    sysChat(`${pname(s.captains[k])} 주장이 나갔어요`);
+    sysChat(`${pname(s.captains[k])} 주장이 나감`);
   }
   if (S.admin && s.room?.admin?.in) {
     await w(() => S.store.update(sp(S.sid), { "room.admin": { in: false, at: Date.now() } }));
@@ -4106,27 +4106,27 @@ async function leaveRoom() {
 async function startCards() {
   const s = cur();
   if (!allPicked(s)) {
-    toast("팀 색을 먼저 모두 정해 주세요.");
+    toast("팀 색을 먼저 모두 정하기.");
     return;
   }
-  if (joinedCount(s) < TK(s).length && !confirm("아직 모든 주장이 입장하지 않았어요. 그래도 카드 뽑기를 시작할까요?")) return;
+  if (joinedCount(s) < TK(s).length && !confirm("아직 모든 주장이 입장하지 않음. 그래도 카드 뽑기를 시작할까요?")) return;
   const deck = TK(s).map((_, i) => i + 1);
   for (let i = deck.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [deck[i], deck[j]] = [deck[j], deck[i]];
   }
   if (await w(() => S.store.update(sp(S.sid), { cardgame: { deck, picks: { A: null, B: null, C: null }, at: Date.now(), doneAt: null }, ladder: null, draftStatus: "ready", picks: [], pending: null })))
-    sysChat("순번 카드 뽑기! 각 주장님이 카드를 한 장씩 골라 주세요. 숫자가 작을수록 먼저 뽑아요.");
+    sysChat("순번 카드 뽑기! 각 주장님이 카드를 한 장씩 고르기. 숫자가 작을수록 먼저 뽑음.");
 }
 async function drawCard(i) {
   const s = cur();
   const k = S.admin ? S.adminTeam : myTeam(s);
   if (!k) {
-    toast(S.admin ? "먼저 어느 팀 대신 뽑을지 고르세요." : "주장만 뽑을 수 있어요.");
+    toast(S.admin ? "먼저 어느 팀 대신 뽑을지 고르기." : "주장만 뽑을 수 있음.");
     return;
   }
   if (!S.admin && !s.room?.[k]?.in) {
-    toast("먼저 입장해 주세요.");
+    toast("먼저 입장하기.");
     return;
   }
   let got = null, order = null;
@@ -4149,20 +4149,20 @@ async function drawCard(i) {
     return d;
   }));
   if (!ok) {
-    if (String(S.lastErr?.message || "aborted") === "aborted") toast("이미 뽑힌 카드예요. 다른 카드를 골라 주세요.");
+    if (String(S.lastErr?.message || "aborted") === "aborted") toast("이미 뽑힌 카드. 다른 카드를 고르기.");
     return;
   }
   S.adminTeam = null;
   sysChat(`${team(s, k).name}(${pname(s.captains[k])}) ${got}번 카드!`);
-  if (order) sysChat(`순번 결정: ${order.map((t2, n) => `${n + 1}번 ${team(s, t2).name}`).join(", ")}. 1순위부터 팀원을 골라요!`);
+  if (order) sysChat(`순번 결정: ${order.map((t2, n) => `${n + 1}번 ${team(s, t2).name}`).join(", ")}. 1순위부터 팀원을 고름!`);
 }
 async function resetOrder() {
   const s = cur();
   if ((s.picks || []).length) {
-    toast("이미 지명이 시작돼서 순번을 다시 정할 수 없어요.");
+    toast("이미 지명이 시작돼서 순번을 다시 정할 수 없음.");
     return;
   }
-  if (await w(() => S.store.update(sp(S.sid), { ladder: null, cardgame: null, draftStatus: "ready", order: [...TK(cur())], picks: [], pending: null }))) sysChat("순번을 다시 정해요.");
+  if (await w(() => S.store.update(sp(S.sid), { ladder: null, cardgame: null, draftStatus: "ready", order: [...TK(cur())], picks: [], pending: null }))) sysChat("순번을 다시 정함.");
 }
 const DRAFT_WATCH = () => [MASTER_PID, findPlayer("박종현")].filter(Boolean);
 async function draftStartPush(s) {
@@ -4170,7 +4170,7 @@ async function draftStartPush(s) {
     if (!s?.date || s.draftPushAt) return;
     const pids = DRAFT_WATCH();
     if (!pids.length) return;
-    await queuePush({ type: "notice", title: "👑 드래프트 시작", body: `${fmtDate(s.date)} 경기 드래프트가 시작됐어요. (${TK(s).map((k) => team(s, k).name).join(" · ")})`, target: "pids", pids, sid: s.date });
+    await queuePush({ type: "notice", title: "👑 드래프트 시작", body: `${fmtDate(s.date)} 경기 드래프트가 시작됨. (${TK(s).map((k) => team(s, k).name).join(" · ")})`, target: "pids", pids, sid: s.date });
     await S.store.update(sp(s.date), { draftPushAt: Date.now() });
   } catch (e) {
     console.warn("draft push", e);
@@ -4198,22 +4198,22 @@ async function draftDonePush(s) {
 async function runLadder() {
   const s = cur();
   if (!allPicked(s)) {
-    toast("팀 색을 먼저 모두 정해 주세요.");
+    toast("팀 색을 먼저 모두 정하기.");
     return;
   }
-  if (joinedCount(s) < TK(s).length && !confirm("아직 모든 주장이 입장하지 않았어요. 그래도 사다리를 탈까요?")) return;
+  if (joinedCount(s) < TK(s).length && !confirm("아직 모든 주장이 입장하지 않음. 그래도 사다리를 탈까요?")) return;
   const L = makeLadder(TK(s).length);
   const order = ladderOrder(L);
   if (await w(() => S.store.update(sp(S.sid), { ladder: L, order, cardgame: null, draftStatus: "live", picks: [], pending: null }))) {
     draftStartPush(s);
-    setTimeout(() => sysChat(`사다리 결과: ${order.map((k, i) => `${i + 1}번 ${team(s, k).name}(${pname(s.captains[k])})`).join(", ")}. 1순위부터 팀원을 골라요!`), LADDER_MS);
+    setTimeout(() => sysChat(`사다리 결과: ${order.map((k, i) => `${i + 1}번 ${team(s, k).name}(${pname(s.captains[k])})`).join(", ")}. 1순위부터 팀원을 고름!`), LADDER_MS);
   }
 }
 async function setPending(pid) {
   const s = cur();
   const k = pickTeamAt(s, (s.picks || []).length);
   if (!(S.admin || myTeam(s) === k && s.room?.[k]?.in)) {
-    toast("내 차례에만 고를 수 있어요.");
+    toast("내 차례에만 고를 수 있음.");
     return;
   }
   await w(() => S.store.txn(sp(S.sid), (d) => {
@@ -4251,10 +4251,10 @@ async function finishDraft() {
   if (!needAdmin()) return;
   const s = cur();
   if (!allIn(s)) {
-    toast("아직 배치되지 않은 선수가 있어요.");
+    toast("아직 배치되지 않은 선수가 있음.");
     return;
   }
-  if (!confirm("이 팀 구성으로 드래프트를 확정할까요?\n확정하면 팀원조정 단계로 넘어가요.")) return;
+  if (!confirm("이 팀 구성으로 드래프트를 확정할까요?\n확정하면 팀원조정 단계로 넘어감.")) return;
   const ok = await w(() => S.store.txn(sp(S.sid), (d) => {
     if (!d || d.draftStatus !== "live" || pool(d).length || d.pending) return null;
     d.draftStatus = "done";
@@ -4267,7 +4267,7 @@ async function finishDraft() {
   }));
   if (ok) {
     sysChat("드래프트 완료! 🎉");
-    toast("드래프트를 확정했어요.");
+    toast("드래프트를 확정함.");
     draftDonePush(s);
   }
 }
@@ -4280,13 +4280,13 @@ function myUid() {
 }
 function chatMsgs() {
   const uid = myUid();
-  return `<div class="msgs" aria-live="polite">${S.chat.length ? S.chat.map((m) => m.uid === "sys" ? `<div class="msg sys"><div class="b">${esc(m.text)}</div></div>` : `<div class="msg ${m.uid === uid ? "me" : ""}"><div class="n">${m.team ? "👑 " : m.admin ? "🛡️ " : ""}${esc(m.name)}${m.team ? ` (${esc(team(cur(), m.team).name)} 주장)` : m.admin && m.name !== "운영진" ? " (운영진)" : ""}<time>${new Date(m.at).toTimeString().slice(0, 5)}</time></div><div class="b">${esc(m.text)}</div></div>`).join("") : '<p class="empty">아직 메시지가 없어요.</p>'}</div>`;
+  return `<div class="msgs" aria-live="polite">${S.chat.length ? S.chat.map((m) => m.uid === "sys" ? `<div class="msg sys"><div class="b">${esc(m.text)}</div></div>` : `<div class="msg ${m.uid === uid ? "me" : ""}"><div class="n">${m.team ? "👑 " : m.admin ? "🛡️ " : ""}${esc(m.name)}${m.team ? ` (${esc(team(cur(), m.team).name)} 주장)` : m.admin && m.name !== "운영진" ? " (운영진)" : ""}<time>${new Date(m.at).toTimeString().slice(0, 5)}</time></div><div class="b">${esc(m.text)}</div></div>`).join("") : '<p class="empty">아직 메시지가 없음.</p>'}</div>`;
 }
 function chatLines() {
   const uid = myUid();
   const c = cur();
   const list = S.chat.slice(-60);
-  if (!list.length) return '<p class="cl-empty">아직 메시지가 없어요. 첫 메시지를 남겨 보세요.</p>';
+  if (!list.length) return '<p class="cl-empty">아직 메시지가 없음. 첫 메시지를 남겨 보기.</p>';
   return list.map((m) => {
     if (m.uid === "sys") return `<div class="cl sys">${esc(m.text)}</div>`;
     const t2 = m.team ? team(c, m.team) : null;
@@ -4297,19 +4297,19 @@ function chatLines() {
 function chatPanel(room, nolog) {
   const me = S.me;
   const mk = myTeam(cur());
-  const ph = mk ? esc(pname(cur().captains[mk])) + " 주장으로" : S.admin ? "운영진에게" : me ? esc(me) + "(으)로" : "메시지 (처음엔 이름을 물어봐요)";
-  if (!S.admin && !mk && quietView()) return `<div class="chatdock${nolog ? " nolog" : ""}"><div class="cd-log msgs" aria-live="polite" aria-label="최근 채팅">${chatLines()}</div><div class="cd-bar"><button type="button" class="btn cd-ic" data-act="chatlog" aria-label="메시지 전체 내역">💬</button><span class="cd-ro">보기 전용이에요</span></div></div><div class="chatdock-space"></div>`;
+  const ph = mk ? esc(pname(cur().captains[mk])) + " 주장으로" : S.admin ? "운영진에게" : me ? esc(me) + "(으)로" : "메시지 (처음엔 이름을 물어봄)";
+  if (!S.admin && !mk && quietView()) return `<div class="chatdock${nolog ? " nolog" : ""}"><div class="cd-log msgs" aria-live="polite" aria-label="최근 채팅">${chatLines()}</div><div class="cd-bar"><button type="button" class="btn cd-ic" data-act="chatlog" aria-label="메시지 전체 내역">💬</button><span class="cd-ro">보기 전용</span></div></div><div class="chatdock-space"></div>`;
   return `<div class="chatdock${nolog ? " nolog" : ""}"><div class="cd-log msgs" aria-live="polite" aria-label="최근 채팅">${chatLines()}</div>
     <form data-form="chat" class="cd-bar"><button type="button" class="btn cd-ic" data-act="chatlog" aria-label="메시지 전체 내역">💬</button><label class="sr" for="chatin">메시지</label><input id="chatin" class="inp" type="text" placeholder="${ph}" maxlength="300" autocomplete="off" enterkeyhint="send"><button class="btn primary" type="submit">보내기</button>${room ? '<button type="button" class="btn cd-out" data-act="leaveroom">나가기</button>' : ""}</form></div><div class="chatdock-space"></div>`;
 }
 function vTrade(s) {
   const ad = S.admin && s.draftStatus === "done";
   const my = myTeam(s);
-  let h = s.draftStatus !== "done" ? `<div class="notice">드래프트가 끝나면 팀 구성을 볼 수 있어요.</div>` : "";
-  h += `<div class="tradehd"><b>밸런스 조정</b>${ib(ad ? "선수 한 명을 누르고 다른 팀 선수를 누르면 맞바꿔요. 팀 색 이름을 누르면 색을 바꿀 수 있어요." : my ? "팀 색 이름을 누르면 우리 팀 색을 바꿀 수 있어요. 운영진이 밸런스를 조정하는 중이에요." : "운영진이 팀 밸런스를 조정하는 중이에요.")}</div>`;
+  let h = s.draftStatus !== "done" ? `<div class="notice">드래프트가 끝나면 팀 구성을 볼 수 있음.</div>` : "";
+  h += `<div class="tradehd"><b>밸런스 조정</b>${ib(ad ? "선수 한 명을 누르고 다른 팀 선수를 누르면 맞바꿈. 팀 색 이름을 누르면 색을 바꿀 수 있음." : my ? "팀 색 이름을 누르면 우리 팀 색을 바꿀 수 있음. 운영진이 밸런스를 조정하는 중." : "운영진이 팀 밸런스를 조정하는 중.")}</div>`;
   h += `<div class="tradehost">${bubbleFor((m) => m.admin)}<span class="av on hostav">운영</span><b>운영진</b></div>`;
   const selK = S.sel ? TK(s).find((k) => teamPlayers(s, k).includes(S.sel)) : null;
-  if (ad) h += `<p class="tswap-hint ${S.sel ? "on" : ""}">${S.sel ? `<b>${esc(pname(S.sel))}</b> 선택 · 바꿀 선수를 누르세요` : "선수를 누르고, 다른 팀 선수를 누르면 서로 맞바꿔요"}</p>`;
+  if (ad) h += `<p class="tswap-hint ${S.sel ? "on" : ""}">${S.sel ? `<b>${esc(pname(S.sel))}</b> 선택 · 바꿀 선수를 누르기` : "선수를 누르고, 다른 팀 선수를 누르면 서로 맞바꿈"}</p>`;
   h += `<div class="tcards${" n" + nT(s)}">${TK(s).map((k) => {
     const t2 = team(s, k);
     const ps = teamPlayers(s, k).slice(0, 1).concat(pickOrder(s, k));
@@ -4324,7 +4324,7 @@ function vTrade(s) {
   }).join("")}</div>`;
   if (ad) h += `<div class="trd-btns"><button class="btn" data-act="substopen">🔁 불참 교체</button><button class="btn" data-act="goposter" data-id="${s.date}" ${allPicked(s) ? "" : "disabled"}>👥 팀 공지 이미지</button><button class="btn" data-act="teamnoti" ${allPicked(s) ? "" : "disabled"}>🔔 팀 발표 알림${s.teamNoticeAt ? " ✓" : ""}</button></div>${(s.subs || []).length ? `<p class="subs-log">교체 기록 · ${(s.subs || []).map((x) => `${esc(pname(x.out))} → <b>${esc(pname(x.in))}</b>`).join(" · ")}</p>` : ""}`;
   h += chatPanel(!!(my || S.admin), S.dm);
-  if (ad) h += `<div class="panel pad redobar"><div><b>↺ 드래프트 다시하기</b>${ibm(`주장과 팀 색은 그대로 두고, 순번 정하기부터 팀원 선택까지 다시 해요. 지금 팀 구성은 지워져요.`)}</div><button class="btn primary" data-act="redodraft">드래프트 다시하기</button></div>`;
+  if (ad) h += `<div class="panel pad redobar"><div><b>↺ 드래프트 다시하기</b>${ibm(`주장과 팀 색은 그대로 두고, 순번 정하기부터 팀원 선택까지 다시 함. 지금 팀 구성은 지워짐.`)}</div><button class="btn primary" data-act="redodraft">드래프트 다시하기</button></div>`;
   if (S.admin) h += resetBar(s);
   return h;
 }
@@ -4332,16 +4332,16 @@ function vNotice(s, inMenu) {
   const ad = S.admin;
   const img = S.poster[S.sid];
   const ready = allPicked(s);
-  const form = ad ? `<h2>포스터에 들어갈 내용${ib(`입력하면 바로 반영돼요`)}</h2><div class="panel pad pform">
+  const form = ad ? `<h2>포스터에 들어갈 내용${ib(`입력하면 바로 반영됨`)}</h2><div class="panel pad pform">
     <div class="field"><label for="f-ev">🔒 엘리베이터(E/V) 비밀번호</label><input id="f-ev" class="inp" type="text" inputmode="text" maxlength="20" placeholder="예: 1234*" value="${esc(s.evpw || "")}" data-in="sfield" data-f="evpw"></div>
-    <div class="field"><label for="f-nt">📢 공지사항 <small class="muted">최대 3줄 · { }로 감싼 글자는 강조색</small></label><textarea id="f-nt" class="inp" rows="3" maxlength="120" placeholder="예: {조끼 지참} 부탁드려요
+    <div class="field"><label for="f-nt">📢 공지사항 <small class="muted">최대 3줄 · { }로 감싼 글자는 강조색</small></label><textarea id="f-nt" class="inp" rows="3" maxlength="120" placeholder="예: {조끼 지참} 부탁드림
 주차는 B2 이용" data-in="sfield" data-f="notice">${esc(s.notice || "")}</textarea></div></div>` : "";
-  if (!ready) return form + `<div class="notice warn" style="margin-top:12px">아직 팀 색을 고르지 않은 팀이 있어요. 팀 색이 정해지면 포스터가 만들어져요. 위 내용은 미리 입력해 둘 수 있어요.</div>`;
+  if (!ready) return form + `<div class="notice warn" style="margin-top:12px">아직 팀 색을 고르지 않은 팀이 있음. 팀 색이 정해지면 포스터가 만들어짐. 위 내용은 미리 입력해 둘 수 있음.</div>`;
   if (!img) queueMicrotask(refreshPoster);
   const picker = ad ? designPanel("team", S.sid, teamDesign(s)) : "";
   if (ad) queueMicrotask(() => fillThumbs("team", S.sid));
   const my0 = myTeam(s);
-  const crow = ad || my0 ? `<h2>팀 색${ib("팀 색을 누르면 바꿀 수 있어요. 바꾸면 포스터도 새로 만들어져요.")}</h2><div class="tcolrow" style="--n:${nT(s)}">${TK(s).map((k) => {
+  const crow = ad || my0 ? `<h2>팀 색${ib("팀 색을 누르면 바꿀 수 있음. 바꾸면 포스터도 새로 만들어짐.")}</h2><div class="tcolrow" style="--n:${nT(s)}">${TK(s).map((k) => {
     const t2 = team(s, k);
     const can = ad || my0 === k;
     return `<button class="tcol" style="--tc:${t2.color};--ti:${inkOn(t2.color)}" ${can ? `data-act="colorpick" data-k="${k}"` : "disabled"}><b>${esc(t2.name)}</b>${can ? "<small>색 변경 ▾</small>" : ""}</button>`;
@@ -4357,7 +4357,7 @@ function pairSheet() {
   const ms = s ? sessMatches(s.date) : [];
   const D = S.pairDraft || {};
   const opt = (sel, mid, side) => `<select class="inp" data-in="pairsel" data-id="${mid}" data-side="${side}" aria-label="${side === "h" ? "왼쪽" : "오른쪽"} 팀">${TK(s).map((k) => `<option value="${k}" ${k === sel ? "selected" : ""}>${esc(team(s, k).name)}</option>`).join("")}</select>`;
-  return `<h4>1~${NG(s)}경기 대진 변경${ib(`경기마다 맞붙는 두 팀을 골라요. 좌우만 바꾸면 골 기록은 그대로예요. 끝난 경기에서 한 팀을 다른 팀으로 바꾸면, 빠진 팀의 골 기록이 새로 들어온 팀으로 옮겨져서 점수는 그대로 유지돼요.`)}</h4><div class="pairlist">${ms.map((m) => {
+  return `<h4>1~${NG(s)}경기 대진 변경${ib(`경기마다 맞붙는 두 팀을 고름. 좌우만 바꾸면 골 기록은 그대로. 끝난 경기에서 한 팀을 다른 팀으로 바꾸면, 빠진 팀의 골 기록이 새로 들어온 팀으로 옮겨져서 점수는 그대로 유지됨.`)}</h4><div class="pairlist">${ms.map((m) => {
     const [hh, aa] = D[m.id] || [m.home, m.away];
     const bad = hh === aa;
     const ch = hh !== m.home || aa !== m.away;
@@ -4382,11 +4382,11 @@ async function pairSave() {
   }
   const bad = ch.find((m) => D[m.id][0] === D[m.id][1]);
   if (bad) {
-    toast(`${bad.n}경기는 같은 팀끼리 붙을 수 없어요.`);
+    toast(`${bad.n}경기는 같은 팀끼리 붙을 수 없음.`);
     return;
   }
   const started = ch.filter((m) => m.status !== "pending");
-  if (started.length && !confirm(`${started.map((m) => m.n + "경기").join(", ")}는 이미 진행됐거나 끝난 경기예요. 대진을 바꾸고 골 기록도 바뀐 팀으로 옮길까요?`)) return;
+  if (started.length && !confirm(`${started.map((m) => m.n + "경기").join(", ")}는 이미 진행됐거나 끝난 경기. 대진을 바꾸고 골 기록도 바뀐 팀으로 옮길까요?`)) return;
   const ok = await w(async () => {
     for (const m of ch) {
       const [nh, na] = D[m.id];
@@ -4400,13 +4400,13 @@ async function pairSave() {
   if (ok) {
     S.sheet = null;
     S.pairDraft = null;
-    toast(`${ch.map((m) => m.n + "경기").join(", ")} 대진을 바꿨어요.`);
+    toast(`${ch.map((m) => m.n + "경기").join(", ")} 대진을 바꿈.`);
     render();
   }
 }
 function vMatchDay(s) {
   const ms = sessMatches(S.sid);
-  if (!ms.length) return `<div class="notice">아직 경기 일정이 없어요. ${S.admin ? `<button class="btn sm primary" data-act="mkmatches">${NG(S.sessions[S.sid])}경기 일정 만들기</button>` : ""}</div>`;
+  if (!ms.length) return `<div class="notice">아직 경기 일정이 없음. ${S.admin ? `<button class="btn sm primary" data-act="mkmatches">${NG(S.sessions[S.sid])}경기 일정 만들기</button>` : ""}</div>`;
   const done = ms.filter((m) => m.status === "done").length;
   const T = timing(s);
   let h = attPanel(s) + (S.admin ? "" : `<p class="note" style="margin-top:12px">전반 ${T.h1 / 60}분, GK 교체 ${T.gk}초, 후반 ${T.h2 / 60}분</p>`);
@@ -4424,7 +4424,7 @@ function vMatchDay(s) {
   ${ibm(`승 3점, 무 1점. 승점이 같으면 골득실, 다득점, 승자승 순.`)}`;
   let sch = `<h2>경기 일정<small>${done}/${ms.length} 완료</small></h2><div class="gstrip gsched" style="--gc:${nT(s) === 4 ? 4 : 3}">${[...ms].sort((x, y) => x.n - y.n).map((m) => gameCard(s, m)).join("")}</div>`;
   if (S.admin) {
-    sch += `<h2>경기 설정 · 관리${ib(`경기 수·전반·하프타임·후반은 “바꾸기”로 정해요. 이미 한 경기는 그대로 두고 남은 경기만 바뀌어요. 대진 삭제는 경기 일정(대진표)과 경기 기록만 지워요. 신청자, 팀 구성, 공지는 그대로 남고, 다시 “경기 일정 만들기”로 새 대진을 만들 수 있어요.`)}</h2><div class="mm-setup adm"><div><b>⚙️ 오늘 경기 설정</b><small>${NG(s)}경기 · 전반 ${T.h1 / 60}분 · 하프타임 ${T.gk}초 · 후반 ${T.h2 / 60}분</small></div><div class="mm-setup-b"><button class="btn sm primary" data-act="admsetup">바꾸기</button></div></div><div class="mg-row"><div class="mg-btns"><button class="btn" data-act="substopen">🔁 불참 교체</button><button class="btn primary" data-act="pairedit">⇄ 대진 변경</button><button class="btn danger" data-act="delmatches">대진 삭제</button></div></div>`;
+    sch += `<h2>경기 설정 · 관리${ib(`경기 수·전반·하프타임·후반은 “바꾸기”로 정함. 이미 한 경기는 그대로 두고 남은 경기만 바뀜. 대진 삭제는 경기 일정(대진표)과 경기 기록만 지움. 신청자, 팀 구성, 공지는 그대로 남고, 다시 “경기 일정 만들기”로 새 대진을 만들 수 있음.`)}</h2><div class="mm-setup adm"><div><b>⚙️ 오늘 경기 설정</b><small>${NG(s)}경기 · 전반 ${T.h1 / 60}분 · 하프타임 ${T.gk}초 · 후반 ${T.h2 / 60}분</small></div><div class="mm-setup-b"><button class="btn sm primary" data-act="admsetup">바꾸기</button></div></div><div class="mg-row"><div class="mg-btns"><button class="btn" data-act="substopen">🔁 불참 교체</button><button class="btn primary" data-act="pairedit">⇄ 대진 변경</button><button class="btn danger" data-act="delmatches">대진 삭제</button></div></div>`;
   }
   return `<div class="dgrid"><section>${h}</section><section>${sch}</section></div>`;
 }
@@ -4456,24 +4456,24 @@ function viewMatch() {
       if (next) h += `<button class="btn primary" data-act="open" data-id="${next.id}">다음 경기</button>`;
     }
     h += "</div>";
-  } else h += `<p class="note">기록은 운영진 모드에서 할 수 있어요.</p>`;
+  } else h += `<p class="note">기록은 운영진 모드에서 할 수 있음.</p>`;
   const evs = evsOf(m.id).reverse();
   h += `</section><section><h2>골 기록</h2><div class="panel">${evs.length ? evs.map((e) => {
     const t2 = team(s, e.team);
     const second = e.half === "h2" || e.half === "full" || e.sec >= T.h1 + T.gk;
     const mn = second ? Math.floor((e.sec - T.h1 - T.gk) / 60) + 1 : Math.floor(e.sec / 60) + 1;
     return `<div class="ev"><span class="min">${second ? "후" : "전"} ${Math.max(1, mn)}'</span>${bib(t2.color)}<span class="who"><b>${e.scorer ? esc(pname(e.scorer)) : esc(t2.name) + " 골"}</b>${e.scorer ? `<small>${e.og ? esc(t2.name) + " 득점 · 자책골" : esc(t2.name)}</small>` : ""}</span>${can ? `<button class="x" data-act="delev" data-id="${e.id}" aria-label="골 기록 삭제">×</button>` : ""}</div>`;
-  }).join("") : '<p class="empty">골이 나면 위의 팀 버튼을 누르세요.</p>'}</div></section></div></div></div>`;
+  }).join("") : '<p class="empty">골이 나면 위의 팀 버튼을 누르기.</p>'}</div></section></div></div></div>`;
   return h;
 }
 function viewSheet() {
   const sh = S.sheet;
   let h = `<div class="scrim" data-act="closesheet"><div class="sheet${sh.type === "stltbl" ? " wide" : ""}" role="dialog" aria-modal="true" data-stop><div class="grab"></div>`;
-  if (sh.type === "adminpin") h += `<h4>운영모드</h4><p>운영진 비밀번호를 입력하세요.</p><div class="panel"><div class="field"><label for="ap-pin">비밀번호</label><input id="ap-pin" class="inp pin" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off" placeholder="••••"></div></div><div class="row" style="margin-top:12px"><button class="btn primary cta" data-act="adminpinok">운영모드 들어가기</button></div>`;
+  if (sh.type === "adminpin") h += `<h4>운영모드</h4><p>운영진 비밀번호를 입력하기.</p><div class="panel"><div class="field"><label for="ap-pin">비밀번호</label><input id="ap-pin" class="inp pin" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off" placeholder="••••"></div></div><div class="row" style="margin-top:12px"><button class="btn primary cta" data-act="adminpinok">운영모드 들어가기</button></div>`;
   else if (sh.type === "cappop") {
     const s = S.sessions[sh.sid];
     const k = myTeam(s);
-    h += `<div class="cappop"><div class="cp-crown">👑</div><h4>${esc(pname(myPid()))} 님, 주장으로 지정됐어요!</h4><p>${fmtDate(sh.sid)} ${esc(s.time || "")} 경기의 <b>${esc(team(s, k).name)}</b> 주장이에요.<br>${s.room?.open ? s.draftStatus === "live" ? "드래프트 진행 중… 지금 입장해 주세요." : "드래프트 대기 중… 지금 입장해 주세요." : "운영진이 드래프트 방을 열면 팀원을 선정해요."}</p><button class="btn primary block cta" data-act="gocap" data-id="${sh.sid}">팀 선정 화면으로 가기</button></div>`;
+    h += `<div class="cappop"><div class="cp-crown">👑</div><h4>${esc(pname(myPid()))} 님, 주장으로 지정됨!</h4><p>${fmtDate(sh.sid)} ${esc(s.time || "")} 경기의 <b>${esc(team(s, k).name)}</b> 주장.<br>${s.room?.open ? s.draftStatus === "live" ? "드래프트 진행 중… 지금 입장하기." : "드래프트 대기 중… 지금 입장하기." : "운영진이 드래프트 방을 열면 팀원을 선정함."}</p><button class="btn primary block cta" data-act="gocap" data-id="${sh.sid}">팀 선정 화면으로 가기</button></div>`;
   } else if (sh.type === "import") h += importSheet();
   else if (sh.type === "attimp") h += attImpSheet();
   else if (sh.type === "attp") h += attPersonSheet(sh.id);
@@ -4495,39 +4495,39 @@ function viewSheet() {
     const s1 = S.sessions[sh.sid];
     if (s1) {
       const C1 = stlCalc(s1);
-      h += `<h4>📋 정산표 <small class="muted">${fmtDate(sh.sid)}</small>${ib(`정산 금액은 계산 금액을 ${wn(C1.unit)}원 단위로 맞춘 값이에요. ${wn(C1.unit)}원으로 나눈 나머지가 ${wn(C1.cut)}원 미만이면 버리고, 이상이면 올려요. 벌금은 그대로 더해요. 칩을 눌러 역할을 바꾸면 바로 다시 계산돼요.`)}</h4><div id="stl-tb">${stlTable(s1, C1)}</div>`;
+      h += `<h4>📋 정산표 <small class="muted">${fmtDate(sh.sid)}</small>${ib(`정산 금액은 계산 금액을 ${wn(C1.unit)}원 단위로 맞춘 값. ${wn(C1.unit)}원으로 나눈 나머지가 ${wn(C1.cut)}원 미만이면 버리고, 이상이면 올림. 벌금은 그대로 더함. 칩을 눌러 역할을 바꾸면 바로 다시 계산됨.`)}</h4><div id="stl-tb">${stlTable(s1, C1)}</div>`;
     }
   } else if (sh.type === "feeedit") {
     h += feeEditSheet(sh.sid);
   } else if (sh.type === "mmpair") {
     const m = M(sh.mid), s = S.sessions[S.mmSid] || cur();
-    h += m && s && (m.status === "pending" || m.status === "live") ? mmPairPick(s, m) : '<p class="empty">대진을 바꿀 수 있는 경기가 없어요.</p>';
+    h += m && s && (m.status === "pending" || m.status === "live") ? mmPairPick(s, m) : '<p class="empty">대진을 바꿀 수 있는 경기가 없음.</p>';
   } else if (sh.type === "rcpt") {
     const v = S.sessions[sh.sid]?.drinkBuy?.[sh.pid] || {};
     const L = sh.imgs;
-    h += `<h4>🧾 ${esc(pname(sh.pid))} 님 영수증${L?.length > 1 ? ` <small class="muted">${L.length}장</small>` : ""}</h4><p>${fmtDate(sh.sid)} 경기 · 구입 금액 ${wn(+v.amt || 0)}원</p>${v.memo ? `<p class="rc-memo">📝 ${esc(v.memo)}</p>` : ""}${L === null ? '<p class="empty">불러오는 중…</p>' : L.length ? L.map((u, i) => `<img class="rcpt-big" src="${u}" alt="영수증 ${i + 1}" referrerpolicy="no-referrer">${sh.drives?.[i] ? `<a class="btn sm" style="margin:6px 0 14px" href="https://drive.google.com/file/d/${esc(sh.drives[i])}/view" target="_blank" rel="noopener">구글 드라이브에서 보기${L.length > 1 ? ` (${i + 1})` : ""}</a>` : ""}`).join("") : '<p class="empty">영수증 사진이 없어요.</p>'}`;
+    h += `<h4>🧾 ${esc(pname(sh.pid))} 님 영수증${L?.length > 1 ? ` <small class="muted">${L.length}장</small>` : ""}</h4><p>${fmtDate(sh.sid)} 경기 · 구입 금액 ${wn(+v.amt || 0)}원</p>${v.memo ? `<p class="rc-memo">📝 ${esc(v.memo)}</p>` : ""}${L === null ? '<p class="empty">불러오는 중…</p>' : L.length ? L.map((u, i) => `<img class="rcpt-big" src="${u}" alt="영수증 ${i + 1}" referrerpolicy="no-referrer">${sh.drives?.[i] ? `<a class="btn sm" style="margin:6px 0 14px" href="https://drive.google.com/file/d/${esc(sh.drives[i])}/view" target="_blank" rel="noopener">구글 드라이브에서 보기${L.length > 1 ? ` (${i + 1})` : ""}</a>` : ""}`).join("") : '<p class="empty">영수증 사진이 없음.</p>'}`;
   } else if (sh.type === "rcptsetup") {
     h += rcptSetupSheet();
   } else if (sh.type === "parkapply") {
-    h += `<h4>🚗 주차 신청${ib(`${fmtDate(sh.sid)} 경기 주차를 신청해요. 신청자 중 ${parkN(S.sessions[sh.sid])}명을 추첨해요.`)}</h4><div class="panel"><div class="field"><label for="pk-car2">차량번호</label><input id="pk-car2" class="inp" type="text" maxlength="12" placeholder="예: 12가3456" value="${esc(myCar())}"></div>${ibm(`내 정보에 차량번호를 저장해 두면 자동으로 채워져요.`)}</div><div class="row" style="margin-top:12px"><button class="btn primary" data-act="parksave">신청</button></div>`;
+    h += `<h4>🚗 주차 신청${ib(`${fmtDate(sh.sid)} 경기 주차를 신청함. 신청자 중 ${parkN(S.sessions[sh.sid])}명을 추첨함.`)}</h4><div class="panel"><div class="field"><label for="pk-car2">차량번호</label><input id="pk-car2" class="inp" type="text" maxlength="12" placeholder="예: 12가3456" value="${esc(myCar())}"></div>${ibm(`내 정보에 차량번호를 저장해 두면 자동으로 채워짐.`)}</div><div class="row" style="margin-top:12px"><button class="btn primary" data-act="parksave">신청</button></div>`;
   } else if (sh.type === "tier") h += tierSheet(sh);
   else if (sh.type === "tierwhy") {
     const ss = S.sessions[sh.sid];
     const c = ss && classify(ss);
     const r = c && c.rows.find((x) => x.k === sh.k);
-    h += !r ? "<h4>순위 사유</h4><p>신청 정보를 찾지 못했어요.</p>" : `<h4>${r.pid ? esc(pname(r.pid)) : "이름 입력 대기"} · ${c.base ? `<b class="t${r.tier}">${TIER[r.tier]}</b>` : r.tier === 3 ? '<b class="t3">후순위</b>' : "선착순"}</h4><p class="tier-why big">💡 ${esc(r.why)}</p><p class="muted">${r.sel ? "지금 선발이에요." : `지금 대기 ${r.wn}번이에요.`}</p>${c.base ? `<details class="rules-d"><summary>순위 규칙 보기</summary><ul class="tier-rules">${[0, 1, 2, 3].map((t2) => `<li><b class="t${t2}">${TIER[t2]}</b> ${TIER_DESC[t2]}</li>`).join("")}</ul><p class="muted">같은 순위 안에서는 신청 순서대로 선발돼요.</p></details>` : ""}`;
-  } else if (sh.type === "calpick") h += `<h4>📅 캘린더에 추가${ib(`${fmtDate(sh.id)} ${esc(S.sessions[sh.id]?.time || "")} 경기를 내 캘린더에 넣어요. 경기 2시간 전에 알림이 와요.`)}</h4><div class="pick" style="grid-template-columns:1fr"><button data-act="calics" data-id="${sh.id}">🍎 아이폰·기본 캘린더 (일정 파일)</button><button data-act="calgoo" data-id="${sh.id}">📆 구글 캘린더</button></div>`;
+    h += !r ? "<h4>순위 사유</h4><p>신청 정보를 찾지 못함.</p>" : `<h4>${r.pid ? esc(pname(r.pid)) : "이름 입력 대기"} · ${c.base ? `<b class="t${r.tier}">${TIER[r.tier]}</b>` : r.tier === 3 ? '<b class="t3">후순위</b>' : "선착순"}</h4><p class="tier-why big">💡 ${esc(r.why)}</p><p class="muted">${r.sel ? "지금 선발." : `지금 대기 ${r.wn}번.`}</p>${c.base ? `<details class="rules-d"><summary>순위 규칙 보기</summary><ul class="tier-rules">${[0, 1, 2, 3].map((t2) => `<li><b class="t${t2}">${TIER[t2]}</b> ${TIER_DESC[t2]}</li>`).join("")}</ul><p class="muted">같은 순위 안에서는 신청 순서대로 선발됨.</p></details>` : ""}`;
+  } else if (sh.type === "calpick") h += `<h4>📅 캘린더에 추가${ib(`${fmtDate(sh.id)} ${esc(S.sessions[sh.id]?.time || "")} 경기를 내 캘린더에 넣음. 경기 2시간 전에 알림이 옴.`)}</h4><div class="pick" style="grid-template-columns:1fr"><button data-act="calics" data-id="${sh.id}">🍎 아이폰·기본 캘린더 (일정 파일)</button><button data-act="calgoo" data-id="${sh.id}">📆 구글 캘린더</button></div>`;
   else if (sh.type === "inbox") h += inboxSheet();
   else if (sh.type === "subst") h += substSheet();
   else if (sh.type === "rule") h += ruleSheet();
   else if (sh.type === "kakao") {
     const L = S.kk || null;
-    h += `<h4>📋 카톡 투표 명단 반영</h4>${S.ocrBusy ? `<div class="ocrbox"><div class="ocrspin"></div><b>${S.ocrMsg || "글자 읽는 중…"}</b>${ib(`처음 한 번은 한글 인식 데이터를 받느라 조금 걸려요.`)}</div>` : !L ? `<p>카톡 투표 <b>참여자 목록 화면</b>을 캡처해서 올려 주세요. 스크롤해서 여러 장이면 <b>위에서부터 순서대로</b> 모두 골라 주세요. 겹치는 이름은 한 번만 읽어요.</p>
+    h += `<h4>📋 카톡 투표 명단 반영</h4>${S.ocrBusy ? `<div class="ocrbox"><div class="ocrspin"></div><b>${S.ocrMsg || "글자 읽는 중…"}</b>${ib(`처음 한 번은 한글 인식 데이터를 받느라 조금 걸림.`)}</div>` : !L ? `<p>카톡 투표 <b>참여자 목록 화면</b>을 캡처해서 올리기. 스크롤해서 여러 장이면 <b>위에서부터 순서대로</b> 모두 고르기. 겹치는 이름은 한 번만 읽음.</p>
       <label class="btn primary block" style="cursor:pointer">📷 캡처 이미지 올리기 (여러 장 가능)<input type="file" accept="image/*" multiple data-in="kkimg" hidden></label>
       <details class="kk-alt" ${S.sid === "2026-10-29" ? "open" : ""}><summary>글자로 붙여넣기</summary><textarea id="kk-text" class="inp" rows="6" placeholder="예)
 김민혁
 이도형
-안준영">${S.sid === "2026-10-29" ? "창민\n양성필\n손준민\nHY\n강휘민\n고광원\n도형\n이도형\nF.M. 한준호\n정광호\nF.M. 이영수\nF.M. 김민준\nF.M. 김바우\nF.M. 이정욱\nF.M. 조덕기\nF.M. 강래형\n태현\njb\nF.M. 권순업\nF.M. 손효석\nF.M. 김희태\nDean\nF.M. 백종성\n동환\n알레" : ""}</textarea><button class="btn block" style="margin-top:8px" data-act="kakaoparse">이름 확인하기</button></details>` : `<p>${L.filter((x) => x.use).length}명을 이 순서대로 맨 앞에 놓아요. 이름이 맞는지 확인하고 반영을 눌러 주세요.${S.kkFromImg ? " 카톡 화면에 보이는 순서(위→아래)대로 읽었어요. 투표 순서가 반대라면 <b>순서 뒤집기</b>를 눌러 주세요." : ""}</p>${S.kkFromImg ? '<button class="btn sm" data-act="kakaorev" style="margin-bottom:8px">⇅ 순서 뒤집기</button>' : ""}<div class="kk-list">${L.map((x, i) => `<div class="kk-row ${x.pid ? "" : x.guess ? "warn" : "bad"}"><em>${i + 1}</em><span>${esc(x.raw)}</span><select class="inp" data-in="kkpick" data-i="${i}"><option value="">${x.pid || x.guess ? "건너뛰기" : "명단에 없음 · 건너뛰기"}</option>${byName(Object.keys(S.players)).map((id) => `<option value="${id}" ${x.use === id ? "selected" : ""}>${esc(pname(id))}${x.guess === id && !x.pid ? " (혹시?)" : ""}</option>`).join("")}</select></div>`).join("")}</div>
+안준영">${S.sid === "2026-10-29" ? "창민\n양성필\n손준민\nHY\n강휘민\n고광원\n도형\n이도형\nF.M. 한준호\n정광호\nF.M. 이영수\nF.M. 김민준\nF.M. 김바우\nF.M. 이정욱\nF.M. 조덕기\nF.M. 강래형\n태현\njb\nF.M. 권순업\nF.M. 손효석\nF.M. 김희태\nDean\nF.M. 백종성\n동환\n알레" : ""}</textarea><button class="btn block" style="margin-top:8px" data-act="kakaoparse">이름 확인하기</button></details>` : `<p>${L.filter((x) => x.use).length}명을 이 순서대로 맨 앞에 놓음. 이름이 맞는지 확인하고 반영을 누르기.${S.kkFromImg ? " 카톡 화면에 보이는 순서(위→아래)대로 읽음. 투표 순서가 반대라면 <b>순서 뒤집기</b>를 누르기." : ""}</p>${S.kkFromImg ? '<button class="btn sm" data-act="kakaorev" style="margin-bottom:8px">⇅ 순서 뒤집기</button>' : ""}<div class="kk-list">${L.map((x, i) => `<div class="kk-row ${x.pid ? "" : x.guess ? "warn" : "bad"}"><em>${i + 1}</em><span>${esc(x.raw)}</span><select class="inp" data-in="kkpick" data-i="${i}"><option value="">${x.pid || x.guess ? "건너뛰기" : "명단에 없음 · 건너뛰기"}</option>${byName(Object.keys(S.players)).map((id) => `<option value="${id}" ${x.use === id ? "selected" : ""}>${esc(pname(id))}${x.guess === id && !x.pid ? " (혹시?)" : ""}</option>`).join("")}</select></div>`).join("")}</div>
       <div class="row" style="margin-top:10px"><button class="btn" data-act="kakaoback">← 다시 하기</button><button class="btn primary" data-act="kakaoapply">반영하기</button></div>`}`;
   } else if (sh.type === "colf") h += colFilterSheet(sh.k);
   else if (sh.type === "rosters") {
@@ -4535,36 +4535,36 @@ function viewSheet() {
     h += s ? `<h4>팀 명단 · ${fmtDate(s.date)}</h4>${rosterGrid(s)}` : "";
   } else if (sh.type === "flow") h += flowSheet();
   else if (sh.type === "parkladder") h += parkLadderSheet(sh.sid);
-  else if (sh.type === "changelog") h += `<h4>업데이트 내용</h4>${sh.fresh ? `<p class="cl-new">🎉 ${APP_VERSION} 버전으로 업데이트됐어요</p>` : ""}<div class="cl">${CHANGELOG.map(([v, d, items], i) => `<section class="${i === 0 ? "cur" : ""}"><div class="cl-hd"><b>${v}</b><small>${d}</small>${v === APP_VERSION ? "<em>현재</em>" : ""}</div><ul>${items.map((t2) => `<li>${esc(t2)}</li>`).join("")}</ul></section>`).join("")}</div>`;
+  else if (sh.type === "changelog") h += `<h4>업데이트 내용</h4>${sh.fresh ? `<p class="cl-new">🎉 ${APP_VERSION} 버전으로 업데이트됨</p>` : ""}<div class="cl">${CHANGELOG.map(([v, d, items], i) => `<section class="${i === 0 ? "cur" : ""}"><div class="cl-hd"><b>${v}</b><small>${d}</small>${v === APP_VERSION ? "<em>현재</em>" : ""}</div><ul>${items.map((t2) => `<li>${esc(t2)}</li>`).join("")}</ul></section>`).join("")}</div>`;
   else if (sh.type === "staffedit") {
     const ss = S.sessions[sh.sid];
-    h += `<h4>${fmtDate(sh.sid)} ${sh.only === "p0" ? "구장 예약자" : sh.only === "ops" ? "경기 운영자" : "예약자 · 운영자"}${ib(`구장 예약자는 직접 참가 신청을 하면 0순위가 돼요(신청하지 않으면 명단에 나오지 않아요). 경기 운영자는 신청을 다 받은 뒤 참가자 중에서 정해요(자동 신청·0순위 없음). 여러 명은 쉼표로 구분해요.`)}</h4><div class="panel">
+    h += `<h4>${fmtDate(sh.sid)} ${sh.only === "p0" ? "구장 예약자" : sh.only === "ops" ? "경기 운영자" : "예약자 · 운영자"}${ib(`구장 예약자는 직접 참가 신청을 하면 0순위가 됨(신청하지 않으면 명단에 나오지 않음). 경기 운영자는 신청을 다 받은 뒤 참가자 중에서 정함(자동 신청·0순위 없음). 여러 명은 쉼표로 구분함.`)}</h4><div class="panel">
        <div class="field" ${sh.only === "ops" ? "hidden" : ""}><label>구장 예약자<input id="se-res" class="inp" type="text" list="mem-list2" value="${esc(idsToNames(ss.p0))}"></label></div>
-       <div class="field" ${sh.only === "p0" ? "hidden" : ""}>${opsLocked(ss) ? `<span>경기 운영자</span><p class="note" style="margin:4px 0 0">신청 마감(${fmtDT(ss.applyClose)}) 뒤에 참가자 중에서 정해요.</p><input id="se-ops" type="hidden" value="${esc(idsToNames(ss.ops))}">` : `<label>경기 운영자<input id="se-ops" class="inp" type="text" list="ops-list2" value="${esc(idsToNames(ss.ops))}" placeholder="참가자 중에서 골라요"></label>${opsPickChips(ss)}`}</div>
+       <div class="field" ${sh.only === "p0" ? "hidden" : ""}>${opsLocked(ss) ? `<span>경기 운영자</span><p class="note" style="margin:4px 0 0">신청 마감(${fmtDT(ss.applyClose)}) 뒤에 참가자 중에서 정함.</p><input id="se-ops" type="hidden" value="${esc(idsToNames(ss.ops))}">` : `<label>경기 운영자<input id="se-ops" class="inp" type="text" list="ops-list2" value="${esc(idsToNames(ss.ops))}" placeholder="참가자 중에서 고름"></label>${opsPickChips(ss)}`}</div>
       <datalist id="ops-list2">${opsPool(ss).map((p) => `<option value="${esc(pname(p))}">`).join("")}</datalist><datalist id="mem-list2">${memberNames().map((n) => `<option value="${esc(n)}">`).join("")}</datalist></div>${sh.only === "ops" && opsLocked(ss) ? "" : `<div class="row" style="margin-top:12px"><button class="btn primary" data-act="staffsave">저장</button></div>`}`;
   } else if (sh.type === "appname") {
     memberNames();
-    h += `<h4>신청 순번 확보 완료! 🎉${ib(`이름과 비밀번호 4자리로 로그인하면 신청이 확정돼요. 팀 명단에 쓰이는 이름 그대로 적어 주세요.`)}</h4><div class="panel">${myPid() ? `<div class="field"><span>이름</span><b>${esc(pname(myPid()))}</b></div>` : loginFields("an", S.me)}${parkFields(S.sessions[sh.sid], myPid())}</div><div class="row" style="margin-top:12px"><button class="btn primary" data-act="appnamego">${myPid() ? "신청 확정" : "로그인하고 신청 확정"}</button></div>${ibm(`지금 닫아도 순번은 유지돼요. 나중에 홈의 "이름 입력하기"로 입력할 수 있어요.`)}`;
+    h += `<h4>신청 순번 확보 완료! 🎉${ib(`이름과 비밀번호 4자리로 로그인하면 신청이 확정됨. 팀 명단에 쓰이는 이름 그대로 적기.`)}</h4><div class="panel">${myPid() ? `<div class="field"><span>이름</span><b>${esc(pname(myPid()))}</b></div>` : loginFields("an", S.me)}${parkFields(S.sessions[sh.sid], myPid())}</div><div class="row" style="margin-top:12px"><button class="btn primary" data-act="appnamego">${myPid() ? "신청 확정" : "로그인하고 신청 확정"}</button></div>${ibm(`지금 닫아도 순번은 유지됨. 나중에 홈의 "이름 입력하기"로 입력할 수 있음.`)}`;
   } else if (sh.type === "colorpick") {
     const s = cur();
     const cur0 = s.teams?.[sh.k]?.colorName;
-    h += `<h4>${esc(team(s, sh.k).name)} 팀 색 바꾸기</h4><p>다른 팀이 쓰는 색은 고를 수 없어요.</p><div class="pick cpick">${PALETTE.map((p) => {
+    h += `<h4>${esc(team(s, sh.k).name)} 팀 색 바꾸기</h4><p>다른 팀이 쓰는 색은 고를 수 없음.</p><div class="pick cpick">${PALETTE.map((p) => {
       const by = KEYS.find((o) => o !== sh.k && s.teams?.[o]?.colorName === p.name);
       return `<button class="${cur0 === p.name ? "cur" : ""}" style="background:${p.color};color:${inkOn(p.color)}" data-act="colorset" data-c="${p.name}" ${by ? "disabled" : ""}>${p.name}${by ? "<small>사용 중</small>" : cur0 === p.name ? "<small>지금 색</small>" : ""}</button>`;
     }).join("")}</div>`;
   } else if (sh.type === "roommenu") {
     const s = cur();
     const ph = roomPhase(s);
-    h += `<h4>진행 메뉴</h4><p>드래프트 진행을 조정해요.</p><div class="pick" style="grid-template-columns:1fr">${ph === "draft" && (s.picks || []).length ? '<button data-act="undo">↶ 마지막 지명 되돌리기</button>' : ""}${ph === "draft" && !(s.picks || []).length ? '<button data-act="ordedit">✎ 순번 직접 바꾸기</button>' : ""}${(ph === "draft" || ph === "cards") && !(s.picks || []).length ? '<button data-act="reorder">순번 다시 정하기</button>' : ""}<button class="alt" data-act="resetroom">드래프트 처음부터 다시</button><button class="alt" data-act="stageback" data-v="captain">↺ 주장 지정 단계로 되돌리기</button><button class="alt" data-act="stageback" data-v="apply">↺ 신청 단계로 되돌리기</button></div>`;
+    h += `<h4>진행 메뉴</h4><p>드래프트 진행을 조정함.</p><div class="pick" style="grid-template-columns:1fr">${ph === "draft" && (s.picks || []).length ? '<button data-act="undo">↶ 마지막 지명 되돌리기</button>' : ""}${ph === "draft" && !(s.picks || []).length ? '<button data-act="ordedit">✎ 순번 직접 바꾸기</button>' : ""}${(ph === "draft" || ph === "cards") && !(s.picks || []).length ? '<button data-act="reorder">순번 다시 정하기</button>' : ""}<button class="alt" data-act="resetroom">드래프트 처음부터 다시</button><button class="alt" data-act="stageback" data-v="captain">↺ 주장 지정 단계로 되돌리기</button><button class="alt" data-act="stageback" data-v="apply">↺ 신청 단계로 되돌리기</button></div>`;
   } else if (sh.type === "order") {
     const s = cur();
     const o = S.ordDraft || s.order || TK(s);
     const can = roomPhase(s) === "draft" && !(s.picks || []).length;
-    h += `<h4>순번 직접 바꾸기${ib(`${s.ladder ? "사다리" : s.cardgame ? "카드" : ""} 결과로 정해진 순번을 바꿔요. 첫 지명 전까지만 바꿀 수 있고, 지명은 1→2→3→3→2→1 순서로 돌아가요.`)}</h4><div class="ordlist">${o.map((k, i) => {
+    h += `<h4>순번 직접 바꾸기${ib(`${s.ladder ? "사다리" : s.cardgame ? "카드" : ""} 결과로 정해진 순번을 바꿈. 첫 지명 전까지만 바꿀 수 있고, 지명은 1→2→3→3→2→1 순서로 돌아감.`)}</h4><div class="ordlist">${o.map((k, i) => {
       const t2 = team(s, k);
       return `<div class="ordrow"><b class="ordn">${i + 1}번</b><span class="tok" style="background:${t2.color};color:${inkOn(t2.color)}">${esc(t2.name)}</span><span class="ordc">${esc(pname(s.captains?.[k]))} 주장</span><button class="btn sm" data-act="ordmv" data-i="${i}" data-d="-1" ${i ? "" : "disabled"} aria-label="위로">▲</button><button class="btn sm" data-act="ordmv" data-i="${i}" data-d="1" ${i < o.length - 1 ? "" : "disabled"} aria-label="아래로">▼</button></div>`;
     }).join("")}</div>
-      <div class="row" style="margin-top:12px"><button class="btn primary cta" data-act="ordsave" ${can ? "" : "disabled"}>이 순번으로 확정</button></div>${can ? "" : '<p class="note">이미 지명이 시작돼서 바꿀 수 없어요.</p>'}`;
+      <div class="row" style="margin-top:12px"><button class="btn primary cta" data-act="ordsave" ${can ? "" : "disabled"}>이 순번으로 확정</button></div>${can ? "" : '<p class="note">이미 지명이 시작돼서 바꿀 수 없음.</p>'}`;
   } else if (sh.type === "pairs") h += pairSheet();
   else if (sh.type === "chatlog") {
     (S.chatSeen ?? (S.chatSeen = {}))[S.sid] = S.chat.length;
@@ -4574,25 +4574,26 @@ function viewSheet() {
     <div class="field"><label>연락처<input id="ma-phone" class="inp" type="tel" placeholder="010-0000-0000"></label></div>
     <div class="field"><label>구분<select id="ma-st" class="inp">${Object.entries(MSTAT).map(([k, n]) => `<option value="${k}">${n}</option>`).join("")}</select></label></div>
     <div class="field"><label>메모<input id="ma-memo" class="inp" type="text"></label></div></div><div class="row" style="margin-top:12px"><button class="btn primary" data-act="maddgo">추가</button></div>`;
-  else if (sh.type === "mbulk") h += `<h4>명단 붙여넣기${ib(`한 줄에 한 명씩 "이름 생년월일" 또는 "이름 연락처" 형식으로 붙여넣으세요(예: 김환석 890331, 나강일 90). 생년월일·연락처는 없어도 되고, 게스트는 이름 뒤에 (게)를 붙여요. 이미 있는 이름은 정보만 보태요. 회원 명단에 있는 사람만 앱에 로그인할 수 있어요.`)}</h4>
+  else if (sh.type === "mbulk") h += `<h4>명단 붙여넣기${ib(`한 줄에 한 명씩 "이름 생년월일" 또는 "이름 연락처" 형식으로 붙여넣기(예: 김환석 890331, 나강일 90). 생년월일·연락처는 없어도 되고, 게스트는 이름 뒤에 (게)를 붙임. 이미 있는 이름은 정보만 보탬. 회원 명단에 있는 사람만 앱에 로그인할 수 있음.`)}</h4>
     <textarea id="mb-txt" class="inp" style="min-height:180px" placeholder="김민혁 010-1234-5678&#10;이도형 01023456789&#10;배기문(게)"></textarea><div class="row" style="margin-top:12px"><button class="btn primary" data-act="mbulkgo">등록</button></div>`;
   else if (sh.type === "capslot") {
     const s = cur();
     const taken = KEYS.filter((k) => k !== sh.k).map((k) => s.captains?.[k]);
-    h += `<h4>${esc(team(s, sh.k).name)} 주장</h4><p>신청자 중에서 고르세요.</p><div class="pick">${byName(s.applicants || []).map((id) => `<button class="${s.captains?.[sh.k] === id ? "cur" : ""}" data-act="pickcap" data-id="${id}" ${taken.includes(id) ? "disabled" : ""}>${esc(pname(id))}</button>`).join("")}${s.captains?.[sh.k] ? '<button class="alt" data-act="pickcap" data-id="">선택 취소</button>' : ""}</div>`;
+    h += `<h4>${esc(team(s, sh.k).name)} 주장</h4><p>신청자 중에서 고르기.</p><div class="pick">${byName(s.applicants || []).map((id) => `<button class="${s.captains?.[sh.k] === id ? "cur" : ""}" data-act="pickcap" data-id="${id}" ${taken.includes(id) ? "disabled" : ""}>${esc(pname(id))}</button>`).join("")}${s.captains?.[sh.k] ? '<button class="alt" data-act="pickcap" data-id="">선택 취소</button>' : ""}</div>`;
   } else if (sh.type === "goal") {
     const m = M(sh.match);
     const s = S.sessions[m.session];
     const t2 = team(s, sh.team);
     const ps = teamPlayers(s, sh.team);
     const ci = clockInfo(m);
-    if (sh.step === "scorer") h += `<h4>${esc(t2.name)} 골! 누가 넣었나요?</h4><p>${esc(ci.label)} ${esc(ci.time)} 시점으로 기록돼요.</p><div class="pick">${ps.map((id) => `<button data-act="pickscorer" data-id="${id}">${captainOf(s, sh.team) === id ? "👑 " : ""}${esc(pname(id))}</button>`).join("")}<button class="alt" data-act="pickscorer" data-id="">선수 미지정</button><button class="alt" data-act="pickog">상대 자책골</button></div>`;
+    if (sh.step === "scorer") h += `<h4>${esc(t2.name)} 골! 누가 넣었나요?</h4><p>${esc(ci.label)} ${esc(ci.time)} 시점으로 기록됨.</p><div class="pick">${ps.map((id) => `<button data-act="pickscorer" data-id="${id}">${captainOf(s, sh.team) === id ? "👑 " : ""}${esc(pname(id))}</button>`).join("")}<button class="alt" data-act="pickscorer" data-id="">선수 미지정</button><button class="alt" data-act="pickog">상대 자책골</button></div>`;
     else h += `<h4>도움은 누가 했나요?</h4><p>득점 ${esc(pname(sh.scorer))}</p><div class="pick">${ps.filter((id) => id !== sh.scorer).map((id) => `<button data-act="pickassist" data-id="${id}">${esc(pname(id))}</button>`).join("")}<button class="alt" data-act="pickassist" data-id="">도움 없음</button></div>`;
   }
   h += `<div class="row" style="margin-top:14px"><button class="btn" data-act="closesheet">닫기</button></div></div></div>`;
   return h;
 }
 const CHANGELOG = [
+  ["0.6.37", "2026.12.07", ["화면 문구를 간결한 종결로 통일 (~해요 → ~함 · ~됨 · ~기) · 확인 질문(~할까요?)은 유지"]],
   ["0.6.36", "2026.12.07", ["홈 경기 당일: 내 경기 순서 카드 제거 (경기 현황에서 확인)"]],
   ["0.6.35", "2026.12.07", ["유니폼 이름: 모두 같은 글씨 크기 · 유니폼 안에만 표시 (긴 이름은 가로로만 좁힘)", "게스트: 이름의 (게) 대신 왼쪽 어깨 G 견장 · 선택 취소 ✕는 오른쪽 어깨 동그라미", "운영 단계 막대: 완료 체크를 아이콘으로 바꾸고 글씨 대비 높임", "나이트 피치: 공통 화면에 남아 있던 라임·초록 포인트를 아쿠아로 통일 · 일정 달력 칸 글씨 대비 개선"]],
   ["0.6.34", "2026.12.07", ["흐름 재정립 반영 — 회원: 신청 → 확정 → 경기 당일 → 결과, 운영진: 준비 → 모집 → 팀 → 경기·정산", "회원 홈: 신청 후 마감 후 취소 안내 · 경기 당일 킥오프 카운트다운 · 내 미션(당번·주차) · 내 경기 순서 · 경기 후 3일간 내 결과 카드(팀 순위 · 승점 · 내 골 · 시즌 순위 변화 · 오늘의 득점왕)", "신청 마감 결과 알림 자동 발송 (선발 · 대기, 한 번만)", "운영 할 일: 4단계 막대 + 지금 할 일 카드", "경기 추가: 같은 요일 매주 반복 4 · 8 · 12주 선택", "팀·도우미 단계: 추천으로 채우기 (운영자 · 주장 · 자원한 당번, 빈자리만)", "운영비 정산 4단계 → 2단계 (지출 확인 / 금액 확정 · 입금)"]],
@@ -4995,17 +4996,17 @@ async function fcm() {
 async function pushEnable() {
   const sup = pushSupport();
   if (sup !== "ok") {
-    toast(sup === "ios-browser" ? '아이폰은 "홈 화면에 추가"한 앱에서만 알림을 받을 수 있어요.' : "이 기기·브라우저는 알림을 지원하지 않아요.");
+    toast(sup === "ios-browser" ? '아이폰은 "홈 화면에 추가"한 앱에서만 알림을 받을 수 있음.' : "이 기기·브라우저는 알림을 지원하지 않음.");
     return;
   }
   const pid = myPid();
   if (!pid) {
-    toast("로그인한 뒤에 켤 수 있어요.");
+    toast("로그인한 뒤에 켤 수 있음.");
     return;
   }
   const perm = await Notification.requestPermission();
   if (perm !== "granted") {
-    toast("알림이 허용되지 않았어요. 폰 설정에서 이 앱의 알림을 허용해 주세요.");
+    toast("알림이 허용되지 않음. 폰 설정에서 이 앱의 알림을 허용하기.");
     render();
     return;
   }
@@ -5020,11 +5021,11 @@ async function pushEnable() {
     S.np = { ...S.np || {}, ...Object.fromEntries(NOTI_TYPES.map(([k]) => [k, true])), on: true };
     await S.store.set("notifPrefs/" + pid, { ...S.np, at: Date.now() });
     pushListen();
-    toast("알림을 켰어요! 🔔");
+    toast("알림을 켬! 🔔");
     render();
   } catch (e) {
     console.error(e);
-    toast("알림을 켜지 못했어요: " + (e.code || e.message || "알 수 없음"));
+    toast("알림을 켜지 못함: " + (e.code || e.message || "알 수 없음"));
   }
 }
 async function pushDisable() {
@@ -5043,7 +5044,7 @@ async function pushDisable() {
     }
     S.np = { ...S.np || {}, on: false };
   }
-  toast("이 폰의 알림을 껐어요.");
+  toast("이 폰의 알림을 끔.");
   render();
 }
 const UI_KEYS = { whistle: "whistle", fsflip: "fsFlip", theme: "theme" };
@@ -5160,10 +5161,10 @@ async function loadPrefs() {
 function notiCard() {
   const sup = pushSupport();
   const on = typeof Notification !== "undefined" && Notification.permission === "granted" && !!load("pushToken", null) && S.np?.on !== false;
-  if (sup === "preview") return `<div class="panel pad"><p class="note" style="margin:0">알림은 실제 앱 주소(GitHub)에서 켤 수 있어요.</p></div>`;
-  if (sup === "ios-browser") return `<div class="panel pad"><b>📱 아이폰은 홈 화면 앱에서만 알림을 받을 수 있어요</b><p class="note" style="margin:6px 0 0">사파리 아래 공유 버튼 → <b>홈 화면에 추가</b> → 홈 화면의 WD_FUTSAL 아이콘으로 열고, 여기서 알림을 켜 주세요. (iOS 16.4 이상)</p></div>`;
-  if (sup !== "ok") return `<div class="panel pad"><p class="note" style="margin:0">이 기기·브라우저는 알림을 지원하지 않아요. 크롬이나 홈 화면 앱으로 열어 주세요.</p></div>`;
-  return `<div class="panel pad e-prefs"><div class="e-pref"><span>알림${ib("신청 오픈, 선발, 팀 발표 등을 이 폰으로 알려 드려요")}</span>${egToggle(on ? "pushoff" : "pushon", on, "알림")}</div></div>`;
+  if (sup === "preview") return `<div class="panel pad"><p class="note" style="margin:0">알림은 실제 앱 주소(GitHub)에서 켤 수 있음.</p></div>`;
+  if (sup === "ios-browser") return `<div class="panel pad"><b>📱 아이폰은 홈 화면 앱에서만 알림을 받을 수 있음</b><p class="note" style="margin:6px 0 0">사파리 아래 공유 버튼 → <b>홈 화면에 추가</b> → 홈 화면의 WD_FUTSAL 아이콘으로 열고, 여기서 알림을 켜기. (iOS 16.4 이상)</p></div>`;
+  if (sup !== "ok") return `<div class="panel pad"><p class="note" style="margin:0">이 기기·브라우저는 알림을 지원하지 않음. 크롬이나 홈 화면 앱으로 열기.</p></div>`;
+  return `<div class="panel pad e-prefs"><div class="e-pref"><span>알림${ib("신청 오픈, 선발, 팀 발표 등을 이 폰으로 알림")}</span>${egToggle(on ? "pushoff" : "pushon", on, "알림")}</div></div>`;
 }
 function egToggle(act, on, label) {
   return `<button class="eg-tg ${on ? "on" : ""}" data-act="${act}" role="switch" aria-checked="${!!on}" aria-label="${label}"><i aria-hidden="true"></i><span>${on ? "ON" : "OFF"}</span></button>`;
@@ -5232,7 +5233,7 @@ function inboxSheet() {
     const diff = (Date.now() - t2) / 6e4;
     return diff < 1 ? "방금" : diff < 60 ? Math.floor(diff) + "분 전" : diff < 1440 ? Math.floor(diff / 60) + "시간 전" : `${d.getMonth() + 1}.${d.getDate()} ${p2(d.getHours())}:${p2(d.getMinutes())}`;
   };
-  return `<h4>🔔 받은 알림</h4>${L.length ? `<div class="inbox">${L.map((x) => `<div class="nti ${x.read ? "" : "new"}"><span class="nti-ico">${ico[x.type] || "🔔"}</span><div class="nti-b"><b>${esc(String(x.title || "").replace(/^[📢⏰🎉👑📣⚽📝]\s*/u, ""))}</b><p>${esc(x.body || "").replace(/\n/g, "<br>")}</p><small>${when(x.at || 0)}</small></div><button class="nti-del" data-act="ibdel" data-id="${x.id}" aria-label="이 알림 지우기">✕</button></div>`).join("")}</div>` : '<p class="empty">아직 받은 알림이 없어요.</p>'}${L.length ? '<button class="btn sm danger" style="margin-top:10px" data-act="ibclear">모두 지우기</button>' : ""}${ibm(`최근 50개까지 보여요. 휴대폰 알림을 켜지 않아도 여기에는 쌓여요.`)}`;
+  return `<h4>🔔 받은 알림</h4>${L.length ? `<div class="inbox">${L.map((x) => `<div class="nti ${x.read ? "" : "new"}"><span class="nti-ico">${ico[x.type] || "🔔"}</span><div class="nti-b"><b>${esc(String(x.title || "").replace(/^[📢⏰🎉👑📣⚽📝]\s*/u, ""))}</b><p>${esc(x.body || "").replace(/\n/g, "<br>")}</p><small>${when(x.at || 0)}</small></div><button class="nti-del" data-act="ibdel" data-id="${x.id}" aria-label="이 알림 지우기">✕</button></div>`).join("")}</div>` : '<p class="empty">아직 받은 알림이 없음.</p>'}${L.length ? '<button class="btn sm danger" style="margin-top:10px" data-act="ibclear">모두 지우기</button>' : ""}${ibm(`최근 50개까지 보임. 휴대폰 알림을 켜지 않아도 여기에는 쌓임.`)}`;
 }
 async function markInboxRead() {
   const pid = myPid();
@@ -5287,14 +5288,14 @@ const sheetView = () => String(sheetCfg().view || CFG.recordSheetView || "").tri
 const sheetLink = (cls = "btn sm") => sheetView() ? `<a class="${cls} sheetlink" href="${esc(sheetView())}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg>시트 원본 열기<span class="ext">↗</span></a>` : "";
 const sheetKey = () => load("sheetKey", "");
 async function sheetGet(q) {
-  if (!sheetUrl()) throw new Error("시트 주소가 없어요");
+  if (!sheetUrl()) throw new Error("시트 주소가 없음");
   const r = await fetch(sheetUrl() + "?" + new URLSearchParams(q));
   const j = await r.json();
   if (!j.ok) throw new Error(j.error || "시트 오류");
   return j.data;
 }
 async function sheetPost(body) {
-  if (!sheetUrl()) throw new Error("시트 주소가 없어요");
+  if (!sheetUrl()) throw new Error("시트 주소가 없음");
   const r = await fetch(sheetUrl(), { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ key: sheetKey(), ...body }) });
   const j = await r.json();
   if (!j.ok) throw new Error(j.error || "시트 오류");
@@ -5391,18 +5392,18 @@ async function rcptUpload(sid, pid, dataUrl, no) {
 }
 const RCPT_MANIFEST = JSON.stringify({ timeZone: "Asia/Seoul", dependencies: { enabledAdvancedServices: [{ userSymbol: "YouTube", version: "v3", serviceId: "youtube" }] }, exceptionLogging: "STACKDRIVER", runtimeVersion: "V8", oauthScopes: ["https://www.googleapis.com/auth/drive", "https://www.googleapis.com/auth/youtube.readonly"], webapp: { executeAs: "USER_DEPLOYING", access: "ANYONE_ANONYMOUS" } }, null, 2);
 function rcptScript(token) {
-  return `// WD_FUTSAL 물당 영수증 → 구글 드라이브 저장용 (새 Apps Script 프로젝트에 그대로 붙여 넣으세요)
+  return `// WD_FUTSAL 물당 영수증 → 구글 드라이브 저장용 (새 Apps Script 프로젝트에 그대로 붙여 넣기)
 const TOKEN = '${token}';
 const FOLDER = 'WD_FUTSAL 영수증';
 function doPost(e) {
   try {
     const b = JSON.parse(e.postData.contents);
-    if (b.token !== TOKEN) return out({ ok: false, error: '토큰이 맞지 않아요' });
+    if (b.token !== TOKEN) return out({ ok: false, error: '토큰이 맞지 않음' });
     if (b.action === 'upload') {
       const m = String(b.data || '').match(/^data:(image\\/[a-z+]+);base64,(.+)$/);
-      if (!m) return out({ ok: false, error: '이미지가 아니에요' });
+      if (!m) return out({ ok: false, error: '이미지가 아님' });
       const bytes = Utilities.base64Decode(m[2]);
-      if (bytes.length > 4 * 1024 * 1024) return out({ ok: false, error: '사진이 너무 커요' });
+      if (bytes.length > 4 * 1024 * 1024) return out({ ok: false, error: '사진이 너무 큼' });
       const sub = folder(String(b.sid || '기타').replace(/[^0-9-]/g, ''), folder(FOLDER, DriveApp.getRootFolder()));
       const name = String(b.sid) + '_' + String(b.name || b.pid).replace(/[\\/:*?"<>|]/g, '') + '.jpg';
       const old = sub.getFilesByName(name); while (old.hasNext()) old.next().setTrashed(true);
@@ -5422,7 +5423,7 @@ function authorize() { DriveApp.getRootFolder(); if (typeof YouTube !== 'undefin
 function ytLists(ch, kw) {
   if (typeof YouTube === 'undefined') return { ok: false, error: 'YT_SERVICE' };
   let cid = ch.replace(/^@/, '');
-  if (!/^UC[0-9A-Za-z_-]{20,}$/.test(cid)) { const c = YouTube.Channels.list('id', { forHandle: cid }); if (!c.items || !c.items.length) return { ok: false, error: '채널을 찾지 못했어요' }; cid = c.items[0].id }
+  if (!/^UC[0-9A-Za-z_-]{20,}$/.test(cid)) { const c = YouTube.Channels.list('id', { forHandle: cid }); if (!c.items || !c.items.length) return { ok: false, error: '채널을 찾지 못함' }; cid = c.items[0].id }
   const lists = []; let pt;
   do { const r = YouTube.Playlists.list('snippet', { channelId: cid, maxResults: 50, pageToken: pt });
     (r.items || []).forEach(p => { if (!kw || p.snippet.title.toLowerCase().indexOf(kw) >= 0) lists.push({ id: p.id, t: p.snippet.title, v: [] }) }); pt = r.nextPageToken } while (pt);
@@ -5438,20 +5439,20 @@ function rcptCard() {
   const c = rcptCfg();
   const on = rcptOn();
   const left = S.rcptLeft;
-  return `<h2>물당 영수증 저장${ib("영수증 사진을 Firebase 대신 운영진 구글 드라이브의 “WD_FUTSAL 영수증” 폴더에 경기별로 저장해요. Firebase 용량을 쓰지 않아요.")}</h2><div class="panel pad sheetcard">
+  return `<h2>물당 영수증 저장${ib("영수증 사진을 Firebase 대신 운영진 구글 드라이브의 “WD_FUTSAL 영수증” 폴더에 경기별로 저장함. Firebase 용량을 쓰지 않음.")}</h2><div class="panel pad sheetcard">
     <div class="sc-row"><span>저장 위치</span><b>${on ? "☁️ 구글 드라이브" : "⚠️ Firebase (드라이브 연결 전)"}</b>${on ? '<button class="btn sm" data-act="rcptping">연결 확인</button>' : ""}</div>
     <div class="sc-row"><span>업로드 주소</span><b class="url">${c.exec ? esc(c.exec.replace(/^https:\/\//, "").replace(/(.{30}).+(.{10})$/, "$1…$2")) : "<em>없음</em>"}</b><button class="btn sm" data-act="rcptsetup">${c.exec ? "다시 설정" : "연결하기"}</button></div>
-    ${on ? `<div class="sc-row"><span>예전 영수증</span><b>${left == null ? "<em>확인 전</em>" : left ? `Firebase에 ${left}장` : "모두 드라이브로 옮겼어요"}</b><button class="btn sm" data-act="rcptmigrate" ${left === 0 || S.rcptBusy ? "disabled" : ""}>${S.rcptBusy ? esc(S.rcptBusy) : left == null ? "확인" : "드라이브로 옮기기"}</button></div>` : ""}</div>`;
+    ${on ? `<div class="sc-row"><span>예전 영수증</span><b>${left == null ? "<em>확인 전</em>" : left ? `Firebase에 ${left}장` : "모두 드라이브로 옮김"}</b><button class="btn sm" data-act="rcptmigrate" ${left === 0 || S.rcptBusy ? "disabled" : ""}>${S.rcptBusy ? esc(S.rcptBusy) : left == null ? "확인" : "드라이브로 옮기기"}</button></div>` : ""}</div>`;
 }
 function rcptSetupSheet() {
   S.rcptTok || (S.rcptTok = Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 6));
   return `<h4>☁️ 영수증을 구글 드라이브에 저장하기</h4><ol class="rs-steps">
-    <li><a href="https://script.google.com/home/projects/create" target="_blank" rel="noopener"><b>script.google.com</b></a>에서 <b>새 프로젝트</b>를 만들어요 (운영진 구글 계정).</li>
-    <li>아래 <b>코드 복사</b>를 눌러 편집기 내용을 지우고 붙여 넣은 뒤 저장해요.</li>
+    <li><a href="https://script.google.com/home/projects/create" target="_blank" rel="noopener"><b>script.google.com</b></a>에서 <b>새 프로젝트</b>를 만듦 (운영진 구글 계정).</li>
+    <li>아래 <b>코드 복사</b>를 눌러 편집기 내용을 지우고 붙여 넣은 뒤 저장함.</li>
     <li><b>프로젝트 설정(⚙)</b> → <b>“appsscript.json” 매니페스트 파일 표시</b> 체크 → 편집기의 <b>appsscript.json</b> 내용을 지우고 아래 <b>설정 파일 복사</b>로 붙여 넣고 저장 (드라이브·유튜브 권한).</li>
     <li>위쪽 함수 선택에서 <b>authorize</b>를 고르고 <b>실행</b> → 권한 검토 → 허용.</li>
     <li><b>배포 → 새 배포 → 웹 앱</b> · 실행: <b>나</b> · 액세스: <b>모든 사용자</b> → 배포 → 권한 허용.</li>
-    <li>나온 <b>웹 앱 URL</b>(…/exec)을 아래에 붙여 넣고 저장해요.</li></ol>
+    <li>나온 <b>웹 앱 URL</b>(…/exec)을 아래에 붙여 넣고 저장함.</li></ol>
     <div class="row stack2"><button class="btn" data-act="rcptcopy">📋 코드 복사</button><button class="btn" data-act="rcptcopy" data-f="m">⚙ 설정 파일 복사</button></div>
     <div class="field" style="margin-top:12px"><label for="rc-url">웹 앱 URL</label><input id="rc-url" class="inp" type="url" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(rcptCfg().exec || "")}"></div>
     <button class="btn primary block" data-act="rcptsave">저장하고 연결 확인</button>`;
@@ -5548,13 +5549,13 @@ async function ytSync(manual) {
   try {
     const r = await fetch(rcptCfg().exec, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "yt", token: rcptCfg().token, ch: ytCh(), kw: ytKw() }) });
     const j = await r.json();
-    if (!j.ok) throw new Error(/auth\/youtube|권한이 없|permission/i.test(j.error || "") ? "Apps Script 권한이 아직 없어요. 편집기에서 authorize 함수를 실행해 허용한 뒤, 배포 관리 → 새 버전으로 다시 배포해 주세요" : j.error === "YT_SERVICE" ? "Apps Script에 YouTube Data API 서비스를 추가해 주세요" : /알 수 없는 요청/.test(j.error || "") ? "Apps Script 코드를 새로 복사해 다시 배포해 주세요" : j.error || "읽기 실패");
+    if (!j.ok) throw new Error(/auth\/youtube|권한이 없|permission/i.test(j.error || "") ? "Apps Script 권한이 아직 없음. 편집기에서 authorize 함수를 실행해 허용한 뒤, 배포 관리 → 새 버전으로 다시 배포하기" : j.error === "YT_SERVICE" ? "Apps Script에 YouTube Data API 서비스를 추가하기" : /알 수 없는 요청/.test(j.error || "") ? "Apps Script 코드를 새로 복사해 다시 배포하기" : j.error || "읽기 실패");
     const lists = j.lists.map((l) => ({ id: l.id, t: l.t, d: ytDate(l.t), v: (l.v || []).map(([i, t2]) => ({ i, t: t2 })) })).filter((l) => l.d);
     const nx = { ...ytCfg(), cid: j.cid, lists, at: Date.now(), err: null };
     S.meta = { ...S.meta || {}, yt: nx };
     await S.store.set("meta/yt", nx);
     S.ytErr = null;
-    if (manual) toast(`재생목록 ${lists.length}개를 읽었어요.`);
+    if (manual) toast(`재생목록 ${lists.length}개를 읽음.`);
   } catch (e) {
     S.ytErr = e.message;
     if (manual) toast("영상 찾기 오류: " + e.message);
@@ -5580,10 +5581,10 @@ function ytCard() {
     return y ? Object.keys(y.v).length : 0;
   });
   const nS = linked.length, nV = linked.reduce((p, q) => p + q, 0);
-  return `<h2>경기 영상 (유튜브)${ib("유튜브 채널의 재생목록 중 키워드가 들어간 것을 읽어, 재생목록 제목의 날짜로 경기를 찾고 영상 제목의 라운드·게임 번호와 두 팀 색으로 게임을 맞춰요. 맞는 영상만 경기 결과에 ▶ 버튼으로 붙어요. 누군가 경기 결과 화면을 열 때 마지막 확인 후 30분이 지났으면 새 영상을 찾아요.")}</h2><div class="panel pad sheetcard">
+  return `<h2>경기 영상 (유튜브)${ib("유튜브 채널의 재생목록 중 키워드가 들어간 것을 읽어, 재생목록 제목의 날짜로 경기를 찾고 영상 제목의 라운드·게임 번호와 두 팀 색으로 게임을 맞춤. 맞는 영상만 경기 결과에 ▶ 버튼으로 붙음. 누군가 경기 결과 화면을 열 때 마지막 확인 후 30분이 지났으면 새 영상을 찾음.")}</h2><div class="panel pad sheetcard">
     <div class="sc-row"><span>채널</span><b class="url">${esc(ytCh())}</b><button class="btn sm" data-act="ytset" data-f="ch">변경</button></div>
     <div class="sc-row"><span>키워드</span><b>${esc(ytKw() || "(전체)")}</b><button class="btn sm" data-act="ytset" data-f="kw">변경</button></div>
-    <div class="sc-row"><span>연결 현황</span><b>${!on ? "<em>위 영수증 저장을 먼저 연결해 주세요</em>" : c.at ? `재생목록 ${L.length}개 · 경기 ${nS}회 · 영상 ${nV}개` : "<em>아직 안 읽음</em>"}</b><button class="btn sm" data-act="ytsync" ${on && !S.ytBusy ? "" : "disabled"}>${S.ytBusy ? "찾는 중…" : "지금 찾기"}</button></div>
+    <div class="sc-row"><span>연결 현황</span><b>${!on ? "<em>위 영수증 저장을 먼저 연결하기</em>" : c.at ? `재생목록 ${L.length}개 · 경기 ${nS}회 · 영상 ${nV}개` : "<em>아직 안 읽음</em>"}</b><button class="btn sm" data-act="ytsync" ${on && !S.ytBusy ? "" : "disabled"}>${S.ytBusy ? "찾는 중…" : "지금 찾기"}</button></div>
     ${S.ytErr ? `<p class="note bad">⚠️ ${esc(S.ytErr)}</p>` : c.at ? `<p class="note">마지막 확인 ${fmtDate(new Date(c.at).toISOString().slice(0, 10))} ${new Date(c.at).toTimeString().slice(0, 5)}</p>` : ""}</div>`;
 }
 function sheetCard() {
@@ -5597,7 +5598,7 @@ function sheetCard() {
     <div class="sc-row"><span>웹 앱 주소</span><b class="url">${short(ex)}${sheetCfg().exec ? "" : ex ? ' <small class="muted">(기본값)</small>' : ""}</b><button class="btn sm" data-act="sheeturl" data-f="exec">수정</button></div>
     ${ex ? `<div class="sc-row"><span>시트 연결</span><b class="${st === true ? "ok" : st === false ? "bad" : ""}">${st === true ? `✅ 연결됨${S.sheetName ? " · " + esc(S.sheetName) : ""}` : st === false ? "⚠️ 연결 안 됨" : "확인 전"}</b><button class="btn sm" data-act="sheetping">연결 확인</button></div>` : ""}
     <div class="sc-row"><span>이 기기의 연동 키</span><b>${k ? "입력됨 ••••" + esc(k.slice(-4)) : "없음"}</b><button class="btn sm" data-act="sheetkey">${k ? "바꾸기" : "입력하기"}</button></div>
-    ${ibm(`시트 주소는 모든 운영진 기기에 함께 적용되고, 연동 키는 기기마다 따로 넣어요. 연동 키가 있는 운영진 기기에서 경기 기록(팀 구성·결과·골·출석)이 바뀌면 자동으로 시트에 저장돼요.`)}<p class="note">${S.sheetLast ? ` 마지막 저장 ${new Date(S.sheetLast).toTimeString().slice(0, 5)}` : ""}${S.sheetErr ? ` · 오류: ${esc(S.sheetErr)}` : ""}</p>
+    ${ibm(`시트 주소는 모든 운영진 기기에 함께 적용되고, 연동 키는 기기마다 따로 넣음. 연동 키가 있는 운영진 기기에서 경기 기록(팀 구성·결과·골·출석)이 바뀌면 자동으로 시트에 저장됨.`)}<p class="note">${S.sheetLast ? ` 마지막 저장 ${new Date(S.sheetLast).toTimeString().slice(0, 5)}` : ""}${S.sheetErr ? ` · 오류: ${esc(S.sheetErr)}` : ""}</p>
     <div class="row stack2"><button class="btn primary" data-act="sheetmigrate" ${k && ex ? "" : "disabled"}>⬆ 지금까지 기록 모두 시트로 옮기기</button><button class="btn" data-act="sheetsum" ${k && ex ? "" : "disabled"}>선수기록 다시 계산</button></div>
     ${S.sheetMig ? `<p class="note">${esc(S.sheetMig)}</p>` : ""}</div>`;
 }
@@ -5645,35 +5646,35 @@ function viewSettings() {
   const TABS = [["me", "내 정보"], ["ops", "운영"], ["sync", "기록 시트"], ["design", "꾸미기"], ["practice", "연습·샘플"]];
   const cur2 = TABS.some((x) => x[0] === S.setv) ? S.setv : "me";
   const sx = (k) => S.admin && k !== cur2 ? "hidden" : "";
-  return `${S.admin ? subnav(TABS, cur2, "setv") : ""}<div class="setwrap ${S.admin ? "tabbed" : ""}"><div class="setsec" ${sx("me")}><h2 class="e-h2row">내 정보${ib(`이름 + 비밀번호 4자리로 로그인해요`)}${!S.admin && canOp() ? `<button class="gl e-opbtn" data-act="opmode">운영모드</button>` : ""}</h2>${loginCard()}${S.auth ? `<h2>내 시즌 기록</h2>${mySeason()}` : ""}
+  return `${S.admin ? subnav(TABS, cur2, "setv") : ""}<div class="setwrap ${S.admin ? "tabbed" : ""}"><div class="setsec" ${sx("me")}><h2 class="e-h2row">내 정보${ib(`이름 + 비밀번호 4자리로 로그인함`)}${!S.admin && canOp() ? `<button class="gl e-opbtn" data-act="opmode">운영모드</button>` : ""}</h2>${loginCard()}${S.auth ? `<h2>내 시즌 기록</h2>${mySeason()}` : ""}
   </div><div class="setsec" ${sx("me")}>${S.auth && !S.admin ? `<h2>알림</h2>${notiCard()}` : ""}
   </div><div class="setsec" ${sx("sync")}>${sheetCard()}${rcptCard()}${ytCard()}
-  </div><div class="setsec" ${sx("me")}><h2>화면 · 소리</h2><div class="panel pad e-prefs">${themeRow()}<div class="e-pref"><span>휘슬</span>${egToggle("whistle", S.whistle, "휘슬")}</div>${ibm(`웹에서는 휘슬이 울리려면 경기 화면을 켜 두어야 해요.`)}</div>
-    </div><div class="setsec" ${sx("ops")}>${S.admin ? `<h2>서비스 상태</h2><div class="panel pad"><div class="betarow"><div><b>${betaOn() ? "🧪 베타테스트 중" : "✅ 정식 서비스"}</b>${ib(betaOn() ? "운영진이 신청자 순번을 바꿀 수 있어요(카톡 투표 결과 반영용)." : "신청 순번은 서버 도착 시각으로만 정해지고, 바꿀 수 없어요.")}</div><button class="btn ${betaOn() ? "primary" : ""}" data-act="betatoggle">${betaOn() ? "정식 오픈하기" : "베타로 되돌리기"}</button></div></div>` : ""}
-    </div><div class="setsec" ${sx("ops")}>${S.admin ? `<h2>기록실 개인 순위 방식${ib(`고른 방식으로 기록실 개인 순위 탭과 내 정보 시즌 기록이 바뀌어요. 모든 회원에게 같이 적용돼요.`)}</h2><div class="panel pad"><div class="rk-mode" role="radiogroup" aria-label="개인 순위 방식">${[["pts", "승점", "1위 3점 · 2위 1점 · 3위 0점<br>2팀이면 2위 0점 · 승점 합계로 순위"], ["rate", "승률", "그날 우리 팀 1위 = 1승<br>1위 한 경기 ÷ 참가한 경기 · 3경기 미만 제외"]].map(([k, n, d]) => `<button class="${rankMode() === k ? "on" : ""}" data-act="rankmode" data-v="${k}" role="radio" aria-checked="${rankMode() === k}"><b>${n}</b><small>${d}</small></button>`).join("")}</div></div>` : ""}
+  </div><div class="setsec" ${sx("me")}><h2>화면 · 소리</h2><div class="panel pad e-prefs">${themeRow()}<div class="e-pref"><span>휘슬</span>${egToggle("whistle", S.whistle, "휘슬")}</div>${ibm(`웹에서는 휘슬이 울리려면 경기 화면을 켜 두어야 함.`)}</div>
+    </div><div class="setsec" ${sx("ops")}>${S.admin ? `<h2>서비스 상태</h2><div class="panel pad"><div class="betarow"><div><b>${betaOn() ? "🧪 베타테스트 중" : "✅ 정식 서비스"}</b>${ib(betaOn() ? "운영진이 신청자 순번을 바꿀 수 있음(카톡 투표 결과 반영용)." : "신청 순번은 서버 도착 시각으로만 정해지고, 바꿀 수 없음.")}</div><button class="btn ${betaOn() ? "primary" : ""}" data-act="betatoggle">${betaOn() ? "정식 오픈하기" : "베타로 되돌리기"}</button></div></div>` : ""}
+    </div><div class="setsec" ${sx("ops")}>${S.admin ? `<h2>기록실 개인 순위 방식${ib(`고른 방식으로 기록실 개인 순위 탭과 내 정보 시즌 기록이 바뀜. 모든 회원에게 같이 적용됨.`)}</h2><div class="panel pad"><div class="rk-mode" role="radiogroup" aria-label="개인 순위 방식">${[["pts", "승점", "1위 3점 · 2위 1점 · 3위 0점<br>2팀이면 2위 0점 · 승점 합계로 순위"], ["rate", "승률", "그날 우리 팀 1위 = 1승<br>1위 한 경기 ÷ 참가한 경기 · 3경기 미만 제외"]].map(([k, n, d]) => `<button class="${rankMode() === k ? "on" : ""}" data-act="rankmode" data-v="${k}" role="radio" aria-checked="${rankMode() === k}"><b>${n}</b><small>${d}</small></button>`).join("")}</div></div>` : ""}
     </div><div class="setsec" ${sx("ops")}>${S.admin ? `<h2>운영비 정산 규칙</h2><div class="panel pad stl-cfg">${(() => {
     const cf = stlCfg();
-    return STL_CFG.map(([k, l, d]) => `<label class="stl-f"><span><b>${l}</b>${ib(d)}</span><span class="stl-m"><input class="inp" inputmode="numeric" data-in="stlcfg" data-k="${k}" value="${(+cf[k] || 0).toLocaleString("ko-KR")}" aria-label="${l}"><em>원</em></span></label>`).join("") + [["bank", "입금 은행", "예: 카카오뱅크"], ["acct", "계좌번호", "예: 3333-01-1234567"], ["holder", "예금주", "예: 박종현"]].map(([k, l, ph]) => `<label class="stl-f"><span><b>${l}</b>${k === "bank" ? ib("정산 공지 이미지와 안내문에 나와요") : ""}</span><input class="inp stl-t" type="text" data-in="stlcfgt" data-k="${k}" value="${esc(cf[k] || "")}" placeholder="${ph}" aria-label="${l}"></label>`).join("") + `<div class="stl-f"><span><b>벌금 쓰임</b><small>보태면 구장 사용료에서 먼저 빼고 나눠요</small></span><span class="stl-seg" role="group">${[[true, "운영비에 보태기"], [false, "회비로 적립"]].map(([v, t2]) => `<button class="${!!cf.penUse === v ? "on" : ""}" data-act="stlpen" data-v="${v ? 1 : 0}" aria-pressed="${!!cf.penUse === v}">${t2}</button>`).join("")}</span></div><p class="note" style="margin-bottom:0">예) ${[13180, 13260].map((x) => `${wn(x)} → ${wn(stlRound(x, +cf.unit || 0, +cf.cut || 0))}`).join(" · ")}</p>`;
+    return STL_CFG.map(([k, l, d]) => `<label class="stl-f"><span><b>${l}</b>${ib(d)}</span><span class="stl-m"><input class="inp" inputmode="numeric" data-in="stlcfg" data-k="${k}" value="${(+cf[k] || 0).toLocaleString("ko-KR")}" aria-label="${l}"><em>원</em></span></label>`).join("") + [["bank", "입금 은행", "예: 카카오뱅크"], ["acct", "계좌번호", "예: 3333-01-1234567"], ["holder", "예금주", "예: 박종현"]].map(([k, l, ph]) => `<label class="stl-f"><span><b>${l}</b>${k === "bank" ? ib("정산 공지 이미지와 안내문에 나옴") : ""}</span><input class="inp stl-t" type="text" data-in="stlcfgt" data-k="${k}" value="${esc(cf[k] || "")}" placeholder="${ph}" aria-label="${l}"></label>`).join("") + `<div class="stl-f"><span><b>벌금 쓰임</b><small>보태면 구장 사용료에서 먼저 빼고 나눔</small></span><span class="stl-seg" role="group">${[[true, "운영비에 보태기"], [false, "회비로 적립"]].map(([v, t2]) => `<button class="${!!cf.penUse === v ? "on" : ""}" data-act="stlpen" data-v="${v ? 1 : 0}" aria-pressed="${!!cf.penUse === v}">${t2}</button>`).join("")}</span></div><p class="note" style="margin-bottom:0">예) ${[13180, 13260].map((x) => `${wn(x)} → ${wn(stlRound(x, +cf.unit || 0, +cf.cut || 0))}`).join(" · ")}</p>`;
   })()}</div>` : ""}
   </div><div class="setsec" ${sx("design")}>${S.admin ? (() => {
     const L = bootBgs();
     const VG = "linear-gradient(rgba(0,0,0,.62),rgba(0,0,0,.62))";
-    return `<h2>로딩 화면 배경${ib(`최대 5장 · 앱을 열 때마다 무작위로 보여요`)}</h2><div class="panel pad"><div class="bggrid">${Array.from({ length: 5 }, (_, i) => {
+    return `<h2>로딩 화면 배경${ib(`최대 5장 · 앱을 열 때마다 무작위로 보임`)}</h2><div class="panel pad"><div class="bggrid">${Array.from({ length: 5 }, (_, i) => {
       const x = L[i];
       return x ? `<div class="bgslot" style="background-image:${VG},url('${x.img}')"><img src="${EMBLEM_SRC}" alt=""><button class="bgdel" data-act="bootbgdel" data-k="${x.id}" aria-label="${i + 1}번 배경 지우기">✕</button></div>` : `<label class="bgslot empty" style="cursor:pointer">＋<input type="file" accept="image/*" multiple data-in="bootbg" hidden></label>`;
     }).join("")}</div>
-    <p class="note" style="margin:8px 0 0">${L.length}/5장${ibm(`사진 속 주인공이 가운데 엠블럼에 가리지 않게 크기와 위치를 자동으로 맞추고, 전체를 어둡게 처리해요. 여러 장을 한 번에 골라도 돼요.`)}</p></div>`;
+    <p class="note" style="margin:8px 0 0">${L.length}/5장${ibm(`사진 속 주인공이 가운데 엠블럼에 가리지 않게 크기와 위치를 자동으로 맞추고, 전체를 어둡게 처리함. 여러 장을 한 번에 골라도 됨.`)}</p></div>`;
   })() : ""}
-  </div><div class="setsec" ${sx("ops")}>${S.admin ? `<h2>운영모드 비밀번호</h2><div class="panel pad"><div class="pinrow"><input id="apc-cur" class="inp pin" type="text" inputmode="numeric" maxlength="8" placeholder="현재"><input id="apc-new" class="inp pin" type="text" inputmode="numeric" maxlength="8" placeholder="새 번호"><input id="apc-new2" class="inp pin" type="text" inputmode="numeric" maxlength="8" placeholder="한 번 더"></div><button class="btn block" style="margin-top:8px" data-act="adminpinchange">비밀번호 변경</button>${ibm(`숫자 4~8자리. 바꾸면 모든 운영진이 새 번호로 들어와요.`)}</div>` : ""}
-  </div><div class="setsec" ${sx("practice")}>${S.admin ? `<h2>시뮬레이션(연습 데이터)${ib(`가상 경기를 만들어 미리 해 보고 지워요`)}</h2><div class="panel pad">${ibm(`실제 회원 명단으로 원하는 단계의 가상 경기를 만들어요. 만든 뒤 바로 그 단계 화면으로 이동해요. 실제 경기와 회원 정보는 건드리지 않아요.`)}
+  </div><div class="setsec" ${sx("ops")}>${S.admin ? `<h2>운영모드 비밀번호</h2><div class="panel pad"><div class="pinrow"><input id="apc-cur" class="inp pin" type="text" inputmode="numeric" maxlength="8" placeholder="현재"><input id="apc-new" class="inp pin" type="text" inputmode="numeric" maxlength="8" placeholder="새 번호"><input id="apc-new2" class="inp pin" type="text" inputmode="numeric" maxlength="8" placeholder="한 번 더"></div><button class="btn block" style="margin-top:8px" data-act="adminpinchange">비밀번호 변경</button>${ibm(`숫자 4~8자리. 바꾸면 모든 운영진이 새 번호로 들어옴.`)}</div>` : ""}
+  </div><div class="setsec" ${sx("practice")}>${S.admin ? `<h2>시뮬레이션(연습 데이터)${ib(`가상 경기를 만들어 미리 해 보고 지움`)}</h2><div class="panel pad">${ibm(`실제 회원 명단으로 원하는 단계의 가상 경기를 만듦. 만든 뒤 바로 그 단계 화면으로 이동함. 실제 경기와 회원 정보는 건드리지 않음.`)}
     <div class="simgrid">${[...Object.entries(SIM).map(([k, [n]]) => [k, n, { apply: "신청 중인 경기, 신청자 12명", captain: "신청 마감, 18명 확정", draft: "주장 3명 입장한 드래프트 방", trade: "팀 구성이 끝난 상태" }[k], "mksim"]), ["mm", "경기모드", "팀 구성 완료, 오늘 날짜", "mkpractice"]].map(([k, n, d, act]) => {
     const cnt = Object.values(S.sessions).filter((x) => x.practice && x.simKind === k).length;
     return `<div class="simcell"><button class="btn" data-act="${act}" data-k="${k}"><b>${n}</b><small>${d}</small></button><button class="btn sm danger" data-act="clrsim" data-k="${k}" ${cnt ? "" : "disabled"}>지우기${cnt ? ` (${cnt})` : ""}</button></div>`;
   }).join("")}</div>
     <button class="btn danger block" style="margin-top:10px" data-act="clrpractice">연습 데이터 모두 지우기${Object.values(S.sessions).filter((x) => x.practice).length ? ` (${Object.values(S.sessions).filter((x) => x.practice).length}개)` : ""}</button></div>` : ""}
-  </div><div class="setsec" ${sx("practice")}>${S.admin && isSuper() ? `<h2>샘플 데이터</h2><div class="panel pad">${ibm(`화면 확인용 가상 회원, 지난 경기 2개, 다음 경기 1개를 넣거나 지워요. 직접 입력한 데이터는 건드리지 않아요.`)}<div class="row stack2"><button class="btn" data-act="addsample">샘플 데이터 넣기</button><button class="btn danger" data-act="clearsample">샘플 데이터 모두 지우기</button></div></div>` : ""}
+  </div><div class="setsec" ${sx("practice")}>${S.admin && isSuper() ? `<h2>샘플 데이터</h2><div class="panel pad">${ibm(`화면 확인용 가상 회원, 지난 경기 2개, 다음 경기 1개를 넣거나 지움. 직접 입력한 데이터는 건드리지 않음.`)}<div class="row stack2"><button class="btn" data-act="addsample">샘플 데이터 넣기</button><button class="btn danger" data-act="clearsample">샘플 데이터 모두 지우기</button></div></div>` : ""}
   </div><div class="setsec" ${sx("me")}><div class="verbox"><div><span>앱 버전</span><b>${APP_VERSION}</b></div><div class="verbtns">${S.admin ? '<button class="btn sm" data-act="changelog">업데이트 내용</button>' : ""}<button class="btn sm" data-act="appreload">최신 버전 확인</button></div></div>
-  ${ibm(`새 기능이 안 보이면 "최신 버전 확인"을 눌러 주세요.`)}</div></div>`;
+  ${ibm(`새 기능이 안 보이면 "최신 버전 확인"을 누르기.`)}</div></div>`;
 }
 function dt(str) {
   return str ? new Date(str) : null;
@@ -5862,7 +5863,7 @@ function guardTest() {
       if (!isTest()) return f.apply(st, a);
       if (Date.now() - (S.lastTap || 0) < 1500 && Date.now() - (S.testToast || 0) > 1500) {
         S.testToast = Date.now();
-        toast("테스트 계정은 보기만 할 수 있어요. 저장되지 않아요.");
+        toast("테스트 계정은 보기만 할 수 있음. 저장되지 않음.");
       }
       return Promise.reject(new Error("aborted"));
     };
@@ -5919,7 +5920,7 @@ function viewMHome() {
   S.naTopSid = naTop ? na : null;
   h += `${fit ? `<div class="homefit${rvDown0 || dd || nextApplySid(sid) ? " hf-scroll" : ""}">` : ""}${naTop ? `<div class="nxtop"><div class="sec-lab"><span>NEXT APPLY</span></div>${naCard}</div>` : ""}<div class="dgrid homegrid"><section>`;
   {
-    if (dd) h += `<button class="dbnudge" data-act="dbopen" data-id="${dd}">🥤 <span><b>${fmtDate(dd)} 물당 구입 금액을 등록해 주세요</b></span><em>등록 ›</em></button>`;
+    if (dd) h += `<button class="dbnudge" data-act="dbopen" data-id="${dd}">🥤 <span><b>${fmtDate(dd)} 물당 구입 금액을 등록하기</b></span><em>등록 ›</em></button>`;
   }
   const mdOn = !!(sid && S.sessions[sid]?.draftStatus === "done");
   const last = fit && mdOn ? null : pastSids().find((id) => id !== sid);
@@ -5927,7 +5928,7 @@ function viewMHome() {
   let rv = "";
   if (!(fit && mdOn)) rv += `<div class="sec-lab"><span>MATCH REVIEW</span>${last ? `<small>${fmtDate(last)}</small>` : ""}</div>`;
   if (fit && mdOn) ;
-  else if (!last) rv += `<div class="review empty-r">아직 지난 경기가 없어요.</div>`;
+  else if (!last) rv += `<div class="review empty-r">아직 지난 경기가 없음.</div>`;
   else {
     const s = S.sessions[last];
     const rows = standings(last);
@@ -5953,7 +5954,7 @@ function viewMHome() {
   h += "</section><section>";
   h += `<div class="sec-lab"><span>${sid && sid === today() ? "TODAY MATCH" : "NEXT MATCH"}</span></div>`;
   h += '<div class="nextwrap">';
-  if (!sid) h += `<div class="hero"><div class="hero-empty">예정된 경기가 없어요</div><p>새 경기일이 열리면 여기에 보여요.</p></div>`;
+  if (!sid) h += `<div class="hero"><div class="hero-empty">예정된 경기가 없음</div><p>새 경기일이 열리면 여기에 보임.</p></div>`;
   else {
     S.sid = sid;
     const s = S.sessions[sid];
@@ -6024,7 +6025,7 @@ function mdHelpers(s) {
     const mine = ids.includes(me);
     return `<div class="mdt ${mine ? "mine" : ""} ${ids.length ? "" : "none"}"><div class="mdt-hd">${XICO[k]}<b>${nm}</b>${mine ? '<i class="mdt-me">나</i>' : ""}</div><div class="mdt-ns">${ids.length ? ids.map((id) => `<span class="${id === me ? "me" : ""}">${esc(pname(id))}${k === "drink" && drinkTaskOf(s, id) ? `<small class="mdt-task">${esc(drinkTaskOf(s, id))}</small>` : ""}</span>`).join("") : "<em>미정</em>"}</div>${mine && sub ? `<small>${sub}</small>` : ""}</div>`;
   };
-  return `<div class="mdh">${tile("ball", "공당", d.ball || [], "공을 챙겨 와 주세요")}${tile("drink", "물당", d.drink || [], drinkTaskOf(s, me) ? `${esc(drinkTaskOf(s, me))} 사 와 주세요` : "물을 챙겨 와 주세요")}${tile("park", "주차", s.parkWin || [], car ? `내 차 ${esc(car)}` : "주차 등록돼요")}</div>${me && (d.drink || []).includes(me) ? `<button class="btn sm block dbbtn" data-act="dbopen" data-id="${s.date}">🥤 물·음료 구입 금액 ${s.drinkBuy?.[me]?.amt ? `${wn(+s.drinkBuy[me].amt)}원 등록됨 · 수정` : "· 영수증 등록하기"}</button>` : ""}`;
+  return `<div class="mdh">${tile("ball", "공당", d.ball || [], "공을 챙겨 오기")}${tile("drink", "물당", d.drink || [], drinkTaskOf(s, me) ? `${esc(drinkTaskOf(s, me))} 사 오기` : "물을 챙겨 오기")}${tile("park", "주차", s.parkWin || [], car ? `내 차 ${esc(car)}` : "주차 등록됨")}</div>${me && (d.drink || []).includes(me) ? `<button class="btn sm block dbbtn" data-act="dbopen" data-id="${s.date}">🥤 물·음료 구입 금액 ${s.drinkBuy?.[me]?.amt ? `${wn(+s.drinkBuy[me].amt)}원 등록됨 · 수정` : "· 영수증 등록하기"}</button>` : ""}`;
 }
 function rosterGrid(s) {
   const me = myPid();
@@ -6049,7 +6050,7 @@ function matchdayCard(s, fit, live) {
 function draftSteps(s, act = "", extra = "") {
   const k = s.draftStatus === "done" ? 2 : s.draftStatus === "live" ? 1 : 0;
   const L = [["대기", "드래프트 대기 중…"], ["진행", "드래프트 진행 중…"], ["완료", "드래프트 완료 · 팀 밸런스 조정 중"]];
-  const note = act ? k === 2 ? "운영진이 팀 밸런스를 마지막으로 맞추고 있어요." : "주장과 지정된 참관자만 드래프트 테이블을 볼 수 있어요." : k === 2 ? "팀 밸런스를 조정하고 확정되면 팀 결과를 볼 수 있어요." : "팀이 확정되기 전까지 주장과 팀 구성은 공개되지 않아요.";
+  const note = act ? k === 2 ? "운영진이 팀 밸런스를 마지막으로 맞추고 있음." : "주장과 지정된 참관자만 드래프트 테이블을 볼 수 있음." : k === 2 ? "팀 밸런스를 조정하고 확정되면 팀 결과를 볼 수 있음." : "팀이 확정되기 전까지 주장과 팀 구성은 공개되지 않음.";
   return `<section class="mdraft"><div class="mdr-top">${k < 2 ? '<span class="dot"></span>' : ""}<b>${L[k][1]}</b>${act}</div>
     <ol class="mdr-steps">${L.map(([n], i) => `<li class="${i < k ? "done" : i === k ? "now" : ""}"><i></i><span>${n}</span></li>`).join("")}</ol>
     <p class="mdr-note">${note}</p>${extra}${dutyTiles(s)}</section>`;
@@ -6110,7 +6111,7 @@ async function calDownload(id) {
     URL.revokeObjectURL(a.href);
     a.remove();
   }, 1500);
-  toast("일정 파일을 받았어요. 파일을 열면 캘린더에 추가돼요.");
+  toast("일정 파일을 받음. 파일을 열면 캘린더에 추가됨.");
 }
 function schedCard(id, noApply) {
   let h = "";
@@ -6166,7 +6167,7 @@ function viewSchedule() {
     <div class="scgrid" style="grid-template-rows:repeat(${rows},minmax(0,1fr))">${cells}</div>
     <div class="cal-leg"><span><i class="lg-open"></i>신청 중</span><span><i class="lg-game"></i>경기</span><span><i class="lg-done"></i>종료</span><span>📢 신청 개시</span><span>⏰ 신청 마감</span></div></div>`;
   const sel = S.sessions[S.schSel];
-  const det = sel ? schedCard(S.schSel, fit) : `<div class="panel sched"><p class="empty">${fmtDate(S.schSel)}에는 경기가 없어요.<br>색칠된 날짜를 눌러 보세요.</p></div>`;
+  const det = sel ? schedCard(S.schSel, fit) : `<div class="panel sched"><p class="empty">${fmtDate(S.schSel)}에는 경기가 없음.<br>색칠된 날짜를 눌러 보기.</p></div>`;
   const dock = "";
   return `<div class="schwrap${fit ? " schfit" : ""}">${cal}<div class="schdetail">${det}</div></div>${dock}`;
 }
@@ -6295,7 +6296,7 @@ function eState(s, sid, st) {
     const w2 = a.k === "wait";
     const canC = st.k === "open" || w2 || (s.draftStatus || "ready") === "ready" && ["apply", "captain"].includes(s.stage) && st.k !== "done";
     const tier = a.tier != null && isBase(s) ? ` · <button class="tierlink" data-act="tierwhy">${TIER[a.tier]}</button>` : "";
-    return `<section class="gl eg-done ${w2 ? "wait" : ""}" aria-label="내 신청"><div class="eg-check" aria-hidden="true">${w2 ? `<span class="bc tn">${a.n}</span>` : '<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>'}</div><div class="eg-doneinfo"><span class="eg-st">${w2 ? "대기" : "선발"}</span><span class="tn">신청 ${a.n}번째${tier}</span><span>${st.k === "open" && s.applyClose ? `팀 발표 ${fmtDT(s.applyClose).replace(/ \d+:\d+$/, "")}` : w2 ? "자리가 나면 알려 드려요" : "팀 발표 대기"}</span></div><div class="eg-doneact"><button class="eg-mini" data-act="applist" data-id="${sid}">신청자 <b class="tn">${appTotal(s)}</b>명 ›</button>${canC ? `<button class="eg-mini danger" data-act="applycancel" data-id="${sid}">${w2 ? "대기 취소" : st.k === "open" ? "신청 취소" : "참가 취소"}</button>` : ""}</div></section>
+    return `<section class="gl eg-done ${w2 ? "wait" : ""}" aria-label="내 신청"><div class="eg-check" aria-hidden="true">${w2 ? `<span class="bc tn">${a.n}</span>` : '<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>'}</div><div class="eg-doneinfo"><span class="eg-st">${w2 ? "대기" : "선발"}</span><span class="tn">신청 ${a.n}번째${tier}</span><span>${st.k === "open" && s.applyClose ? `팀 발표 ${fmtDT(s.applyClose).replace(/ \d+:\d+$/, "")}` : w2 ? "자리가 나면 알림" : "팀 발표 대기"}</span></div><div class="eg-doneact"><button class="eg-mini" data-act="applist" data-id="${sid}">신청자 <b class="tn">${appTotal(s)}</b>명 ›</button>${canC ? `<button class="eg-mini danger" data-act="applycancel" data-id="${sid}">${w2 ? "대기 취소" : st.k === "open" ? "신청 취소" : "참가 취소"}</button>` : ""}</div></section>
 ${canC && !w2 ? '<p class="np-warn">마감 후 취소 시 다음 경기 신청 순위 맨 뒤</p>' : ""}${eExtraRows(s, sid)}`;
   }
   if (["teams", "live"].includes(st.k) || s.draftStatus === "done" && st.k !== "done") {
@@ -6582,7 +6583,7 @@ async function readXlsx(buf) {
     eocd = i;
     break;
   }
-  if (eocd < 0) throw new Error("엑셀 파일이 아니에요");
+  if (eocd < 0) throw new Error("엑셀 파일이 아님");
   const n = dv.getUint16(eocd + 10, true);
   let p = dv.getUint32(eocd + 16, true);
   const files = {};
@@ -6700,24 +6701,24 @@ function attImpSheet() {
   const r = st.res;
   const up = attUp();
   const nd = (/* @__PURE__ */ new Set([...Object.keys(up.dates || {}), ...Object.keys(up.named || {})])).size, nb = Object.keys(up.base || {}).length;
-  return `<h4>⬆ 지난 출석 기록 올리기${ib(`엑셀·구글시트에서 복사해서 붙여넣으면 돼요. 아래 세 가지 형식을 자동으로 알아봐요.`)}</h4>
-  <div class="panel pad att-fmt"><b>① 출석표</b> 첫 줄에 날짜, 각 줄에 이름과 O/X (1, ✓, 출석도 돼요)<pre>이름	9.1	9.14	9.28
+  return `<h4>⬆ 지난 출석 기록 올리기${ib(`엑셀·구글시트에서 복사해서 붙여넣으면 됨. 아래 세 가지 형식을 자동으로 알아봄.`)}</h4>
+  <div class="panel pad att-fmt"><b>① 출석표</b> 첫 줄에 날짜, 각 줄에 이름과 O/X (1, ✓, 출석도 됨)<pre>이름	9.1	9.14	9.28
 김일	O		O
 이이	O	O	O</pre>
     <b>② 날짜별 명단</b> 줄마다 날짜와 그날 온 사람<pre>2026.09.01 김일 이이 박삼
 2026.09.14 이이 정오</pre>
     <b>③ 횟수 요약</b> 이름과 출석 횟수 (날짜 없이 합계만 있을 때)<pre>김일 12
 이이 15</pre></div>
-  <div class="panel pad att-file"><b>📄 엑셀 파일로 올리기</b>${ib(`출석부 엑셀(.xlsx)을 고르면 '출결' 시트들을 읽어서 날짜별로 넣어요. 이름 뒤 생년월일·(M) 표시는 자동으로 빼고 맞춰요.`)}<input type="file" id="att-file" accept=".xlsx"></div>
-  <label class="field"><span>또는 붙여넣기</span><textarea id="att-txt" class="inp" rows="8" placeholder="여기에 붙여넣으세요">${esc(st.text || "")}</textarea></label>
+  <div class="panel pad att-file"><b>📄 엑셀 파일로 올리기</b>${ib(`출석부 엑셀(.xlsx)을 고르면 '출결' 시트들을 읽어서 날짜별로 넣음. 이름 뒤 생년월일·(M) 표시는 자동으로 빼고 맞춤.`)}<input type="file" id="att-file" accept=".xlsx"></div>
+  <label class="field"><span>또는 붙여넣기</span><textarea id="att-txt" class="inp" rows="8" placeholder="여기에 붙여넣기">${esc(st.text || "")}</textarea></label>
   <label class="field"><span>③ 요약일 때 전체 경기 수 (출석률 계산용)</span><input id="att-tot" class="inp" type="number" min="0" value="${esc(st.total || "")}" placeholder="예: 20"></label>
   <div class="row"><button class="btn" data-act="attparse">확인하기</button></div>
-  ${r ? `<div class="panel pad att-prev"><b>${{ xlsx: `엑셀 파일(${esc(st.fname || "")})을`, table: "① 출석표로", dates: "② 날짜별 명단으로", summary: "③ 횟수 요약으로" }[r.kind] || "알 수 없는 형식이에요. 예시를 확인해 주세요"}${r.kind ? " 읽었어요" : ""}</b>${r.kind === "xlsx" ? `<p class="muted" style="margin:4px 0 0">${r.sheets.map(esc).join(" · ") || "출결 시트를 찾지 못했어요"}</p>` : ""}
+  ${r ? `<div class="panel pad att-prev"><b>${{ xlsx: `엑셀 파일(${esc(st.fname || "")})을`, table: "① 출석표로", dates: "② 날짜별 명단으로", summary: "③ 횟수 요약으로" }[r.kind] || "알 수 없는 형식. 예시를 확인하기"}${r.kind ? " 읽음" : ""}</b>${r.kind === "xlsx" ? `<p class="muted" style="margin:4px 0 0">${r.sheets.map(esc).join(" · ") || "출결 시트를 찾지 못함"}</p>` : ""}
     <p>${r.kind === "summary" ? `${Object.keys(r.base).length}명의 출석 횟수 · 전체 경기 ${r.baseTotal || "(입력 안 함)"}회` : `${(/* @__PURE__ */ new Set([...Object.keys(r.dates), ...Object.keys(r.named || {})])).size}경기 · 출석 ${Object.values(r.dates).reduce((a, b) => a + b.length, 0) + Object.values(r.named || {}).reduce((a, b) => a + b.length, 0)}건 (${Object.keys(r.dates).sort()[0] || "-"} ~ ${Object.keys(r.dates).sort().slice(-1)[0] || "-"})`}</p>
-    ${r.unknown.size && r.kind === "xlsx" ? `<p class="warn">ℹ️ 지금 회원 명단에 없는 이름 ${r.unknown.size}명도 이름으로 저장해 둬요. 나중에 같은 이름으로 회원을 추가하면 자동으로 출석이 이어져요: ${[...r.unknown].slice(0, 20).map(esc).join(", ")}${r.unknown.size > 20 ? " …" : ""}</p>` : ""}${r.unknown.size && r.kind !== "xlsx" ? `<p class="warn">⚠️ 회원 명단에 없는 이름 ${r.unknown.size}개는 빼고 저장해요: ${[...r.unknown].slice(0, 12).map(esc).join(", ")}${r.unknown.size > 12 ? " …" : ""}</p>` : ""}
+    ${r.unknown.size && r.kind === "xlsx" ? `<p class="warn">ℹ️ 지금 회원 명단에 없는 이름 ${r.unknown.size}명도 이름으로 저장해 둠. 나중에 같은 이름으로 회원을 추가하면 자동으로 출석이 이어짐: ${[...r.unknown].slice(0, 20).map(esc).join(", ")}${r.unknown.size > 20 ? " …" : ""}</p>` : ""}${r.unknown.size && r.kind !== "xlsx" ? `<p class="warn">⚠️ 회원 명단에 없는 이름 ${r.unknown.size}개는 빼고 저장함: ${[...r.unknown].slice(0, 12).map(esc).join(", ")}${r.unknown.size > 12 ? " …" : ""}</p>` : ""}
     <button class="btn primary block" data-act="attsave" ${(r.kind === "summary" ? Object.keys(r.base).length : Object.keys(r.dates).length + Object.keys(r.named || {}).length) ? "" : "disabled"}>저장하기</button></div>` : ""}
   ${nd || nb ? `<div class="panel pad" style="margin-top:10px"><b>지금 올라가 있는 기록</b><p class="muted" style="margin:4px 0 8px">${nd ? `날짜별 ${nd}경기` : ""}${nd && nb ? " · " : ""}${nb ? `횟수 요약 ${nb}명 (전체 ${up.baseTotal || 0}경기)` : ""}</p><button class="btn sm danger" data-act="attclear">올린 기록 모두 지우기</button></div>` : ""}
-  ${ibm(`같은 날짜를 다시 올리면 새 내용으로 바뀌어요. 앱에서 진행한 경기와 날짜가 겹치면 앱 기록이 우선이에요. 횟수 요약은 '전체' 기간에만 더해져요.`)}`;
+  ${ibm(`같은 날짜를 다시 올리면 새 내용으로 바뀜. 앱에서 진행한 경기와 날짜가 겹치면 앱 기록이 우선. 횟수 요약은 '전체' 기간에만 더해짐.`)}`;
 }
 function attPersonSheet(id) {
   const { rows, total } = attRows("all");
@@ -6727,7 +6728,7 @@ function attPersonSheet(id) {
     return `${y.slice(2)}.${+mm}.${+dd}`;
   };
   return `<h4>${esc(pname(id))} 출석 현황</h4><div class="att-me"><div class="am-top"><span>전체 출석</span><b>${r.n}<small>/${total}경기</small></b><em>${Math.round(r.rate * 100)}%</em></div><div class="att-bar big"><i style="width:${Math.round(r.rate * 100)}%"></i></div>
-    <div class="am-sub">${r.last ? `최근 출석 ${fmtDate(r.last)}` : "날짜가 있는 출석 기록이 없어요"}${r.streak > 1 ? ` · 🔥 ${r.streak}경기 연속` : ""}${r.base ? ` · 이전 기록 ${r.base}회 포함` : ""}</div></div>
+    <div class="am-sub">${r.last ? `최근 출석 ${fmtDate(r.last)}` : "날짜가 있는 출석 기록이 없음"}${r.streak > 1 ? ` · 🔥 ${r.streak}경기 연속` : ""}${r.base ? ` · 이전 기록 ${r.base}회 포함` : ""}</div></div>
     ${r.dates.length ? `<b class="dk">참석한 경기 ${r.dates.length}회</b><div class="att-dates list">${r.dates.slice().reverse().map((d) => `<span>${md2(d)}</span>`).join("")}</div>` : ""}`;
 }
 const WIN_MIN = 3;
@@ -6888,18 +6889,18 @@ function viewApplicants() {
   const canc = Object.entries(s.cancels || {}).filter(([p0, v]) => v && !inList.has(p0) && !lateSet2.has(p0));
   const off = [...late.map(([p0, t2]) => ({ pid: p0, t: t2, k: "late" })), ...S.admin ? canc.map(([p0, t2]) => ({ pid: p0, t: t2, k: "cancel" })) : []].filter((x) => S.players[x.pid]).sort((a, b) => a.t - b.t);
   const mine = rows.find((r) => r.pid && r.pid === me) || !frozen && myApp(s) && rows.find((r) => r.k === myApp(s).k);
-  const myLine = mine ? `<div class="mypos ${mine.sel ? "in" : "wt"}">${mine.sel ? `✓ 나는 <b>선발</b>이에요${base ? ` · ${TIER[mine.tier]}` : ""}${typeof mine.n === "number" ? ` · ${mine.n}번째 신청` : mine.auto ? " · 자동 신청" : ""}` : `⏳ 나는 <b>대기 ${mine.wn}번</b>이에요${base ? ` · ${TIER[mine.tier]}` : ""}`}</div>` : "";
+  const myLine = mine ? `<div class="mypos ${mine.sel ? "in" : "wt"}">${mine.sel ? `✓ 나는 <b>선발</b>${base ? ` · ${TIER[mine.tier]}` : ""}${typeof mine.n === "number" ? ` · ${mine.n}번째 신청` : mine.auto ? " · 자동 신청" : ""}` : `⏳ 나는 <b>대기 ${mine.wn}번</b>${base ? ` · ${TIER[mine.tier]}` : ""}`}</div>` : "";
   const tr = (r) => `<tr class="${r.sel ? "srow" : "wrow"} ${mine && r === mine ? "me" : ""}"><td class="num">${r.auto ? "자동" : r.n}</td><td class="nm"><b>${r.pid ? esc(pname(r.pid)) : '<i class="muted">이름 입력 대기</i>'}</b>${mine && r === mine ? '<i class="metag">나</i>' : ""}${!base && r.tier === 3 ? `<button class="metag late" data-act="tierwhy" data-k="${esc(r.k)}" title="사유 보기">후순위</button>` : ""}</td><td class="num muted">${r.at ? fmtTSh(r.at) : "-"}</td>${base ? `<td><button class="tb t${r.tier} tbw" data-act="tierwhy" data-k="${esc(r.k)}" title="순위 사유 보기">${TIER[r.tier]}</button></td>` : ""}<td>${r.sel ? '<b class="ok">선발</b>' : `<b class="tw">대기 ${r.wn}</b>`}</td></tr>`;
   const cols = base ? 5 : 4;
   return '<div class="apwrap">' + backbar("홈으로") + myLine + `<h2>신청 현황<small>신청 ${rows.length}${s.capacity ? " / " + s.capacity : ""}명 · 선발 ${rows.filter((r) => r.sel).length} · 대기 ${rows.filter((r) => !r.sel).length}</small></h2>
-  <div class="vtog" role="group" aria-label="정렬"><button class="btn sm${byTime ? "" : " primary"}" data-act="apord" data-v="rank">순위순</button><button class="btn sm${byTime ? " primary" : ""}" data-act="apord" data-v="time">신청순</button><small>${byTime ? "신청이 들어온 순서대로 보여요." : "선발 → 대기 순서로 보여요."}</small></div><div class="panel sheetwrap"><table class="grid aptbl"><colgroup><col class="c-n"><col class="c-nm"><col class="c-t">${base ? '<col class="c-r">' : ""}<col class="c-s"></colgroup><thead><tr><th>신청순</th><th>이름</th><th>신청 시각</th>${base ? "<th>순위</th>" : ""}<th>상태</th></tr></thead><tbody>
+  <div class="vtog" role="group" aria-label="정렬"><button class="btn sm${byTime ? "" : " primary"}" data-act="apord" data-v="rank">순위순</button><button class="btn sm${byTime ? " primary" : ""}" data-act="apord" data-v="time">신청순</button><small>${byTime ? "신청이 들어온 순서대로 보임." : "선발 → 대기 순서로 보임."}</small></div><div class="panel sheetwrap"><table class="grid aptbl"><colgroup><col class="c-n"><col class="c-nm"><col class="c-t">${base ? '<col class="c-r">' : ""}<col class="c-s"></colgroup><thead><tr><th>신청순</th><th>이름</th><th>신청 시각</th>${base ? "<th>순위</th>" : ""}<th>상태</th></tr></thead><tbody>
   ${rows.length ? byTime ? rows.map(tr).join("") : (() => {
     const sel = rows.filter((r) => r.sel), wt = rows.filter((r) => !r.sel);
-    return `<tr class="aphd in"><td colspan="${cols}">✅ 선발 ${sel.length}명</td></tr>${sel.map(tr).join("")}${wt.length ? `<tr class="apcut"><td colspan="${cols}"><span>✂ 여기까지 선발 · 아래는 대기</span></td></tr><tr class="aphd wt"><td colspan="${cols}">⏳ 대기 ${wt.length}명 <small>선발자가 취소하면 순서대로 올라가요</small></td></tr>${wt.map(tr).join("")}` : ""}`;
-  })() : `<tr><td colspan="${cols}" class="empty">아직 신청자가 없어요.</td></tr>`}
+    return `<tr class="aphd in"><td colspan="${cols}">✅ 선발 ${sel.length}명</td></tr>${sel.map(tr).join("")}${wt.length ? `<tr class="apcut"><td colspan="${cols}"><span>✂ 여기까지 선발 · 아래는 대기</span></td></tr><tr class="aphd wt"><td colspan="${cols}">⏳ 대기 ${wt.length}명 <small>선발자가 취소하면 순서대로 올라감</small></td></tr>${wt.map(tr).join("")}` : ""}`;
+  })() : `<tr><td colspan="${cols}" class="empty">아직 신청자가 없음.</td></tr>`}
   ${off.length ? `<tr class="offhd"><td colspan="${cols}">취소 ${off.length}명</td></tr>${off.map((x) => `<tr class="offrow"><td class="num">-</td><td class="nm">${esc(pname(x.pid))}${x.pid === me ? '<i class="metag">나</i>' : ""}</td><td class="num muted">${fmtTSh(x.t)}</td>${base ? "<td></td>" : ""}<td>${x.k === "late" ? '<b class="t3">마감 후 취소</b>' : s.cancelW?.[x.pid] ? '<b class="muted">대기 취소</b>' : '<b class="muted">취소</b>'}</td></tr>`).join("")}` : ""}
   </tbody></table></div>
-  ${ibm(`${base ? "순위: 0순위 구장 예약자(직접 신청한 경우) → 1순위 직전 용산 경기 미참여 → 2순위 그 외 선착순 → 3순위 직전 경기(구장 상관없이) 마감 후 취소자. 1순위는 다른 구장 경기를 따지지 않아요. 같은 순위 안에서는 신청 순서대로 선발돼요. " : "이 구장은 신청한 순서대로 선발하되, 직전 경기(구장 상관없이)에서 마감 후 취소한 사람은 맨 뒤로 밀려요. "}신청 시각은 서버에 도착한 시각이에요. 취소한 시각은 이 버전부터 기록돼요.`)}</div>`;
+  ${ibm(`${base ? "순위: 0순위 구장 예약자(직접 신청한 경우) → 1순위 직전 용산 경기 미참여 → 2순위 그 외 선착순 → 3순위 직전 경기(구장 상관없이) 마감 후 취소자. 1순위는 다른 구장 경기를 따지지 않음. 같은 순위 안에서는 신청 순서대로 선발됨. " : "이 구장은 신청한 순서대로 선발하되, 직전 경기(구장 상관없이)에서 마감 후 취소한 사람은 맨 뒤로 밀림. "}신청 시각은 서버에 도착한 시각. 취소한 시각은 이 버전부터 기록됨.`)}</div>`;
 }
 function rxMd(id) {
   const [, mm, dd] = id.split("-");
@@ -6932,7 +6933,7 @@ function rxRow(o) {
 }
 function viewResults0() {
   const ids = pastSids();
-  if (!ids.length) return `<section class="gl rx-empty">아직 끝난 경기가 없어요.</section>`;
+  if (!ids.length) return `<section class="gl rx-empty">아직 끝난 경기가 없음.</section>`;
   if (!S.detail || !ids.includes(S.detail)) S.detail = ids[0];
   const i = ids.indexOf(S.detail);
   const s = S.sessions[S.detail];
@@ -7000,8 +7001,8 @@ function vResultDetail(s) {
     const w2 = m.status === "done" ? a > b ? H.color : a < b ? A.color : "" : "";
     return `<button class="rx-gb ${m === cur2 ? "on" : ""} st-${m.status}" data-act="rxg" data-v="${m.n}" aria-pressed="${m === cur2}" aria-label="${m.n}경기 ${esc(H.name)} ${m.status === "pending" ? "대" : a + "대" + b} ${esc(A.name)}" style="--wc:${w2 || "transparent"}"><b class="bc tn">${m.n}</b><small class="bc tn">${m.status === "pending" ? "-" : m.status === "live" ? "LIVE" : a + ":" + b}</small></button>`;
   };
-  h += `<div class="rx-sec">경기별 결과${yt ? ytBtn(yt.pl, "전체 영상", true, "h2") : ""}</div>${all.length ? `<div class="rx-gbs" style="--n:${Math.min(all.length, 9)}">${all.map(btn).join("")}</div><section class="gl rx-list rx-games rx-one">${grow(cur2)}</section>` : '<section class="gl rx-empty">경기 기록이 없어요.</section>'}`;
-  h += `<div class="rx-sec">득점${rk.ogN ? ` · 자책 ${rk.ogN}` : ""}</div>${rk.length ? `<section class="gl rx-list">${rk.map((r) => rxRow({ rank: r.rank, name: esc(pname(r.id)), me: r.id === me, tag: r.tname ? `<i class="rx-dot" style="--tc:${r.color}" title="${esc(r.tname)}"></i>` : "", val: r.g, unit: "골" })).join("")}</section>` : '<section class="gl rx-empty">이름으로 기록된 골이 없어요.</section>'}`;
+  h += `<div class="rx-sec">경기별 결과${yt ? ytBtn(yt.pl, "전체 영상", true, "h2") : ""}</div>${all.length ? `<div class="rx-gbs" style="--n:${Math.min(all.length, 9)}">${all.map(btn).join("")}</div><section class="gl rx-list rx-games rx-one">${grow(cur2)}</section>` : '<section class="gl rx-empty">경기 기록이 없음.</section>'}`;
+  h += `<div class="rx-sec">득점${rk.ogN ? ` · 자책 ${rk.ogN}` : ""}</div>${rk.length ? `<section class="gl rx-list">${rk.map((r) => rxRow({ rank: r.rank, name: esc(pname(r.id)), me: r.id === me, tag: r.tname ? `<i class="rx-dot" style="--tc:${r.color}" title="${esc(r.tname)}"></i>` : "", val: r.g, unit: "골" })).join("")}</section>` : '<section class="gl rx-empty">이름으로 기록된 골이 없음.</section>'}`;
   h += `<div class="rx-sec">팀 구성</div><div class="rx-teams n${nT(s)}">${TK(s).map((k) => {
     const t2 = team(s, k);
     const ps = teamPlayers(s, k);
@@ -7017,16 +7018,16 @@ function viewAttendance() {
   const mine = rows.find((r) => r.id === me);
   const pct = (r) => Math.round(r.rate * 100);
   let h = `<div class="rx">${rxHd("출석 현황", `${per} 시즌 · 끝난 경기 ${total}회`, seasonSel(per, attEntries("all").ids.map((id) => id.slice(0, 4)), "attPer"))}`;
-  if (S.admin) h += `<section class="gl rx-adm"><div class="e-pref"><span>회원에게 공개${ib(attPublic() ? "회원도 모든 사람의 출석 순위를 볼 수 있어요." : "회원은 자기 출석 기록만 볼 수 있어요.")}</span>${egToggle("attpub", attPublic(), "회원에게 출석 현황 공개")}</div><div class="rx-adm-b"><button class="btn sm" data-act="attimp">지난 출석 기록 올리기</button>${sheetLink()}</div>${sheetUrl() && S.sheetRec && !(S.sheetRec.attendance || []).length ? '<p class="notice warn">기록 시트에 아직 출석 기록이 없어요. 설정 → 기록 시트에서 기록을 옮기거나 출석부 엑셀을 다시 올려 주세요.</p>' : ""}</section>`;
-  if (!total) return h + `<section class="gl rx-empty">이 기간에 끝난 경기가 없어요.</section></div>`;
+  if (S.admin) h += `<section class="gl rx-adm"><div class="e-pref"><span>회원에게 공개${ib(attPublic() ? "회원도 모든 사람의 출석 순위를 볼 수 있음." : "회원은 자기 출석 기록만 볼 수 있음.")}</span>${egToggle("attpub", attPublic(), "회원에게 출석 현황 공개")}</div><div class="rx-adm-b"><button class="btn sm" data-act="attimp">지난 출석 기록 올리기</button>${sheetLink()}</div>${sheetUrl() && S.sheetRec && !(S.sheetRec.attendance || []).length ? '<p class="notice warn">기록 시트에 아직 출석 기록이 없음. 설정 → 기록 시트에서 기록을 옮기거나 출석부 엑셀을 다시 올리기.</p>' : ""}</section>`;
+  if (!total) return h + `<section class="gl rx-empty">이 기간에 끝난 경기가 없음.</section></div>`;
   const priv = !S.admin && !attPublic();
   const m2 = mine || (priv && me ? { n: 0, rate: 0, dates: [], last: null, streak: 0 } : null);
-  if (m2 && !S.admin) h += rxMe("나의 출석", m2.n, `/ ${total}경기`, `${pct(m2)}%`, pct(m2), `${m2.last ? `최근 ${rxMd(m2.last)}` : "아직 출석 기록이 없어요"}${m2.streak > 1 ? ` · ${m2.streak}경기 연속` : ""}`, rxChips(m2.dates.slice().reverse().slice(0, 12).map((id) => `<span>${rxMd(id)}</span>`)));
-  if (priv) return h + `<section class="gl rx-empty">다른 회원의 출석 기록은 운영진만 볼 수 있어요.</section></div>`;
+  if (m2 && !S.admin) h += rxMe("나의 출석", m2.n, `/ ${total}경기`, `${pct(m2)}%`, pct(m2), `${m2.last ? `최근 ${rxMd(m2.last)}` : "아직 출석 기록이 없음"}${m2.streak > 1 ? ` · ${m2.streak}경기 연속` : ""}`, rxChips(m2.dates.slice().reverse().slice(0, 12).map((id) => `<span>${rxMd(id)}</span>`)));
+  if (priv) return h + `<section class="gl rx-empty">다른 회원의 출석 기록은 운영진만 볼 수 있음.</section></div>`;
   h += `<section class="gl rx-list">${rows.map((r) => {
     const op = S.attOpen === r.id;
-    return rxRow({ act: "attopen", id: r.id, rank: r.n ? r.rank : 0, name: esc(pname(r.id)), me: r.id === me, cls: r.n ? "" : "zero", tag: r.streak > 2 ? `<i class="rx-stk">${r.streak}연속</i>` : "", sub: rxBar(pct(r)), val: `${pct(r)}%`, unit: `${r.n}회`, open: op, more: r.dates.length ? rxChips(r.dates.slice().reverse().map((id) => `<span>${rxMd(id)}</span>`)) : "<small>출석한 경기가 없어요.</small>" });
-  }).join("")}</section>${ibm("팀에 들어가 경기를 뛴 날을 출석으로 세요. 이름을 누르면 출석한 날짜가 나와요.")}</div>`;
+    return rxRow({ act: "attopen", id: r.id, rank: r.n ? r.rank : 0, name: esc(pname(r.id)), me: r.id === me, cls: r.n ? "" : "zero", tag: r.streak > 2 ? `<i class="rx-stk">${r.streak}연속</i>` : "", sub: rxBar(pct(r)), val: `${pct(r)}%`, unit: `${r.n}회`, open: op, more: r.dates.length ? rxChips(r.dates.slice().reverse().map((id) => `<span>${rxMd(id)}</span>`)) : "<small>출석한 경기가 없음.</small>" });
+  }).join("")}</section>${ibm("팀에 들어가 경기를 뛴 날을 출석으로 셈. 이름을 누르면 출석한 날짜가 나옴.")}</div>`;
   return h;
 }
 function viewWinRate() {
@@ -7035,12 +7036,12 @@ function viewWinRate() {
   const { ids, rows } = winRows(per);
   const me = myPid();
   let h = `<div class="rx">${rxHd("개인 승점", `${per} 시즌 · 경기 ${ids.length}회 · 1위 3점 · 2위 1점`, seasonSel(per, rankYears(), "winPer"))}`;
-  if (!rows.length) return h + `<section class="gl rx-empty">이 기간에 끝난 경기가 없어요.</section></div>`;
+  if (!rows.length) return h + `<section class="gl rx-empty">이 기간에 끝난 경기가 없음.</section></div>`;
   const mine = rows.find((r) => r.id === me);
   const top = Math.max(1, ...rows.map((r) => r.pts));
   h += rxPod(rows, (r) => r.pts, "승점");
   if (mine) h += rxMe("나의 승점", mine.pts, `점 · ${mine.n}경기`, `${mine.rank}위`, mine.pts / top * 100, `3점 ${mine.c3}회 · 1점 ${mine.c1}회 · 0점 ${mine.c0}회 · 평균 ${mine.avg.toFixed(1)}`);
-  h += `<section class="gl rx-list">${rows.map((r) => rxRow({ act: "winopen", id: r.id, rank: r.rank, name: esc(pname(r.id)), me: r.id === me, sub: `${r.n}경기 · 평균 ${r.avg.toFixed(1)}`, val: r.pts, unit: "점", open: S.winOpen === r.id, more: rxChips(r.days.slice().reverse().map((d) => `<span class="${d.rk === 1 ? "w1" : ""}">${rxMd(d.sid)} <b>${d.rk ? d.rk + "위" : "-"}</b> +${d.pt}</span>`)) })).join("")}</section>${ibm("경기일마다 내가 뛴 팀의 순위로 승점을 받아요. 3팀 이상이면 1위 3점 · 2위 1점, 2팀이면 1위 3점. 승점이 같으면 1위 횟수, 평균 순. 이름을 누르면 날짜별 순위가 나와요.")}</div>`;
+  h += `<section class="gl rx-list">${rows.map((r) => rxRow({ act: "winopen", id: r.id, rank: r.rank, name: esc(pname(r.id)), me: r.id === me, sub: `${r.n}경기 · 평균 ${r.avg.toFixed(1)}`, val: r.pts, unit: "점", open: S.winOpen === r.id, more: rxChips(r.days.slice().reverse().map((d) => `<span class="${d.rk === 1 ? "w1" : ""}">${rxMd(d.sid)} <b>${d.rk ? d.rk + "위" : "-"}</b> +${d.pt}</span>`)) })).join("")}</section>${ibm("경기일마다 내가 뛴 팀의 순위로 승점을 받음. 3팀 이상이면 1위 3점 · 2위 1점, 2팀이면 1위 3점. 승점이 같으면 1위 횟수, 평균 순. 이름을 누르면 날짜별 순위가 나옴.")}</div>`;
   return h;
 }
 function viewRateRank() {
@@ -7049,9 +7050,9 @@ function viewRateRank() {
   const me = myPid();
   const pct = (r) => Math.round(r.rate * 100);
   let h = `<div class="rx">${rxHd("개인 승률", `${per} 시즌 · 경기 ${ids.length}회 · 그날 1위 = 승`, seasonSel(per, rankYears(), "winPer"))}`;
-  if (!rows.length) return h + `<section class="gl rx-empty">이 기간에 끝난 경기가 없어요.</section></div>`;
+  if (!rows.length) return h + `<section class="gl rx-empty">이 기간에 끝난 경기가 없음.</section></div>`;
   const mine = rows.find((r) => r.id === me);
-  if (mine) h += rxMe("나의 승률", mine.w, `/ ${mine.n}경기`, `${pct(mine)}%`, pct(mine), mine.ok ? `${rows.filter((r) => r.ok).length}명 중 ${mine.rank}위` : `${WIN_MIN}경기 이상 뛰면 순위에 들어가요`);
+  if (mine) h += rxMe("나의 승률", mine.w, `/ ${mine.n}경기`, `${pct(mine)}%`, pct(mine), mine.ok ? `${rows.filter((r) => r.ok).length}명 중 ${mine.rank}위` : `${WIN_MIN}경기 이상 뛰면 순위에 들어감`);
   const row = (r) => rxRow({ act: "winopen", id: r.id, rank: r.ok ? r.rank : 0, name: esc(pname(r.id)), me: r.id === me, cls: r.ok ? "" : "zero", sub: `${r.w} / ${r.n}경기`, val: `${pct(r)}%`, open: S.winOpen === r.id, more: rxChips(r.days.slice().reverse().map((d) => `<span class="${d.rk === 1 ? "w1" : ""}">${rxMd(d.sid)} <b>${d.rk ? d.rk + "위" : "-"}</b></span>`)) });
   const A = rows.filter((r) => r.ok), B = rows.filter((r) => !r.ok);
   h += `<section class="gl rx-list">${A.map(row).join("")}${B.length ? `<div class="rx-sep">${WIN_MIN}경기 미만 · 순위 제외 ${B.length}명</div>${B.map(row).join("")}` : ""}</section></div>`;
@@ -7062,7 +7063,7 @@ function viewGoalRank() {
   const { sids, rows } = goalRows(per);
   const me = myPid();
   let h = `<div class="rx">${rxHd("득점 순위", `${per} 시즌 · 경기 ${sids.length}회 · 자책골 제외`, seasonSel(per, rankYears(), "goalPer"))}`;
-  if (!rows.length) return h + `<section class="gl rx-empty">이 기간에 기록된 골이 없어요.</section></div>`;
+  if (!rows.length) return h + `<section class="gl rx-empty">이 기간에 기록된 골이 없음.</section></div>`;
   const top = Math.max(1, ...rows.map((r) => r.g));
   const mine = rows.find((r) => r.id === me);
   h += rxPod(rows, (r) => r.g, "골");
@@ -7074,7 +7075,7 @@ function viewGoalRank() {
   return h;
 }
 async function deleteSessionBy(sid) {
-  if (!confirm(fmtDate(sid) + " 경기를 통째로 지울까요? 신청자, 경기 기록도 함께 지워지고 되돌릴 수 없어요.")) return;
+  if (!confirm(fmtDate(sid) + " 경기를 통째로 지울까요? 신청자, 경기 기록도 함께 지워지고 되돌릴 수 없음.")) return;
   const ok = await w(async () => {
     const evs = new Set(Object.entries(S.events).filter(([, ev]) => ev.session === sid).map(([eid]) => eid)), mts = new Set(sessMatches(sid).map((m) => m.id));
     try {
@@ -7085,7 +7086,7 @@ async function deleteSessionBy(sid) {
     for (const eid of evs) await S.store.del("events/" + eid);
     for (const id of mts) await S.store.del(mp(id));
     await S.store.del(sp(sid));
-  }, "삭제했어요.");
+  }, "삭제함.");
   if (ok && S.sid === sid) S.sid = null;
   render();
 }
@@ -7124,14 +7125,14 @@ function viewManageList() {
   const all = Object.keys(S.sessions);
   const up = all.filter((id) => id >= t2).length;
   let h = `<div class="seg" role="tablist" style="margin-top:12px">${[["up", `예정 ${up}`], ["past", `지난 ${all.length - up}`], ["all", `전체 ${all.length}`]].map(([k, n]) => `<button role="tab" data-act="mfilter" data-k="${k}" aria-selected="${f === k}">${n}</button>`).join("")}</div>`;
-  if (!ids.length) return h + `<div class="panel"><p class="empty">${f === "up" ? "예정된 경기가 없어요. 달력에서 경기를 추가해 보세요." : "경기가 없어요."}</p></div>`;
+  if (!ids.length) return h + `<div class="panel"><p class="empty">${f === "up" ? "예정된 경기가 없음. 달력에서 경기를 추가해 보기." : "경기가 없음."}</p></div>`;
   h += `<div class="panel sheetwrap"><table class="grid"><thead><tr><th class="stick">날짜</th><th>회차</th><th>시간</th><th>장소</th><th>정원</th><th>예약자 · 운영자</th><th>예약비 · 사례금</th><th>신청</th><th>공당 · 물당</th><th>주차</th><th>신청 오픈</th><th>신청 마감</th><th>상태</th><th>관리</th></tr></thead><tbody>
   ${ids.map((id) => {
     const s = S.sessions[id];
     const st = sStatus(s);
     const movable = !sessMatches(id).length;
-    return `<tr><td class="stick"><button class="cellbtn" data-act="calmove" data-id="${id}" ${movable ? "" : "disabled"} title="${movable ? "눌러서 날짜 변경" : "경기 기록이 있어 날짜를 바꿀 수 없어요"}"><b>${id.slice(5).replace("-", ".")}</b> <span class="dw${dow(id) === "일" ? " sun" : dow(id) === "토" ? " sat" : ""}">${dow(id)}</span></button></td>
-      <td><input class="cell w-num" type="number" min="1" value="${s.no || ""}" placeholder="${(s._nn = nextNoFor(id)) || "-"}" title="비어 있으면 이전 회차 다음 번호(${s._nn || "없음"})를 추천해요" data-in="cell" data-sid="${id}" data-f="no"></td>
+    return `<tr><td class="stick"><button class="cellbtn" data-act="calmove" data-id="${id}" ${movable ? "" : "disabled"} title="${movable ? "눌러서 날짜 변경" : "경기 기록이 있어 날짜를 바꿀 수 없음"}"><b>${id.slice(5).replace("-", ".")}</b> <span class="dw${dow(id) === "일" ? " sun" : dow(id) === "토" ? " sat" : ""}">${dow(id)}</span></button></td>
+      <td><input class="cell w-num" type="number" min="1" value="${s.no || ""}" placeholder="${(s._nn = nextNoFor(id)) || "-"}" title="비어 있으면 이전 회차 다음 번호(${s._nn || "없음"})를 추천함" data-in="cell" data-sid="${id}" data-f="no"></td>
       <td><input class="cell" type="time" value="${esc(s.time || "")}" data-in="cell" data-sid="${id}" data-f="time"></td>
       <td><input class="cell w-venue" type="text" value="${esc(venueTxt(s) || "")}" list="venue-list" data-in="cell" data-sid="${id}" data-f="venue"></td>
       <td><input class="cell w-num" type="number" min="3" max="60" value="${s.capacity || ""}" data-in="cell" data-sid="${id}" data-f="capacity"></td>
@@ -7150,7 +7151,7 @@ function viewManageList() {
       <td><span class="st st-${st.k}">${st.label}</span></td>
       <td class="acts"><button class="btn sm" data-act="gorun" data-id="${id}">진행</button><button class="btn sm" data-act="gonotice" data-id="${id}">공지</button><button class="btn sm danger" data-act="delrow" data-id="${id}" aria-label="삭제">삭제</button></td></tr>`;
   }).join("")}</tbody></table></div>
-  ${ibm(`칸을 눌러 바로 고치면 저장돼요. 날짜를 누르면 달력에서 바꿀 수 있어요(경기 기록이 생기기 전까지). 표는 옆으로 밀어서 볼 수 있어요.`)}`;
+  ${ibm(`칸을 눌러 바로 고치면 저장됨. 날짜를 누르면 달력에서 바꿀 수 있음(경기 기록이 생기기 전까지). 표는 옆으로 밀어서 볼 수 있음.`)}`;
   return h;
 }
 function calendarHTML() {
@@ -7175,33 +7176,33 @@ function calendarHTML() {
 function calSheet() {
   const c = S.cal;
   const f = c.f;
-  if (c.mode === "move") return `<h4>${fmtDate(c.from)} 경기 날짜 변경</h4><p>새 날짜를 누르세요.</p>${calendarHTML()}<div class="row" style="margin-top:12px"><button class="btn primary" data-act="calmovego" ${c.sel.length ? "" : "disabled"}>${c.sel.length ? fmtDate(c.sel[0]) + "로 변경" : "날짜를 고르세요"}</button></div>`;
-  return `<h4>경기 추가${ib(`날짜를 여러 개 눌러서 한 번에 추가할 수 있어요.`)}</h4>${calendarHTML()}
+  if (c.mode === "move") return `<h4>${fmtDate(c.from)} 경기 날짜 변경</h4><p>새 날짜를 누르기.</p>${calendarHTML()}<div class="row" style="margin-top:12px"><button class="btn primary" data-act="calmovego" ${c.sel.length ? "" : "disabled"}>${c.sel.length ? fmtDate(c.sel[0]) + "로 변경" : "날짜를 고르기"}</button></div>`;
+  return `<h4>경기 추가${ib(`날짜를 여러 개 눌러서 한 번에 추가할 수 있음.`)}</h4>${calendarHTML()}
   <div class="panel" style="margin-top:12px"><div class="field grid2c"><label>시간<input class="inp" type="time" value="${esc(f.time)}" data-in="calf" data-f="time"></label><label>정원<input class="inp" type="number" min="3" max="60" value="${f.capacity}" data-in="calf" data-f="capacity"></label></div>
   <div class="field"><label>장소</label>${venuePicker(f.venueCustom ? f.venue || "__custom" : f.venue, 'data-in="calfvenue"', 'data-in="calf" data-f="venue" id="calf-venue"')}</div>
-  <div class="field"><label>회차 ${c.sel.length > 1 ? "(첫 경기, 이후 날짜 순으로 +1)" : ""}<input class="inp w-num" type="number" min="1" placeholder="${c.sel.length ? "이전 회차가 없어요" : "날짜를 먼저 고르세요"}" value="${f.no || ""}" data-in="calf" data-f="no" data-noauto="1"></label><span class="note" style="margin:0">${f.noAuto !== false && f.no ? "이전 회차에 이어서 자동으로 넣었어요. 고칠 수 있어요." : ""}</span></div>
+  <div class="field"><label>회차 ${c.sel.length > 1 ? "(첫 경기, 이후 날짜 순으로 +1)" : ""}<input class="inp w-num" type="number" min="1" placeholder="${c.sel.length ? "이전 회차가 없음" : "날짜를 먼저 고르기"}" value="${f.no || ""}" data-in="calf" data-f="no" data-noauto="1"></label><span class="note" style="margin:0">${f.noAuto !== false && f.no ? "이전 회차에 이어서 자동으로 넣음. 고칠 수 있음." : ""}</span></div>
   <div class="field"><label>구장 예약자 (신청하면 0순위)<input class="inp" type="text" list="mem-list" placeholder="이름 (여러 명은 쉼표로)" value="${esc(f.res || "")}" data-in="calf" data-f="res"></label></div>
-  <p class="note" style="margin:-2px 0 10px">경기 운영자는 신청을 다 받은 뒤 ‘팀·도우미 지정’ 단계에서 참가자 중에서 정해요.</p>
+  <p class="note" style="margin:-2px 0 10px">경기 운영자는 신청을 다 받은 뒤 ‘팀·도우미 지정’ 단계에서 참가자 중에서 정함.</p>
   <datalist id="mem-list">${memberNames().map((n) => `<option value="${esc(n)}">`).join("")}</datalist>
   ${feeFields({ fee: f.fee, paid: !!f.paid, reward: f.reward, attr: (f2) => `data-in="calf" data-f="${f2}"`, hasRes: true })}
   <div class="field"><span>신청 오픈</span><div class="offs">경기 <input class="inp w-num" type="number" min="0" max="30" value="${f.openD}" data-in="calf" data-f="openD">일 전 <input class="inp" type="time" value="${esc(f.openT)}" data-in="calf" data-f="openT"></div></div>
   <div class="field"><span>신청 마감</span><div class="offs">경기 <input class="inp w-num" type="number" min="0" max="30" value="${f.closeD}" data-in="calf" data-f="closeD">일 전 <input class="inp" type="time" value="${esc(f.closeT)}" data-in="calf" data-f="closeT"></div></div></div>
   ${c.sel.length ? `<div class="np-rep"><span>${dow(c.sel.slice().sort()[0])}요일 매주 반복</span>${[4, 8, 12].map((n) => `<button class="chip" data-act="calrep" data-v="${n}">${n}주</button>`).join("")}</div><p class="note">${c.sel.slice().sort().map((id) => fmtDate(id)).join(", ")}</p>` : ""}
-  <div class="row" style="margin-top:12px"><button class="btn primary" data-act="caladdgo" ${c.sel.length ? "" : "disabled"}>${c.sel.length ? `${c.sel.length}개 경기 추가` : "날짜를 고르세요"}</button></div>`;
+  <div class="row" style="margin-top:12px"><button class="btn primary" data-act="caladdgo" ${c.sel.length ? "" : "disabled"}>${c.sel.length ? `${c.sel.length}개 경기 추가` : "날짜를 고르기"}</button></div>`;
 }
 function feeFields({ fee, paid, reward, attr, hasRes, two, fee2, paid2 }) {
   const m = (v) => v != null && v !== "" && +v ? (+v).toLocaleString("ko-KR") : "";
   const dflt = wn(+stlCfg().reward || 0);
   const row = (lab, f, v, pf, pv) => `<div class="fee-it"><span class="fee-t">${lab}</span><div class="fee-ctl"><span class="stl-m"><input class="inp" inputmode="numeric" placeholder="0" value="${m(v)}" ${attr(f)} aria-label="${lab}"><em>원</em></span><label class="fee-paid ${hasRes ? "" : "off"}"><input type="checkbox" ${pv ? "checked" : ""} ${hasRes ? "" : "disabled"} ${attr(pf)}><span>예약자에게 지급 완료 <small>(예약비 + 사례금)</small></span></label></div></div>`;
-  return `<div class="field"><span>구장 예약비 · 예약자 사례금${ib("여기 넣은 금액이 경기 정산에 그대로 불러와져요. 예약비는 구장을 예약하며 먼저 낸 예약자에게 모임 돈으로 보내 주는 돈이에요. 사례금(운영진이 예약하면 없음)도 그때 함께 보내요. 보냈으면 “지급 완료”를 체크해요. 경기 정산에서는 사례금을 참가자가 나눠 내고(예약자 제외), 미리 받았으니 예약자에게 다시 빼 주지 않아요.")}</span><div class="fee-box">
+  return `<div class="field"><span>구장 예약비 · 예약자 사례금${ib("여기 넣은 금액이 경기 정산에 그대로 불러와짐. 예약비는 구장을 예약하며 먼저 낸 예약자에게 모임 돈으로 보내 주는 돈. 사례금(운영진이 예약하면 없음)도 그때 함께 보냄. 보냈으면 “지급 완료”를 체크함. 경기 정산에서는 사례금을 참가자가 나눠 내고(예약자 제외), 미리 받았으니 예약자에게 다시 빼 주지 않음.")}</span><div class="fee-box">
     ${two ? row("1구장 예약비", "fee", fee, "paid", paid) + row("2구장 예약비", "fee2", fee2, "paid2", paid2) : row("구장 예약비", "fee", fee, "paid", paid)}
-    ${hasRes ? "" : '<small class="muted">지급 완료 체크는 구장 예약자를 정하면 할 수 있어요.</small>'}
-    <div class="fee-it"><span class="fee-t">예약자 사례금 <small>1인당 · 예약비와 함께 미리 지급 · 참가자가 나눠 내요(예약자 제외) · 운영진이 예약하면 없음</small></span><div class="fee-ctl"><span class="stl-m"><input class="inp" inputmode="numeric" placeholder="${dflt}" value="${reward != null && reward !== "" ? (+reward).toLocaleString("ko-KR") : ""}" ${attr("reward")} aria-label="예약자 사례금 1인당"><em>원</em></span>${reward == null || reward === "" ? `<small class="muted">비우면 기본 ${dflt}원</small>` : ""}</div></div></div></div>`;
+    ${hasRes ? "" : '<small class="muted">지급 완료 체크는 구장 예약자를 정하면 할 수 있음.</small>'}
+    <div class="fee-it"><span class="fee-t">예약자 사례금 <small>1인당 · 예약비와 함께 미리 지급 · 참가자가 나눠 냄(예약자 제외) · 운영진이 예약하면 없음</small></span><div class="fee-ctl"><span class="stl-m"><input class="inp" inputmode="numeric" placeholder="${dflt}" value="${reward != null && reward !== "" ? (+reward).toLocaleString("ko-KR") : ""}" ${attr("reward")} aria-label="예약자 사례금 1인당"><em>원</em></span>${reward == null || reward === "" ? `<small class="muted">비우면 기본 ${dflt}원</small>` : ""}</div></div></div></div>`;
 }
 function guestEditSheet(sh) {
   const id = sh.pid;
   const p = S.players[id];
-  if (!p) return "<h4>게스트</h4><p>정보를 찾지 못했어요.</p>";
+  if (!p) return "<h4>게스트</h4><p>정보를 찾지 못함.</p>";
   const c = S.contacts?.[id] || {};
   const d = S.gDraft || {};
   const mem = byName(Object.keys(S.players).filter((x) => x !== id && !isGone(S.players[x]) && mstatus(S.players[x]) !== "guest"));
@@ -7209,9 +7210,9 @@ function guestEditSheet(sh) {
   <div class="field"><label for="ge-name">이름</label><input id="ge-name" class="inp" maxlength="20" value="${esc(d.name ?? p.name)}"></div>
   <div class="field"><label for="ge-phone">연락처 <small class="muted">(선택)</small></label><input id="ge-phone" class="inp" inputmode="tel" maxlength="20" value="${esc(d.phone ?? c.phone ?? "")}" placeholder="010-0000-0000"></div>
   <div class="field"><label for="ge-memo">메모 <small class="muted">(선택 · 예: 홍길동 지인)</small></label><input id="ge-memo" class="inp" maxlength="40" value="${esc(d.memo ?? c.memo ?? "")}"></div>
-  <div class="ge-chk"><label><input type="checkbox" id="ge-member" ${d.member ? "checked" : ""}><span>정회원으로 바꾸기<small>이름 뒤 (게) 표시가 빠져요</small></span></label></div>
+  <div class="ge-chk"><label><input type="checkbox" id="ge-member" ${d.member ? "checked" : ""}><span>정회원으로 바꾸기<small>이름 뒤 (게) 표시가 빠짐</small></span></label></div>
   <div class="row" style="margin-top:8px"><button class="btn primary block" data-act="gesave" data-id="${id}">저장</button></div>
-  <details class="ge-merge"><summary>이미 있는 회원이었나요? 회원과 합치기</summary><p class="note">게스트로 들어간 사람이 사실 회원이면, 그 회원으로 합쳐요. 신청·팀·경기 기록·골이 모두 회원 쪽으로 옮겨지고 게스트는 지워져요.</p>
+  <details class="ge-merge"><summary>이미 있는 회원이었나요? 회원과 합치기</summary><p class="note">게스트로 들어간 사람이 사실 회원이면, 그 회원으로 합침. 신청·팀·경기 기록·골이 모두 회원 쪽으로 옮겨지고 게스트는 지워짐.</p>
     <div class="stl-add"><input id="ge-to" class="inp" list="ge-list" placeholder="회원 이름"><datalist id="ge-list">${mem.map((x) => `<option value="${esc(S.players[x].name)}">`).join("")}</datalist><button class="btn sm" data-act="gemerge" data-id="${id}">합치기</button></div></details>`;
 }
 function feeEditSheet(sid) {
@@ -7224,7 +7225,7 @@ function feeEditSheet(sid) {
   const pd = (i) => d["paid" + (i ? 2 : "")] ?? !!L[i]?.done;
   return `<h4>💰 ${fmtDate(sid)} 구장 예약비 · 사례금</h4><p class="muted" style="margin-top:-4px">예약자: ${esc(idsToNames(s.p0) || "없음")}</p>
   ${feeFields({ fee: d.fee ?? st.fee, fee2: d.fee2 ?? st.fee2, paid: pd(0), paid2: pd(1), reward: d.reward !== void 0 ? d.reward : st.reward, two, hasRes: L.length > 0, attr: (f) => `data-in="feef" data-f="${f}"` })}
-  ${s.closed ? '<p class="stl-warn">정산이 끝나 잠긴 경기라 금액은 바꿀 수 없어요. 지급 완료 체크만 바꿀 수 있어요.</p>' : ""}
+  ${s.closed ? '<p class="stl-warn">정산이 끝나 잠긴 경기라 금액은 바꿀 수 없음. 지급 완료 체크만 바꿀 수 있음.</p>' : ""}
   <div class="row" style="margin-top:12px"><button class="btn primary block" data-act="feesave" data-id="${sid}">저장</button></div>`;
 }
 function nextNoFor(date) {
@@ -7253,14 +7254,14 @@ async function fillNos() {
     }
   }
   if (!todo.length) {
-    toast(Object.values(S.sessions).some((x) => +x.no) ? "비어 있는 회차가 없어요." : "먼저 한 경기에 회차를 입력하면 그 뒤로 이어서 채워져요.");
+    toast(Object.values(S.sessions).some((x) => +x.no) ? "비어 있는 회차가 없음." : "먼저 한 경기에 회차를 입력하면 그 뒤로 이어서 채워짐.");
     return;
   }
   if (!confirm(`회차가 빈 ${todo.length}경기에 이전 회차에 이어서 번호를 넣을까요?
 ${todo.slice(0, 6).map(([id, v]) => `${fmtDate(id)} → ${v}회`).join("\n")}${todo.length > 6 ? "\n…" : ""}`)) return;
   await w(async () => {
     for (const [id, v] of todo) await S.store.update(sp(id), { no: v });
-  }, "회차를 채웠어요.");
+  }, "회차를 채움.");
 }
 const numOf = (v) => {
   const r = String(v ?? "").replace(/[^\d]/g, "");
@@ -7312,12 +7313,12 @@ async function addSessions() {
       n++;
     }
   });
-  if (ok && f.paid && !res[0]) setTimeout(() => toast("구장 예약자가 없어 “지급 완료”는 기록하지 않았어요."), 600);
+  if (ok && f.paid && !res[0]) setTimeout(() => toast("구장 예약자가 없어 “지급 완료”는 기록하지 않음."), 600);
   if (ok) {
     if (c.sel.some((id) => id < today())) S.mfilter = "all";
     S.sheet = null;
     S.cal = null;
-    toast(n ? `${n}개 경기를 추가했어요.` : "이미 경기가 있는 날짜라 추가하지 않았어요.");
+    toast(n ? `${n}개 경기를 추가함.` : "이미 경기가 있는 날짜라 추가하지 않음.");
     render();
   }
 }
@@ -7346,13 +7347,13 @@ async function moveSession() {
     if (S.sid === from) S.sid = to;
     S.sheet = null;
     S.cal = null;
-    toast(`${fmtDate(to)}로 옮겼어요.`);
+    toast(`${fmtDate(to)}로 옮김.`);
     render();
   }
 }
 function viewRun() {
   const sid = adminSid();
-  if (!sid) return `<div class="panel" style="margin-top:14px"><p class="empty">경기가 없어요. 일정 메뉴에서 먼저 추가하세요.</p></div>`;
+  if (!sid) return `<div class="panel" style="margin-top:14px"><p class="empty">경기가 없음. 일정 메뉴에서 먼저 추가하기.</p></div>`;
   S.sid = sid;
   const s = S.sessions[sid];
   const ms = sessMatches(sid);
@@ -7360,8 +7361,8 @@ function viewRun() {
   if (step === "draft" && S.dm) return `<div class="dmroot">${adminBar()}${vDraft(s)}</div>${s.draftStatus === "done" ? nextBar(s, "draft") : ""}`;
   let h = adminBar();
   if (step === "notice") step = "trade";
-  if (step === "settle") h += stlOn(s) ? vSettle(s) : '<div class="panel pad"><p class="note" style="margin:0">운영비 정산은 2027년 경기부터 사용해요.</p></div>';
-  else if (step === "result") h += ms.length ? vResultDetail(s) + `` : `<div class="panel pad" style="margin-top:14px"><p class="empty" style="padding:8px 0">아직 경기 기록이 없어요. 팀 확정 단계에서 경기 일정을 만들거나, "기록 붙여넣기"로 지난 기록을 넣을 수 있어요.</p><button class="btn sm" style="margin-top:8px" data-act="impopen">📋 기록 붙여넣기</button></div>`;
+  if (step === "settle") h += stlOn(s) ? vSettle(s) : '<div class="panel pad"><p class="note" style="margin:0">운영비 정산은 2027년 경기부터 사용함.</p></div>';
+  else if (step === "result") h += ms.length ? vResultDetail(s) + `` : `<div class="panel pad" style="margin-top:14px"><p class="empty" style="padding:8px 0">아직 경기 기록이 없음. 팀 확정 단계에서 경기 일정을 만들거나, "기록 붙여넣기"로 지난 기록을 넣을 수 있음.</p><button class="btn sm" style="margin-top:8px" data-act="impopen">📋 기록 붙여넣기</button></div>`;
   else h += { apply: vApply, captain: vCaptain, draft: vDraft, trade: vTrade, match: vMatchDay }[step](s);
   return h + nextBar(s, step);
 }
@@ -7521,7 +7522,7 @@ function viewTodo() {
 }
 const LOCK_ACTS = /* @__PURE__ */ new Set(["stlrole", "stlrm", "stladd", "staffsave", "p0toggle", "apprm", "latecancel", "tierset", "tierpick", "appmove", "appmoveto", "addone", "delev", "goal", "pickscorer", "pickassist", "pickog", "start", "pause", "end", "reset", "reopen", "pairedit", "pairsave", "pairswap", "delmatches", "mkmatches", "mmpg", "mmog", "mmdelg", "mmgoal", "mmungoal", "mmstart", "mmend", "mmpause", "mmresume", "mmreset", "mmteam", "mmsw", "mmsidesw", "mmpairsave", "mmtimesave", "dutytog", "dutyfill", "dutydraw", "dutyboth", "dutyn", "parkdraw", "parkwin", "parkdel", "parkadd", "capslot", "adminteam", "stageback", "gostage", "redodraft", "impgo", "dbsave"]);
 const STL_ROLES = [["staff", "운영진"], ["res", "예약자"], ["ball", "공당"], ["drink", "물당"], ["late", "지각"], ["absent", "당일 불참"]];
-const STL_CFG = [["reward", "예약자 사례금 기본값 (1인당)", "경기마다 일정 관리에서 바꿀 수 있어요 · 구장 예약비와 함께 예약자에게 미리 보내고, 정산에서 참가자가 나눠 내요(예약자 제외) · 운영진이 예약하면 없음", 5e3], ["pLate", "지각 벌금", "", 1e3], ["pAbsent", "당일 불참 벌금", "불참자는 운영비는 안 내고 벌금만 내요", 1e4], ["unit", "정산 단위", "", 500], ["cut", "절삭 기준", "단위로 나눈 나머지가 이 금액 미만이면 버리고, 이상이면 올려요", 200]];
+const STL_CFG = [["reward", "예약자 사례금 기본값 (1인당)", "경기마다 일정 관리에서 바꿀 수 있음 · 구장 예약비와 함께 예약자에게 미리 보내고, 정산에서 참가자가 나눠 냄(예약자 제외) · 운영진이 예약하면 없음", 5e3], ["pLate", "지각 벌금", "", 1e3], ["pAbsent", "당일 불참 벌금", "불참자는 운영비는 안 내고 벌금만 냄", 1e4], ["unit", "정산 단위", "", 500], ["cut", "절삭 기준", "단위로 나눈 나머지가 이 금액 미만이면 버리고, 이상이면 올림", 200]];
 function stlCfg() {
   return { ...Object.fromEntries(STL_CFG.map((x) => [x[0], x[3]])), penUse: false, ...S.meta?.settle || {} };
 }
@@ -7596,7 +7597,7 @@ function stlCalc(s) {
 }
 const wn = (v) => (v < 0 ? "-" : "") + Math.abs(Math.round(v)).toLocaleString("ko-KR");
 const pm = (v) => v > 0 ? "+" + wn(v) : v < 0 ? "−" + wn(-v) : "0";
-const stlWhy = (x) => x.owe < 0 ? x.get && x.back ? "사례금 + 물 구입비 차액, 모임에서 보내요" : x.get ? x.rd || x.pen ? `사례금 ${wn(x.get)}에서 낼 돈을 빼고 모임에서 보내요` : "사례금, 모임에서 보내요" : "물 구입비가 더 많아 모임에서 보내요" : x.get ? `낼 돈에서 사례금 ${wn(x.get)}을 뺐어요` : x.pen ? `운영비 ${wn(x.rd)} + 벌금 ${wn(x.pen)}` : x.buy ? "물 구입비를 뺀 금액" : x.rd ? "운영비" : "내지도 받지도 않아요";
+const stlWhy = (x) => x.owe < 0 ? x.get && x.back ? "사례금 + 물 구입비 차액, 모임에서 보냄" : x.get ? x.rd || x.pen ? `사례금 ${wn(x.get)}에서 낼 돈을 빼고 모임에서 보냄` : "사례금, 모임에서 보냄" : "물 구입비가 더 많아 모임에서 보냄" : x.get ? `낼 돈에서 사례금 ${wn(x.get)}을 뺌` : x.pen ? `운영비 ${wn(x.rd)} + 벌금 ${wn(x.pen)}` : x.buy ? "물 구입비를 뺀 금액" : x.rd ? "운영비" : "내지도 받지도 않음";
 function stlGroups(C) {
   const g = {};
   C.rows.forEach((x) => {
@@ -7609,27 +7610,27 @@ function stlGroups(C) {
 }
 function stlKakao(s, C) {
   const L = [`[WDFS ${fmtDate(s.date)} 경기 운영비 정산]`, `지출 ${wn(C.spend)}원 (구장 ${wn(C.F)}${C.rb ? "" : ` · 사례금 ${wn(C.Rtot)}`} · 음료 ${wn(C.D)})`];
-  stlGroups(C).filter((x) => x.owe !== 0).forEach((x) => L.push(`· ${x.lab} ${pm(x.owe)}원${x.owe < 0 ? " (모임에서 보내요)" : ""} : ${x.names.join(", ")}`));
-  L.push("", "+는 입금할 금액, −는 모임에서 보내드릴 금액이에요.");
+  stlGroups(C).filter((x) => x.owe !== 0).forEach((x) => L.push(`· ${x.lab} ${pm(x.owe)}원${x.owe < 0 ? " (모임에서 보냄)" : ""} : ${x.names.join(", ")}`));
+  L.push("", "+는 입금할 금액, −는 모임에서 보내드릴 금액.");
   const sf = C.rows.filter((x) => x.r.staff && !x.r.absent && !x.r.away);
-  if (sf.length) L.push("", `운영진·경기 운영자(${sf.map((x) => pname(x.pid)).join(", ")})는 정산에서 빠져요.`);
+  if (sf.length) L.push("", `운영진·경기 운영자(${sf.map((x) => pname(x.pid)).join(", ")})는 정산에서 빠짐.`);
   const ac = stlAcct();
-  if (ac) L.push("", `[입금 계좌] ${ac.line}${ac.holder ? " (" + ac.holder + ")" : ""}`, "입금자명은 본인 이름으로 해 주세요.");
+  if (ac) L.push("", `[입금 계좌] ${ac.line}${ac.holder ? " (" + ac.holder + ")" : ""}`, "입금자명은 본인 이름으로 하기.");
   return L.join("\n");
 }
 function stlSummary(s, C) {
   const drinkers = C.rows.filter((x) => x.r.drink && !x.r.absent);
   const warn = [];
-  if (!C.F) warn.push("구장 사용료를 넣어 주세요.");
-  else if (nC(s) === 2 && !+stlGet(s.date).fee2) warn.push("2구장 사용료가 아직 없어요.");
-  if (nC(s) === 2 && (s.p0 || []).filter((p) => p && S.players[p]).length < 2) warn.push("구장이 2곳이라 예약자도 2명이어야 해요. (도우미 지정에서 구장별로 정해요)");
+  if (!C.F) warn.push("구장 사용료를 넣기.");
+  else if (nC(s) === 2 && !+stlGet(s.date).fee2) warn.push("2구장 사용료가 아직 없음.");
+  if (nC(s) === 2 && (s.p0 || []).filter((p) => p && S.players[p]).length < 2) warn.push("구장이 2곳이라 예약자도 2명이어야 함. (도우미 지정에서 구장별로 정함)");
   const p0v = (s.p0 || []).filter((p) => S.players[p]);
   const info = [];
-  if (!p0v.length) warn.push("구장 예약자가 아직 정해지지 않았어요. ② 참가자·역할에서 예약한 사람의 “예약”을 눌러 주세요. 운영진·경기 운영자가 예약했다면 사례금은 없어요.");
-  else if (C.Rper && !rwdRes(s).length) info.push(`${esc(idsToNames(p0v))} 님(${p0v.every((p) => (s.ops || []).includes(p)) ? "경기 운영자" : "운영진"})이 구장을 예약해서 사례금이 없어요.`);
-  drinkers.filter((x) => !C.buys.some((b) => b.pid === x.pid)).forEach((x) => warn.push(`물당 ${esc(pname(x.pid))} 님이 구입 금액을 아직 안 냈어요 (미제출). 산 게 없으면 0원으로 처리해요.`));
+  if (!p0v.length) warn.push("구장 예약자가 아직 정해지지 않음. ② 참가자·역할에서 예약한 사람의 “예약”을 누르기. 운영진·경기 운영자가 예약했다면 사례금은 없음.");
+  else if (C.Rper && !rwdRes(s).length) info.push(`${esc(idsToNames(p0v))} 님(${p0v.every((p) => (s.ops || []).includes(p)) ? "경기 운영자" : "운영진"})이 구장을 예약해서 사례금이 없음.`);
+  drinkers.filter((x) => !C.buys.some((b) => b.pid === x.pid)).forEach((x) => warn.push(`물당 ${esc(pname(x.pid))} 님이 구입 금액을 아직 안 냄 (미제출). 산 게 없으면 0원으로 처리함.`));
   return `<div class="stl-sum"><div class="kpi"><small>총 지출</small><b>${wn(C.spend)}</b>${C.spend ? `<span class="stl-ratio" role="img" aria-label="구장 ${wn(C.F)}원,${C.rb ? "" : ` 사례금 ${wn(C.Rtot)}원,`} 음료 ${wn(C.D)}원">${[[C.F, "#6EA8FF"], [C.rb ? 0 : C.Rtot, "var(--accent)"], [C.D, "#7FE3F0"]].filter((x) => x[0] > 0).map(([v, c]) => `<i style="flex:${v} 1 0;background:${c}"></i>`).join("")}</span>` : ""}<i><em class="d1"></em>구장${nC(s) === 2 ? " 2곳" : ""} ${wn(C.F)} · ${C.rb ? "" : `<em class="d2"></em>사례 ${wn(C.Rtot)} · `}<em class="d3"></em>음료 ${wn(C.D)}</i></div><div class="kpi hl"><small>걷는 돈 (운영비)</small><b>${wn(C.collected)}</b><i>${C.payers.length}명</i></div><div class="kpi"><small>벌금</small><b>${wn(C.penTot)}</b><i>${C.cf.penUse ? `운영비에 ${wn(C.penUsed)} 보탬` : "회비로 적립"}</i></div><div class="kpi"><small>정산 차액</small><b class="${C.diff < 0 ? "neg" : "pos"}">${C.diff > 0 ? "+" : ""}${wn(C.diff)}</b><i>${C.diff < 0 ? "모자란 돈 · 회비에서" : "남는 돈 · 회비로"}</i></div></div>
-  <div class="stl-eq" role="group" aria-label="1인 몫 계산"><div><small class="c1">구장${ib(`${wn(C.Fpool)}원 ÷ ${C.divF}명 (운영진·경기 운영자·불참자 제외)`)}</small><b>${wn(C.sF)}</b></div>${C.rb ? "" : `<span>+</span><div><small class="c2">사례${ib(`${wn(C.Rper)}원 × 예약자 ${rwdRes(s).length}명 ÷ ${C.divR}명 (운영진·예약자 제외) · 운영진이 예약하면 사례금 없음 · 사례금은 구장 예약비와 함께 예약자에게 미리 보내요`)}</small><b>${wn(C.sR)}</b></div>`}<span>+</span><div><small class="c3">음료${ib(`물당 구입 합계 ${wn(C.D)}원 ÷ ${C.divD}명 (공당·물당 제외) · 물당은 산 금액만큼 낼 금액에서 빼요`)}</small><b>${wn(C.sD)}</b></div><span>≈</span><div class="t"><small>1인</small><b>${wn(stlRound(C.sF + C.sR + C.sD, +C.cf.unit || 0, +C.cf.cut || 0))}</b></div></div>
+  <div class="stl-eq" role="group" aria-label="1인 몫 계산"><div><small class="c1">구장${ib(`${wn(C.Fpool)}원 ÷ ${C.divF}명 (운영진·경기 운영자·불참자 제외)`)}</small><b>${wn(C.sF)}</b></div>${C.rb ? "" : `<span>+</span><div><small class="c2">사례${ib(`${wn(C.Rper)}원 × 예약자 ${rwdRes(s).length}명 ÷ ${C.divR}명 (운영진·예약자 제외) · 운영진이 예약하면 사례금 없음 · 사례금은 구장 예약비와 함께 예약자에게 미리 보냄`)}</small><b>${wn(C.sR)}</b></div>`}<span>+</span><div><small class="c3">음료${ib(`물당 구입 합계 ${wn(C.D)}원 ÷ ${C.divD}명 (공당·물당 제외) · 물당은 산 금액만큼 낼 금액에서 뺌`)}</small><b>${wn(C.sD)}</b></div><span>≈</span><div class="t"><small>1인</small><b>${wn(stlRound(C.sF + C.sR + C.sD, +C.cf.unit || 0, +C.cf.cut || 0))}</b></div></div>
   ${warn.length ? `<div class="stl-warn">⚠️ ${warn.join("<br>⚠️ ")}</div>` : ""}${info.length ? `<div class="stl-info">ℹ️ ${info.join("<br>ℹ️ ")}</div>` : ""}`;
 }
 function stlTable(s, C) {
@@ -7638,7 +7639,7 @@ function stlTable(s, C) {
   const SHORT = { staff: "운영", res: "예약", ball: "공당", drink: "물당", late: "지각", absent: "불참" };
   const chip = (x, k) => {
     const dis = lock || k === "ball" || k === "drink" || k === "staff" && x.r.op || x.r.away && k !== "res" ? "disabled" : "";
-    const tip = k === "ball" || k === "drink" ? "도우미 지정 단계에서 바꿔요" : k === "staff" && x.r.op ? "경기 운영자" : STL_ROLES.find((r) => r[0] === k)[1];
+    const tip = k === "ball" || k === "drink" ? "도우미 지정 단계에서 바꿈" : k === "staff" && x.r.op ? "경기 운영자" : STL_ROLES.find((r) => r[0] === k)[1];
     return `<button class="stl-chip r-${k}" data-act="stlrole" data-id="${x.pid}" data-k="${k}" aria-pressed="${!!x.r[k]}" title="${tip}" aria-label="${tip}" ${dis}>${k === "staff" && x.r.op ? "운영자" : SHORT[k]}</button>`;
   };
   return `<div class="panel stl-tw"><table class="stl-tbl cmp"><thead><tr><th class="seq">No.</th><th class="l">이름</th><th class="l">구분</th><th>구장</th>${C.rb ? "" : "<th>사례</th>"}<th>음료</th><th>계산</th><th>물 구입</th><th>정산</th><th>벌금</th><th class="fin">최종 금액<small>+낼 · −받을</small></th><th></th></tr></thead><tbody>
@@ -7647,7 +7648,7 @@ function stlTable(s, C) {
 }
 function stlMore(s, C) {
   return `<h3 class="stl-h">누가 얼마를 내고 받나요 <small>+ 낼 돈 · − 모임에서 보낼 돈</small></h3><div class="stl-groups">${stlGroups(C).map((x) => `<div class="stl-g"><small>${x.lab} · ${x.names.length}명</small><b class="${x.owe < 0 ? "neg" : ""}">${pm(x.owe)}원</b><span>${stlWhy(x)}</span><span>${esc(x.names.join(", "))}</span></div>`).join("")}</div>
-  <h3 class="stl-h">회원 공지</h3><div class="stl-share"><button class="btn primary" data-act="stlimg" data-v="dl">🖼 이미지로 저장</button><button class="btn" data-act="stlimg" data-v="share">📤 이미지 공유</button><button class="btn" data-act="stlcopy">📋 안내문 복사</button></div>${stlAcct() ? `<p class="note" style="margin:6px 0 0">입금 계좌: ${esc(stlAcct().line)}${stlAcct().holder ? " (" + esc(stlAcct().holder) + ")" : ""} · 설정에서 바꿔요</p>` : '<p class="stl-warn" style="margin:6px 0 0">⚠️ 입금 계좌가 없어요. 설정 → 운영비 정산 규칙에서 넣으면 이미지와 안내문에 함께 나와요.</p>'}<pre class="stl-kk" style="margin-top:10px">${esc(stlKakao(s, C))}</pre>`;
+  <h3 class="stl-h">회원 공지</h3><div class="stl-share"><button class="btn primary" data-act="stlimg" data-v="dl">🖼 이미지로 저장</button><button class="btn" data-act="stlimg" data-v="share">📤 이미지 공유</button><button class="btn" data-act="stlcopy">📋 안내문 복사</button></div>${stlAcct() ? `<p class="note" style="margin:6px 0 0">입금 계좌: ${esc(stlAcct().line)}${stlAcct().holder ? " (" + esc(stlAcct().holder) + ")" : ""} · 설정에서 바꿈</p>` : '<p class="stl-warn" style="margin:6px 0 0">⚠️ 입금 계좌가 없음. 설정 → 운영비 정산 규칙에서 넣으면 이미지와 안내문에 함께 나옴.</p>'}<pre class="stl-kk" style="margin-top:10px">${esc(stlKakao(s, C))}</pre>`;
 }
 function stlRefresh(s) {
   const C = stlCalc(s);
@@ -7665,11 +7666,11 @@ function stlRefresh(s) {
 function stlDrinkPanel(s) {
   const ids = (s.duty?.drink || []).filter((p) => S.players[p]);
   const db = s.drinkBuy || {};
-  if (!ids.length) return `<p class="note" style="margin:0">물당이 지정되지 않았어요. 도우미 지정 단계에서 물당을 정해 주세요.</p>`;
+  if (!ids.length) return `<p class="note" style="margin:0">물당이 지정되지 않음. 도우미 지정 단계에서 물당을 정하기.</p>`;
   return `<div class="stl-dk">${ids.map((pid) => {
     const v = db[pid] || {};
     const reg = dbReg(v), zero = reg && +v.amt === 0;
-    return `<div class="stl-dr ${reg ? "" : "unreg"}"><b>🥤 ${esc(pname(pid))}${drinkTaskOf(s, pid) ? ` <small class="muted">${esc(drinkTaskOf(s, pid))}</small>` : ""}</b><span class="stl-m"><input class="inp" inputmode="numeric" data-in="stldb" data-id="${pid}" value="${reg ? (+v.amt).toLocaleString("ko-KR") : ""}" placeholder="미제출" aria-label="${esc(pname(pid))} 구입 금액 (0원 가능)"><em>원</em></span>${zero ? '<span class="db-zero">0원 · 산 것 없음</span>' : !reg ? `<button class="btn sm" data-act="stldb0" data-id="${pid}" title="가지고 있던 물을 가져와 산 게 없을 때">0원 처리</button>` : ""}${v.img ? `<button class="btn sm" data-act="rcptview" data-id="${s.date}" data-p="${pid}">🧾 영수증${rcptCount(v) > 1 ? " " + rcptCount(v) + "장" : ""}</button>` : reg && !zero ? '<span class="muted stl-nor">영수증 없음</span>' : ""}${!reg ? '<span class="warn-t stl-nor">미제출</span>' : ""}${v.memo ? `<small class="stl-memo">📝 ${esc(v.memo)}</small>` : ""}<small>${reg && v.at ? `${v.by && v.by !== pid ? "운영진 입력 · " : "본인 등록 · "}${fmtTS(v.at).replace(/:\d\d\.\d{3}$/, "")}` : "물당 본인이 경기 후 앱에서 등록해요 · 산 게 없으면 0원으로"}</small></div>`;
+    return `<div class="stl-dr ${reg ? "" : "unreg"}"><b>🥤 ${esc(pname(pid))}${drinkTaskOf(s, pid) ? ` <small class="muted">${esc(drinkTaskOf(s, pid))}</small>` : ""}</b><span class="stl-m"><input class="inp" inputmode="numeric" data-in="stldb" data-id="${pid}" value="${reg ? (+v.amt).toLocaleString("ko-KR") : ""}" placeholder="미제출" aria-label="${esc(pname(pid))} 구입 금액 (0원 가능)"><em>원</em></span>${zero ? '<span class="db-zero">0원 · 산 것 없음</span>' : !reg ? `<button class="btn sm" data-act="stldb0" data-id="${pid}" title="가지고 있던 물을 가져와 산 게 없을 때">0원 처리</button>` : ""}${v.img ? `<button class="btn sm" data-act="rcptview" data-id="${s.date}" data-p="${pid}">🧾 영수증${rcptCount(v) > 1 ? " " + rcptCount(v) + "장" : ""}</button>` : reg && !zero ? '<span class="muted stl-nor">영수증 없음</span>' : ""}${!reg ? '<span class="warn-t stl-nor">미제출</span>' : ""}${v.memo ? `<small class="stl-memo">📝 ${esc(v.memo)}</small>` : ""}<small>${reg && v.at ? `${v.by && v.by !== pid ? "운영진 입력 · " : "본인 등록 · "}${fmtTS(v.at).replace(/:\d\d\.\d{3}$/, "")}` : "물당 본인이 경기 후 앱에서 등록함 · 산 게 없으면 0원으로"}</small></div>`;
   }).join("")}</div>`;
 }
 const tsDay = (t2) => {
@@ -7707,9 +7708,9 @@ function stlLedger(s, C) {
   const ad = S.admin;
   const kd = S.lgKind || "out";
   const li = (x) => `<li class="lg-${x.k}"><span>${esc(x.memo)}${x.left ? ` <b class="warn-t">송금 전</b>` : ""}${x.wait ? ` <small class="lg-wait">받을 돈 ${wn(x.wait)}원 남음</small>` : ""}${x.by && (x.k === "xin" || x.k === "xout") ? ` <small>${esc(x.by)}</small>` : ""}</span><b>${wn(x.amt)}</b>${ad && (x.k === "xin" || x.k === "xout") ? `<button class="x" data-act="lgdel" data-id="${x.id}" aria-label="지우기" title="지우기">×</button>` : ""}</li>`;
-  return `<section class="panel pad lg"><h3 class="stl-h">이 경기 입출금${ib("통장 잔액과 상관없이 이 경기에서 들어온 돈과 나간 돈만 정리해요. 회원 입금은 ④ 공지·입금 단계에서 입금 확인을 체크한 돈만 들어온 돈으로 잡혀요(정산 전에는 0). 구장 예약비·사례금·물 구입비는 정산에서 자동으로 들어오고, 찬조금이나 장비 구입처럼 이 경기에 딸린 돈은 아래에서 직접 넣어요. 정산을 확정한 뒤에도 넣고 지울 수 있어요.")}<small class="${L.pending ? "muted" : L.net < 0 ? "warn" : "ok"}">${L.pending ? `입금 다 받으면 ${L.expNet < 0 ? "모자라는 돈" : "남는 돈"} ${wn(Math.abs(L.expNet))}원` : `${L.net < 0 ? "모자라는 돈" : "남는 돈"} ${wn(Math.abs(L.net))}원`}</small></h3>
-    <div class="lg-cols"><div class="lg-col in"><div class="lg-hd"><b>＋ 들어온 돈</b><em>${wn(L.tin)}</em></div><ul>${L.IN.map(li).join("") || '<li class="muted"><span>아직 없어요</span></li>'}</ul></div>
-    <div class="lg-col out"><div class="lg-hd"><b>− 나간 돈</b><em>${wn(L.tout)}</em></div><ul>${L.OUT.map(li).join("") || '<li class="muted"><span>아직 없어요</span></li>'}</ul></div></div>
+  return `<section class="panel pad lg"><h3 class="stl-h">이 경기 입출금${ib("통장 잔액과 상관없이 이 경기에서 들어온 돈과 나간 돈만 정리함. 회원 입금은 ④ 공지·입금 단계에서 입금 확인을 체크한 돈만 들어온 돈으로 잡힘(정산 전에는 0). 구장 예약비·사례금·물 구입비는 정산에서 자동으로 들어오고, 찬조금이나 장비 구입처럼 이 경기에 딸린 돈은 아래에서 직접 넣음. 정산을 확정한 뒤에도 넣고 지울 수 있음.")}<small class="${L.pending ? "muted" : L.net < 0 ? "warn" : "ok"}">${L.pending ? `입금 다 받으면 ${L.expNet < 0 ? "모자라는 돈" : "남는 돈"} ${wn(Math.abs(L.expNet))}원` : `${L.net < 0 ? "모자라는 돈" : "남는 돈"} ${wn(Math.abs(L.net))}원`}</small></h3>
+    <div class="lg-cols"><div class="lg-col in"><div class="lg-hd"><b>＋ 들어온 돈</b><em>${wn(L.tin)}</em></div><ul>${L.IN.map(li).join("") || '<li class="muted"><span>아직 없음</span></li>'}</ul></div>
+    <div class="lg-col out"><div class="lg-hd"><b>− 나간 돈</b><em>${wn(L.tout)}</em></div><ul>${L.OUT.map(li).join("") || '<li class="muted"><span>아직 없음</span></li>'}</ul></div></div>
     ${ad ? `<div class="lg-add"><div class="stl-seg" role="group" aria-label="구분">${[["out", "− 지출"], ["in", "＋ 매입"]].map(([k, t2]) => `<button class="${kd === k ? "on" : ""}" data-act="lgkind" data-v="${k}" aria-pressed="${kd === k}">${t2}</button>`).join("")}</div><input id="lg-memo" class="inp" maxlength="40" placeholder="${kd === "out" ? "내용 (예: 조끼 구입, 공 바람 넣기)" : "내용 (예: 홍길동 찬조, 게스트비)"}"><span class="stl-m"><input id="lg-amt" class="inp" inputmode="numeric" placeholder="0" aria-label="금액"><em>원</em></span><button class="btn sm primary" data-act="lgadd" data-id="${s.date}">추가</button></div>` : ""}
     <p class="note" style="margin:8px 0 0"><button class="linkbtn" data-act="gofee">경기별 입출금 모아 보기 ›</button></p></section>`;
 }
@@ -7735,13 +7736,13 @@ function stlPayPanel(s) {
     const d = new Date(v);
     return `${d.getMonth() + 1}/${d.getDate()} ${p2(d.getHours())}:${p2(d.getMinutes())}`;
   };
-  const body = !L.length ? '<p class="note" style="margin:0">예약자를 정하면 여기에 나와요.</p>' : L.map((x) => `<div class="pay-r ${x.done ? "done" : ""}">
+  const body = !L.length ? '<p class="note" style="margin:0">예약자를 정하면 여기에 나옴.</p>' : L.map((x) => `<div class="pay-r ${x.done ? "done" : ""}">
     <button class="pay-ck" data-act="stlpay" data-id="${x.pid}" aria-pressed="${x.done}" aria-label="${esc(pname(x.pid))} 구장비 송금 ${x.done ? "완료 취소" : "완료"}">${x.done ? "✓" : ""}</button>
     <div class="pay-who"><b>${esc(pname(x.pid))}</b>${x.rw ? `<span class="pay-sum">구장비 ${wn(x.amt)} + 사례금 ${wn(x.rw)} = <b>${wn(x.amt + x.rw)}원</b></span>` : ""}<small>${x.court ? x.court + "구장 예약자" : "예약자"}${x.done ? ` · ✓ 송금 완료 <span class="muted">(${dt2(x.at)} 체크${x.by ? " · " + esc(x.by) : ""})</span>` : " · 송금 전"}</small></div>
     <span class="stl-m pay-amt"><input class="inp" inputmode="numeric" data-in="stlpayamt" data-id="${x.pid}" value="${x.amt ? x.amt.toLocaleString("ko-KR") : ""}" placeholder="0" aria-label="${esc(pname(x.pid))} 구장비"><em>원</em></span>
     ${x.done ? `<label class="pay-at"><small>입금 일시 <span class="muted">(선택)</span></small><input class="inp" type="datetime-local" data-in="stlpayat" data-id="${x.pid}" value="${esc(x.paidAt)}" aria-label="${esc(pname(x.pid))} 실제 입금 일시"></label>` : ""}</div>`).join("");
   const left = stlPayLeft(s);
-  return `<section class="panel pad pay-card"><h3 class="stl-h">구장비 · 사례금 송금${ib("사례금은 경기 정산에 넣지 않고, 구장 예약비를 보낼 때 함께 미리 보내요(보통 경기 전, 구장을 예약했을 때). 칸에는 구장비를 넣고, 사례금은 자동으로 더해져요. 구장을 예약하며 구장비를 먼저 낸 예약자에게 모임 돈으로 구장비를 보내면 체크해요. 체크한 시각과 운영진 이름이 자동으로 남고, 실제 입금 일시는 필요할 때만 적어요. 정산을 확정해 잠근 뒤에도 기록할 수 있어요.")}<small class="${left.length ? "warn" : "ok"}">${!L.length ? "" : left.length ? `송금 대기 ${left.length}명 · ${wn(left.reduce((a, x) => a + x.amt + x.rw, 0))}원` : "모두 송금 완료"}</small></h3>${body}</section>`;
+  return `<section class="panel pad pay-card"><h3 class="stl-h">구장비 · 사례금 송금${ib("사례금은 경기 정산에 넣지 않고, 구장 예약비를 보낼 때 함께 미리 보냄(보통 경기 전, 구장을 예약했을 때). 칸에는 구장비를 넣고, 사례금은 자동으로 더해짐. 구장을 예약하며 구장비를 먼저 낸 예약자에게 모임 돈으로 구장비를 보내면 체크함. 체크한 시각과 운영진 이름이 자동으로 남고, 실제 입금 일시는 필요할 때만 적음. 정산을 확정해 잠근 뒤에도 기록할 수 있음.")}<small class="${left.length ? "warn" : "ok"}">${!L.length ? "" : left.length ? `송금 대기 ${left.length}명 · ${wn(left.reduce((a, x) => a + x.amt + x.rw, 0))}원` : "모두 송금 완료"}</small></h3>${body}</section>`;
 }
 const STL_STEPS = [["exp", "지출 확인"], ["out", "금액 확정 · 입금"]];
 function stlStepOf(s) {
@@ -7751,7 +7752,7 @@ function stlStepOf(s) {
 function stlChip(x, k, lock) {
   const SHORT = { staff: "운영", res: "예약", ball: "공당", drink: "물당", late: "지각", absent: "불참" };
   const dis = lock || k === "ball" || k === "drink" || k === "staff" && x.r.op || x.r.away && k !== "res" ? "disabled" : "";
-  const tip = k === "ball" || k === "drink" ? "도우미 지정 단계에서 바꿔요" : k === "staff" && x.r.op ? "경기 운영자" : STL_ROLES.find((r) => r[0] === k)[1];
+  const tip = k === "ball" || k === "drink" ? "도우미 지정 단계에서 바꿈" : k === "staff" && x.r.op ? "경기 운영자" : STL_ROLES.find((r) => r[0] === k)[1];
   return `<button class="stl-chip r-${k}" data-act="stlrole" data-id="${x.pid}" data-k="${k}" aria-pressed="${!!x.r[k]}" title="${tip}" aria-label="${esc(pname(x.pid))} ${tip}" ${dis}>${k === "staff" && x.r.op ? "운영자" : SHORT[k]}</button>`;
 }
 function stlStepDone(s, C) {
@@ -7771,15 +7772,15 @@ function stlRoleList(s, C) {
   const inc = C.rows.filter((x) => !ex(x)), out = C.rows.filter(ex);
   const ps = stlPeople(s);
   const all = byName(Object.keys(S.players).filter((p) => !ps.includes(p)));
-  return `<section class="panel pad"><h3 class="stl-h">정산 대상 ${inc.length}명${ib("칩을 눌러 운영진·예약자·지각·당일 불참을 바꿔요. 공당·물당은 도우미 지정 단계에서 바꿔요. 경기 기록(출석)과 신청 명단으로 자동으로 채워져요.")}</h3><div class="sr-list">${inc.map(row).join("") || '<p class="note">정산할 사람이 없어요.</p>'}</div></section>
-  <section class="panel pad"><h3 class="stl-h">정산 제외 ${out.length}명 <small>운영진 · 경기 운영자 · 당일 불참(벌금만)</small></h3><div class="sr-list">${out.map(row).join("") || '<p class="note" style="margin:0">없어요.</p>'}</div></section>
+  return `<section class="panel pad"><h3 class="stl-h">정산 대상 ${inc.length}명${ib("칩을 눌러 운영진·예약자·지각·당일 불참을 바꿈. 공당·물당은 도우미 지정 단계에서 바꿈. 경기 기록(출석)과 신청 명단으로 자동으로 채워짐.")}</h3><div class="sr-list">${inc.map(row).join("") || '<p class="note">정산할 사람이 없음.</p>'}</div></section>
+  <section class="panel pad"><h3 class="stl-h">정산 제외 ${out.length}명 <small>운영진 · 경기 운영자 · 당일 불참(벌금만)</small></h3><div class="sr-list">${out.map(row).join("") || '<p class="note" style="margin:0">없음.</p>'}</div></section>
   ${lock ? "" : `<div class="stl-add"><input id="stl-add" class="inp" list="stl-list" placeholder="명단에 없는 회원 추가 (당일 불참자 등)"><datalist id="stl-list">${all.map((p) => `<option value="${esc(pname(p))}">`).join("")}</datalist><button class="btn sm" data-act="stladd" data-id="${s.date}">추가</button></div>`}`;
 }
 function stlGroupsHTML(C) {
   return `<div class="stl-groups">${stlGroups(C).map((x) => `<div class="stl-g"><small>${x.lab} · ${x.names.length}명</small><b class="${x.owe < 0 ? "neg" : ""}">${pm(x.owe)}원</b><span>${stlWhy(x)}</span><span>${esc(x.names.join(", "))}</span></div>`).join("")}</div>`;
 }
 function stlShare(s, C) {
-  return `<section class="panel pad"><h3 class="stl-h">회원 공지</h3><div class="stl-share"><button class="btn primary" data-act="stlimg" data-v="dl">🖼 이미지로 저장</button><button class="btn" data-act="stlimg" data-v="share">📤 이미지 공유</button><button class="btn" data-act="stlcopy">📋 안내문 복사</button></div>${stlAcct() ? `<p class="note" style="margin:6px 0 0">입금 계좌: ${esc(stlAcct().line)}${stlAcct().holder ? " (" + esc(stlAcct().holder) + ")" : ""} · 설정에서 바꿔요</p>` : '<p class="stl-warn" style="margin:6px 0 0">⚠️ 입금 계좌가 없어요. 설정 → 운영비 정산 규칙에서 넣으면 이미지와 안내문에 함께 나와요.</p>'}<details class="stl-kd"><summary>안내문 미리 보기</summary><pre class="stl-kk">${esc(stlKakao(s, C))}</pre></details></section>`;
+  return `<section class="panel pad"><h3 class="stl-h">회원 공지</h3><div class="stl-share"><button class="btn primary" data-act="stlimg" data-v="dl">🖼 이미지로 저장</button><button class="btn" data-act="stlimg" data-v="share">📤 이미지 공유</button><button class="btn" data-act="stlcopy">📋 안내문 복사</button></div>${stlAcct() ? `<p class="note" style="margin:6px 0 0">입금 계좌: ${esc(stlAcct().line)}${stlAcct().holder ? " (" + esc(stlAcct().holder) + ")" : ""} · 설정에서 바꿈</p>` : '<p class="stl-warn" style="margin:6px 0 0">⚠️ 입금 계좌가 없음. 설정 → 운영비 정산 규칙에서 넣으면 이미지와 안내문에 함께 나옴.</p>'}<details class="stl-kd"><summary>안내문 미리 보기</summary><pre class="stl-kk">${esc(stlKakao(s, C))}</pre></details></section>`;
 }
 function stlRecvPanel(s, C) {
   const R2 = stlRecv(s, C);
@@ -7792,10 +7793,10 @@ function stlRecvPanel(s, C) {
     const r = R2.rec[x.pid];
     return `<button class="rv-r ${r ? "on" : ""}" data-act="stlrecv" data-id="${x.pid}" aria-pressed="${!!r}"><i>${r ? "✓" : ""}</i><b>${esc(pname(x.pid))}</b><em class="${x.owe < 0 ? "neg" : ""}">${pm(x.owe)}</em><small>${r ? dt2(r.at) : x.owe > 0 ? "입금 전" : "보내기 전"}</small></button>`;
   };
-  return `<section class="panel pad"><h3 class="stl-h">입금 확인${ib("회원이 입금하면 이름을 눌러 체크해요. 모임에서 보낼 돈(−)은 보낸 뒤 체크해요. 정산을 확정해 잠근 뒤에도 체크할 수 있어요.")}<small class="${R2.done === R2.todo.length && R2.todo.length ? "ok" : "warn"}">${R2.done}/${R2.todo.length} 완료${pays.length ? ` · 받을 돈 ${wn(pays.filter((x) => !R2.rec[x.pid]).reduce((a, x) => a + x.owe, 0))}원 남음` : ""}</small></h3>
+  return `<section class="panel pad"><h3 class="stl-h">입금 확인${ib("회원이 입금하면 이름을 눌러 체크함. 모임에서 보낼 돈(−)은 보낸 뒤 체크함. 정산을 확정해 잠근 뒤에도 체크할 수 있음.")}<small class="${R2.done === R2.todo.length && R2.todo.length ? "ok" : "warn"}">${R2.done}/${R2.todo.length} 완료${pays.length ? ` · 받을 돈 ${wn(pays.filter((x) => !R2.rec[x.pid]).reduce((a, x) => a + x.owe, 0))}원 남음` : ""}</small></h3>
     ${pays.length ? `<div class="rv-h">＋ 받을 돈 ${pays.filter((x) => R2.rec[x.pid]).length}/${pays.length}</div><div class="rv-list">${pays.map(row).join("")}</div>` : ""}
     ${sends.length ? `<div class="rv-h">− 보낼 돈 ${sends.filter((x) => R2.rec[x.pid]).length}/${sends.length}</div><div class="rv-list">${sends.map(row).join("")}</div>` : ""}
-    ${R2.todo.length ? "" : '<p class="note" style="margin:0">주고받을 돈이 없어요.</p>'}</section>`;
+    ${R2.todo.length ? "" : '<p class="note" style="margin:0">주고받을 돈이 없음.</p>'}</section>`;
 }
 function vSettle(s) {
   const st = stlGet(s.date);
@@ -7805,13 +7806,13 @@ function vSettle(s) {
   const done = stlStepDone(s, C);
   const steps = `<nav class="stl-steps" role="tablist" aria-label="정산 단계">${STL_STEPS.map(([id, t2], i) => `<button role="tab" class="${i === k ? "on" : ""} ${done[i] ? "ok" : ""}" data-act="stlstep" data-v="${i}" aria-selected="${i === k}"><i>${done[i] && i !== k ? "✓" : i + 1}</i><span>${t2}</span></button>`).join('<b aria-hidden="true"></b>')}</nav>`;
   let body = "";
-  if (k === 0) body = `<div class="stl-grid"><div class="stl-col"><section class="panel pad"><h3 class="stl-h">지출 금액</h3>${nC(s) === 2 ? [["fee", 1], ["fee2", 2]].map(([f, c]) => `<label class="stl-f"><span><b>${c}구장 사용료${c === 2 ? ib("두 구장 합계를 운영진·경기 운영자·불참자 빼고 나눠 내요") : ""}</b><small>${esc(courtShort(s, c))}</small></span><span class="stl-m"><input class="inp" inputmode="numeric" data-in="stlfee" data-f="${f}" value="${st[f] ? st[f].toLocaleString("ko-KR") : ""}" placeholder="0" aria-label="${c}구장 사용료"><em>원</em></span></label>`).join("") : `<label class="stl-f"><span><b>구장 사용료${ib("운영진·경기 운영자·불참자 빼고 모두 나눠 내요")}</b></span><span class="stl-m"><input class="inp" inputmode="numeric" data-in="stlfee" value="${st.fee ? st.fee.toLocaleString("ko-KR") : ""}" placeholder="0" aria-label="구장 사용료"><em>원</em></span></label>`}
-      <label class="stl-f stl-rw"><span><b>예약자 사례금 <small style="display:inline">1인당</small>${ib(`사례금은 구장 예약비(구장 사용료 + 사례금)로 예약자에게 미리 보내요. 정산에서는 참가자가 나눠 내고(예약자 제외), 예약자에게 다시 빼 주지 않아요. 운영진이 구장을 예약하면 사례금이 없어요. 비워 두면 설정의 기본값(${wn(+C.cf.reward || 0)}원)을 써요.`)}</b><small>${rwdRes(s).length ? `예약자 ${rwdRes(s).length}명 · 합계 ${wn(C.Rtot)}원 · 참가자가 나눠 내요(예약자 제외)` : (s.p0 || []).length ? "운영진·운영자가 예약해서 사례금 없음" : "예약자를 아직 안 정했어요 (운영진·운영자 예약이면 사례금 없음)"}</small></span><span class="stl-m"><input class="inp" inputmode="numeric" data-in="stlfee" data-f="reward" value="${st.reward != null ? st.reward.toLocaleString("ko-KR") : ""}" placeholder="${wn(+C.cf.reward || 0)}" aria-label="예약자 사례금 1인당"><em>원</em></span></label>
-      <div class="stl-f"><span><b>물·음료 구입비 <small style="display:inline">합계 ${wn(C.D)}원</small></b>${ib("물당이 각자 등록한 금액만큼 그 물당의 낼 금액에서 빼요")}</span></div>${stlDrinkPanel(s)}</section></div><div class="stl-col"><div id="stl-pay">${stlPayPanel(s)}</div><div id="stl-bank">${stlLedger(s, C)}</div></div></div>`;
+  if (k === 0) body = `<div class="stl-grid"><div class="stl-col"><section class="panel pad"><h3 class="stl-h">지출 금액</h3>${nC(s) === 2 ? [["fee", 1], ["fee2", 2]].map(([f, c]) => `<label class="stl-f"><span><b>${c}구장 사용료${c === 2 ? ib("두 구장 합계를 운영진·경기 운영자·불참자 빼고 나눠 냄") : ""}</b><small>${esc(courtShort(s, c))}</small></span><span class="stl-m"><input class="inp" inputmode="numeric" data-in="stlfee" data-f="${f}" value="${st[f] ? st[f].toLocaleString("ko-KR") : ""}" placeholder="0" aria-label="${c}구장 사용료"><em>원</em></span></label>`).join("") : `<label class="stl-f"><span><b>구장 사용료${ib("운영진·경기 운영자·불참자 빼고 모두 나눠 냄")}</b></span><span class="stl-m"><input class="inp" inputmode="numeric" data-in="stlfee" value="${st.fee ? st.fee.toLocaleString("ko-KR") : ""}" placeholder="0" aria-label="구장 사용료"><em>원</em></span></label>`}
+      <label class="stl-f stl-rw"><span><b>예약자 사례금 <small style="display:inline">1인당</small>${ib(`사례금은 구장 예약비(구장 사용료 + 사례금)로 예약자에게 미리 보냄. 정산에서는 참가자가 나눠 내고(예약자 제외), 예약자에게 다시 빼 주지 않음. 운영진이 구장을 예약하면 사례금이 없음. 비워 두면 설정의 기본값(${wn(+C.cf.reward || 0)}원)을 씀.`)}</b><small>${rwdRes(s).length ? `예약자 ${rwdRes(s).length}명 · 합계 ${wn(C.Rtot)}원 · 참가자가 나눠 냄(예약자 제외)` : (s.p0 || []).length ? "운영진·운영자가 예약해서 사례금 없음" : "예약자를 아직 안 정함 (운영진·운영자 예약이면 사례금 없음)"}</small></span><span class="stl-m"><input class="inp" inputmode="numeric" data-in="stlfee" data-f="reward" value="${st.reward != null ? st.reward.toLocaleString("ko-KR") : ""}" placeholder="${wn(+C.cf.reward || 0)}" aria-label="예약자 사례금 1인당"><em>원</em></span></label>
+      <div class="stl-f"><span><b>물·음료 구입비 <small style="display:inline">합계 ${wn(C.D)}원</small></b>${ib("물당이 각자 등록한 금액만큼 그 물당의 낼 금액에서 뺌")}</span></div>${stlDrinkPanel(s)}</section></div><div class="stl-col"><div id="stl-pay">${stlPayPanel(s)}</div><div id="stl-bank">${stlLedger(s, C)}</div></div></div>`;
   if (k === 0) body += `<h3 class="stl-h stl-h2">참가자·역할</h3><div id="stl-roles">${stlRoleList(s, C)}</div>`;
   else body = `<div id="stl-res">${stlSummary(s, C)}</div><section><h3 class="stl-h">누가 얼마를 내고 받나요 <small>+ 낼 돈 · − 모임에서 보낼 돈</small></h3><div id="stl-grp">${stlGroupsHTML(C)}</div></section>
     <button class="btn block stl-tbtn" data-act="stltbl">📋 정산표 자세히 보기 <small>${C.rows.length}명 · 구장·사례·음료·물 구입·벌금</small></button>
-    ${s.closed ? `<section class="stl-done"><div><b>✅ 정산 완료</b><small>${fmtTS(s.closed.at).replace(/:\d\d\.\d{3}$/, "")}${s.closed.by ? " · " + esc(s.closed.by) : ""} · 이 경기의 신청·팀·경기 기록·정산이 모두 잠겨 있어요.${stlPayLeft(s).length ? `<br>💸 구장비 송금 대기: ${stlPayLeft(s).map((x) => esc(pname(x.pid)) + " " + wn(x.amt + x.rw) + "원").join(", ")}` : ""}</small></div><button class="btn sm" data-act="stlunlock">🔓 잠금 풀기</button></section>` : `<section class="stl-close"><div><b>정산을 마치면 경기를 마감해요${ib("낼 금액·받을 금액이 이대로 기록되고, 이 경기의 신청·팀·경기 기록·물당 등록·정산을 더 고칠 수 없게 잠가요.")}</b></div></section>`}`;
+    ${s.closed ? `<section class="stl-done"><div><b>✅ 정산 완료</b><small>${fmtTS(s.closed.at).replace(/:\d\d\.\d{3}$/, "")}${s.closed.by ? " · " + esc(s.closed.by) : ""} · 이 경기의 신청·팀·경기 기록·정산이 모두 잠겨 있음.${stlPayLeft(s).length ? `<br>💸 구장비 송금 대기: ${stlPayLeft(s).map((x) => esc(pname(x.pid)) + " " + wn(x.amt + x.rw) + "원").join(", ")}` : ""}</small></div><button class="btn sm" data-act="stlunlock">🔓 잠금 풀기</button></section>` : `<section class="stl-close"><div><b>정산을 마치면 경기를 마감함${ib("낼 금액·받을 금액이 이대로 기록되고, 이 경기의 신청·팀·경기 기록·물당 등록·정산을 더 고칠 수 없게 잠금.")}</b></div></section>`}`;
   if (k === 1 && s.closed) body += `<div class="stl-grid"><div class="stl-col">${stlShare(s, C)}</div><div class="stl-col"><div id="stl-recv">${stlRecvPanel(s, C)}</div></div></div>`;
   return `<div class="stl ${lock ? "locked" : ""}"><div class="stl-head"><h2>💰 경기 운영비 정산<small>${fmtDate(s.date)} · ${esc(venueTxt(s) || "")}${lock ? ' · <b class="ok-t">정산 완료</b>' : ""}</small></h2><div class="row">${nC(s) === 2 ? `<button class="btn sm" data-act="flowgo" data-v="captain">✏️ 구장별 예약자·운영자</button>` : `<button class="btn sm" data-act="staffedit" data-id="${s.date}">✏️ 예약자·운영자</button>`}<button class="btn sm" data-act="tab" data-v="settings">⚙️ 정산 규칙</button></div></div>
   ${steps}<div class="stl-body">${body}</div>
@@ -7857,7 +7858,7 @@ async function drawSettle(s) {
     PF.BD = PF.KR = PF.LAT = sfnt;
   } else {
     PF.LAT = PF.KR;
-    toast("글꼴을 받지 못해 일부 글씨가 기본 글꼴로 나올 수 있어요. 인터넷 연결을 확인해 주세요.");
+    toast("글꼴을 받지 못해 일부 글씨가 기본 글꼴로 나올 수 있음. 인터넷 연결을 확인하기.");
   }
   const W = 1080, P = 64, BG = "#0B0D10", CARD = "#15181D", LINE = "#262B33", INK = "#F2F4F7", MUT = "#9AA4B1", ACC = "#C6FF3D", INFO = "#8FB0FF";
   const m = document.createElement("canvas").getContext("2d");
@@ -8026,13 +8027,13 @@ async function drawSettle(s) {
     fitFont(g, acct.line, `800 {s}px ${PF.LAT}`, 56, W - P * 2 - 64);
     g.fillText(acct.line, P + 32, y + 118);
     g.font = `700 28px ${PF.BD}`;
-    g.fillText(`${acct.holder ? "예금주 " + acct.holder + " · " : ""}입금자명은 본인 이름으로 해 주세요`, P + 32, y + 162);
+    g.fillText(`${acct.holder ? "예금주 " + acct.holder + " · " : ""}입금자명은 본인 이름으로 하기`, P + 32, y + 162);
     y += 210;
   }
   g.fillStyle = MUT;
   g.font = `500 22px ${PF.BD}`;
   const sf = C.rows.filter((x) => x.r.staff && !x.r.away && !x.r.absent).length;
-  g.fillText(`운영진·경기 운영자${sf ? ` ${sf}명` : ""}은 정산에서 빠져요 · 1인 금액은 ${wn(C.unit)}원 단위로 맞췄어요`, P, y + 40);
+  g.fillText(`운영진·경기 운영자${sf ? ` ${sf}명` : ""}은 정산에서 빠짐 · 1인 금액은 ${wn(C.unit)}원 단위로 맞춤`, P, y + 40);
   return c;
 }
 function myDrinkDue() {
@@ -8056,8 +8057,8 @@ function drinkBuySheet(sid) {
   const imgs = d.imgs || [];
   const had = rcptCount(v);
   const keep = d.keep !== false;
-  return `<h4>🥤 물·음료 구입 등록${ib(`${fmtDate(sid)} 경기 물당으로 산 금액과 영수증을 올려 주세요. 등록한 금액은 운영비 정산 때 내 낼 금액에서 빼 줘요. 영수증은 여러 장 올릴 수 있어요.`)}</h4>
-  <div class="panel pad"><div class="field"><label for="db-amt">구입 금액</label><div class="stl-m"><input id="db-amt" class="inp" inputmode="numeric" value="${d.amt ?? (dbReg(v) ? (+v.amt).toLocaleString("ko-KR") : "")}" placeholder="예: 18,400"><em>원</em></div><button type="button" class="btn sm db0" data-act="db0">🚰 산 게 없어요 (가지고 있던 물 · 0원)</button></div>
+  return `<h4>🥤 물·음료 구입 등록${ib(`${fmtDate(sid)} 경기 물당으로 산 금액과 영수증을 올리기. 등록한 금액은 운영비 정산 때 내 낼 금액에서 뺌. 영수증은 여러 장 올릴 수 있음.`)}</h4>
+  <div class="panel pad"><div class="field"><label for="db-amt">구입 금액</label><div class="stl-m"><input id="db-amt" class="inp" inputmode="numeric" value="${d.amt ?? (dbReg(v) ? (+v.amt).toLocaleString("ko-KR") : "")}" placeholder="예: 18,400"><em>원</em></div><button type="button" class="btn sm db0" data-act="db0">🚰 산 게 없음 (가지고 있던 물 · 0원)</button></div>
   <div class="field"><label>영수증 사진 <small class="muted">(여러 장 가능)</small></label>
     ${had ? `<div class="rc-had"><span>✓ 등록된 영수증 ${had}장</span><label class="tgl-l"><input type="checkbox" data-in="dbkeep" ${keep ? "checked" : ""}> 그대로 두고 추가</label></div>` : ""}
     ${imgs.length ? `<div class="rc-thumbs">${imgs.map((u, i) => `<span class="rc-th"><img src="${u}" alt="새 영수증 ${i + 1}"><button data-act="dbimgdel" data-i="${i}" aria-label="${i + 1}번째 사진 빼기">×</button></span>`).join("")}</div>` : ""}
@@ -8091,7 +8092,7 @@ async function receiptImg(file) {
   return out;
 }
 function recruitText(s) {
-  return [`[${CFG.club?.short || "WF"}] ${fmtDate(s.date)} ${s.time || ""} 경기 신청 받아요`, `장소: ${s.venue || "-"}`, `정원: ${s.capacity || "-"}명`, s.applyClose ? `마감: ${fmtDT(s.applyClose)}` : "", s.applyOpen ? `신청 오픈: ${fmtDT(s.applyOpen)}` : "", `앱에서 신청해 주세요 👉 ${location.origin}${location.pathname}`].filter(Boolean).join("\n");
+  return [`[${CFG.club?.short || "WF"}] ${fmtDate(s.date)} ${s.time || ""} 경기 신청 받음`, `장소: ${s.venue || "-"}`, `정원: ${s.capacity || "-"}명`, s.applyClose ? `마감: ${fmtDT(s.applyClose)}` : "", s.applyOpen ? `신청 오픈: ${fmtDT(s.applyOpen)}` : "", `앱에서 신청하기 👉 ${location.origin}${location.pathname}`].filter(Boolean).join("\n");
 }
 function rng(seed) {
   return () => {
@@ -8215,13 +8216,13 @@ async function maybeSeed() {
     await S.store.set("meta/app", { seeded: true, at: Date.now() });
     const docs = genSample();
     for (let i = 0; i < docs.length; i += 12) await Promise.all(docs.slice(i, i + 12).map(([p, d]) => S.store.set(p, d)));
-    toast("처음 실행이라 샘플 데이터를 넣었어요. 운영모드 설정에서 지울 수 있어요.");
+    toast("처음 실행이라 샘플 데이터를 넣음. 운영모드 설정에서 지울 수 있음.");
   } catch (e) {
     console.error(e);
   }
 }
 async function addSampleManual() {
-  if (!confirm("샘플 데이터(가상 회원, 지난 경기 2개, 다음 경기 1개)를 넣을까요? 이미 있는 날짜의 경기와 같은 이름의 회원은 건드리지 않아요.")) return;
+  if (!confirm("샘플 데이터(가상 회원, 지난 경기 2개, 다음 경기 1개)를 넣을까요? 이미 있는 날짜의 경기와 같은 이름의 회원은 건드리지 않음.")) return;
   const existing = {};
   for (const [id, p] of Object.entries(S.players)) existing[p.name] = id;
   const all = genSample(existing);
@@ -8230,12 +8231,12 @@ async function addSampleManual() {
   const ok = await w(async () => {
     for (let i = 0; i < docs.length; i += 12) await Promise.all(docs.slice(i, i + 12).map(([p, d]) => S.store.set(p, d)));
   });
-  if (ok) toast(skipSid.size ? `샘플을 넣었어요. ${[...skipSid].map(fmtDate).join(", ")}은 이미 경기가 있어서 건너뛰었어요.` : "샘플 데이터를 넣었어요.");
+  if (ok) toast(skipSid.size ? `샘플을 넣음. ${[...skipSid].map(fmtDate).join(", ")}은 이미 경기가 있어서 건너뜀.` : "샘플 데이터를 넣음.");
 }
 async function makePractice() {
   const pool2 = Object.entries(S.players).filter(([, p]) => !isOut(p)).map(([id]) => id);
   if (pool2.length < 9) {
-    toast("회원이 9명 이상 있어야 연습 경기를 만들 수 있어요.");
+    toast("회원이 9명 이상 있어야 연습 경기를 만들 수 있음.");
     return;
   }
   let d = today();
@@ -8245,7 +8246,7 @@ async function makePractice() {
     d = `${x.getFullYear()}-${p2(x.getMonth() + 1)}-${p2(x.getDate())}`;
   }
   if (!confirm(`${fmtDate(d)}에 경기모드 연습용 경기(팀 구성까지 끝난 상태)를 만들까요?
-회원 중 ${Math.min(18, pool2.length)}명을 무작위로 세 팀에 나눠요. 설정 → "연습 경기 지우기"로 언제든 지울 수 있어요.`)) return;
+회원 중 ${Math.min(18, pool2.length)}명을 무작위로 세 팀에 나눔. 설정 → "연습 경기 지우기"로 언제든 지울 수 있음.`)) return;
   const pick = [...pool2].sort(() => Math.random() - 0.5).slice(0, Math.min(18, pool2.length - pool2.length % 3));
   const per = pick.length / 3;
   const cols = ["RED", "BLUE", "WHITE"];
@@ -8281,7 +8282,7 @@ async function makePractice() {
     simKind: "mm",
     sample: true,
     createdAt: Date.now()
-  }), `${fmtDate(d)} 연습 경기를 만들었어요. 하단 ⚽ 경기모드에서 시작해 보세요.`);
+  }), `${fmtDate(d)} 연습 경기를 만듦. 하단 ⚽ 경기모드에서 시작해 보기.`);
   if (ok) {
     S.mmPick = d;
     render();
@@ -8333,14 +8334,14 @@ const SIM = { apply: ["신청접수", "apply"], captain: ["도우미 지정", "c
 async function makeSim(kind) {
   const pool2 = Object.entries(S.players).filter(([, p]) => !isOut(p)).map(([id]) => id);
   if (pool2.length < 12) {
-    toast("회원이 12명 이상 있어야 연습 데이터를 만들 수 있어요.");
+    toast("회원이 12명 이상 있어야 연습 데이터를 만들 수 있음.");
     return;
   }
   const tmr = /* @__PURE__ */ new Date();
   tmr.setDate(tmr.getDate() + 1);
   const d = freeDate(`${tmr.getFullYear()}-${p2(tmr.getMonth() + 1)}-${p2(tmr.getDate())}`);
   if (!confirm(`${fmtDate(d)}에 "${SIM[kind][0]}" 연습용 가상 경기를 만들까요?
-설정 → "연습 데이터 모두 지우기"로 언제든 지울 수 있어요.`)) return;
+설정 → "연습 데이터 모두 지우기"로 언제든 지울 수 있음.`)) return;
   const mix2 = [...pool2].sort(() => Math.random() - 0.5);
   const n = Math.min(18, mix2.length - mix2.length % 3);
   const pick = mix2.slice(0, n);
@@ -8406,7 +8407,7 @@ async function makeSim(kind) {
       doc = { ...base, ...closed, capacity: n, stage: "trade", draftStatus: "done", applicants: pick, waitlist: [], teams, captains };
     }
   }
-  if (await w(() => S.store.set(sp(d), doc), `${fmtDate(d)} ${SIM[kind][0]} 연습 경기를 만들었어요.`)) {
+  if (await w(() => S.store.set(sp(d), doc), `${fmtDate(d)} ${SIM[kind][0]} 연습 경기를 만듦.`)) {
     if (!S.sessions[d]) S.sessions[d] = doc;
     S.sid = d;
     S.tab = "run";
@@ -8419,7 +8420,7 @@ async function makeSim(kind) {
 async function clearPractice(kind) {
   const sids = Object.entries(S.sessions).filter(([, s]) => s.practice && (!kind || s.simKind === kind)).map(([id]) => id);
   if (!sids.length) {
-    toast("지울 연습 데이터가 없어요.");
+    toast("지울 연습 데이터가 없음.");
     return;
   }
   if (!confirm(`연습 경기 ${sids.length}개(${sids.map(fmtDate).join(", ")})와 그 경기의 신청, 드래프트, 채팅, 경기 기록을 모두 지울까요?`)) return;
@@ -8428,7 +8429,7 @@ async function clearPractice(kind) {
   const targets = [...chats, ...Object.entries(S.events).filter(([, e]) => sids.includes(e.session)).map(([id]) => "events/" + id), ...Object.entries(S.matches).filter(([, m]) => sids.includes(m.session)).map(([id]) => "matches/" + id), ...sids.map((id) => "sessions/" + id)];
   if (await w(async () => {
     for (const t2 of targets) await S.store.del(t2);
-  }, "연습 데이터를 모두 지웠어요.")) {
+  }, "연습 데이터를 모두 지움.")) {
     S.mmPick = null;
     if (sids.includes(S.sid)) S.sid = null;
     S.planSel = null;
@@ -8436,7 +8437,7 @@ async function clearPractice(kind) {
   }
 }
 async function clearSample() {
-  if (!confirm("샘플 데이터(가상 회원, 경기, 기록)를 모두 지울까요? 직접 입력한 데이터는 남아요.")) return;
+  if (!confirm("샘플 데이터(가상 회원, 경기, 기록)를 모두 지울까요? 직접 입력한 데이터는 남음.")) return;
   const sids = Object.entries(S.sessions).filter(([, s]) => s.sample).map(([id]) => id);
   const targets = [
     ...Object.entries(S.events).filter(([, e]) => e.sample || sids.includes(e.session)).map(([id]) => "events/" + id),
@@ -8448,7 +8449,7 @@ async function clearSample() {
   const ok = await w(async () => {
     for (let i = 0; i < targets.length; i += 12) await Promise.all(targets.slice(i, i + 12).map((p) => S.store.del(p)));
   });
-  if (ok) toast(`샘플 데이터 ${targets.length}건을 지웠어요.`);
+  if (ok) toast(`샘플 데이터 ${targets.length}건을 지움.`);
 }
 const TIER = ["0순위", "1순위", "2순위", "3순위"];
 const tsMs = (v) => v == null ? null : typeof v === "number" ? v : v.toMillis ? v.toMillis() : v.seconds ? v.seconds * 1e3 + (v.nanoseconds || 0) / 1e6 : +v;
@@ -8595,17 +8596,17 @@ function classify0(s) {
   const lp = prevAnyId(s);
   const fd = (id) => id ? `${+id.slice(5, 7)}/${+id.slice(8, 10)}` : "";
   const why0 = (r) => {
-    if (r.auto) return "이 경기 경기 운영자라 자동으로 신청되고 0순위예요.";
-    if (!base) return r.pid && late.has(r.pid) ? `직전 경기(${fd(lp)})에서 신청 마감 후 취소해서 맨 뒤로 밀렸어요.` : "이 구장은 순위 없이 신청한 순서대로 선발해요.";
-    if (!r.pid) return "이름을 아직 넣지 않아 선착순(2순위)으로 봐요.";
-    if (staff.has(r.pid)) return (s.p0 || []).includes(r.pid) ? "이 경기 구장 예약자이고 직접 신청해서 0순위예요. 정원과 상관없이 선발돼요." : "이 경기 경기 운영자라 0순위예요. 정원과 상관없이 선발돼요.";
+    if (r.auto) return "이 경기 경기 운영자라 자동으로 신청되고 0순위.";
+    if (!base) return r.pid && late.has(r.pid) ? `직전 경기(${fd(lp)})에서 신청 마감 후 취소해서 맨 뒤로 밀림.` : "이 구장은 순위 없이 신청한 순서대로 선발함.";
+    if (!r.pid) return "이름을 아직 넣지 않아 선착순(2순위)으로 봄.";
+    if (staff.has(r.pid)) return (s.p0 || []).includes(r.pid) ? "이 경기 구장 예약자이고 직접 신청해서 0순위. 정원과 상관없이 선발됨." : "이 경기 경기 운영자라 0순위. 정원과 상관없이 선발됨.";
     if (late.has(r.pid)) return `직전 경기(${fd(lp)})에서 신청 마감 후 취소해서 3순위(맨 뒤)예요.`;
-    if (!prev) return "직전 용산 경기 기록이 없어 선착순(2순위)이에요.";
-    return played.has(r.pid) ? `직전 용산 경기(${fd(prev)})에 참가해서 선착순(2순위)이에요.` : `직전 용산 경기(${fd(prev)})에 참가하지 않아 1순위예요.`;
+    if (!prev) return "직전 용산 경기 기록이 없어 선착순(2순위).";
+    return played.has(r.pid) ? `직전 용산 경기(${fd(prev)})에 참가해서 선착순(2순위).` : `직전 용산 경기(${fd(prev)})에 참가하지 않아 1순위.`;
   };
   rows.forEach((r) => {
     r.why0 = why0(r);
-    r.why = r.tierOv ? `운영진이 ${TIER[r.tier]}로 직접 정했어요. (자동 계산이면 ${TIER[r.tier0]}: ${r.why0})` : r.why0;
+    r.why = r.tierOv ? `운영진이 ${TIER[r.tier]}로 직접 정함. (자동 계산이면 ${TIER[r.tier0]}: ${r.why0})` : r.why0;
   });
   const cap = s.capacity || Infinity;
   const sel = /* @__PURE__ */ new Set();
@@ -8661,30 +8662,30 @@ function applyBox(s, compact, inHero) {
     const om = new Date(s.applyOpen).getTime();
     const od = new Date(om);
     const sameDay = od.toDateString() === new Date(nowS()).toDateString();
-    return `<div class="apbig soon"><div class="aptop">${sameDay ? `<small>신청 오픈까지</small><b class="apcd" data-cd="${om}">${cdTxt(om - nowS())}</b>` : `<small>신청 오픈</small><b class="apcd apday">${od.getMonth() + 1}.${od.getDate()} (${DOW[od.getDay()]}) ${p2(od.getHours())}:${p2(od.getMinutes())}</b>`}</div><button class="applybtn soonbtn" disabled>${sameDay ? "" : `${od.getMonth() + 1}.${od.getDate()} `}${(s.applyOpen || "").slice(11, 16)}에 열려요</button><div class="apfoot soon"><span>${sameDay ? fmtDT(s.applyOpen) + (s.capacity ? ` · 정원 ${s.capacity}명` : "") : `당일 0시부터 카운트다운이 시작돼요${s.capacity ? ` · 정원 ${s.capacity}명` : ""}`}</span></div></div>`;
+    return `<div class="apbig soon"><div class="aptop">${sameDay ? `<small>신청 오픈까지</small><b class="apcd" data-cd="${om}">${cdTxt(om - nowS())}</b>` : `<small>신청 오픈</small><b class="apcd apday">${od.getMonth() + 1}.${od.getDate()} (${DOW[od.getDay()]}) ${p2(od.getHours())}:${p2(od.getMinutes())}</b>`}</div><button class="applybtn soonbtn" disabled>${sameDay ? "" : `${od.getMonth() + 1}.${od.getDate()} `}${(s.applyOpen || "").slice(11, 16)}에 열림</button><div class="apfoot soon"><span>${sameDay ? fmtDT(s.applyOpen) + (s.capacity ? ` · 정원 ${s.capacity}명` : "") : `당일 0시부터 카운트다운이 시작됨${s.capacity ? ` · 정원 ${s.capacity}명` : ""}`}</span></div></div>`;
   }
-  if (a.k === "in" && a.auto) return `<div class="applied"><span>✓ 자동 신청 · 0순위<small>${a.role}(으)로 자동 참가 신청돼 있어요. 빠지려면 운영진에게 ${a.role} 해제를 요청해 주세요.</small></span></div>${(() => {
+  if (a.k === "in" && a.auto) return `<div class="applied"><span>✓ 자동 신청 · 0순위<small>${a.role}(으)로 자동 참가 신청돼 있음. 빠지려면 운영진에게 ${a.role} 해제를 요청하기.</small></span></div>${(() => {
     const x = parkBox(s) + dutyBox(s);
     return x ? `<div class="extras">${x}</div>` : "";
   })()}`;
   const canLate = !a.auto && st.k !== "open" && (s.draftStatus || "ready") === "ready" && ["apply", "captain"].includes(s.stage);
-  if (a.k === "in" && a.n && !a.noname) return `<div class="apbig done"><div class="apno"><b>${a.n}</b><small>번째</small></div><div class="apinfo2"><b>신청 완료${a.tier != null && isBase(s) ? ` · <button class="tierlink" data-act="tierwhy" title="순위 사유 보기">${TIER[a.tier]} ⓘ</button>` : ""}</b><small>${st.k === "open" ? "정원 안에 들어왔어요" : "이번 경기 참가자예요"}</small>${st.k === "open" ? `<button class="btn sm" data-act="applycancel" data-id="${s.date}">신청 취소</button>` : canLate ? `<button class="btn sm" data-act="applycancel" data-id="${s.date}">참가 취소</button>` : ""}</div>${inHero ? "" : apListBtn(s)}</div>${(() => {
+  if (a.k === "in" && a.n && !a.noname) return `<div class="apbig done"><div class="apno"><b>${a.n}</b><small>번째</small></div><div class="apinfo2"><b>신청 완료${a.tier != null && isBase(s) ? ` · <button class="tierlink" data-act="tierwhy" title="순위 사유 보기">${TIER[a.tier]} ⓘ</button>` : ""}</b><small>${st.k === "open" ? "정원 안에 들어옴" : "이번 경기 참가자"}</small>${st.k === "open" ? `<button class="btn sm" data-act="applycancel" data-id="${s.date}">신청 취소</button>` : canLate ? `<button class="btn sm" data-act="applycancel" data-id="${s.date}">참가 취소</button>` : ""}</div>${inHero ? "" : apListBtn(s)}</div>${(() => {
     const x = parkBox(s) + dutyBox(s);
     return x ? `<div class="extras">${x}</div>` : "";
   })()}`;
-  if (a.k === "in") return `<div class="applied"><span>✓ 신청 완료${a.tier != null && isBase(s) ? ` · <button class="tierlink" data-act="tierwhy" title="순위 사유 보기">${TIER[a.tier]} ⓘ</button>` : ""}<small>${a.noname ? `${a.n}번째 신청 순번을 확보했어요. 이름을 입력해 주세요!` : a.n ? `${a.n}번째로 신청했어요` : "이번 경기 참가자예요"}</small></span>${nameBtn}${st.k === "open" ? `<button class="btn sm" data-act="applycancel" data-id="${s.date}">취소</button>` : canLate ? `<button class="btn sm" data-act="applycancel" data-id="${s.date}">참가 취소</button>` : ""}</div>${a.noname ? "" : (() => {
+  if (a.k === "in") return `<div class="applied"><span>✓ 신청 완료${a.tier != null && isBase(s) ? ` · <button class="tierlink" data-act="tierwhy" title="순위 사유 보기">${TIER[a.tier]} ⓘ</button>` : ""}<small>${a.noname ? `${a.n}번째 신청 순번을 확보함. 이름을 입력하기!` : a.n ? `${a.n}번째로 신청함` : "이번 경기 참가자"}</small></span>${nameBtn}${st.k === "open" ? `<button class="btn sm" data-act="applycancel" data-id="${s.date}">취소</button>` : canLate ? `<button class="btn sm" data-act="applycancel" data-id="${s.date}">참가 취소</button>` : ""}</div>${a.noname ? "" : (() => {
     const x = parkBox(s) + dutyBox(s);
     return x ? `<div class="extras">${x}</div>` : "";
   })()}`;
   if (a.k === "wait") {
     const canW = st.k !== "done";
-    if (!a.noname) return `<div class="apbig done wait"><div class="apno"><b>${a.n}</b><small>대기</small></div><div class="apinfo2"><b>대기 신청${a.tier != null && isBase(s) && s.stage === "apply" ? ` · <button class="tierlink" data-act="tierwhy" title="순위 사유 보기">${TIER[a.tier]} ⓘ</button>` : ""}</b><small>${st.k === "open" ? "자리가 나면 자동으로 선발돼요" : "자리가 나면 운영진이 알려 드려요"}</small>${canW ? `<button class="btn sm" data-act="applycancel" data-id="${s.date}">${st.k === "open" ? "취소" : "대기 취소"}</button>` : ""}</div>${inHero ? "" : apListBtn(s)}</div>${(() => {
+    if (!a.noname) return `<div class="apbig done wait"><div class="apno"><b>${a.n}</b><small>대기</small></div><div class="apinfo2"><b>대기 신청${a.tier != null && isBase(s) && s.stage === "apply" ? ` · <button class="tierlink" data-act="tierwhy" title="순위 사유 보기">${TIER[a.tier]} ⓘ</button>` : ""}</b><small>${st.k === "open" ? "자리가 나면 자동으로 선발됨" : "자리가 나면 운영진이 알림"}</small>${canW ? `<button class="btn sm" data-act="applycancel" data-id="${s.date}">${st.k === "open" ? "취소" : "대기 취소"}</button>` : ""}</div>${inHero ? "" : apListBtn(s)}</div>${(() => {
       const x = parkBox(s) + dutyBox(s);
       return x ? `<div class="extras">${x}</div>` : "";
     })()}`;
-    return `<div class="applied wait"><span>대기 ${a.n}번${a.tier != null && isBase(s) && s.stage === "apply" ? ` · ${TIER[a.tier]}` : ""}<small>${a.noname ? "이름을 입력해 주세요!" : st.k === "open" ? "자리가 나면 자동으로 선발돼요" : "신청이 마감됐어요. 자리가 나면 운영진이 알려 드려요"}</small></span>${nameBtn}${canW ? `<button class="btn sm" data-act="applycancel" data-id="${s.date}">${st.k === "open" ? "취소" : "대기 취소"}</button>` : ""}</div>${a.noname ? "" : (() => {
+    return `<div class="applied wait"><span>대기 ${a.n}번${a.tier != null && isBase(s) && s.stage === "apply" ? ` · ${TIER[a.tier]}` : ""}<small>${a.noname ? "이름을 입력하기!" : st.k === "open" ? "자리가 나면 자동으로 선발됨" : "신청이 마감됨. 자리가 나면 운영진이 알림"}</small></span>${nameBtn}${canW ? `<button class="btn sm" data-act="applycancel" data-id="${s.date}">${st.k === "open" ? "취소" : "대기 취소"}</button>` : ""}</div>${a.noname ? "" : (() => {
       const x = parkBox(s) + dutyBox(s);
-      return x ? `<div class="extras">${x}</div>${ibm(`대기 중에도 미리 신청해 둘 수 있어요. 선발되면 주차 추첨·당번 후보에 자동으로 들어가요.`)}` : "";
+      return x ? `<div class="extras">${x}</div>${ibm(`대기 중에도 미리 신청해 둘 수 있음. 선발되면 주차 추첨·당번 후보에 자동으로 들어감.`)}` : "";
     })()}`;
   }
   if (st.k !== "open") return "";
@@ -8693,7 +8694,7 @@ function applyBox(s, compact, inHero) {
   const left = Math.max(0, cap - c.sel);
   const cm = s.applyClose ? new Date(s.applyClose).getTime() : 0;
   const seats = cap && cap <= 40 ? `<div class="apseats" role="img" aria-label="정원 ${cap}자리 중 ${Math.min(cap, c.sel)}자리 찼음" style="--n:${cap}">${Array.from({ length: cap }, (_, i) => `<i class="${i < c.sel ? "on" : ""}"></i>`).join("")}</div>` : "";
-  return `<div class="apbig open"><div class="aptop"><div class="apnums"><div><small>지금 신청</small><b>${c.sel}${cap ? `<em> / ${cap}</em>` : ""}</b></div><div class="r"><small>${full ? "대기" : "남은 자리"}</small><b class="${full ? "w" : "g"}">${full ? c.wait : left}</b></div></div>${seats}</div><button class="btn primary block applybtn cta" data-act="apply" data-id="${s.date}" ${S.applyBusy === s.date ? 'disabled aria-busy="true"' : ""}>${S.applyBusy === s.date ? "신청 저장 중…" : `<span>${full ? "대기 신청하기" : "경기 신청하기"}</span><small>누르는 순간 순번이 정해져요</small>`}</button><div class="apfoot">${cm ? `<span>마감 ${fmtDT(s.applyClose)}</span><span>남은 시간 <b data-cd="${cm}">${cdTxt(cm - nowS())}</b></span>` : ""}</div></div>`;
+  return `<div class="apbig open"><div class="aptop"><div class="apnums"><div><small>지금 신청</small><b>${c.sel}${cap ? `<em> / ${cap}</em>` : ""}</b></div><div class="r"><small>${full ? "대기" : "남은 자리"}</small><b class="${full ? "w" : "g"}">${full ? c.wait : left}</b></div></div>${seats}</div><button class="btn primary block applybtn cta" data-act="apply" data-id="${s.date}" ${S.applyBusy === s.date ? 'disabled aria-busy="true"' : ""}>${S.applyBusy === s.date ? "신청 저장 중…" : `<span>${full ? "대기 신청하기" : "경기 신청하기"}</span><small>누르는 순간 순번이 정해짐</small>`}</button><div class="apfoot">${cm ? `<span>마감 ${fmtDT(s.applyClose)}</span><span>남은 시간 <b data-cd="${cm}">${cdTxt(cm - nowS())}</b></span>` : ""}</div></div>`;
 }
 async function fixEarly(sid, qp, doc) {
   const open = S.sessions[sid]?.applyOpen ? new Date(S.sessions[sid].applyOpen).getTime() : 0;
@@ -8716,25 +8717,25 @@ async function fixEarly(sid, qp, doc) {
 }
 async function doApply(sid, cancel) {
   if (isMaster()) {
-    toast("마스터 계정은 신청 기록을 남기지 않아요.");
+    toast("마스터 계정은 신청 기록을 남기지 않음.");
     return;
   }
   if (isTest()) {
-    toast("테스트 계정은 보기만 할 수 있어요. 신청은 저장되지 않아요.");
+    toast("테스트 계정은 보기만 할 수 있음. 신청은 저장되지 않음.");
     return;
   }
   const tap0 = S.applyTap && Date.now() - S.applyTap.local < 2e3 ? S.applyTap.srv : nowS();
   S.applyTap = null;
   const s = S.sessions[sid];
   if (!s) {
-    toast("경기 정보를 찾지 못했어요. 화면을 새로고침해 주세요.");
+    toast("경기 정보를 찾지 못함. 화면을 새로고침하기.");
     return;
   }
   if (cancel) {
     const mine = myApp(s);
     if (!mine) return;
     if (mine.auto) {
-      toast("자동 신청은 운영진에게 말해 주세요.");
+      toast("자동 신청은 운영진에게 말하기.");
       return;
     }
     await cancelApp(sid, mine.pid, mine.k, false);
@@ -8743,15 +8744,15 @@ async function doApply(sid, cancel) {
   if (S.applyBusy && Date.now() - S.applyBusyAt < 2e4) return;
   const st = sStatus(s);
   if (st.k === "soon") {
-    toast(`아직 신청 시간이 아니에요. ${fmtDT(s.applyOpen)}에 열려요.`);
+    toast(`아직 신청 시간이 아님. ${fmtDT(s.applyOpen)}에 열림.`);
     return;
   }
   if (st.k !== "open" || s.stage !== "apply") {
-    toast("신청이 마감됐어요.");
+    toast("신청이 마감됨.");
     return;
   }
   if (myApp(s) && !myApp(s).auto) {
-    toast("이미 신청돼 있어요.");
+    toast("이미 신청돼 있음.");
     return;
   }
   const uid = myUid(), pid = myPid();
@@ -8781,10 +8782,10 @@ async function doApply(sid, cancel) {
         } else if (String(e?.code).includes("deadline")) {
           slow = true;
           pr.then(() => {
-            toast("신청이 저장됐어요!");
+            toast("신청이 저장됨!");
             render();
           }).catch((e2) => {
-            if (String(e2?.message) !== "aborted") toast(errMsg(e2).replace(/\.$/, "") + ". 신청이 저장되지 않았어요. 다시 눌러 주세요.");
+            if (String(e2?.message) !== "aborted") toast(errMsg(e2).replace(/\.$/, "") + ". 신청이 저장되지 않음. 다시 누르기.");
           });
         } else err = e;
       }
@@ -8797,9 +8798,9 @@ async function doApply(sid, cancel) {
         if (String(e?.code).includes("deadline")) {
           slow = true;
           pr.then(() => {
-            toast("신청이 저장됐어요!");
+            toast("신청이 저장됨!");
             render();
-          }).catch((e2) => toast(errMsg(e2).replace(/\.$/, "") + ". 신청이 저장되지 않았어요. 다시 눌러 주세요."));
+          }).catch((e2) => toast(errMsg(e2).replace(/\.$/, "") + ". 신청이 저장되지 않음. 다시 누르기."));
         } else err = e;
       }
     } else {
@@ -8824,7 +8825,7 @@ async function doApply(sid, cancel) {
     const cur2 = appsOf(s2);
     const mineNow = cur2.find((a) => pid ? a.pid === pid : a.uid === uid);
     const pos = mineNow ? cur2.indexOf(mineNow) + 1 : appsOf0({ apps: [...cur2, entry] }).findIndex((a) => a.k === entry.k) + 1;
-    toast(pos > 0 ? `${pos}번째 신청 순번을 확보했어요!` : "신청했어요!");
+    toast(pos > 0 ? `${pos}번째 신청 순번을 확보함!` : "신청함!");
     if (!pid) {
       S.sheet = { type: "appname", sid, key: S.store.stamp ? "q" + uid : entry.k };
       render();
@@ -8832,22 +8833,22 @@ async function doApply(sid, cancel) {
     return;
   }
   if (slow) {
-    toast("연결이 느려서 저장을 기다리고 있어요. 앱을 닫지 말고 잠시만 기다려 주세요.");
+    toast("연결이 느려서 저장을 기다리고 있음. 앱을 닫지 말고 잠시만 기다리기.");
     return;
   }
   console.error(err);
-  toast(errMsg(err).replace(/\.$/, "") + ". 신청이 저장되지 않았어요. 다시 눌러 주세요.");
+  toast(errMsg(err).replace(/\.$/, "") + ". 신청이 저장되지 않음. 다시 누르기.");
 }
 async function setAppName(sid, key, name) {
   name = name.replace(/\(\s*게(스트)?\s*\)/g, "").trim().slice(0, 20);
   if (!name) return false;
   let pid = findPlayer(name);
   if (!pid && !S.admin) {
-    toast("회원 명단에 없는 이름이에요.");
+    toast("회원 명단에 없는 이름.");
     return false;
   }
   if (!pid) {
-    if (!confirm(`"${name}" 이름이 회원 명단에 없어요. 새 회원으로 등록할까요?`)) return false;
+    if (!confirm(`"${name}" 이름이 회원 명단에 없음. 새 회원으로 등록할까요?`)) return false;
     pid = await S.store.add("players", { name, guest: false, status: "active", createdAt: Date.now() });
     S.players[pid] = { name };
   }
@@ -8876,7 +8877,7 @@ async function setAppName(sid, key, name) {
         S.me = name;
         save("me", name);
       }
-      toast(merged ? "이미 신청된 이름이라 앞선 순번 하나로 합쳤어요." : `${name} 이름으로 신청됐어요.`);
+      toast(merged ? "이미 신청된 이름이라 앞선 순번 하나로 합침." : `${name} 이름으로 신청됨.`);
     }
     return ok2;
   }
@@ -8903,7 +8904,7 @@ async function setAppName(sid, key, name) {
       S.me = name;
       save("me", name);
     }
-    toast(merged ? "이미 신청된 이름이라 앞선 순번 하나로 합쳤어요." : `${name} 이름으로 신청됐어요.`);
+    toast(merged ? "이미 신청된 이름이라 앞선 순번 하나로 합침." : `${name} 이름으로 신청됨.`);
   }
   return ok;
 }
@@ -8913,19 +8914,19 @@ function resetBar(s) {
   const cur0 = stageIdx(s.stage);
   const opts = ["apply", "captain"].filter((st) => stageIdx(st) < cur0);
   if (!opts.length || s.stage === "match") return "";
-  return `<div class="panel pad resetbar"><b>↺ 이전 단계로 되돌리기</b>${ibm(`${opts.includes("captain") ? "주장 지정 단계로 되돌리면 드래프트(팀 색·순번·지명)가 지워지고 주장은 그대로 남아요. " : ""}신청 단계로 되돌리면 주장 지정과 드래프트가 모두 지워지고, 신청자 명단을 다시 고칠 수 있어요. 신청 기록 자체는 지워지지 않아요.`)}<div class="row">${opts.slice().reverse().map((st) => `<button class="btn sm${st === "apply" ? " danger" : ""}" data-act="stageback" data-v="${st}">${STAGE_BACK[st]}로 되돌리기</button>`).join("")}</div></div>`;
+  return `<div class="panel pad resetbar"><b>↺ 이전 단계로 되돌리기</b>${ibm(`${opts.includes("captain") ? "주장 지정 단계로 되돌리면 드래프트(팀 색·순번·지명)가 지워지고 주장은 그대로 남음. " : ""}신청 단계로 되돌리면 주장 지정과 드래프트가 모두 지워지고, 신청자 명단을 다시 고칠 수 있음. 신청 기록 자체는 지워지지 않음.`)}<div class="row">${opts.slice().reverse().map((st) => `<button class="btn sm${st === "apply" ? " danger" : ""}" data-act="stageback" data-v="${st}">${STAGE_BACK[st]}로 되돌리기</button>`).join("")}</div></div>`;
 }
 async function stageBack(st) {
   const s = cur();
   if (!s || !STAGE_BACK[st] || stageIdx(st) >= stageIdx(s.stage)) return;
   if (sessMatches(s.date).length) {
-    toast("경기 대진이 이미 만들어져 있어요. 경기진행 화면에서 대진을 먼저 삭제해 주세요.");
+    toast("경기 대진이 이미 만들어져 있음. 경기진행 화면에서 대진을 먼저 삭제하기.");
     return;
   }
-  if (!confirm(st === "apply" ? "신청 단계로 되돌릴까요?\n주장 지정·드래프트(팀 색, 순번, 지명, 팀 구성)가 모두 지워지고 신청자 명단을 다시 고칠 수 있어요." : "주장 지정 단계로 되돌릴까요?\n드래프트(팀 색, 순번, 지명, 팀 구성)가 지워지고 주장은 그대로 남아요.")) return;
+  if (!confirm(st === "apply" ? "신청 단계로 되돌릴까요?\n주장 지정·드래프트(팀 색, 순번, 지명, 팀 구성)가 모두 지워지고 신청자 명단을 다시 고칠 수 있음." : "주장 지정 단계로 되돌릴까요?\n드래프트(팀 색, 순번, 지명, 팀 구성)가 지워지고 주장은 그대로 남음.")) return;
   const clear = { draftStatus: "ready", picks: [], pending: null, ladder: null, cardgame: null, order: [...TK(s)], room: null, teams: Object.fromEntries(KEYS.map((k) => [k, { players: [], colorName: null }])), stage: st };
   if (st === "apply") Object.assign(clear, { captains: { A: null, B: null, C: null }, captainTokens: { A: null, B: null, C: null } });
-  if (await w(() => S.store.update(sp(s.date), clear), `${STAGE_BACK[st]}로 되돌렸어요.`)) {
+  if (await w(() => S.store.update(sp(s.date), clear), `${STAGE_BACK[st]}로 되돌림.`)) {
     if (S.adminJoin) delete S.adminJoin[s.date];
     S.step = st;
     S.sheet = null;
@@ -8937,7 +8938,7 @@ async function freezeApps(s) {
   if (!hasApps(s) || s.stage !== "apply") return true;
   const c = classify(s);
   const nn = c.rows.filter((r) => !r.pid).length;
-  if (nn && !confirm(`이름을 입력하지 않은 신청 ${nn}건은 드래프트 명단에서 빠져요. 계속할까요?`)) return false;
+  if (nn && !confirm(`이름을 입력하지 않은 신청 ${nn}건은 드래프트 명단에서 빠짐. 계속할까요?`)) return false;
   return await w(() => S.store.update(sp(s.date), { applicants: c.sel.filter((r) => r.pid).map((r) => r.pid), waitlist: c.wait.filter((r) => r.pid).map((r) => r.pid) }));
 }
 const PARK_SLOTS = +(CFG.parkingSlots || 2);
@@ -8989,7 +8990,7 @@ function dutyReqs(s, k) {
 function drinkEditor(s, sid) {
   const items = drinkItems(s);
   (s.draftStatus || "ready") === "ready" || true;
-  return `<div class="di-ed"><span class="hc-lab">구입 목록</span><div class="di-list">${items.map((t2, i) => `<span class="di-chip">${esc(t2)}<button data-act="drinkitemdel" data-i="${i}" data-id="${sid}" aria-label="${esc(t2)} 빼기">×</button></span>`).join("") || '<span class="hp-empty">없으면 인원만큼 그냥 뽑아요</span>'}</div>${`<div class="di-add"><input id="di-in" class="inp" placeholder="예: 물 3개, 음료 2개" maxlength="20" enterkeyhint="done"><button class="btn sm" data-act="drinkitemadd" data-id="${sid}">추가</button></div>`}</div>`;
+  return `<div class="di-ed"><span class="hc-lab">구입 목록</span><div class="di-list">${items.map((t2, i) => `<span class="di-chip">${esc(t2)}<button data-act="drinkitemdel" data-i="${i}" data-id="${sid}" aria-label="${esc(t2)} 빼기">×</button></span>`).join("") || '<span class="hp-empty">없으면 인원만큼 그냥 뽑음</span>'}</div>${`<div class="di-add"><input id="di-in" class="inp" placeholder="예: 물 3개, 음료 2개" maxlength="20" enterkeyhint="done"><button class="btn sm" data-act="drinkitemadd" data-id="${sid}">추가</button></div>`}</div>`;
 }
 function dutyN(s, kind) {
   if (kind === "drink" && drinkItems(s).length) return drinkItems(s).length;
@@ -9076,7 +9077,7 @@ function dutyBox(s) {
   const rq = s.dutyReq || {};
   const one = (k, ico, nm) => {
     const set2 = d[k] || [];
-    if (set2.length) return set2.includes(me) ? `<span class="xpill fixed"><b>${XICO[k] || ico} ${nm}</b><small>${k === "drink" && drinkTaskOf(s, me) ? esc(drinkTaskOf(s, me)) + " 사 오기" : "지정됐어요"}</small></span>` : "";
+    if (set2.length) return set2.includes(me) ? `<span class="xpill fixed"><b>${XICO[k] || ico} ${nm}</b><small>${k === "drink" && drinkTaskOf(s, me) ? esc(drinkTaskOf(s, me)) + " 사 오기" : "지정됨"}</small></span>` : "";
     const on = !!rq[k]?.[me];
     return `<button class="xpill ${on ? "on" : ""}" data-act="dutyreq" data-k="${k}" data-id="${s.date}" aria-pressed="${on}"><b>${XICO[k] || ico} ${nm}</b><small>${on ? "신청함 ✓" : "신청하기"}</small></button>`;
   };
@@ -9098,17 +9099,17 @@ function parkBox(s) {
 }
 function parkFields(s, pid) {
   if (!parkN(s)) return "";
-  return `<div class="field parkf"><label class="ck"><input type="checkbox" id="pk-on" ${""}> 🚗 주차 신청 (선택사항)</label>${`<input id="pk-car" class="inp" type="text" maxlength="12" placeholder="차량번호 (예: 12가3456)" value="${esc(myCar())}">${ibm(`신청자 중 ${parkN(s)}명을 추첨해요. 차량번호는 운영진만 볼 수 있어요.`)}`}</div>`;
+  return `<div class="field parkf"><label class="ck"><input type="checkbox" id="pk-on" ${""}> 🚗 주차 신청 (선택사항)</label>${`<input id="pk-car" class="inp" type="text" maxlength="12" placeholder="차량번호 (예: 12가3456)" value="${esc(myCar())}">${ibm(`신청자 중 ${parkN(s)}명을 추첨함. 차량번호는 운영진만 볼 수 있음.`)}`}</div>`;
 }
 async function saveParking(sid, pid, car) {
   if (car) save("car", (car || "").replace(/\s+/g, "").slice(0, 12));
   S.sessions[sid];
   car = (car || "").replace(/\s+/g, "").slice(0, 12);
   if (!car) {
-    toast("차량번호를 입력해 주세요.");
+    toast("차량번호를 입력하기.");
     return false;
   }
-  return await w(() => S.store.update(sp(sid), { [`park.${pid}`]: { car, at: Date.now() } }), "주차 신청을 받았어요.");
+  return await w(() => S.store.update(sp(sid), { [`park.${pid}`]: { car, at: Date.now() } }), "주차 신청을 받음.");
 }
 function dutySheet(sid) {
   const s = S.sessions[sid];
@@ -9117,16 +9118,16 @@ function dutySheet(sid) {
   if (!applyClosed(s)) {
     const lst = (k) => {
       const ids = dutyReqs(s, k);
-      return ids.length ? `<div class="dpick">${ids.map((id, i) => `<span class="chip req"><small class="muted">${i + 1}</small> ${esc(pname(id))}${participants(s).includes(id) ? "" : ' <small class="muted">대기</small>'}</span>`).join("")}</div>` : '<p class="muted" style="margin:6px 0 0">아직 신청한 회원이 없어요.</p>';
+      return ids.length ? `<div class="dpick">${ids.map((id, i) => `<span class="chip req"><small class="muted">${i + 1}</small> ${esc(pname(id))}${participants(s).includes(id) ? "" : ' <small class="muted">대기</small>'}</span>`).join("")}</div>` : '<p class="muted" style="margin:6px 0 0">아직 신청한 회원이 없음.</p>';
     };
-    return `<h4>${fmtDate(sid)} 공당 · 물당 신청 현황${ib(`회원들이 신청한 순서예요. 대기자의 신청은 선발되면 후보에 들어가요. 경기 신청이 마감되면 이 창에서 신청자 중에서 확정할 수 있어요.`)}</h4>
+    return `<h4>${fmtDate(sid)} 공당 · 물당 신청 현황${ib(`회원들이 신청한 순서. 대기자의 신청은 선발되면 후보에 들어감. 경기 신청이 마감되면 이 창에서 신청자 중에서 확정할 수 있음.`)}</h4>
     <div class="panel pad"><b class="dk">⚽ 공 당번 신청 <small>${dutyReqs(s, "ball").length}명</small></b>${lst("ball")}</div><div style="height:10px"></div>
     <div class="panel pad"><b class="dk">🥤 음료 당번 신청 <small>${dutyReqs(s, "drink").length}명</small></b>${lst("drink")}</div>`;
   }
   const rq = s.dutyReq || {};
   const vol = (kind) => ps.filter((id) => rq[kind]?.[id]);
-  const row = (kind) => `<div class="dpick">${[...vol(kind), ...ps.filter((id) => !rq[kind]?.[id])].map((id) => `<button class="chip ${(d[kind] || []).includes(id) ? "sel" : ""} ${rq[kind]?.[id] ? "req" : ""}" data-act="dutytog" data-kind="${kind}" data-id="${id}">${rq[kind]?.[id] ? "🙋 " : ""}${esc(pname(id))}</button>`).join("") || '<span class="muted">선발된 신청자가 없어요.</span>'}</div>${vol(kind).length ? `<button class="btn sm" style="margin-top:8px" data-act="dutyfill" data-kind="${kind}" data-id="${sid}">🙋 신청자 ${vol(kind).length}명으로 지정</button>` : ""}`;
-  return `<h4>${fmtDate(sid)} 공당 · 물당${ib(`선발된 신청자 중에서 눌러서 고르세요. 🙋 표시는 직접 신청한 회원이에요. 여러 명을 고를 수 있고, 다시 누르면 빠져요.`)}</h4>
+  const row = (kind) => `<div class="dpick">${[...vol(kind), ...ps.filter((id) => !rq[kind]?.[id])].map((id) => `<button class="chip ${(d[kind] || []).includes(id) ? "sel" : ""} ${rq[kind]?.[id] ? "req" : ""}" data-act="dutytog" data-kind="${kind}" data-id="${id}">${rq[kind]?.[id] ? "🙋 " : ""}${esc(pname(id))}</button>`).join("") || '<span class="muted">선발된 신청자가 없음.</span>'}</div>${vol(kind).length ? `<button class="btn sm" style="margin-top:8px" data-act="dutyfill" data-kind="${kind}" data-id="${sid}">🙋 신청자 ${vol(kind).length}명으로 지정</button>` : ""}`;
+  return `<h4>${fmtDate(sid)} 공당 · 물당${ib(`선발된 신청자 중에서 눌러서 고르기. 🙋 표시는 직접 신청한 회원. 여러 명을 고를 수 있고, 다시 누르면 빠짐.`)}</h4>
     <div class="panel pad"><b class="dk">⚽ 공 당번 <small>${(d.ball || []).length}명</small></b>${row("ball")}</div><div style="height:10px"></div>
     <div class="panel pad"><b class="dk">🥤 음료 당번 <small>${(d.drink || []).length}명</small></b>${row("drink")}</div>`;
 }
@@ -9139,14 +9140,14 @@ function parkSheet(sid) {
   const elig = P.cands;
   const exc = new Set(P.excluded), auto = new Set(P.auto);
   const spin = S.parkSpin && S.parkSpin.sid === sid;
-  let h = `<h4>${fmtDate(sid)} 주차 추첨</h4><p>${P.auto.length ? `${P.auto.length}명 확정 + ` : ""}대상 ${elig.length}명 중 ${P.seats}명 추첨${ib("선발된 신청자만 추첨해요. 신청자가 자리보다 많으면 지난 경기 당첨자는 추첨에서 빠지고, 자리가 남을 때만 지난 당첨자끼리 추첨해요.")}</p>`;
+  let h = `<h4>${fmtDate(sid)} 주차 추첨</h4><p>${P.auto.length ? `${P.auto.length}명 확정 + ` : ""}대상 ${elig.length}명 중 ${P.seats}명 추첨${ib("선발된 신청자만 추첨함. 신청자가 자리보다 많으면 지난 경기 당첨자는 추첨에서 빠지고, 자리가 남을 때만 지난 당첨자끼리 추첨함.")}</p>`;
   h += `<div class="panel plist ${spin ? "spin" : ""}">${list.length ? list.map((a) => {
     const ok = ps.has(a.pid) && !exc.has(a.pid);
     const w0 = win.includes(a.pid);
     return `<div class="prow ${ok ? "" : "x"} ${w0 ? "won" : ""} ${spin && S.parkSpin.hl === a.pid ? "hl" : ""}"><div class="pnm"><b>${esc(pname(a.pid))}</b><small>${w0 ? "🎉 당첨" : !ps.has(a.pid) ? "신청 대기 중 · 선발되면 추첨 대상" : exc.has(a.pid) ? "지난 경기 당첨 · 이번엔 제외" : auto.has(a.pid) ? "자리 확정" : parkBanned(s, a.pid) && P.base.length > parkN(s) ? "지난 당첨 · 남는 자리 추첨" : "추첨 대상"}</small></div><span class="car">${esc(a.car)}</span><button class="btn sm" data-act="parkwin" data-id="${a.pid}">${w0 ? "당첨 취소" : "당첨"}</button><button class="btn sm danger" data-act="parkdel" data-id="${a.pid}" aria-label="삭제">×</button></div>`;
-  }).join("") : '<p class="empty">아직 주차 신청자가 없어요.</p>'}</div>`;
+  }).join("") : '<p class="empty">아직 주차 신청자가 없음.</p>'}</div>`;
   h += `<div class="panel pad" style="margin-top:10px"><b class="dk">직접 추가</b><div style="display:flex;gap:6px;flex-wrap:wrap"><input id="pk-nm" class="inp" style="flex:1;min-width:110px" type="text" list="pk-list" placeholder="이름"><datalist id="pk-list">${byName(participants(s)).map((id) => `<option value="${esc(pname(id))}">`).join("")}</datalist><input id="pk-cr" class="inp" style="flex:1;min-width:110px" type="text" placeholder="차량번호"><button class="btn" data-act="parkadd" data-id="${sid}">추가</button></div></div>`;
-  if (!applyClosed(s)) h += `<p class="note">마감 후 추첨할 수 있어요.${ibm(`당첨자는 목록의 "당첨" 버튼으로 직접 정할 수도 있어요.`)}</p>`;
+  if (!applyClosed(s)) h += `<p class="note">마감 후 추첨할 수 있음.${ibm(`당첨자는 목록의 "당첨" 버튼으로 직접 정할 수도 있음.`)}</p>`;
   else h += `<div class="row" style="margin-top:12px"><button class="btn primary" data-act="parkdraw" data-id="${sid}" ${P.base.length && !spin ? "" : "disabled"}>${win.length ? "🎲 다시 추첨" : `🎲 ${Math.min(PARK_SLOTS, P.base.length)}명 추첨하기`}</button></div>`;
   return h;
 }
@@ -9209,9 +9210,9 @@ function parkLadderSVG(s) {
 }
 function parkLadderSheet(sid) {
   const s = S.sessions[sid];
-  if (!s?.parkLadder) return '<p class="empty">사다리 결과가 없어요.</p>';
+  if (!s?.parkLadder) return '<p class="empty">사다리 결과가 없음.</p>';
   const win = s.parkWin || [];
-  return `<h4>🚗 ${fmtDate(sid)} 주차 사다리</h4><div class="pl-wrap">${parkLadderSVG(s)}</div>${(s.parkLadder.auto || []).length ? `<p class="note" style="margin:8px 0 0">${s.parkLadder.auto.map(pname).map(esc).join(", ")} 님은 자리가 남아 바로 확정됐고, 남은 자리를 지난 경기 당첨자끼리 사다리로 정했어요.</p>` : ""}<div class="pl-res"><b>당첨</b>${win.map((id) => `<span class="hp-pill win"><b>${esc(pname(id))}</b>${(s.park || {})[id]?.car ? `<small>${esc(s.park[id].car)}</small>` : ""}</span>`).join("")}</div>
+  return `<h4>🚗 ${fmtDate(sid)} 주차 사다리</h4><div class="pl-wrap">${parkLadderSVG(s)}</div>${(s.parkLadder.auto || []).length ? `<p class="note" style="margin:8px 0 0">${s.parkLadder.auto.map(pname).map(esc).join(", ")} 님은 자리가 남아 바로 확정됐고, 남은 자리를 지난 경기 당첨자끼리 사다리로 정함.</p>` : ""}<div class="pl-res"><b>당첨</b>${win.map((id) => `<span class="hp-pill win"><b>${esc(pname(id))}</b>${(s.park || {})[id]?.car ? `<small>${esc(s.park[id].car)}</small>` : ""}</span>`).join("")}</div>
     <div class="row" style="margin-top:12px"><button class="btn primary" data-act="parkimg" data-id="${sid}" data-v="dl">이미지로 저장</button><button class="btn" data-act="parkimg" data-id="${sid}" data-v="share">이미지 공유</button></div>`;
 }
 async function drawParkImg(sid) {
@@ -9303,7 +9304,7 @@ async function drawParking(sid) {
   const P = parkPlan(s);
   const elig = P.cands;
   if (!P.base.length) return;
-  if ((s.parkWin || []).length && !confirm("이미 추첨 결과가 있어요. 사다리를 다시 탈까요?")) return;
+  if ((s.parkWin || []).length && !confirm("이미 추첨 결과가 있음. 사다리를 다시 탈까요?")) return;
   const L = parkLadderMake(elig, P.seats);
   L.auto = P.auto;
   const win = [...P.auto, ...parkLadderPaths(L, 400, 0, 100).filter((p) => p.win).map((p) => p.pid)];
@@ -9371,14 +9372,14 @@ function substSheet() {
   const f = S.subst || (S.subst = { mode: "member" });
   const inTeams = new Set(TK(s).flatMap((k) => teamPlayers(s, k)));
   const pool2 = byName(Object.keys(S.players).filter((id) => !inTeams.has(id) && !isGone(S.players[id]) && !S.players[id]?.guest));
-  return `<h4>🔁 불참 교체</h4><p>불참하는 사람을 고르고, 대신 들어올 사람을 정하세요. 불참자는 <b>마감 후 취소</b>로 처리돼 다음 경기 신청 때 3순위가 돼요.</p>
+  return `<h4>🔁 불참 교체</h4><p>불참하는 사람을 고르고, 대신 들어올 사람을 정하기. 불참자는 <b>마감 후 취소</b>로 처리돼 다음 경기 신청 때 3순위가 됨.</p>
   <h5 class="sb-h">① 불참하는 사람</h5><div class="sb-teams" style="--n:${nT(s)}">${TK(s).map((k) => {
     const t2 = team(s, k);
     return `<div class="sb-col" style="--tc:${t2.color};--ti:${inkOn(t2.color)}"><b class="sb-tn">${esc(t2.name)}</b>${teamPlayers(s, k).map((id) => `<button class="sb-p ${f.out === id ? "on" : ""}" data-act="substout" data-id="${id}">${esc(pname(id))}${captainOf(s, k) === id ? "<em>C</em>" : ""}</button>`).join("")}</div>`;
   }).join("")}</div>
   <h5 class="sb-h">② 대신 들어올 사람</h5><div class="seg sb-seg"><button class="${f.mode === "member" ? "on" : ""}" data-act="substmode" data-v="member">회원에서 선택</button><button class="${f.mode === "guest" ? "on" : ""}" data-act="substmode" data-v="guest">게스트 추가</button></div>
-  ${f.mode === "member" ? `<label class="sr" for="sb-mem">회원 선택</label><select id="sb-mem" class="inp" data-in="substin"><option value="">회원을 고르세요 (${pool2.length}명)</option>${pool2.map((id) => `<option value="${id}" ${f.in === id ? "selected" : ""}>${esc(pname(id))}</option>`).join("")}</select>` : `<label class="sr" for="sb-g">게스트 이름</label><input id="sb-g" class="inp" type="text" maxlength="12" placeholder="게스트 이름 (예: 홍길동)" value="${esc(f.guest || "")}" data-in="substguest">`}
-  <button class="btn primary block sb-go" data-act="substdo" ${f.out ? "" : "disabled"}>${f.out ? `${esc(pname(f.out))} 대신 넣기` : "불참하는 사람을 먼저 고르세요"}</button>`;
+  ${f.mode === "member" ? `<label class="sr" for="sb-mem">회원 선택</label><select id="sb-mem" class="inp" data-in="substin"><option value="">회원을 고르기 (${pool2.length}명)</option>${pool2.map((id) => `<option value="${id}" ${f.in === id ? "selected" : ""}>${esc(pname(id))}</option>`).join("")}</select>` : `<label class="sr" for="sb-g">게스트 이름</label><input id="sb-g" class="inp" type="text" maxlength="12" placeholder="게스트 이름 (예: 홍길동)" value="${esc(f.guest || "")}" data-in="substguest">`}
+  <button class="btn primary block sb-go" data-act="substdo" ${f.out ? "" : "disabled"}>${f.out ? `${esc(pname(f.out))} 대신 넣기` : "불참하는 사람을 먼저 고르기"}</button>`;
 }
 async function substDo() {
   const s = cur();
@@ -9387,30 +9388,30 @@ async function substDo() {
   if (!out) return;
   const k = TK(s).find((x) => teamPlayers(s, x).includes(out));
   if (!k) {
-    toast("팀에서 찾을 수 없어요.");
+    toast("팀에서 찾을 수 없음.");
     return;
   }
   let inId = f.mode === "member" ? document.getElementById("sb-mem")?.value || f.in || "" : "";
   if (f.mode === "guest") {
     const nm = (document.getElementById("sb-g")?.value || f.guest || "").trim();
     if (!nm) {
-      toast("게스트 이름을 입력하세요.");
+      toast("게스트 이름을 입력하기.");
       return;
     }
     const ex = findPlayer(nm);
     inId = ex && !isGone(S.players[ex]) ? ex : await ensurePlayer(nm + "(게)");
   }
   if (!inId) {
-    toast("대신 들어올 사람을 고르세요.");
+    toast("대신 들어올 사람을 고르기.");
     return;
   }
   if (TK(s).some((x) => teamPlayers(s, x).includes(inId))) {
-    toast(`${pname(inId)} 님은 이미 팀에 있어요.`);
+    toast(`${pname(inId)} 님은 이미 팀에 있음.`);
     return;
   }
   const tn = team(s, k).name;
   if (!confirm(`${pname(out)} (${tn}) 불참 → ${pname(inId)} 님으로 교체할까요?
-${pname(out)} 님은 마감 후 취소로 처리돼요.`)) return;
+${pname(out)} 님은 마감 후 취소로 처리됨.`)) return;
   const now = Date.now();
   const rp = (a) => (a || []).map((x) => x === out ? inId : x);
   const ok = await w(() => S.store.txn(sp(S.sid), (d) => {
@@ -9429,7 +9430,7 @@ ${pname(out)} 님은 마감 후 취소로 처리돼요.`)) return;
     if (d.ops) d.ops = d.ops.map((x) => x === out ? null : x).filter((x, i, a) => x || a.length > 1);
     d.subs = [...d.subs || [], { out, in: inId, team: k, at: now }];
     return d;
-  }), `${pname(out)} → ${pname(inId)} 교체했어요.`);
+  }), `${pname(out)} → ${pname(inId)} 교체함.`);
   if (ok) {
     sysChat(`교체: ${pname(out)}(${tn}) 불참 → ${pname(inId)}`);
     delete S.poster[S.sid];
@@ -9445,7 +9446,7 @@ async function cancelApp(sid, pid, key, byAdmin, force) {
   const closed = applyClosed(s);
   const wasSel = s.stage === "apply" ? classify(s).sel.some((r) => key && r.k === key || pid && r.pid === pid) : (s.applicants || []).includes(pid);
   if (wasSel && ((s.draftStatus || "ready") !== "ready" || !["apply", "captain"].includes(s.stage))) {
-    toast(byAdmin ? "드래프트가 시작된 뒤에는 여기서 취소할 수 없어요." : "드래프트가 시작돼서 앱에서 취소할 수 없어요. 운영진에게 알려 주세요.");
+    toast(byAdmin ? "드래프트가 시작된 뒤에는 여기서 취소할 수 없음." : "드래프트가 시작돼서 앱에서 취소할 수 없음. 운영진에게 알리기.");
     return;
   }
   const penal = !force && closed && wasSel && pid;
@@ -9454,7 +9455,7 @@ async function cancelApp(sid, pid, key, byAdmin, force) {
     });
   };
   if (force ? !confirm(`${pid ? pname(pid) + " 님의 " : "이름 입력 전 "}신청을 삭제할까요?
-주차·공당·물당 신청도 함께 취소되고, 마감 후 취소(3순위) 기록은 남지 않아요.`) : !confirm(penal ? `${byAdmin ? pname(pid) + " 님의 " : ""}신청 마감 후 취소예요. 취소하면 다음 경기 신청 때 3순위가 돼요. 그래도 취소할까요?` : "신청을 취소할까요?")) return;
+주차·공당·물당 신청도 함께 취소되고, 마감 후 취소(3순위) 기록은 남지 않음.`) : !confirm(penal ? `${byAdmin ? pname(pid) + " 님의 " : ""}신청 마감 후 취소. 취소하면 다음 경기 신청 때 3순위가 됨. 그래도 취소할까요?` : "신청을 취소할까요?")) return;
   const qdel = Object.entries(S.q?.[sid] || {}).filter(([qi, d]) => pid && d.pid === pid || key && "q" + qi === key).map(([qi]) => qi);
   if (qdel.length && !Array.isArray(s.apps)) {
     if (!await w(() => Promise.all(qdel.map((qi) => withTimeout(S.store.del(sp(sid) + "/q/" + qi), 1e4))))) return;
@@ -9464,7 +9465,7 @@ async function cancelApp(sid, pid, key, byAdmin, force) {
       });
       if (pid) await clearExtras(sid, pid);
       markCancel();
-      toast(force ? "삭제했어요." : penal ? "취소했어요. 마감 후 취소로 기록됐어요." : "취소했어요.");
+      toast(force ? "삭제함." : penal ? "취소함. 마감 후 취소로 기록됨." : "취소함.");
       watchPromote(sid, selBefore, [pid]);
       render();
       return;
@@ -9488,7 +9489,7 @@ async function cancelApp(sid, pid, key, byAdmin, force) {
     });
     if (ok2) {
       markCancel();
-      toast(force ? "삭제했어요." : penal ? "취소했어요. 마감 후 취소로 기록됐어요." : "취소했어요.");
+      toast(force ? "삭제함." : penal ? "취소함. 마감 후 취소로 기록됨." : "취소함.");
       watchPromote(sid, selBefore, [pid]);
     }
     render();
@@ -9520,16 +9521,16 @@ async function cancelApp(sid, pid, key, byAdmin, force) {
   if (ok) markCancel();
   if (ok) {
     const s2 = S.sessions[sid];
-    if (!byAdmin && pid && isBase(s) && autoIds(s2 || s).includes(pid)) toast(`신청은 취소했지만 ${roleOf(s2 || s, pid)}(이)라 자동 참가로 남아 있어요. 운영진에게 해제를 요청해 주세요.`);
-    else toast(force ? "삭제했어요." : penal ? "취소했어요. 마감 후 취소로 기록됐어요." : "취소했어요.");
+    if (!byAdmin && pid && isBase(s) && autoIds(s2 || s).includes(pid)) toast(`신청은 취소했지만 ${roleOf(s2 || s, pid)}(이)라 자동 참가로 남아 있음. 운영진에게 해제를 요청하기.`);
+    else toast(force ? "삭제함." : penal ? "취소함. 마감 후 취소로 기록됨." : "취소함.");
   }
 }
 const TIER_DESC = ["직접 신청한 구장 예약자, 정원과 상관없이 선발", "직전 용산 경기 미참여자", "그 외 선착순", "직전 경기(구장 상관없이) 마감 후 취소자"];
 function tierSheet(sh) {
   const ss = S.sessions[sh.sid];
   const r = ss && classify(ss).rows.find((x) => x.k === sh.k);
-  if (!r) return "<h4>순위 변경</h4><p>신청자를 찾지 못했어요. 이미 삭제됐을 수 있어요.</p>";
-  return `<h4>순위 변경 · ${r.pid ? esc(pname(r.pid)) : "이름 입력 대기"}</h4><p class="tier-why">💡 ${esc(r.why0)}</p><p>지금 ${TIER[r.tier]}${r.tierOv ? " (직접 지정)" : ""} · 자동 계산이면 ${TIER[r.tier0]}예요. 바꾸면 선발·대기가 바로 다시 계산돼요.</p><div class="tierpick">${[0, 1, 2, 3].map((t2) => `<button class="btn${r.tier === t2 ? " primary" : ""}" data-act="tierpick" data-v="${t2}"><b class="t${t2}">${TIER[t2]}</b><small>${TIER_DESC[t2]}</small></button>`).join("")}</div>${r.tierOv ? '<div class="row" style="margin-top:12px"><button class="btn block" data-act="tierpick" data-v="auto">↺ 자동 계산으로 되돌리기</button></div>' : ""}`;
+  if (!r) return "<h4>순위 변경</h4><p>신청자를 찾지 못함. 이미 삭제됐을 수 있음.</p>";
+  return `<h4>순위 변경 · ${r.pid ? esc(pname(r.pid)) : "이름 입력 대기"}</h4><p class="tier-why">💡 ${esc(r.why0)}</p><p>지금 ${TIER[r.tier]}${r.tierOv ? " (직접 지정)" : ""} · 자동 계산이면 ${TIER[r.tier0]}. 바꾸면 선발·대기가 바로 다시 계산됨.</p><div class="tierpick">${[0, 1, 2, 3].map((t2) => `<button class="btn${r.tier === t2 ? " primary" : ""}" data-act="tierpick" data-v="${t2}"><b class="t${t2}">${TIER[t2]}</b><small>${TIER_DESC[t2]}</small></button>`).join("")}</div>${r.tierOv ? '<div class="row" style="margin-top:12px"><button class="btn block" data-act="tierpick" data-v="auto">↺ 자동 계산으로 되돌리기</button></div>' : ""}`;
 }
 function stickyTopH() {
   let h = 0;
@@ -9613,9 +9614,9 @@ function vApplyTable(s) {
     return `<div class="dsum-row"><b>${ico} ${nm}</b><span>${fix.length ? `<em class="ok">지정</em> ${fix.map((p) => esc(pname(p))).join(", ")}` : '<em class="muted">미지정</em>'}</span><span>${req.length ? `🙋 신청 ${req.length}명 · ${req.map((p) => esc(pname(p))).join(", ")}` : '<span class="muted">신청 없음</span>'}</span>${ad ? `<button class="btn sm" data-act="dutyedit" data-id="${s.date}">${applyClosed(s) ? "지정하기" : "신청 현황"}</button>` : ""}</div>`;
   };
   const stale = ad ? staleExtraPids(s) : [];
-  const dsum = `<div class="dcnt">${dline("ball", "⚽", "공당")}${dline("drink", "🥤", "물당")}</div><div class="panel dsum dsum-pc">${dlineP("ball", "⚽", "공당")}${dlineP("drink", "🥤", "물당")}</div>${stale.length ? `<div class="panel dsum">` : ""}${stale.length ? `<div class="dsum-row stale"><b>⚠️ 정리</b><span>신청자가 아닌 ${stale.map((p) => esc(pname(p))).join(", ")} 님의 주차·공당·물당 기록이 남아 있어요.</span><span></span><button class="btn sm danger" data-act="stalefix">정리하기</button></div></div>` : ""}`;
-  const betaNote = ad && !frozen && betaOn() ? `<div class="betatools"><button class="btn sm primary" data-act="kakaopaste">📷 카톡 투표 명단 반영</button>${Array.isArray(s.appOrder) && s.appOrder.length ? '<button class="btn sm" data-act="orderreset">↺ 실제 신청 순서로 되돌리기</button>' : ""}</div>${ibm(`🧪 베타테스트 기간이라 신청 순번을 바꿀 수 있어요. ▲▼로 한 칸씩, #으로 원하는 자리로 옮겨요. 0~3순위 규칙은 그대로라 같은 순위 안에서만 옮겨져요. (설정에서 정식 오픈하면 잠겨요)`)}` : "";
-  const vtog = ad && !frozen ? `<div class="vtog" role="group" aria-label="정렬"><button class="btn sm${byTime ? "" : " primary"}" data-act="aview" data-v="rank">순위순</button><button class="btn sm${byTime ? " primary" : ""}" data-act="aview" data-v="time">신청순</button><small>${byTime ? `신청이 들어온 순서대로 보여요. 상태 칸에서 선발·대기를 확인하세요.${betaOn() ? " (▲▼ 순번 변경은 순위순에서 할 수 있어요)" : ""}` : "순위(0~3순위)에 따라 선발 → 대기 순으로 보여요."}</small></div>` : "";
+  const dsum = `<div class="dcnt">${dline("ball", "⚽", "공당")}${dline("drink", "🥤", "물당")}</div><div class="panel dsum dsum-pc">${dlineP("ball", "⚽", "공당")}${dlineP("drink", "🥤", "물당")}</div>${stale.length ? `<div class="panel dsum">` : ""}${stale.length ? `<div class="dsum-row stale"><b>⚠️ 정리</b><span>신청자가 아닌 ${stale.map((p) => esc(pname(p))).join(", ")} 님의 주차·공당·물당 기록이 남아 있음.</span><span></span><button class="btn sm danger" data-act="stalefix">정리하기</button></div></div>` : ""}`;
+  const betaNote = ad && !frozen && betaOn() ? `<div class="betatools"><button class="btn sm primary" data-act="kakaopaste">📷 카톡 투표 명단 반영</button>${Array.isArray(s.appOrder) && s.appOrder.length ? '<button class="btn sm" data-act="orderreset">↺ 실제 신청 순서로 되돌리기</button>' : ""}</div>${ibm(`🧪 베타테스트 기간이라 신청 순번을 바꿀 수 있음. ▲▼로 한 칸씩, #으로 원하는 자리로 옮김. 0~3순위 규칙은 그대로라 같은 순위 안에서만 옮겨짐. (설정에서 정식 오픈하면 잠김)`)}` : "";
+  const vtog = ad && !frozen ? `<div class="vtog" role="group" aria-label="정렬"><button class="btn sm${byTime ? "" : " primary"}" data-act="aview" data-v="rank">순위순</button><button class="btn sm${byTime ? " primary" : ""}" data-act="aview" data-v="time">신청순</button><small>${byTime ? `신청이 들어온 순서대로 보임. 상태 칸에서 선발·대기를 확인하기.${betaOn() ? " (▲▼ 순번 변경은 순위순에서 할 수 있음)" : ""}` : "순위(0~3순위)에 따라 선발 → 대기 순으로 보임."}</small></div>` : "";
   const h = dsum + (betaNote || vtog ? `<div class="aptools">${betaNote}${vtog}</div>` : "") + `<div class="panel sheetwrap apscroll"><table class="grid atbl"><thead><tr><th class="seq">No.</th><th>신청순</th><th class="stick">이름</th><th>순위</th><th>구분</th><th>신청 시각</th>${mvOn ? "<th>순번 변경</th>" : ""}<th>주차</th><th>공당</th><th>물당</th><th>상태</th><th>마감 후 취소</th>${ad ? "<th>관리</th>" : ""}</tr></thead><tbody>
   ${rows.length ? rows.map((r, i) => {
     const pk = r.pid && s.park?.[r.pid]?.car;
@@ -9632,15 +9633,15 @@ function vApplyTable(s) {
     }).join("")}<td>${r.sel ? '<b class="ok">선발</b>' : `<b class="tw">대기 ${r.wn}</b>`}</td>
       <td class="num"><input type="checkbox" class="staffck" ${ad && closed && r.pid && !r.auto ? `data-in="latetoggle" data-id="${r.pid}"` : "disabled"} aria-label="마감 후 취소"></td>
       ${ad ? `<td class="acts">${r.pid && !r.auto ? `<button class="btn sm" data-act="p0toggle" data-id="${r.pid}">${(s.p0 || []).includes(r.pid) ? "예약자 해제" : "예약자"}</button>` : ""}${r.auto ? `<button class="btn sm" data-act="staffedit" data-id="${s.date}">변경</button>` : ""}${!r.pid ? `<button class="btn sm" data-act="appnameadmin" data-id="${r.k}">이름</button>` : ""}${closed && r.pid && !r.auto ? `<button class="btn sm danger" data-act="latecancel" data-id="${r.pid}">${r.sel ? "마감 후 취소" : "대기 취소"}</button>` : ""}${canRm && !r.auto ? `<button class="btn sm danger" data-act="apprm" data-id="${r.k}" data-pid="${r.pid || ""}" aria-label="삭제" title="신청 삭제 (3순위 기록 없음)">삭제</button>` : ""}</td>` : ""}</tr>`;
-  }).join("") : `<tr><td colspan="${11 + (mvOn ? 1 : 0) + (ad ? 1 : 0)}" class="empty">아직 신청자가 없어요.</td></tr>`}${Object.entries(s.late || {}).filter(([, v]) => v).map(([pid, t2]) => `<tr class="lrow"><td class="num seq"></td><td class="num">-</td><td class="stick"><b>${esc(pname(pid))}</b></td><td></td><td class="muted">신청 마감 후 취소</td><td class="num muted">${fmtTS(t2)}</td>${mvOn ? "<td></td>" : ""}<td></td><td></td><td></td><td><b class="t3">취소</b></td><td class="num"><input type="checkbox" class="staffck" checked ${ad ? `data-in="lateuntoggle" data-id="${pid}"` : "disabled"} aria-label="마감 후 취소 해제"></td>${ad ? "<td></td>" : ""}</tr>`).join("")}${(() => {
+  }).join("") : `<tr><td colspan="${11 + (mvOn ? 1 : 0) + (ad ? 1 : 0)}" class="empty">아직 신청자가 없음.</td></tr>`}${Object.entries(s.late || {}).filter(([, v]) => v).map(([pid, t2]) => `<tr class="lrow"><td class="num seq"></td><td class="num">-</td><td class="stick"><b>${esc(pname(pid))}</b></td><td></td><td class="muted">신청 마감 후 취소</td><td class="num muted">${fmtTS(t2)}</td>${mvOn ? "<td></td>" : ""}<td></td><td></td><td></td><td><b class="t3">취소</b></td><td class="num"><input type="checkbox" class="staffck" checked ${ad ? `data-in="lateuntoggle" data-id="${pid}"` : "disabled"} aria-label="마감 후 취소 해제"></td>${ad ? "<td></td>" : ""}</tr>`).join("")}${(() => {
     const inL = new Set(rows.map((r) => r.pid).filter(Boolean));
     const cc = Object.entries(s.cancels || {}).filter(([p0, v]) => v && S.players[p0] && !inL.has(p0) && !s.late?.[p0]).sort((x, y) => x[1] - y[1]);
     const cols = 11 + (mvOn ? 1 : 0) + (ad ? 1 : 0);
-    return cc.length ? `<tr class="offhd"><td colspan="${cols}">취소 ${cc.length}명 <small>신청했다가 취소한 사람이에요 (선발·대기 모두)</small></td></tr>` + cc.map(([pid, t2]) => `<tr class="offrow"><td class="num seq"></td><td class="num">-</td><td class="stick">${esc(pname(pid))}</td><td></td><td class="muted">취소</td><td class="num muted">${fmtTS(t2)}</td>${mvOn ? "<td></td>" : ""}<td></td><td></td><td></td><td><b class="muted">${s.cancelW?.[pid] ? "대기 취소" : "취소"}</b></td><td></td>${ad ? "<td></td>" : ""}</tr>`).join("") : "";
+    return cc.length ? `<tr class="offhd"><td colspan="${cols}">취소 ${cc.length}명 <small>신청했다가 취소한 사람 (선발·대기 모두)</small></td></tr>` + cc.map(([pid, t2]) => `<tr class="offrow"><td class="num seq"></td><td class="num">-</td><td class="stick">${esc(pname(pid))}</td><td></td><td class="muted">취소</td><td class="num muted">${fmtTS(t2)}</td>${mvOn ? "<td></td>" : ""}<td></td><td></td><td></td><td><b class="muted">${s.cancelW?.[pid] ? "대기 취소" : "취소"}</b></td><td></td>${ad ? "<td></td>" : ""}</tr>`).join("") : "";
   })()}</tbody></table></div>`;
-  const tip = ad && (canTier || canRm) ? `<p>🛠 운영진 도움말${ibm(`${canTier ? "순위 칸을 누르면 0~3순위를 직접 바꿀 수 있어요(✎ 표시는 직접 바꾼 순위). " : ""}${canRm ? "“삭제”는 마감 후 취소(3순위) 기록 없이 명단에서 지워요. 다음 경기 3순위로 남기려면 “마감 후 취소”를 쓰세요." : ""}`)}</p>` : "";
+  const tip = ad && (canTier || canRm) ? `<p>🛠 운영진 도움말${ibm(`${canTier ? "순위 칸을 누르면 0~3순위를 직접 바꿀 수 있음(✎ 표시는 직접 바꾼 순위). " : ""}${canRm ? "“삭제”는 마감 후 취소(3순위) 기록 없이 명단에서 지움. 다음 경기 3순위로 남기려면 “마감 후 취소”를 쓰기." : ""}`)}</p>` : "";
   const prevB = c.base ? prevSessionId(s) : null;
-  return h + `<div class="apnotes"><details class="rules-d"><summary>신청 ${c.sel.length + c.wait.length}${s.capacity ? " / " + s.capacity : ""}명 (선발 ${c.sel.length}명, 대기 ${c.wait.length}명)${c.base ? "" : " · <b>선착순 구장</b>"} · 순위 규칙·운영 도움말 보기</summary>${c.base ? "" : "<p><b>The Base 구장이 아니라서 순위 없이 신청 순서대로(선착순) 선발해요.</b></p>"}<p>0순위 구장 예약자·경기 운영자(정원 무관) → 1순위 직전 용산 경기${prevB ? `(${fmtDate(prevB)})` : ""} 미참여 → 2순위 선착순 → 3순위 직전 경기(구장 상관없이) 신청 마감 후 취소자. 같은 순위 안에서는 신청 순서대로예요. 1순위는 다른 구장 경기를 따지지 않아요. (순위는 The Base 구장에만 적용 · 다른 구장도 마감 후 취소자는 맨 뒤)</p>${tip}</details></div>`;
+  return h + `<div class="apnotes"><details class="rules-d"><summary>신청 ${c.sel.length + c.wait.length}${s.capacity ? " / " + s.capacity : ""}명 (선발 ${c.sel.length}명, 대기 ${c.wait.length}명)${c.base ? "" : " · <b>선착순 구장</b>"} · 순위 규칙·운영 도움말 보기</summary>${c.base ? "" : "<p><b>The Base 구장이 아니라서 순위 없이 신청 순서대로(선착순) 선발함.</b></p>"}<p>0순위 구장 예약자·경기 운영자(정원 무관) → 1순위 직전 용산 경기${prevB ? `(${fmtDate(prevB)})` : ""} 미참여 → 2순위 선착순 → 3순위 직전 경기(구장 상관없이) 신청 마감 후 취소자. 같은 순위 안에서는 신청 순서대로. 1순위는 다른 구장 경기를 따지지 않음. (순위는 The Base 구장에만 적용 · 다른 구장도 마감 후 취소자는 맨 뒤)</p>${tip}</details></div>`;
 }
 function monthsWithSessions() {
   return [...new Set(Object.keys(S.sessions).map((id) => id.slice(0, 7)))].sort();
@@ -9794,9 +9795,9 @@ async function shareBlob(b, name, download) {
   if (S.store?.dl) {
     try {
       await S.store.dl.save({ filename: name, data: b });
-      toast("이미지를 저장했어요.");
+      toast("이미지를 저장함.");
     } catch (e) {
-      if (e?.code !== "declined") toast("이 화면에서는 저장할 수 없어요.");
+      if (e?.code !== "declined") toast("이 화면에서는 저장할 수 없음.");
     }
     return;
   }
@@ -9809,7 +9810,7 @@ async function shareBlob(b, name, download) {
     URL.revokeObjectURL(a.href);
     a.remove();
   }, 1e3);
-  toast("이미지를 저장했어요.");
+  toast("이미지를 저장함.");
 }
 function schedPanel() {
   const ms = monthsWithSessions();
@@ -9826,10 +9827,10 @@ function schedPanel() {
   const noNo = ss.filter((id) => !S.sessions[id].no).length;
   if (S.admin) queueMicrotask(() => fillThumbs("sched", ym));
   const monthSel = `<select id="sch-ym" class="inp" style="margin-top:12px;max-width:460px" data-in="schedym">${ms.map((x) => `<option value="${x}" ${x === ym ? "selected" : ""}>${x.replace("-", "년 ")}월 (${Object.keys(S.sessions).filter((id) => id.startsWith(x)).length}경기)</option>`).join("")}</select>`;
-  const form = `<h2>포스터에 들어갈 내용${ib(`입력하면 바로 반영돼요`)}</h2><div class="panel pad pform">
+  const form = `<h2>포스터에 들어갈 내용${ib(`입력하면 바로 반영됨`)}</h2><div class="panel pad pform">
     <div class="field"><label for="sch-tag">🏷️ 왼쪽 위 문구</label><input id="sch-tag" class="inp" type="text" value="${esc(cf.tag)}" data-in="schedf" data-f="tag"></div>
     <div class="field"><label for="sch-ft">📢 아래 안내 문구 <small class="muted">줄바꿈으로 여러 줄</small></label><textarea id="sch-ft" class="inp" rows="3" data-in="schedf" data-f="footer" placeholder="회장 홍길동 : 010-0000-0000&#10;※매달 변경 가능성 있음">${esc(cf.footer)}</textarea></div>
-    ${ibm(`경기관리에 입력한 일정(회차, 날짜·시간, 장소, 신청 오픈, 구장 예약자)으로 자동으로 만들어져요.`)}<p class="note" style="margin:6px 0 0">${noNo ? ` 회차가 비어 있는 경기가 ${noNo}개 있어요. 경기관리 표의 "회차" 칸에 입력하면 표에 들어가요.` : ""}</p></div>`;
+    ${ibm(`경기관리에 입력한 일정(회차, 날짜·시간, 장소, 신청 오픈, 구장 예약자)으로 자동으로 만들어짐.`)}<p class="note" style="margin:6px 0 0">${noNo ? ` 회차가 비어 있는 경기가 ${noNo}개 있음. 경기관리 표의 "회차" 칸에 입력하면 표에 들어감.` : ""}</p></div>`;
   return monthSel + `<div class="dgrid"><section>${S.admin ? form + designPanel("sched", ym, schedDesign()) : ""}</section><section><h2>포스터 미리보기</h2>
     <img class="poster schedimg" alt="${ym} 월별 일정표 미리보기" src="${img || ""}" width="1080" height="1515">
     <div class="row" style="margin-top:10px"><button class="btn primary" data-act="schedshare">공유하기</button><button class="btn" data-act="scheddl">이미지 저장</button></div></section></div>`;
@@ -9917,20 +9918,20 @@ async function importRecord(f) {
   const r = parseRecord(f.text);
   const sid = f.date;
   if (r.teams.length !== 3) {
-    toast("[팀] 칸에 세 팀(색: 이름들)을 적어 주세요.");
+    toast("[팀] 칸에 세 팀(색: 이름들)을 적기.");
     return false;
   }
   if (!r.results.length) {
-    toast("[경기결과]를 찾지 못했어요.");
+    toast("[경기결과]를 찾지 못함.");
     return false;
   }
   const tcol = r.teams.map((t4) => t4.color);
   const bad = r.results.find((x) => !tcol.includes(x.home) || !tcol.includes(x.away));
   if (bad) {
-    toast(`결과의 색(${bad.home}/${bad.away})이 팀 색과 맞지 않아요.`);
+    toast(`결과의 색(${bad.home}/${bad.away})이 팀 색과 맞지 않음.`);
     return false;
   }
-  if (S.sessions[sid] && !confirm(`${fmtDate(sid)} 경기 기록이 이미 있어요. 붙여넣은 내용으로 바꿀까요? (기존 대진과 골 기록은 지워져요)`)) return false;
+  if (S.sessions[sid] && !confirm(`${fmtDate(sid)} 경기 기록이 이미 있음. 붙여넣은 내용으로 바꿀까요? (기존 대진과 골 기록은 지워짐)`)) return false;
   const id = async (n) => await ensurePlayer(n);
   const ids = async (arr) => {
     const o = [];
@@ -10000,11 +10001,11 @@ async function importRecord(f) {
         await S.store.set(`events/imp${sid.replace(/-/g, "")}e${String(ev).padStart(3, "0")}`, { session: sid, match: mid, team: tk, scorer: null, assist: null, og: false, sec: 60 * (j + 1), half: "h1", at: at0 + ev });
       }
     }
-  }, `${fmtDate(sid)} 경기 기록을 넣었어요.`);
+  }, `${fmtDate(sid)} 경기 기록을 넣음.`);
 }
 function importSheet() {
   const f = S.imp || (S.imp = { date: Object.keys(S.sessions).filter((id) => id <= today() && !sessMatches(id).length).sort().pop() || today(), time: "21:00", venue: "용산 7구장", capacity: 18, text: importTemplate() });
-  return `<h4>경기 기록 붙여넣기${ib(`정리해 둔 지난 경기 기록을 붙여넣으면 경기 기록으로 저장돼요. [팀] 칸은 "색 이름: 선수들" 형식이고, 맨 앞 이름이 주장이에요. 경기결과는 "흰 0 0 검"처럼 한 줄에 한 경기예요. 득점자는 비워 두고, 나중에 경기진행 → 경기에서 채울 수 있어요.`)}</h4>
+  return `<h4>경기 기록 붙여넣기${ib(`정리해 둔 지난 경기 기록을 붙여넣으면 경기 기록으로 저장됨. [팀] 칸은 "색 이름: 선수들" 형식이고, 맨 앞 이름이 주장. 경기결과는 "흰 0 0 검"처럼 한 줄에 한 경기. 득점자는 비워 두고, 나중에 경기진행 → 경기에서 채울 수 있음.`)}</h4>
   <div class="panel"><div class="field grid2c"><label>날짜<input class="inp" type="date" value="${esc(f.date)}" data-in="impf" data-f="date"></label><label>시간<input class="inp" type="time" value="${esc(f.time)}" data-in="impf" data-f="time"></label></div>
   <div class="field grid2c"><label>장소<input class="inp" type="text" value="${esc(f.venue)}" list="venue-list" data-in="impf" data-f="venue"></label><label>정원<input class="inp" type="number" value="${f.capacity}" data-in="impf" data-f="capacity"></label></div>
   <div class="field"><label>기록<textarea class="inp" style="min-height:300px;font-size:14px" data-in="impf" data-f="text">${esc(f.text)}</textarea></label></div></div>
@@ -10038,18 +10039,18 @@ function saveAuth(a, remember) {
 }
 function loginFields(prefix, name) {
   return `<div class="field"><label for="${prefix}-name">이름</label><input id="${prefix}-name" class="inp" type="text" maxlength="20" value="${esc(name || "")}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"><p class="lgerr" id="${prefix}-err" role="alert" hidden></p></div>
-  <div class="field"><label for="${prefix}-pin">비밀번호 (숫자 4자리)</label><input id="${prefix}-pin" class="inp pin" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="••••">${ibm(`처음이면 지금 입력한 번호가 내 비밀번호로 등록돼요.`)}</div>
+  <div class="field"><label for="${prefix}-pin">비밀번호 (숫자 4자리)</label><input id="${prefix}-pin" class="inp pin" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="••••">${ibm(`처음이면 지금 입력한 번호가 내 비밀번호로 등록됨.`)}</div>
   <label class="ck autock"><input type="checkbox" id="${prefix}-auto" checked> 자동 로그인 (이 기기에서 다음에도 로그인 유지)</label>`;
 }
 async function loginFlow(name, pin, remember) {
   name = (name || "").replace(/\(\s*게\s*\)/g, "").trim().slice(0, 20);
   pin = (pin || "").trim();
   if (!name) {
-    toast("이름을 입력해 주세요.");
+    toast("이름을 입력하기.");
     return null;
   }
   if (!/^\d{4}$/.test(pin)) {
-    toast("비밀번호는 숫자 4자리로 입력해 주세요.");
+    toast("비밀번호는 숫자 4자리로 입력하기.");
     return null;
   }
   if (name === MASTER_P.name && pin === "1009" && !findPlayer(name)) {
@@ -10057,7 +10058,7 @@ async function loginFlow(name, pin, remember) {
     S.auth = { pid: MASTER_PID, h: "m" };
     saveAuth(S.auth, remember);
     S.me = "운영진";
-    toast("마스터 계정으로 들어왔어요");
+    toast("마스터 계정으로 들어옴");
     return MASTER_PID;
   }
   if (name === TEST_P.name && pin === "9999" && !findPlayer(name)) {
@@ -10067,12 +10068,12 @@ async function loginFlow(name, pin, remember) {
     S.me = name;
     save("me", name);
     guardTest();
-    toast("테스트 계정으로 들어왔어요 · 일반 회원 화면 (보기 전용)");
+    toast("테스트 계정으로 들어옴 · 일반 회원 화면 (보기 전용)");
     return TEST_PID;
   }
   const pid = findPlayer(name);
   if (!pid) {
-    const msg = "회원 목록에 포함되어 있지 않습니다. 다시 확인해보세요.";
+    const msg = "회원 목록에 포함되어 있지 않습니다. 다시 확인해보기.";
     toast(msg);
     document.querySelectorAll(".lgerr").forEach((e) => {
       e.textContent = `"${name}" — ${msg}`;
@@ -10081,7 +10082,7 @@ async function loginFlow(name, pin, remember) {
     return null;
   }
   if (isGone(S.players[pid])) {
-    const msg = `${MSTAT[mstatus(S.players[pid])]} 처리된 회원이라 로그인할 수 없어요. 운영진에게 문의해 주세요.`;
+    const msg = `${MSTAT[mstatus(S.players[pid])]} 처리된 회원이라 로그인할 수 없음. 운영진에게 문의하기.`;
     toast(msg);
     document.querySelectorAll(".lgerr").forEach((e) => {
       e.textContent = msg;
@@ -10096,11 +10097,11 @@ async function loginFlow(name, pin, remember) {
   } catch {
   }
   if (!a || !a.h) {
-    if (!confirm(`${name} 님의 비밀번호를 ${pin.replace(/./g, "•")}(으)로 등록할까요? 다른 기기에서도 이 번호로 로그인해요.`)) return null;
+    if (!confirm(`${name} 님의 비밀번호를 ${pin.replace(/./g, "•")}(으)로 등록할까요? 다른 기기에서도 이 번호로 로그인함.`)) return null;
     if (!await w(() => S.store.set("auth/" + pid, { h, at: Date.now() }))) return null;
-    toast("비밀번호를 등록했어요.");
+    toast("비밀번호를 등록함.");
   } else if (a.h !== h) {
-    toast("비밀번호가 달라요. 잊었다면 운영진에게 초기화를 요청하세요.");
+    toast("비밀번호가 다름. 잊었다면 운영진에게 초기화를 요청하기.");
     return null;
   }
   S.auth = { pid, h };
@@ -10110,9 +10111,9 @@ async function loginFlow(name, pin, remember) {
   return pid;
 }
 function loginScreen() {
-  return `<div class="lgscreen"><div class="lgcard"><img src="${EMBLEM_SRC}" alt="" class="lgemb"><h1>${esc(CFG.club?.name || "WEEKDAYS FUTSAL CLUB")}</h1><p class="lgsub">이름과 비밀번호 4자리로 로그인해요</p>
+  return `<div class="lgscreen"><div class="lgcard"><img src="${EMBLEM_SRC}" alt="" class="lgemb"><h1>${esc(CFG.club?.name || "WEEKDAYS FUTSAL CLUB")}</h1><p class="lgsub">이름과 비밀번호 4자리로 로그인함</p>
     <div class="panel">${loginFields("lg", S.me)}<div class="pad" style="padding-top:4px"><button class="btn primary block lgbtn cta" data-act="login">로그인</button></div></div>
-    ${ibm(`처음이면 지금 입력한 비밀번호로 바로 등록돼요. 비밀번호를 잊었다면 운영진에게 초기화를 요청하세요.`)}
+    ${ibm(`처음이면 지금 입력한 비밀번호로 바로 등록됨. 비밀번호를 잊었다면 운영진에게 초기화를 요청하기.`)}
     <button class="linkbtn" data-act="opmode">운영진이신가요? 운영모드로 들어가기 ›</button></div></div>`;
 }
 function logout() {
@@ -10130,7 +10131,7 @@ function logout() {
   saveAuth(null);
   S.me = "";
   save("me", "");
-  toast("로그아웃했어요.");
+  toast("로그아웃함.");
   render();
 }
 async function verifyAuth() {
@@ -10154,7 +10155,7 @@ async function verifyAuth() {
       const g = isGone(S.players[S.auth.pid]);
       S.auth = null;
       saveAuth(null);
-      toast(g ? "탈퇴·제명 처리되어 로그아웃됐어요." : "다시 로그인해 주세요.");
+      toast(g ? "탈퇴·제명 처리되어 로그아웃됨." : "다시 로그인하기.");
       render();
     } else {
       S.me = S.players[S.auth.pid].name;
@@ -10200,7 +10201,7 @@ function loginCard() {
     const auto = !!load("auth", null);
     return `<div class="panel pad logged"><div class="lg-me"><span class="av on">${esc(pname(S.auth.pid).slice(-2))}</span><div><b>${esc(pname(S.auth.pid))}</b><small>${auto ? "자동 로그인 켜짐" : "이번 접속에만 로그인"}</small></div></div>
       <div class="row"><button class="btn" data-act="pinchange">비밀번호 변경</button><button class="btn" data-act="logout">로그아웃</button></div>
-      <div class="field" style="margin:4px 0 0"><label for="me-car">🚗 내 차량번호${ib("주차 신청할 때 자동으로 채워져요")}</label><div style="display:flex;gap:8px"><input id="me-car" class="inp" type="text" maxlength="12" placeholder="예: 12가3456" value="${esc(myCar())}" autocomplete="off"><button class="btn" data-act="carsave">저장</button></div></div></div>`;
+      <div class="field" style="margin:4px 0 0"><label for="me-car">🚗 내 차량번호${ib("주차 신청할 때 자동으로 채워짐")}</label><div style="display:flex;gap:8px"><input id="me-car" class="inp" type="text" maxlength="12" placeholder="예: 12가3456" value="${esc(myCar())}" autocomplete="off"><button class="btn" data-act="carsave">저장</button></div></div></div>`;
   }
   return `<div class="panel">${loginFields("lg", S.me)}<div class="pad" style="padding-top:4px"><button class="btn primary block" data-act="login">로그인</button></div></div>`;
 }
@@ -10219,11 +10220,11 @@ function pushGroups(s0) {
 const RULE_TARGETS = [["all", "전체 회원"], ["apps", "신청자 (대기 포함)"], ["unapplied", "아직 신청 안 한 회원"], ["sel", "참가자 (대기 제외)"], ["ball", "⚽ 공당"], ["drink", "🥤 물당"], ["park", "🚗 주차 신청자"]];
 const RULE_EVENTS = [["applyOpen", "신청 오픈"], ["applyClose", "신청 마감"], ["match", "경기 시작"]];
 const SYS_RULES = {
-  sys_open: { sys: "open", ptype: "open", kind: "event", event: "applyOpen", offsetMin: 0, target: "all", title: "📢 경기 신청이 열렸어요", body: "{날짜} {시간} · {구장}\n지금 앱에서 신청하세요! (선착순)" },
-  sys_closing: { sys: "closing", ptype: "closing", kind: "event", event: "applyClose", offsetMin: -120, target: "unapplied", title: "⏰ 신청 마감 2시간 전이에요", body: "{날짜} {시간} · {구장}\n아직 신청하지 않았어요." },
-  sys_day: { sys: "day", ptype: "day", kind: "event", event: "match", offsetMin: -540, target: "sel", title: "⚽ 오늘 {시간} 경기가 있어요", body: "{구장}\n공당 {공당} · 물당 {물당}" },
-  sys_promote: { sys: "promote", ptype: "promote", kind: "trigger", trigger: "promote", title: "🎉 선발됐어요!", body: "{날짜} 경기 대기에서 선발로 올라갔어요. 꼭 참석해 주세요!" },
-  sys_captain: { sys: "captain", ptype: "captain", kind: "trigger", trigger: "captain", title: "👑 주장으로 지정됐어요", body: "{날짜} 경기 주장이에요. 앱에서 드래프트에 참여해 주세요." },
+  sys_open: { sys: "open", ptype: "open", kind: "event", event: "applyOpen", offsetMin: 0, target: "all", title: "📢 경기 신청이 열림", body: "{날짜} {시간} · {구장}\n지금 앱에서 신청하기! (선착순)" },
+  sys_closing: { sys: "closing", ptype: "closing", kind: "event", event: "applyClose", offsetMin: -120, target: "unapplied", title: "⏰ 신청 마감 2시간 전", body: "{날짜} {시간} · {구장}\n아직 신청하지 않음." },
+  sys_day: { sys: "day", ptype: "day", kind: "event", event: "match", offsetMin: -540, target: "sel", title: "⚽ 오늘 {시간} 경기가 있음", body: "{구장}\n공당 {공당} · 물당 {물당}" },
+  sys_promote: { sys: "promote", ptype: "promote", kind: "trigger", trigger: "promote", title: "🎉 선발됨!", body: "{날짜} 경기 대기에서 선발로 올라감. 꼭 참석하기!" },
+  sys_captain: { sys: "captain", ptype: "captain", kind: "trigger", trigger: "captain", title: "👑 주장으로 지정됨", body: "{날짜} 경기 주장. 앱에서 드래프트에 참여하기." },
   sys_team: { sys: "team", ptype: "team", kind: "trigger", trigger: "team", title: "📣 팀 발표! 내 팀은 {팀}", body: "{날짜} 경기 · 주장 {주장}\n팀원 {팀원}" }
 };
 const TRIGGER_DESC = { promote: ["누군가 취소해서 대기에서 선발로 올라갔을 때", "올라간 회원 본인", "{날짜} {시간} {구장}"], captain: ["운영진이 주장으로 지정했을 때", "주장이 된 회원", "{날짜} {시간} {구장} {팀} {주장}"], team: ["드래프트가 끝났을 때", "각 팀원", "{날짜} {시간} {구장} {팀} {주장} {팀원}"] };
@@ -10301,17 +10302,17 @@ function pushComposer() {
   });
   return `<div class="pnwrap"><div class="pncol">
     <section class="panel pad"><h3 class="pnh">① 발송 그룹</h3><label class="pf"><span>기준 경기</span><select class="inp" data-in="pnsid">${ids.map((id) => `<option value="${id}" ${id === S.pnSid ? "selected" : ""}>${fmtDate(id)} ${esc(S.sessions[id].time || "")} · ${esc(S.sessions[id].venue || "")}</option>`).join("")}</select></label>
-      <div class="pngrp">${grp.map(([k, n, c]) => `<button class="pgbtn" data-act="pngrp" data-k="${k}" ${c ? "" : "disabled"}><span>${n}</span><b>${c}</b></button>`).join("")}</div>${ibm(`그룹을 누르면 아래 회원 목록에 그 사람들이 선택돼요.`)}</section>
+      <div class="pngrp">${grp.map(([k, n, c]) => `<button class="pgbtn" data-act="pngrp" data-k="${k}" ${c ? "" : "disabled"}><span>${n}</span><b>${c}</b></button>`).join("")}</div>${ibm(`그룹을 누르면 아래 회원 목록에 그 사람들이 선택됨.`)}</section>
     <section class="panel pad"><div class="pnh2"><h3 class="pnh">② 회원 목록 <small>${sel.size}명 선택</small></h3><button class="linkbtn" data-act="pngrp" data-k="none">선택 해제</button></div>
       <input class="inp" type="search" placeholder="이름 검색 (전체에서 찾기)" value="${esc(S.pnQ || "")}" data-in="pnq" style="margin:8px 0">${choTabs}
-      <div class="dpick pnchips">${shown.map((id) => `<button class="chip ${sel.has(id) ? "sel" : ""}" data-act="pntog" data-id="${id}">${sel.has(id) ? "✓ " : ""}${esc(pname(id))}</button>`).join("") || `<span class="muted">${S.pnTab === "sel" && !q ? "아직 선택한 회원이 없어요." : "맞는 회원이 없어요."}</span>`}</div>${!q && S.pnTab !== "sel" && shown.length ? `<div class="chotools"><button class="linkbtn" data-act="pnchoall">${S.pnTab} 모두 선택</button><button class="linkbtn" data-act="pnchonone">${S.pnTab} 모두 해제</button></div>` : ""}</section></div>
+      <div class="dpick pnchips">${shown.map((id) => `<button class="chip ${sel.has(id) ? "sel" : ""}" data-act="pntog" data-id="${id}">${sel.has(id) ? "✓ " : ""}${esc(pname(id))}</button>`).join("") || `<span class="muted">${S.pnTab === "sel" && !q ? "아직 선택한 회원이 없음." : "맞는 회원이 없음."}</span>`}</div>${!q && S.pnTab !== "sel" && shown.length ? `<div class="chotools"><button class="linkbtn" data-act="pnchoall">${S.pnTab} 모두 선택</button><button class="linkbtn" data-act="pnchonone">${S.pnTab} 모두 해제</button></div>` : ""}</section></div>
   <div class="pncol pnright"><section class="panel pad pnmsg"><h3 class="pnh">③ 메시지</h3>
     <input id="pn-title" class="inp" maxlength="40" placeholder="제목 (예: 이번 주 구장 변경 안내)" value="${esc(S.pnTitle || "")}"><textarea id="pn-body" class="inp" rows="6" maxlength="200" placeholder="내용" style="margin-top:8px">${esc(S.pnBody || "")}</textarea>
     <div class="pnto">받는 사람 <b>${sel.size}명</b>${sel.size ? ` · ${[...sel].slice(0, 4).map((id) => esc(pname(id))).join(", ")}${sel.size > 4 ? ` 외 ${sel.size - 4}명` : ""}` : ""}</div>
-    <button class="btn primary block" data-act="pushsend" ${sel.size ? "" : "disabled"}>${sel.size ? `${sel.size}명에게 지금 보내기` : "받는 사람을 골라 주세요"}</button></section>
+    <button class="btn primary block" data-act="pushsend" ${sel.size ? "" : "disabled"}>${sel.size ? `${sel.size}명에게 지금 보내기` : "받는 사람을 고르기"}</button></section>
   <section class="panel pad"><div class="pnh2"><h3 class="pnh">⏰ 자동 알림 <small>${rules.length}개</small></h3><button class="btn sm primary" data-act="rulenew">＋ 새 자동 알림</button></div>
-    ${ibm(`정해 둔 때가 되면 서버가 자동으로 보내요(5분 단위). <b>기본</b> 표시는 앱에 처음부터 있던 알림이고, 내용·대상·시기를 고치거나 끌 수 있어요.`)}
-    ${rules.length ? `<div class="rules">${rules.map(([id, R2]) => `<div class="rule ${R2.on === false ? "off" : ""}"><div><b>${R2.sys ? '<em class="sysb">기본</em>' : ""}${esc(R2.title)}</b><small>${esc(ruleDesc(R2))}</small></div><label class="sw"><input type="checkbox" data-in="ruleon" data-id="${id}" ${R2.on === false ? "" : "checked"}><i></i></label><button class="btn sm" data-act="ruleedit" data-id="${id}">수정</button><button class="btn sm danger" data-act="ruledel" data-id="${id}" aria-label="삭제">×</button></div>`).join("")}</div>` : '<p class="muted" style="margin:0">아직 자동 알림이 없어요.</p>'}${delSys.length ? `<button class="linkbtn" style="margin-top:8px" data-act="sysrestore">지운 기본 알림 ${delSys.length}개 되살리기</button>` : ""}</section></div></div>`;
+    ${ibm(`정해 둔 때가 되면 서버가 자동으로 보냄(5분 단위). <b>기본</b> 표시는 앱에 처음부터 있던 알림이고, 내용·대상·시기를 고치거나 끌 수 있음.`)}
+    ${rules.length ? `<div class="rules">${rules.map(([id, R2]) => `<div class="rule ${R2.on === false ? "off" : ""}"><div><b>${R2.sys ? '<em class="sysb">기본</em>' : ""}${esc(R2.title)}</b><small>${esc(ruleDesc(R2))}</small></div><label class="sw"><input type="checkbox" data-in="ruleon" data-id="${id}" ${R2.on === false ? "" : "checked"}><i></i></label><button class="btn sm" data-act="ruleedit" data-id="${id}">수정</button><button class="btn sm danger" data-act="ruledel" data-id="${id}" aria-label="삭제">×</button></div>`).join("")}</div>` : '<p class="muted" style="margin:0">아직 자동 알림이 없음.</p>'}${delSys.length ? `<button class="linkbtn" style="margin-top:8px" data-act="sysrestore">지운 기본 알림 ${delSys.length}개 되살리기</button>` : ""}</section></div></div>`;
 }
 function ruleSheet() {
   const R2 = S.ruleF || {};
@@ -10325,12 +10326,12 @@ function ruleSheet() {
     <div class="row" style="margin-top:8px"><button class="btn" data-act="rulereset">처음 내용으로</button><button class="btn primary" data-act="rulesave">저장</button></div>`;
   }
   return `<h4>${S.ruleId ? "자동 알림 수정" : "새 자동 알림"}</h4>
-    <label class="pf"><span>제목</span><input class="inp" id="rf-title" maxlength="40" value="${esc(R2.title || "")}" placeholder="예: {날짜} 경기 신청이 곧 마감돼요"></label>
-    <label class="pf"><span>내용</span><textarea class="inp" id="rf-body" rows="3" maxlength="200" placeholder="예: {시간} {구장} · 아직 신청 안 했다면 서둘러 주세요">${esc(R2.body || "")}</textarea></label>
-    ${ibm(`글 속에 <b>{날짜}</b> <b>{시간}</b> <b>{구장}</b> <b>{마감}</b> <b>{공당}</b> <b>{물당}</b>을 쓰면 그 경기 정보로 바뀌어요.`)}
+    <label class="pf"><span>제목</span><input class="inp" id="rf-title" maxlength="40" value="${esc(R2.title || "")}" placeholder="예: {날짜} 경기 신청이 곧 마감됨"></label>
+    <label class="pf"><span>내용</span><textarea class="inp" id="rf-body" rows="3" maxlength="200" placeholder="예: {시간} {구장} · 아직 신청 안 했다면 서두르기">${esc(R2.body || "")}</textarea></label>
+    ${ibm(`글 속에 <b>{날짜}</b> <b>{시간}</b> <b>{구장}</b> <b>{마감}</b> <b>{공당}</b> <b>{물당}</b>을 쓰면 그 경기 정보로 바뀜.`)}
     <label class="pf"><span>받는 대상</span><select class="inp" id="rf-target">${RULE_TARGETS.map(([k, n]) => `<option value="${k}" ${(R2.target || "all") === k ? "selected" : ""}>${n}</option>`).join("")}</select></label>
     <div class="pf"><span>보내는 때</span><div class="seg"><button role="tab" data-act="rulekind" data-k="event" aria-selected="${kind === "event"}">경기마다 반복</button><button role="tab" data-act="rulekind" data-k="date" aria-selected="${kind === "date"}">특정 날짜·시간</button></div></div>
-    ${kind === "date" ? `<label class="pf"><span>날짜·시간</span><input class="inp" type="datetime-local" id="rf-at" value="${esc(R2.at || "")}"></label>${ibm(`경기 관련 대상(신청자, 공당 등)은 가장 가까운 다음 경기 기준이에요.`)}` : `<div class="rf-ev"><select class="inp" id="rf-event">${RULE_EVENTS.map(([k, n]) => `<option value="${k}" ${(R2.event || "applyClose") === k ? "selected" : ""}>${n}</option>`).join("")}</select><input class="inp" id="rf-h" type="number" min="0" max="168" step="1" value="${Math.floor(Math.abs(+R2.offsetMin || 120) / 60)}"><span>시간</span><input class="inp" id="rf-m" type="number" min="0" max="59" step="5" value="${Math.abs(+R2.offsetMin || 120) % 60}"><span>분</span><select class="inp" id="rf-dir"><option value="-1" ${(+R2.offsetMin || -1) < 0 ? "selected" : ""}>전</option><option value="1" ${(+R2.offsetMin || -1) > 0 ? "selected" : ""}>후</option></select></div>${ibm(`예: "신청 마감 · 3시간 0분 · 전" → 매 경기 마감 3시간 전에 보내요.`)}`}
+    ${kind === "date" ? `<label class="pf"><span>날짜·시간</span><input class="inp" type="datetime-local" id="rf-at" value="${esc(R2.at || "")}"></label>${ibm(`경기 관련 대상(신청자, 공당 등)은 가장 가까운 다음 경기 기준.`)}` : `<div class="rf-ev"><select class="inp" id="rf-event">${RULE_EVENTS.map(([k, n]) => `<option value="${k}" ${(R2.event || "applyClose") === k ? "selected" : ""}>${n}</option>`).join("")}</select><input class="inp" id="rf-h" type="number" min="0" max="168" step="1" value="${Math.floor(Math.abs(+R2.offsetMin || 120) / 60)}"><span>시간</span><input class="inp" id="rf-m" type="number" min="0" max="59" step="5" value="${Math.abs(+R2.offsetMin || 120) % 60}"><span>분</span><select class="inp" id="rf-dir"><option value="-1" ${(+R2.offsetMin || -1) < 0 ? "selected" : ""}>전</option><option value="1" ${(+R2.offsetMin || -1) > 0 ? "selected" : ""}>후</option></select></div>${ibm(`예: "신청 마감 · 3시간 0분 · 전" → 매 경기 마감 3시간 전에 보냄.`)}`}
     <div class="row" style="margin-top:8px">${R2.sys ? '<button class="btn" data-act="rulereset">처음 내용으로</button>' : ""}<button class="btn primary" data-act="rulesave">저장</button></div>`;
 }
 function readRuleForm() {
@@ -10369,25 +10370,25 @@ function viewFee() {
   <div class="fee-kpi"><div class="kpi"><small>들어온 돈 (매입)</small><b class="pos">${wn(T("tin"))}<em>원</em></b><i>${shown.length}경기</i></div><div class="kpi"><small>나간 돈 (지출)</small><b class="neg">${wn(T("tout"))}<em>원</em></b><i>구장비·사례금·환급·기타</i></div><div class="kpi hl"><small>${T("net") < 0 ? "모자라는 돈" : "남는 돈"}</small><b class="${T("net") < 0 ? "neg" : ""}">${T("net") < 0 ? "−" : ""}${wn(Math.abs(T("net")))}<em>원</em></b><i>들어온 돈 − 나간 돈</i></div></div>
   ${mk.length > 1 ? `<div class="stl-seg fee-ft" role="group" aria-label="달">${[["all", "전체"], ...mk.map((m) => [m, +m.slice(5) + "월"])].map(([k, t2]) => `<button class="${sel === k ? "on" : ""}" data-act="feemonth" data-v="${k}">${t2}</button>`).join("")}</div>` : ""}
   <div class="fee-games">${shown.map(({ id, s, L }) => `<section class="panel pad lg fg"><div class="fg-hd"><button class="linkbtn" data-act="gosettle" data-id="${id}">${fmtDate(id)} 경기</button><small>${esc(venueTxt(s) || "")} · ${s.closed ? "정산 완료" : "정산 전"}</small><b class="${L.net < 0 ? "neg" : "pos"}">${L.net < 0 ? "모자람 " : "남음 "}${sgn(L.net)}</b>${L.pending ? `<small class="lg-wait" style="flex-basis:100%">아직 받을 돈 ${wn(L.pending)}원 · 다 받으면 ${sgn(L.expNet)}</small>` : ""}</div>
-    <div class="lg-cols"><div class="lg-col in"><div class="lg-hd"><b>＋ 들어온 돈</b><em>${wn(L.tin)}</em></div><ul>${L.IN.map((x) => `<li><span>${esc(x.memo)}${x.wait ? ` <small class="lg-wait">받을 돈 ${wn(x.wait)}원 남음</small>` : ""}</span><b>${wn(x.amt)}</b></li>`).join("") || '<li class="muted"><span>없어요</span></li>'}</ul></div>
-    <div class="lg-col out"><div class="lg-hd"><b>− 나간 돈</b><em>${wn(L.tout)}</em></div><ul>${L.OUT.map((x) => `<li><span>${esc(x.memo)}${x.left ? ' <b class="warn-t">송금 전</b>' : ""}</span><b>${wn(x.amt)}</b></li>`).join("") || '<li class="muted"><span>없어요</span></li>'}</ul></div></div></section>`).join("") || '<p class="note">아직 정리할 경기가 없어요. 경기 일정에 구장 예약비를 넣으면 여기에 나와요.</p>'}</div>
-  ${ibm("경기 날짜를 누르면 그 경기의 정산 화면으로 가요. 기타 매입·지출은 정산 화면의 “이 경기 입출금”에서 넣어요. 회원 입금은 정산 ④ 단계에서 입금 확인한 돈만 들어온 돈으로 잡혀요.")}</div>`;
+    <div class="lg-cols"><div class="lg-col in"><div class="lg-hd"><b>＋ 들어온 돈</b><em>${wn(L.tin)}</em></div><ul>${L.IN.map((x) => `<li><span>${esc(x.memo)}${x.wait ? ` <small class="lg-wait">받을 돈 ${wn(x.wait)}원 남음</small>` : ""}</span><b>${wn(x.amt)}</b></li>`).join("") || '<li class="muted"><span>없음</span></li>'}</ul></div>
+    <div class="lg-col out"><div class="lg-hd"><b>− 나간 돈</b><em>${wn(L.tout)}</em></div><ul>${L.OUT.map((x) => `<li><span>${esc(x.memo)}${x.left ? ' <b class="warn-t">송금 전</b>' : ""}</span><b>${wn(x.amt)}</b></li>`).join("") || '<li class="muted"><span>없음</span></li>'}</ul></div></div></section>`).join("") || '<p class="note">아직 정리할 경기가 없음. 경기 일정에 구장 예약비를 넣으면 여기에 나옴.</p>'}</div>
+  ${ibm("경기 날짜를 누르면 그 경기의 정산 화면으로 감. 기타 매입·지출은 정산 화면의 “이 경기 입출금”에서 넣음. 회원 입금은 정산 ④ 단계에서 입금 확인한 돈만 들어온 돈으로 잡힘.")}</div>`;
 }
 function viewNoticeMenu() {
   const nt = S.noticeTab && S.noticeTab !== "recruit" ? S.noticeTab : "team";
   let h = subnav([["team", "팀 공지"], ["month", "월간 일정표"], ["push", "알림"], ["fee", "정산"]], nt, "ntab");
   if (nt === "fee") return h + viewFee();
   if (nt === "push") return h + pushComposer();
-  if (nt === "month") return h + (Object.keys(S.sessions).length ? schedPanel() : `<div class="panel"><p class="empty">경기를 먼저 추가하세요.</p></div>`);
+  if (nt === "month") return h + (Object.keys(S.sessions).length ? schedPanel() : `<div class="panel"><p class="empty">경기를 먼저 추가하기.</p></div>`);
   if (nt === "recruit") {
     const up = Object.keys(S.sessions).filter((id) => id >= today()).sort();
-    if (!up.length) return h + `<div class="panel"><p class="empty">예정된 경기가 없어요.</p></div>`;
+    if (!up.length) return h + `<div class="panel"><p class="empty">예정된 경기가 없음.</p></div>`;
     if (!up.includes(S.nsid)) S.nsid = up.includes(S.sid) ? S.sid : up[0];
     const s = S.sessions[S.nsid];
     return h + `<select class="inp" style="margin-top:12px;max-width:460px" data-in="nsid">${up.map((id) => `<option value="${id}" ${id === S.nsid ? "selected" : ""}>${fmtDate(id)} ${esc(S.sessions[id].time || "")} · ${esc(S.sessions[id].venue || "")}</option>`).join("")}</select><div class="panel pad" style="margin-top:10px;max-width:760px"><pre class="pre">${esc(recruitText(s))}</pre><button class="btn primary block" data-act="copyrecruit">신청 안내 글 복사</button></div>`;
   }
   const done = Object.keys(S.sessions).filter((id) => S.sessions[id].draftStatus === "done").sort().reverse();
-  if (!done.length) return h + `<div class="panel pad"><p class="empty" style="padding:10px 0">아직 팀 선정이 끝난 경기가 없어요. 경기 메뉴에서 드래프트를 마치면 여기서 팀 공지 이미지를 만들 수 있어요.</p></div>`;
+  if (!done.length) return h + `<div class="panel pad"><p class="empty" style="padding:10px 0">아직 팀 선정이 끝난 경기가 없음. 경기 메뉴에서 드래프트를 마치면 여기서 팀 공지 이미지를 만들 수 있음.</p></div>`;
   if (!done.includes(S.sid)) {
     const up = done.filter((id) => id >= today());
     S.sid = up.length ? up[up.length - 1] : done[0];
@@ -10421,12 +10422,12 @@ function viewPlan() {
   const cal = `<div class="scal panel"><div class="cal-hd"><button data-act="planm" data-d="-1" aria-label="이전 달">‹</button><b>${y}년 ${m}월<small>${cnt ? ` · 경기 ${cnt}회` : ""}</small></b><button data-act="planm" data-d="1" aria-label="다음 달">›</button></div>
     <div class="scw">${"일월화수목금토".split("").map((x, i) => `<span class="${i === 0 ? "sun" : i === 6 ? "sat" : ""}">${x}</span>`).join("")}</div>
     <div class="scgrid" style="grid-template-rows:repeat(${rows},minmax(0,1fr))">${cells}</div>
-    <div class="cal-leg"><span><i class="lg-open"></i>신청 중</span><span><i class="lg-game"></i>경기</span><span><i class="lg-done"></i>종료</span><span>📢 신청 개시</span><span>⏰ 신청 마감</span>${ib("빈 날짜를 누르면 경기를 추가할 수 있어요")}</div></div>`;
+    <div class="cal-leg"><span><i class="lg-open"></i>신청 중</span><span><i class="lg-game"></i>경기</span><span><i class="lg-done"></i>종료</span><span>📢 신청 개시</span><span>⏰ 신청 마감</span>${ib("빈 날짜를 누르면 경기를 추가할 수 있음")}</div></div>`;
   return h + `<div class="schwrap planwrap">${cal}<div class="schdetail">${planSide(S.planSel)}</div></div>`;
 }
 function planSide(id) {
   const s = S.sessions[id];
-  if (!s) return `<div class="panel sched pside"><div class="sched-hd"><div><b>${fmtDate(id)}</b><span>경기가 없는 날이에요</span></div></div><div class="pad0"><button class="btn primary block" data-act="caladdon" data-id="${id}">＋ 이 날 경기 추가</button></div></div>`;
+  if (!s) return `<div class="panel sched pside"><div class="sched-hd"><div><b>${fmtDate(id)}</b><span>경기가 없는 날</span></div></div><div class="pad0"><button class="btn primary block" data-act="caladdon" data-id="${id}">＋ 이 날 경기 추가</button></div></div>`;
   const st = sStatus(s);
   const movable = !sessMatches(id).length;
   const c = appCounts(s);
@@ -10515,15 +10516,15 @@ async function mmGrab(sid) {
   const prev = cur0 && cur0.uid !== myUid() ? cur0 : null;
   const holder = prev?.name || mmAuthIds(s, c).map(pname).join(", ") || "";
   if (!confirm(`${holder ? holder + " 님의 " : ""}기록 권한을 가져올까요?
-상대가 수락하지 않아도 바로 내 기기로 넘어와요.`)) return;
+상대가 수락하지 않아도 바로 내 기기로 넘어옴.`)) return;
   const me = myPid();
-  const ok = await w(() => S.store.update(sp(sid), { [CK("mmAuth", c)]: me || null, [CK("mmReq", c)]: null, [CK("mmCtl", c)]: { uid: myUid(), pid: me || null, name: S.me || pname(me) || "운영자", at: nowS(), beat: nowS() } }), "기록 권한을 가져왔어요. 이제 내가 기록해요.");
+  const ok = await w(() => S.store.update(sp(sid), { [CK("mmAuth", c)]: me || null, [CK("mmReq", c)]: null, [CK("mmCtl", c)]: { uid: myUid(), pid: me || null, name: S.me || pname(me) || "운영자", at: nowS(), beat: nowS() } }), "기록 권한을 가져옴. 이제 내가 기록함.");
   if (!ok) return;
   S.mmBeat = Date.now();
   if (S.mmRel) S.mmRel[sid + c] = null;
   if (prev?.pid && prev.pid !== me) {
     try {
-      await S.store.add(`inbox/${prev.pid}/items`, { kind: "notice", title: "경기 기록 권한 이동", body: `${S.me || pname(me) || "운영자"} 님이 ${fmtDate(sid)}${nC(s) === 2 ? " " + c + "구장" : ""} 경기 기록 권한을 가져갔어요.`, at: nowS(), read: false });
+      await S.store.add(`inbox/${prev.pid}/items`, { kind: "notice", title: "경기 기록 권한 이동", body: `${S.me || pname(me) || "운영자"} 님이 ${fmtDate(sid)}${nC(s) === 2 ? " " + c + "구장" : ""} 경기 기록 권한을 가져감.`, at: nowS(), read: false });
     } catch {
     }
   }
@@ -10540,15 +10541,15 @@ async function mmAskRec(sid) {
   const s = S.sessions[sid];
   const me = myPid();
   if (!s || !me) {
-    toast("로그인한 회원만 요청할 수 있어요.");
+    toast("로그인한 회원만 요청할 수 있음.");
     return;
   }
   const c = mmC(s);
   const r = { pid: me, name: pname(me), at: nowS(), court: c };
-  if (await w(() => S.store.update(sp(sid), { [CK("mmReq", c)]: r }), "기록 권한을 요청했어요. 담당자가 수락하면 바로 기록할 수 있어요.")) {
+  if (await w(() => S.store.update(sp(sid), { [CK("mmReq", c)]: r }), "기록 권한을 요청함. 담당자가 수락하면 바로 기록할 수 있음.")) {
     for (const to of mmAuthIds(s, c)) {
       try {
-        await S.store.add(`inbox/${to}/items`, { kind: "notice", title: "경기 기록 권한 요청", body: `${pname(me)} 님이 ${fmtDate(sid)}${nC(s) === 2 ? " " + c + "구장" : ""} 경기 기록 권한을 요청했어요. 경기모드에서 수락하거나 거절해 주세요.`, at: nowS(), read: false });
+        await S.store.add(`inbox/${to}/items`, { kind: "notice", title: "경기 기록 권한 요청", body: `${pname(me)} 님이 ${fmtDate(sid)}${nC(s) === 2 ? " " + c + "구장" : ""} 경기 기록 권한을 요청함. 경기모드에서 수락하거나 거절하기.`, at: nowS(), read: false });
       } catch {
       }
     }
@@ -10560,16 +10561,16 @@ async function mmAnswerRec(sid, ok, ct) {
   const r = mmReqFor(s, c);
   if (!r) return;
   if (!ok) {
-    await w(() => S.store.update(sp(sid), { [CK("mmReq", c)]: { ...r, denied: true } }), "요청을 거절했어요.");
+    await w(() => S.store.update(sp(sid), { [CK("mmReq", c)]: { ...r, denied: true } }), "요청을 거절함.");
     return;
   }
-  await w(() => S.store.update(sp(sid), { [CK("mmAuth", c)]: r.pid, [CK("mmReq", c)]: null, [CK("mmCtl", c)]: null }), `${r.name} 님에게 경기 기록 권한을 넘겼어요.`);
+  await w(() => S.store.update(sp(sid), { [CK("mmAuth", c)]: r.pid, [CK("mmReq", c)]: null, [CK("mmCtl", c)]: null }), `${r.name} 님에게 경기 기록 권한을 넘김.`);
 }
 function mmReqBar(s, ct) {
   const c = ct || mmC(s);
   const r = mmReqFor(s, c);
   if (!r || !mmCanRec(s, c) || !myPid() || r.pid === myPid()) return "";
-  return `<div class="mm-reqbar"><span>🙋 <b>${esc(r.name)}</b> 님이 ${nC(s) === 2 ? c + "구장 " : ""}경기 기록 권한을 요청했어요</span><div class="row"><button class="btn sm" data-act="mmrecno" data-id="${s.date}" data-c="${c}">거절</button><button class="btn sm primary" data-act="mmrecok" data-id="${s.date}" data-c="${c}">수락하고 넘기기</button></div></div>`;
+  return `<div class="mm-reqbar"><span>🙋 <b>${esc(r.name)}</b> 님이 ${nC(s) === 2 ? c + "구장 " : ""}경기 기록 권한을 요청함</span><div class="row"><button class="btn sm" data-act="mmrecno" data-id="${s.date}" data-c="${c}">거절</button><button class="btn sm primary" data-act="mmrecok" data-id="${s.date}" data-c="${c}">수락하고 넘기기</button></div></div>`;
 }
 function mmReqGlobal() {
   if (S.tab === "mm" || !myPid()) return "";
@@ -10610,7 +10611,7 @@ async function mmRelease(sid) {
     if (!d || d[K]?.uid !== me) return null;
     d[K] = null;
     return d;
-  }), "진행을 내려놓았어요. 다른 사람이 진행할 수 있어요.");
+  }), "진행을 내려놓음. 다른 사람이 진행할 수 있음.");
 }
 function mmCtlBar(s) {
   const c = mmCtl(s);
@@ -10619,16 +10620,16 @@ function mmCtlBar(s) {
     const who2 = mmAuthIds(s).map(pname).join(", ");
     const r = s.mmReq;
     const mineReq = r && r.pid === myPid();
-    return `<div class="mm-cbar view"><span><b>👀 보기 전용 · 기록 담당 ${esc(who2)}</b><small>${c.free ? "아직 기록을 시작하지 않았어요" : esc(c.name) + " 님 기기에서 진행 중"} · ${mmIsOps(s) ? "경기 운영자는 수락 없이 바로 가져올 수 있어요" : mineReq ? r.denied ? "요청이 거절됐어요" : "권한 요청을 보냈어요. 수락을 기다리는 중" : "기록하려면 담당자에게 권한을 요청하세요"}</small></span>${mmIsOps(s) ? `<button class="btn sm primary" data-act="mmgrab">기록 가져오기</button>` : myPid() ? `<button class="btn sm ${mineReq && !r.denied ? "" : "primary"}" data-act="mmrecask" ${mineReq && !r.denied ? "disabled" : ""}>${mineReq && !r.denied ? "요청 보냄" : mineReq ? "다시 요청" : "🙋 기록 권한 요청"}</button>` : ""}</div>`;
+    return `<div class="mm-cbar view"><span><b>👀 보기 전용 · 기록 담당 ${esc(who2)}</b><small>${c.free ? "아직 기록을 시작하지 않음" : esc(c.name) + " 님 기기에서 진행 중"} · ${mmIsOps(s) ? "경기 운영자는 수락 없이 바로 가져올 수 있음" : mineReq ? r.denied ? "요청이 거절됨" : "권한 요청을 보냄. 수락을 기다리는 중" : "기록하려면 담당자에게 권한을 요청하기"}</small></span>${mmIsOps(s) ? `<button class="btn sm primary" data-act="mmgrab">기록 가져오기</button>` : myPid() ? `<button class="btn sm ${mineReq && !r.denied ? "" : "primary"}" data-act="mmrecask" ${mineReq && !r.denied ? "disabled" : ""}>${mineReq && !r.denied ? "요청 보냄" : mineReq ? "다시 요청" : "🙋 기록 권한 요청"}</button>` : ""}</div>`;
   }
   if (rq) return rq + mmCtlBar0(s, c);
   return mmCtlBar0(s, c);
 }
 function mmCtlBar0(s, c) {
-  if (c.mine) return `<div class="mm-cbar me"><span><b>🎛 내가 경기를 진행 중</b><small>다른 회원은 보기만 할 수 있어요</small></span><button class="btn sm" data-act="mmrelease">진행 넘기기</button></div>`;
-  if (c.free) return `<div class="mm-cbar free"><span><b>👀 보기 전용</b><small>아직 진행하는 사람이 없어요</small></span><button class="btn sm primary cta" data-act="${mmDesig(s) ? "mmtake" : "mmgrab"}">내가 진행하기</button></div>`;
-  if (c.stale) return `<div class="mm-cbar warn"><span><b>⚠️ ${esc(c.name)} 님과 연결이 끊긴 것 같아요</b><small>1분 넘게 응답이 없어요</small></span><button class="btn sm primary cta" data-act="mmtake">진행 가져오기</button></div>`;
-  return `<div class="mm-cbar view"><span><b>👀 ${esc(c.name)} 님이 진행 중</b><small>보기 전용 · 점수와 시간은 실시간으로 바뀌어요</small></span>${mmCanGrab(s) ? '<button class="btn sm primary" data-act="mmgrab">기록 가져오기</button>' : ""}</div>`;
+  if (c.mine) return `<div class="mm-cbar me"><span><b>🎛 내가 경기를 진행 중</b><small>다른 회원은 보기만 할 수 있음</small></span><button class="btn sm" data-act="mmrelease">진행 넘기기</button></div>`;
+  if (c.free) return `<div class="mm-cbar free"><span><b>👀 보기 전용</b><small>아직 진행하는 사람이 없음</small></span><button class="btn sm primary cta" data-act="${mmDesig(s) ? "mmtake" : "mmgrab"}">내가 진행하기</button></div>`;
+  if (c.stale) return `<div class="mm-cbar warn"><span><b>⚠️ ${esc(c.name)} 님과 연결이 끊긴 것 같음</b><small>1분 넘게 응답이 없음</small></span><button class="btn sm primary cta" data-act="mmtake">진행 가져오기</button></div>`;
+  return `<div class="mm-cbar view"><span><b>👀 ${esc(c.name)} 님이 진행 중</b><small>보기 전용 · 점수와 시간은 실시간으로 바뀜</small></span>${mmCanGrab(s) ? '<button class="btn sm primary" data-act="mmgrab">기록 가져오기</button>' : ""}</div>`;
 }
 function courtTabs(s) {
   if (nC(s) !== 2) return "";
@@ -10656,7 +10657,7 @@ function viewMatchModeSched(sw) {
   if (!sid) {
     const next = all.find((id) => mmAvail(id) === "soon");
     const nw = next && mmWindow(S.sessions[next]);
-    return `<div class="mm">${sw}${all.some((id) => mmAvail(id) === "ok") ? `<div class="mm-hd"><div><b>⚽ 경기모드</b><small>일정 경기</small></div>${picker(null)}</div>` : ""}<div class="mm-empty">⚽<b>${all.length ? "지금 고를 수 있는 경기가 없어요" : "일정 경기 없음"}</b><p>${next ? `다음 경기 <b>${fmtDate(next)} ${esc(S.sessions[next].time || "")}</b>는<br><b>${p2(new Date(nw.open).getHours())}:${p2(new Date(nw.open).getMinutes())}</b>부터(시작 1시간 전) 고를 수 있어요.` : all.length ? "지난 경기는 끝나고 1시간이 지나면 고를 수 없어요." : "팀 구성이 끝난 경기가 아직 없어요."}<br>바로 해야 하면 직접 설정으로 시작하세요.</p><button class="btn primary" style="margin-top:14px" data-act="mmmode" data-v="1">✏️ 직접 설정으로 시작</button></div></div>`;
+    return `<div class="mm">${sw}${all.some((id) => mmAvail(id) === "ok") ? `<div class="mm-hd"><div><b>⚽ 경기모드</b><small>일정 경기</small></div>${picker(null)}</div>` : ""}<div class="mm-empty">⚽<b>${all.length ? "지금 고를 수 있는 경기가 없음" : "일정 경기 없음"}</b><p>${next ? `다음 경기 <b>${fmtDate(next)} ${esc(S.sessions[next].time || "")}</b>는<br><b>${p2(new Date(nw.open).getHours())}:${p2(new Date(nw.open).getMinutes())}</b>부터(시작 1시간 전) 고를 수 있음.` : all.length ? "지난 경기는 끝나고 1시간이 지나면 고를 수 없음." : "팀 구성이 끝난 경기가 아직 없음."}<br>바로 해야 하면 직접 설정으로 시작하기.</p><button class="btn primary" style="margin-top:14px" data-act="mmmode" data-v="1">✏️ 직접 설정으로 시작</button></div></div>`;
   }
   S.mmSid = sid;
   const s = S.sessions[sid];
@@ -10668,7 +10669,7 @@ function viewMatchModeSched(sw) {
     const was = (S.mmWas ?? (S.mmWas = {}))[kk];
     S.mmWas[kk] = ctl;
     const c1 = mmCtl(s);
-    if (was && !ctl && !c1.free && S.tab === "mm") toast(`${c1.name} 님이 기록 권한을 가져갔어요. 이제 보기 전용이에요.`);
+    if (was && !ctl && !c1.free && S.tab === "mm") toast(`${c1.name} 님이 기록 권한을 가져감. 이제 보기 전용.`);
   }
   {
     const kk = sid + mmC(s), av = s[CK("mmAuth", mmC(s))] || "ops";
@@ -10682,7 +10683,7 @@ function viewMatchModeSched(sw) {
   }
   let stage = S.mmStage || (!mmReady(s) ? "pair" : !s.mm?.timed ? "time" : "play");
   if (!ctl && stage !== "play") stage = mmReady(s) ? "play" : "wait";
-  if (stage === "wait") return `<div class="mm">${head}${cb}<div class="mm-card"><h3>대진 준비 중${ib(`진행자가 대진과 경기 시간을 정하면 여기에 경기 화면이 나와요.`)}</h3></div></div>`;
+  if (stage === "wait") return `<div class="mm">${head}${cb}<div class="mm-card"><h3>대진 준비 중${ib(`진행자가 대진과 경기 시간을 정하면 여기에 경기 화면이 나옴.`)}</h3></div></div>`;
   if (stage === "pair") return `<div class="mm">${head}${cb}${mmPairView(s)}</div>`;
   if (stage === "time") return `<div class="mm">${head}${cb}${mmTimeView(s)}</div>`;
   if (stage === "setup") return `<div class="mm">${head}${cb}${mmSetupView(s)}</div>`;
@@ -10719,9 +10720,9 @@ function mmNPairView(s) {
   if (!d.swap) d.swap = {};
   const games = genGames(s, { n: d.n, r: d.r, swap: d.swap });
   const cnt = four ? d.r : d.n;
-  return `<div class="mm-card"><h3>① ${four ? "4팀 풀리그 바퀴 수" : "2팀 맞대결 경기 수"}${ib(`${four ? "네 팀이 서로 한 번씩 붙으면 1바퀴(6경기)예요. 한 팀이 연달아 뛰지 않는 순서로 짜고, 바퀴마다 좌우를 바꿔요." : `${esc(team(s, "A").name)}와 ${esc(team(s, "B").name)}가 정한 경기 수만큼 맞붙어요. 경기마다 좌우를 번갈아 바꿔요.`}`)}</h3>
+  return `<div class="mm-card"><h3>① ${four ? "4팀 풀리그 바퀴 수" : "2팀 맞대결 경기 수"}${ib(`${four ? "네 팀이 서로 한 번씩 붙으면 1바퀴(6경기)예요. 한 팀이 연달아 뛰지 않는 순서로 짜고, 바퀴마다 좌우를 바꿈." : `${esc(team(s, "A").name)}와 ${esc(team(s, "B").name)}가 정한 경기 수만큼 맞붙음. 경기마다 좌우를 번갈아 바꿈.`}`)}</h3>
     <div class="mm-row mm-gn"><span class="mm-lab">${four ? "바퀴 수" : "경기 수"}</span><div class="stepper"><button class="btn sm" data-act="mmgn" data-d="-1" ${cnt <= 1 ? "disabled" : ""} aria-label="줄이기">−</button><b>${four ? `${cnt}바퀴 · ${cnt * 6}경기` : `${cnt}경기`}</b><button class="btn sm" data-act="mmgn" data-d="1" ${cnt >= (four ? 3 : 15) ? "disabled" : ""} aria-label="늘리기">＋</button></div></div></div>
-  <div class="mm-card"><h3>전체 대진${ib(`⇄ 로 좌우 위치를 바꿀 수 있어요`)}</h3><div class="mm-games">${games.map((g) => {
+  <div class="mm-card"><h3>전체 대진${ib(`⇄ 로 좌우 위치를 바꿀 수 있음`)}</h3><div class="mm-games">${games.map((g) => {
     const A = team(s, g.home), B = team(s, g.away);
     return `<div class="mm-g"><em>${g.n}경기</em><span>${bib(A.color)}${esc(A.name)}</span><button class="btn sm" data-act="mmsw" data-n="${g.n}" aria-label="좌우 바꾸기">⇄</button><span>${esc(B.name)}${bib(B.color)}</span></div>`;
   }).join("")}</div>
@@ -10741,10 +10742,10 @@ function mmPairView(s) {
   const third = ok1 ? K3.find((k) => !p1.includes(k)) : null;
   const pairs = ok1 ? [p1, [p1[1], third], [third, p1[0]]] : null;
   if (pairs) S.mmPairs = pairs;
-  return `<div class="mm-card"><h3>경기 수${ib("세 팀이 돌아가며 붙어요. 1·2경기 대진을 고르면 3경기는 남은 두 팀, 4경기부터는 1·2·3경기 순서를 되풀이해요.")}</h3><div class="mm-row mm-gn"><span class="mm-lab">경기 수</span><div class="stepper"><button class="btn sm" data-act="mmgn" data-d="-1" ${d.n <= 3 ? "disabled" : ""} aria-label="줄이기">−</button><b>${d.n}경기</b><button class="btn sm" data-act="mmgn" data-d="1" ${d.n >= 15 ? "disabled" : ""} aria-label="늘리기">＋</button></div></div></div>
-  ${started ? `<div class="mm-card"><button class="btn primary block mm-go cta" data-act="mmcntsave">${d.n}경기로 정하기</button><p class="mm-sum">이미 진행한 경기는 그대로 두고, 아직 안 한 경기만 늘리거나 줄여요.</p></div>` : `<div class="mm-card"><h3>① 1경기 대진 정하기${ib("1경기에 뛸 두 팀만 고르면 돼요. 2경기부터는 앞 경기가 끝나면 경기 화면에서 그때그때 골라요. 경기 중에도 대진을 바꿀 수 있어요.")}</h3>
-    <div class="mm-row"><span class="mm-lab">1경기</span><div class="mm-tbs">${K3.map((k) => teamBtn(s, k, "mmpk", p1.includes(k))).join("").replace(/data-act="mmpk"/g, 'data-act="mmpk" data-w="1"')}</div><small>${ok1 ? `${esc(team(s, p1[0]).name)} vs ${esc(team(s, p1[1]).name)}` : "두 팀을 고르세요"}</small></div>
-    ${ok1 ? `<p class="mm-sum">쉬는 팀: <b>${esc(team(s, third).name)}</b> · 2경기 대진은 1경기가 끝나면 골라요</p><button class="btn primary block mm-go cta" data-act="mmpairsave">1경기 대진 확정</button>` : ""}</div>`}`;
+  return `<div class="mm-card"><h3>경기 수${ib("세 팀이 돌아가며 붙음. 1·2경기 대진을 고르면 3경기는 남은 두 팀, 4경기부터는 1·2·3경기 순서를 되풀이함.")}</h3><div class="mm-row mm-gn"><span class="mm-lab">경기 수</span><div class="stepper"><button class="btn sm" data-act="mmgn" data-d="-1" ${d.n <= 3 ? "disabled" : ""} aria-label="줄이기">−</button><b>${d.n}경기</b><button class="btn sm" data-act="mmgn" data-d="1" ${d.n >= 15 ? "disabled" : ""} aria-label="늘리기">＋</button></div></div></div>
+  ${started ? `<div class="mm-card"><button class="btn primary block mm-go cta" data-act="mmcntsave">${d.n}경기로 정하기</button><p class="mm-sum">이미 진행한 경기는 그대로 두고, 아직 안 한 경기만 늘리거나 줄임.</p></div>` : `<div class="mm-card"><h3>① 1경기 대진 정하기${ib("1경기에 뛸 두 팀만 고르면 됨. 2경기부터는 앞 경기가 끝나면 경기 화면에서 그때그때 고름. 경기 중에도 대진을 바꿀 수 있음.")}</h3>
+    <div class="mm-row"><span class="mm-lab">1경기</span><div class="mm-tbs">${K3.map((k) => teamBtn(s, k, "mmpk", p1.includes(k))).join("").replace(/data-act="mmpk"/g, 'data-act="mmpk" data-w="1"')}</div><small>${ok1 ? `${esc(team(s, p1[0]).name)} vs ${esc(team(s, p1[1]).name)}` : "두 팀을 고르기"}</small></div>
+    ${ok1 ? `<p class="mm-sum">쉬는 팀: <b>${esc(team(s, third).name)}</b> · 2경기 대진은 1경기가 끝나면 고름</p><button class="btn primary block mm-go cta" data-act="mmpairsave">1경기 대진 확정</button>` : ""}</div>`}`;
 }
 function mmSetupView(s, inSheet) {
   const T = timing(s);
@@ -10755,7 +10756,7 @@ function mmSetupView(s, inSheet) {
   const lo = four ? 1 : Math.max(nT(s) === 3 ? 3 : 1, played), hi = four ? 3 : 15;
   const st = (k, lab, unit, step, mn, mx, show) => `<div class="mm-st"><span>${lab}</span><div class="stp"><button data-act="mmsetadj" data-k="${k}" data-d="-${step}" data-min="${mn}" data-max="${mx}" ${f[k] <= mn ? "disabled" : ""} aria-label="${lab} 줄이기">−</button><b>${f[k]}<small>${unit}</small></b><button data-act="mmsetadj" data-k="${k}" data-d="${step}" data-min="${mn}" data-max="${mx}" ${f[k] >= mx ? "disabled" : ""} aria-label="${lab} 늘리기">+</button></div></div>`;
   const per = f.h1 * 60 + f.gk + f.h2 * 60, games = four ? f.n * 6 : f.n;
-  return `<div class="mm-card"><h3>⚙️ 오늘 경기 설정${ib(`${nT(s)}팀 경기예요. 그날 사정에 맞게 경기 수와 시간을 바꾸고 시작해요.${played ? ` 이미 ${played}경기를 했으면 그보다 줄일 수는 없어요.` : ""}`)}</h3>
+  return `<div class="mm-card"><h3>⚙️ 오늘 경기 설정${ib(`${nT(s)}팀 경기. 그날 사정에 맞게 경기 수와 시간을 바꾸고 시작함.${played ? ` 이미 ${played}경기를 했으면 그보다 줄일 수는 없음.` : ""}`)}</h3>
     ${four ? st("n", "바퀴 수", `바퀴 · ${f.n * 6}경기`, 1, 1, 3) : st("n", "경기 수", "경기", 1, lo, hi)}
     ${st("h1", "전반", "분", 0.5, 1, 45)}${st("gk", "하프타임", "초", 1, 0, 600)}${st("h2", "후반", "분", 0.5, 1, 45)}
     <p class="mm-sum">한 경기 ${Math.floor(per / 60)}분 ${Math.round(per % 60)}초 · 모두 ${games}경기 약 ${Math.round(per * games / 60)}분</p>
@@ -10788,7 +10789,7 @@ async function mmSetupSave() {
     }
     for (const m of ms) if (m.n > N && m.status === "pending") await S.store.del(mp(m.id));
     await S.store.update(sp(s.date), { timingV: 2, timing: { ...timing(s), h1: Math.round(f.h1 * 60), gk: +f.gk, h2: Math.round(f.h2 * 60) }, "mm.timed": true, ...four ? { rounds4: f.n } : t3 ? { games3: N } : { games2: N } });
-  }, `${N}경기 · 전후반 ${f.h1}/${f.h2}분 · 하프타임 ${f.gk}초로 정했어요.`);
+  }, `${N}경기 · 전후반 ${f.h1}/${f.h2}분 · 하프타임 ${f.gk}초로 정함.`);
   if (ok) {
     S.mmSet = null;
     S.mmStage = null;
@@ -10801,7 +10802,7 @@ function mmTimeView(s) {
   const T = timing(s);
   const f = S.mmT || (S.mmT = { h1: Math.round(T.h1 / 60 * 10) / 10, gk: T.gk, h2: Math.round(T.h2 / 60 * 10) / 10 });
   const st = (k, lab, unit, step) => `<div class="mm-st"><span>${lab}</span><div class="stp"><button data-act="mmtadj" data-k="${k}" data-d="-${step}" aria-label="${lab} 줄이기">−</button><b>${f[k]}<small>${unit}</small></b><button data-act="mmtadj" data-k="${k}" data-d="${step}" aria-label="${lab} 늘리기">+</button></div></div>`;
-  return `<div class="mm-card"><h3>② 경기 시간 설정${ib(`한 경기는 전반 → GK 교체 → 후반으로 진행돼요. 시작, 전반 종료, 후반 시작, 경기 종료 때 휘슬이 울려요.`)}</h3>
+  return `<div class="mm-card"><h3>② 경기 시간 설정${ib(`한 경기는 전반 → GK 교체 → 후반으로 진행됨. 시작, 전반 종료, 후반 시작, 경기 종료 때 휘슬이 울림.`)}</h3>
     ${st("h1", "전반", "분", 0.5)}${st("gk", "GK 교체", "초", 1)}${st("h2", "후반", "분", 0.5)}
     <p class="mm-sum">한 경기 ${Math.floor((f.h1 * 60 + f.gk + f.h2 * 60) / 60)}분 ${Math.round((f.h1 * 60 + f.gk + f.h2 * 60) % 60)}초</p>
     <button class="btn primary block mm-go cta" data-act="mmtimesave">설정 완료</button><button class="btn block mm-back" data-act="mmstage" data-v="pair">← 이전 화면</button>${mmReady(s) ? '<button class="btn danger block mm-reset" data-act="mmreset">⟲ 경기 셋팅 초기화</button>' : ""}</div>`;
@@ -10886,7 +10887,7 @@ function fsWhBtn() {
 }
 function fsBoard({ H, A, hs, as, clockAttr, phaseAttr, time, label, phase, ctl, goals, goal, ungoal, ctlBtns, title }) {
   const side = (T, sc, k) => `<div class="fs-team fs-${k}" style="--tc:${T.color};--ti:${inkOn(T.color)}"><div class="fs-tx"><b class="fs-nm">${esc(T.name)}</b><em class="fs-sc">${sc}</em></div>${goals ? `<div class="fs-gb"><button class="fs-g" ${goal(k)}>+ 골</button><button class="fs-ug" ${ungoal(k)} ${sc ? "" : "disabled"} aria-label="${esc(T.name)} 골 취소">−</button></div>` : ""}</div>`;
-  return `<div class="mmfs" role="dialog" aria-label="전체화면 점수판"><div class="fs-top"><span class="fs-tt">${title}</span><span class="fs-ph" ${phaseAttr}>${label}</span>${fsWhBtn()}<button class="fs-flip ${S.fsFlip ? "on" : ""}" data-act="fsflip" aria-pressed="${!!S.fsFlip}" title="이 기기 화면에서만 두 팀 자리를 바꿔요">⇄<span class="fs-lt"> ${S.fsFlip ? "좌우 바뀜" : "좌우 바꾸기"}</span></button><button class="fs-x" data-act="fsoff" aria-label="전체화면 닫기">✕</button></div>
+  return `<div class="mmfs" role="dialog" aria-label="전체화면 점수판"><div class="fs-top"><span class="fs-tt">${title}</span><span class="fs-ph" ${phaseAttr}>${label}</span>${fsWhBtn()}<button class="fs-flip ${S.fsFlip ? "on" : ""}" data-act="fsflip" aria-pressed="${!!S.fsFlip}" title="이 기기 화면에서만 두 팀 자리를 바꿈">⇄<span class="fs-lt"> ${S.fsFlip ? "좌우 바뀜" : "좌우 바꾸기"}</span></button><button class="fs-x" data-act="fsoff" aria-label="전체화면 닫기">✕</button></div>
     <div class="fs-main${S.fsFlip ? " flip" : ""}"><div class="fs-cl"><div class="fs-clock mm-clock ${phase}" ${clockAttr}>${time}</div></div>${side(H, hs, "h")}<div class="fs-mid">${ctl && ctlBtns ? `<div class="fs-ctl">${ctlBtns}</div>` : ""}</div>${side(A, as, "a")}</div></div>`;
 }
 function fsSched(s, ctl) {
@@ -10927,7 +10928,7 @@ async function mmSetTeams(m, nh, na) {
     const r1 = ms.filter((x) => x.round === 1).sort((a, b) => a.slot - b.slot).map((x) => upd[x.id] || { home: x.home, away: x.away });
     if (r1.length === 3) await S.store.update(sp(s.date), { "mm.pairs": r1.map((p) => p.home + p.away) });
   });
-  if (ok) toast(m.round === 1 && nT(s) === 3 ? "팀을 바꿨어요. 2·3라운드 같은 순서 경기도 함께 바뀌어요." : "팀을 바꿨어요.");
+  if (ok) toast(m.round === 1 && nT(s) === 3 ? "팀을 바꿈. 2·3라운드 같은 순서 경기도 함께 바뀜." : "팀을 바꿈.");
 }
 function mmPairPick(s, m) {
   const ks = TK(s);
@@ -10936,7 +10937,7 @@ function mmPairPick(s, m) {
   const cur0 = [m.home, m.away].sort().join("");
   const prev = sessMatches(s.date).filter((x) => x.n < m.n && x.status === "done").sort((x, y) => y.n - x.n)[0];
   const rest = nT(s) === 3 ? ks.find((k) => k !== m.home && k !== m.away) : null;
-  return `<div class="mm-pp ${m.status === "live" ? "live" : ""}"><div class="mm-pp-h"><b>⇅ ${m.status === "pending" ? `${m.n}경기 대진 선택` : `${m.n}경기 대진 변경`}</b><small>${m.status === "pending" ? prev ? `${prev.n}경기 끝 · 이번 경기에 뛸 두 팀을 골라요` : "이번 경기에 뛸 두 팀을 골라요" : "진행 중 · 바꾸면 빠진 팀의 골이 새 팀으로 옮겨져요"}${rest ? ` · 쉬는 팀 ${esc(team(s, rest).name)}` : ""}</small></div>
+  return `<div class="mm-pp ${m.status === "live" ? "live" : ""}"><div class="mm-pp-h"><b>⇅ ${m.status === "pending" ? `${m.n}경기 대진 선택` : `${m.n}경기 대진 변경`}</b><small>${m.status === "pending" ? prev ? `${prev.n}경기 끝 · 이번 경기에 뛸 두 팀을 고름` : "이번 경기에 뛸 두 팀을 고름" : "진행 중 · 바꾸면 빠진 팀의 골이 새 팀으로 옮겨짐"}${rest ? ` · 쉬는 팀 ${esc(team(s, rest).name)}` : ""}</small></div>
     <div class="mm-pp-l">${combos.map(([x, y]) => {
     const on = [x, y].sort().join("") === cur0;
     const X = team(s, x), Y = team(s, y);
@@ -10954,7 +10955,7 @@ async function mmSetPair(mid, v) {
   const add = nw.find((t2) => !od.includes(t2));
   const map = Object.fromEntries(od.map((t2) => [t2, nw.includes(t2) ? t2 : add]));
   if (m.status !== "pending" && !confirm(`진행 중인 ${m.n}경기 대진을 ${team(cur(), nh).name} vs ${team(cur(), na).name}(으)로 바꿀까요?
-빠진 팀의 골 기록은 새로 들어온 팀으로 옮겨져요.`)) return;
+빠진 팀의 골 기록은 새로 들어온 팀으로 옮겨짐.`)) return;
   await w(async () => {
     await withTimeout(S.store.update(mp(mid), { home: nh, away: na }), 1e4);
     if (m.status !== "pending") {
@@ -11024,7 +11025,7 @@ function mmDash(s, m, ms, curM, ctl) {
   const glog = `<section class="md-box md-goal"><div class="md-hd"><b>⚽ ${m.n}경기 골 기록</b><small>${evs.length}골</small></div>${evs.length ? `<ul class="md-gl">${evs.map(([id, e]) => {
     const T = team(s, e.team);
     return `<li><em>${e.sec != null ? `${Math.floor(e.sec / 60)}:${p2(e.sec % 60)}` : "-"}</em>${bib(T.color)}<b>${e.scorer ? esc(pname(e.scorer)) : "선수 미지정"}</b>${e.og ? "<small>자책</small>" : ""}${ctl ? `<button class="mm-x" data-act="mmdelg" data-e="${id}" aria-label="이 골 취소">✕</button>` : ""}</li>`;
-  }).join("")}</ul>` : `<p class="ms-empty">${m.status === "pending" ? "경기 시작 전이에요" : "아직 골이 없어요"}</p>`}</section>`;
+  }).join("")}</ul>` : `<p class="ms-empty">${m.status === "pending" ? "경기 시작 전" : "아직 골이 없음"}</p>`}</section>`;
   const games = `<section class="md-box md-games"><div class="md-hd"><b>📋 경기별 기록</b><small>${ms.filter((x) => x.status === "done").length}/${ms.length}</small></div><div class="md-gm">${ms.map((x) => {
     const [a, b] = score(x);
     const X = team(s, x.home), Y = team(s, x.away);
@@ -11040,7 +11041,7 @@ function mmDash(s, m, ms, curM, ctl) {
 function mmGoalSheet(sh) {
   const m = M(sh.mid);
   const s = m && S.sessions[m.session];
-  if (!m || !s) return "<p>경기를 찾지 못했어요.</p>";
+  if (!m || !s) return "<p>경기를 찾지 못함.</p>";
   const k = sh.k, o = k === m.home ? m.away : m.home;
   const T = team(s, k), O = team(s, o);
   const cnt = (id) => Object.values(S.events).filter((e) => e.match === m.id && e.scorer === id && !e.og).length;
@@ -11070,15 +11071,15 @@ function mmPlayView(s, ctl) {
   const fresh = ms.every((x) => x.status === "pending");
   const setup = ctl && !editing ? fresh ? `<div class="mm-setup"><div><b>⚙️ 오늘 경기 설정</b><small>${NG(s)}경기 · 전반 ${T.h1 / 60}분 · 하프타임 ${T.gk}초 · 후반 ${T.h2 / 60}분</small></div><div class="mm-setup-b"><button class="btn sm primary" data-act="mmsetup" data-v="setup">바꾸기</button></div></div>` : "" : "";
   let h = `<div class="mm-play">${setup}${editing ? `<div class="mm-edit">✏️ <b>${m.n}경기(종료) 점수 수정 중</b><button class="btn sm" data-act="mmsel" data-id="">현재 경기로 ›</button></div>` : ""}<div class="mm-meta"><span>${nT(s) === 2 ? "" : nC(s) === 2 ? mcourt(m) + "구장 · " : m.round + "라운드 · "}${m.n}경기 <small>/ ${NG(s)}</small> <button class="fsbtn" data-act="fson">⛶ 크게 보기</button></span>${ctl ? `<span class="mm-setl"><button class="linkbtn" data-act="mmsetup" data-v="setup">⚙ ${NG(s)}경기 · ${T.h1 / 60}+${T.gk}″+${T.h2 / 60}</button></span>` : `<span class="muted">⏱ ${T.h1 / 60}+${T.gk}″+${T.h2 / 60}</span>`}</div>
-    <div class="mm-board ${canGoal ? "gl" : ""}">${canPair ? `<button class="mm-pptag ${m.status}" data-act="mmpp" data-id="${m.id}">⇅ ${m.status === "pending" ? "대진 선택" : "대진 변경"}</button>` : ""}${canGoal ? '<span class="mm-gtip">골이 들어가면 그 팀 점수를 눌러요</span>' : ""}${tbtn(m.home, hs)}
+    <div class="mm-board ${canGoal ? "gl" : ""}">${canPair ? `<button class="mm-pptag ${m.status}" data-act="mmpp" data-id="${m.id}">⇅ ${m.status === "pending" ? "대진 선택" : "대진 변경"}</button>` : ""}${canGoal ? '<span class="mm-gtip">골이 들어가면 그 팀 점수를 누름</span>' : ""}${tbtn(m.home, hs)}
       <div class="mm-mid"><div class="mm-clock ${ci.phase}" data-bigclock="${m.id}">${ci.time}</div><div class="mm-ph" data-phase="${m.id}">${ci.label}</div>
         <div class="mm-bar">${[0, 1, 2].map((i) => `<i class="${i === 1 ? "gk" : ""}"><b data-seg="${m.id}:${i}"></b></i>`).join("")}</div>${ctl && m.status === "pending" ? `<button class="mm-side" data-act="mmsidesw" data-id="${m.id}" aria-label="양 팀 좌우 위치 바꾸기">⇄ 진영 변경</button>` : ""}</div>
       ${tbtn(m.away, as)}</div>
     <div class="mm-mini"><span class="mmi-t" style="--tc:${H.color};--ti:${inkOn(H.color)}" ${canGoal ? `data-act="mmgpop" data-id="${m.id}" data-k="${m.home}" role="button"` : ""}><b>${esc(H.name)}</b><em>${hs}</em></span><span class="mmi-c"><i class="mm-clock ${ci.phase}" data-bigclock="${m.id}">${ci.time}</i><small data-phase="${m.id}">${ci.label}</small></span><span class="mmi-t r" style="--tc:${A.color};--ti:${inkOn(A.color)}" ${canGoal ? `data-act="mmgpop" data-id="${m.id}" data-k="${m.away}" role="button"` : ""}><em>${as}</em><b>${esc(A.name)}</b></span></div>
-    <div class="mm-ctl">${!ctl ? allDone ? `<div class="mm-done">🎉 ${nC(s) === 2 ? mmC(s) + "구장 " + ms.length : "오늘 " + NG(s)}경기가 모두 끝났어요!</div>` : "" : editing ? "" : m.status === "pending" ? `<button class="btn primary mm-big cta" data-act="mmstart" data-id="${m.id}">▶ 경기 시작</button>` : m.status === "live" ? `${run ? `<button class="btn mm-big" data-act="mmpause" data-id="${m.id}">⏸ 일시정지</button>` : `<button class="btn primary mm-big" data-act="mmresume" data-id="${m.id}">▶ 재개</button>`}<button class="btn ${ci.phase === "full" ? "primary" : ""} mm-big" data-act="mmend" data-id="${m.id}">경기 종료</button>` : allDone ? `<div class="mm-done">🎉 ${nC(s) === 2 ? mmC(s) + "구장 " + ms.length : "오늘 " + NG(s)}경기가 모두 끝났어요!</div>` : ""}</div>
+    <div class="mm-ctl">${!ctl ? allDone ? `<div class="mm-done">🎉 ${nC(s) === 2 ? mmC(s) + "구장 " + ms.length : "오늘 " + NG(s)}경기가 모두 끝남!</div>` : "" : editing ? "" : m.status === "pending" ? `<button class="btn primary mm-big cta" data-act="mmstart" data-id="${m.id}">▶ 경기 시작</button>` : m.status === "live" ? `${run ? `<button class="btn mm-big" data-act="mmpause" data-id="${m.id}">⏸ 일시정지</button>` : `<button class="btn primary mm-big" data-act="mmresume" data-id="${m.id}">▶ 재개</button>`}<button class="btn ${ci.phase === "full" ? "primary" : ""} mm-big" data-act="mmend" data-id="${m.id}">경기 종료</button>` : allDone ? `<div class="mm-done">🎉 ${nC(s) === 2 ? mmC(s) + "구장 " + ms.length : "오늘 " + NG(s)}경기가 모두 끝남!</div>` : ""}</div>
     ${mmDash(s, m, ms, curM, ctl)}
     ${ctl ? '<button class="btn danger block mm-reset" data-act="mmreset">⟲ 경기 셋팅 초기화</button>' : ""}
-    ${ibm(`${ctl ? "골이 들어가면 그 팀 점수를 눌러 넣은 선수를 골라요(상대 선수를 고르면 자책골). 끝난 경기는 경기별 기록에서 눌러 고칠 수 있어요. " : ""}경기모드 화면에 있는 동안은 화면이 꺼지지 않아요. ${ctl ? "다른 메뉴로 가도 시간과 휘슬은 계속 이어져요." : "휘슬은 진행자 폰에서 울려요."}`)}</div>`;
+    ${ibm(`${ctl ? "골이 들어가면 그 팀 점수를 눌러 넣은 선수를 고름(상대 선수를 고르면 자책골). 끝난 경기는 경기별 기록에서 눌러 고칠 수 있음. " : ""}경기모드 화면에 있는 동안은 화면이 꺼지지 않음. ${ctl ? "다른 메뉴로 가도 시간과 휘슬은 계속 이어짐." : "휘슬은 진행자 폰에서 울림."}`)}</div>`;
   return h;
 }
 async function mmCountSave3() {
@@ -11095,7 +11096,7 @@ async function mmCountSave3() {
     }
     for (const m of ms) if (m.n > N && m.status === "pending") await S.store.del(mp(m.id));
     await S.store.update(sp(s.date), { games3: N });
-  }, `${N}경기로 정했어요.`);
+  }, `${N}경기로 정함.`);
   if (ok) {
     S.mmStage = null;
     S.mmDraft = null;
@@ -11107,7 +11108,7 @@ async function mmSavePairs() {
   const pairs = S.mmPairs, sw = S.mmDraft?.swap || {};
   if (!pairs) return;
   const ms = sessMatches(s.date);
-  if (ms.some((m) => m.status !== "pending") && !confirm("이미 진행된 경기가 있어요. 진행 전인 경기의 대진만 바꿀까요?")) return;
+  if (ms.some((m) => m.status !== "pending") && !confirm("이미 진행된 경기가 있음. 진행 전인 경기의 대진만 바꿀까요?")) return;
   if (nT(s) !== 3) {
     const D = S.mmDraft || {};
     const list = genGames(s, { n: D.n, r: D.r, swap: sw });
@@ -11122,7 +11123,7 @@ async function mmSavePairs() {
       }
       for (const m of ms) if (m.n > N && m.status === "pending") await S.store.del(mp(m.id));
       await S.store.update(sp(s.date), { mm: { pairs: ["AB"], swap: Object.fromEntries(Object.entries(sw).filter(([, v]) => v)), timed: !!s.mm?.timed }, ...nT(s) === 2 ? { games2: N } : { rounds4: N / 6 }, stage: "match" });
-    }, `${N}경기 대진을 정했어요.`);
+    }, `${N}경기 대진을 정함.`);
     if (ok2) {
       S.mmStage = null;
       S.mmDraft = null;
@@ -11144,7 +11145,7 @@ async function mmSavePairs() {
     }
     for (const m of ms) if (m.n > N3 && m.status === "pending") await S.store.del(mp(m.id));
     await S.store.update(sp(s.date), { mm: { pairs: pairs.map((p) => p.join("")), swap: Object.fromEntries(Object.entries(sw).filter(([, v]) => v)), timed: !!s.mm?.timed }, games3: N3, stage: "match" });
-  }, `${N3}경기 대진을 정했어요.`);
+  }, `${N3}경기 대진을 정함.`);
   if (ok) {
     S.mmStage = null;
     S.mmDraft = null;
@@ -11231,9 +11232,9 @@ async function nativeSchedule(m, T, run) {
     const dt2 = at - e;
     if (dt2 > 0.5) list.push({ id: base + i, title, body, channelId: "whistle", sound: "whistle.wav", schedule: { at: new Date(now + dt2 * 1e3), allowWhileIdle: true } });
   };
-  add(0, a, `⚽ ${m.n}경기 전반 종료`, "GK 교체 시간이에요");
-  add(1, b, `⚽ ${m.n}경기 후반 시작`, "후반전이 시작됐어요");
-  add(2, c, `⚽ ${m.n}경기 종료`, "경기가 끝났어요. 점수를 확인하세요");
+  add(0, a, `⚽ ${m.n}경기 전반 종료`, "GK 교체 시간");
+  add(1, b, `⚽ ${m.n}경기 후반 시작`, "후반전이 시작됨");
+  add(2, c, `⚽ ${m.n}경기 종료`, "경기가 끝남. 점수를 확인하기");
   try {
     if (list.length) await P.LocalNotifications.schedule({ notifications: list });
   } catch (err) {
@@ -11558,7 +11559,7 @@ async function applyMerge(map) {
 async function mergeDups() {
   const groups = dupGroups();
   if (!groups.length) {
-    toast("같은 이름의 회원이 없어요.");
+    toast("같은 이름의 회원이 없음.");
     return;
   }
   const plan = groups.map((ids) => {
@@ -11570,12 +11571,12 @@ async function mergeDups() {
   if (!confirm(`같은 이름 회원 ${plan.length}명을 한 사람으로 합칠까요?
 ${plan.map((g) => `· ${S.players[g.canon].name} (${g.dups.length + 1}개 → 1개)`).join("\n")}
 
-신청·팀·경기 기록·골/도움·연락처가 모두 합쳐지고, 되돌릴 수 없어요.`)) return;
+신청·팀·경기 기록·골/도움·연락처가 모두 합쳐지고, 되돌릴 수 없음.`)) return;
   S.merging = true;
-  toast("합치는 중이에요… 잠시만 기다려 주세요.");
+  toast("합치는 중… 잠시만 기다리기.");
   const ok = await w(() => applyMerge(map));
   S.merging = false;
-  if (ok) toast(`${plan.length}명의 중복 회원을 합쳤어요.`);
+  if (ok) toast(`${plan.length}명의 중복 회원을 합침.`);
   render();
 }
 const MSTAT = { staff: "운영진", special: "특별회원", active: "정회원", dormant: "장불회원", guest: "게스트", left: "탈퇴", expelled: "제명" };
@@ -11700,7 +11701,7 @@ function colFilterSheet(k) {
   return `<h4>${c[1]}</h4><div class="cf-sort"><button class="btn sm" data-act="colsort" data-k="${k}" data-d="1">${c[3] === "n" ? "작은 수부터 ▲" : "오름차순 ▲ (ㄱ→ㅎ)"}</button><button class="btn sm" data-act="colsort" data-k="${k}" data-d="-1">${c[3] === "n" ? "큰 수부터 ▼" : "내림차순 ▼ (ㅎ→ㄱ)"}</button></div>
     <input class="inp" type="search" placeholder="값 검색" value="${esc(S.colQ || "")}" data-in="colq" style="margin:10px 0 6px">
     <div class="cf-all"><button class="linkbtn" data-act="colall">모두 선택</button><button class="linkbtn" data-act="colnone">모두 해제</button><span class="muted">${tmp.length}/${vals.length}개 선택</span></div>
-    <div class="cf-list">${shown.map((v) => `<label class="cf-item"><input type="checkbox" data-in="colfv" value="${esc(v)}" ${tmp.includes(v) ? "checked" : ""}><span>${v === "" ? '<i class="muted">(비어 있음)</i>' : esc(v)}</span><small>${cnt[v]}</small></label>`).join("") || '<p class="muted">맞는 값이 없어요.</p>'}</div>
+    <div class="cf-list">${shown.map((v) => `<label class="cf-item"><input type="checkbox" data-in="colfv" value="${esc(v)}" ${tmp.includes(v) ? "checked" : ""}><span>${v === "" ? '<i class="muted">(비어 있음)</i>' : esc(v)}</span><small>${cnt[v]}</small></label>`).join("") || '<p class="muted">맞는 값이 없음.</p>'}</div>
     <div class="row" style="margin-top:12px"><button class="btn" data-act="colclear" data-k="${k}">필터 해제</button><button class="btn primary" data-act="colapply" data-k="${k}" ${tmp.length ? "" : "disabled"}>적용</button></div>`;
 }
 function viewMembers() {
@@ -11717,16 +11718,16 @@ function viewOut() {
   const AT = {};
   attRows("all").rows.forEach((r) => AT[r.id] = r);
   const kd = S.outKind || "left";
-  return `<section class="panel pad out-add"><h3 class="stl-h">탈퇴 · 제명 등록${ib(`등록하면 로그인할 수 없고, 신청·명단에서 빠져요. 회원 정보와 지난 경기 기록은 그대로 남아요.`)}</h3>
+  return `<section class="panel pad out-add"><h3 class="stl-h">탈퇴 · 제명 등록${ib(`등록하면 로그인할 수 없고, 신청·명단에서 빠짐. 회원 정보와 지난 경기 기록은 그대로 남음.`)}</h3>
     <div class="out-f"><input id="out-name" class="inp" list="out-list" placeholder="회원 이름"><datalist id="out-list">${cand.map((id) => `<option value="${esc(pname(id))}">`).join("")}</datalist>
     <span class="stl-seg" role="group">${["left", "expelled"].map((k) => `<button class="${kd === k ? "on" : ""}" data-act="outkind" data-v="${k}" aria-pressed="${kd === k}">${MSTAT[k]}</button>`).join("")}</span>
-    <input id="out-date" class="inp" type="date" value="${today()}" aria-label="처리일"><input id="out-why" class="inp" placeholder="사유 (운영진만 보여요)"><button class="btn sm primary" data-act="outadd">등록</button></div></section>
+    <input id="out-date" class="inp" type="date" value="${today()}" aria-label="처리일"><input id="out-why" class="inp" placeholder="사유 (운영진만 보임)"><button class="btn sm primary" data-act="outadd">등록</button></div></section>
   ${ids.length ? `<div class="panel sheetwrap" style="margin-top:12px"><table class="grid out-tbl"><thead><tr><th>이름</th><th>구분</th><th>처리일</th><th>사유</th><th>연락처</th><th>출석</th><th>최근 출석</th><th>관리</th></tr></thead><tbody>
     ${ids.map((id) => {
     const p = S.players[id], c = S.contacts?.[id] || {}, st = mstatus(p);
     return `<tr class="out-${st}"><td><b>${esc(p.name)}</b></td><td><span class="out-tag ${st}">${MSTAT[st]}</span></td><td><input class="cell" type="date" value="${esc(p.outAt || "")}" data-in="outcell" data-id="${id}" data-f="outAt" style="width:140px"></td><td><input class="cell w-memo" type="text" value="${esc(c.outReason || "")}" placeholder="사유" data-in="outcell" data-id="${id}" data-f="outReason"></td><td>${esc(c.phone || "")}</td><td class="num">${AT[id]?.n || 0}회</td><td class="num">${AT[id]?.last ? AT[id].last.slice(2).replace(/-/g, ".") : "-"}</td><td class="acts"><button class="btn sm" data-act="outundo" data-id="${id}">정회원으로 되돌리기</button></td></tr>`;
-  }).join("")}</tbody></table></div>` : '<div class="panel" style="margin-top:12px"><p class="empty">탈퇴·제명 처리된 회원이 없어요.</p></div>'}
-  ${ibm(`탈퇴·제명 회원은 회원 관리의 '전체' 목록에서 빠지고, 위 표에서만 관리해요. 되돌리면 다시 로그인할 수 있어요.`)}`;
+  }).join("")}</tbody></table></div>` : '<div class="panel" style="margin-top:12px"><p class="empty">탈퇴·제명 처리된 회원이 없음.</p></div>'}
+  ${ibm(`탈퇴·제명 회원은 회원 관리의 '전체' 목록에서 빠지고, 위 표에서만 관리함. 되돌리면 다시 로그인할 수 있음.`)}`;
 }
 function viewMembers0() {
   const q = (S.mq || "").trim();
@@ -11747,11 +11748,11 @@ function viewMembers0() {
 </div>${fk.length || S.colSort ? `<div class="cf-bar">${fk.map((k) => `<button class="chip sel" data-act="colclear" data-k="${k}">${mcol(k)[1]}: ${S.colF[k].length > 2 ? S.colF[k].slice(0, 2).map((v) => esc(v || "(빈칸)")).join(", ") + ` 외 ${S.colF[k].length - 2}` : S.colF[k].map((v) => esc(v || "(빈칸)")).join(", ")} ✕</button>`).join("")}${S.colSort ? `<span class="chip">정렬: ${mcol(S.colSort.k)[1]} ${S.colSort.d > 0 ? "▲" : "▼"}</span>` : ""}<button class="linkbtn" data-act="colreset">모두 초기화</button><span class="muted">${rows.length}명 표시</span></div>` : ""}`;
   {
     const dg = dupGroups();
-    if (dg.length) h += `<div class="panel pad dupbar"><div><b>⚠️ 같은 이름 회원 ${dg.length}명</b><p class="note" style="margin:4px 0 0">${dg.map((ids) => esc(S.players[ids[0]].name) + ` ×${ids.length}`).join(", ")}${ibm(`한 사람으로 합치면 신청·팀·경기 기록·골/도움·연락처가 모두 합쳐져요.`)}</p></div><button class="btn primary" data-act="mergedups" ${S.merging ? "disabled" : ""}>${S.merging ? "합치는 중…" : "한 사람으로 합치기"}</button></div>`;
+    if (dg.length) h += `<div class="panel pad dupbar"><div><b>⚠️ 같은 이름 회원 ${dg.length}명</b><p class="note" style="margin:4px 0 0">${dg.map((ids) => esc(S.players[ids[0]].name) + ` ×${ids.length}`).join(", ")}${ibm(`한 사람으로 합치면 신청·팀·경기 기록·골/도움·연락처가 모두 합쳐짐.`)}</p></div><button class="btn primary" data-act="mergedups" ${S.merging ? "disabled" : ""}>${S.merging ? "합치는 중…" : "한 사람으로 합치기"}</button></div>`;
   }
   const nsel = Object.values(S.msel || {}).filter(Boolean).length;
   if (nsel) h += `<div class="bulkbar"><b>${nsel}명 선택</b><button class="btn sm" data-act="mselclear">선택 해제</button><button class="btn sm danger" data-act="mbulkdel">선택 삭제</button></div>`;
-  if (!rows.length) return h + `<div class="panel"><p class="empty">${q || fk.length ? "조건에 맞는 회원이 없어요." : "회원이 없어요. 회원 추가나 명단 붙여넣기로 등록하세요."}</p></div>`;
+  if (!rows.length) return h + `<div class="panel"><p class="empty">${q || fk.length ? "조건에 맞는 회원이 없음." : "회원이 없음. 회원 추가나 명단 붙여넣기로 등록하기."}</p></div>`;
   h += `<div class="panel sheetwrap memwrap"><table class="grid"><thead><tr><th class="ck"><input type="checkbox" class="staffck" data-in="mselall" aria-label="모두 선택" ${rows.length && rows.every((r) => S.msel?.[r.id]) ? "checked" : ""}></th>${mTh("name", "stick")}${mTh("status")}${mTh("login")}${mTh("birth")}${mTh("phone")}${mTh("memo")}${mTh("att")}${mTh("attr")}${mTh("attLast")}<th>관리</th></tr></thead><tbody>
   ${rows.map((r) => `<tr class="${S.msel?.[r.id] ? "msel" : ""} ${(MS[r.id] || 0) >= MISS_N ? "miss10" : ""}" ${(MS[r.id] || 0) >= MISS_N ? `title="${MS[r.id]}회 연속 불참"` : ""}><td class="ck"><input type="checkbox" class="staffck" data-in="msel" data-id="${r.id}" ${S.msel?.[r.id] ? "checked" : ""} aria-label="${esc(r.name)} 선택"></td><td class="stick"><div class="nmcell ${(MS[r.id] || 0) >= MISS_N ? "miss" : ""}"><input class="cell w-name" type="text" value="${esc(r.name)}" data-in="mcell" data-id="${r.id}" data-f="name" ${(MS[r.id] || 0) >= MISS_N ? `style="width:calc(${[...r.name].reduce((a, ch) => a + (/[가-힣]/.test(ch) ? 1.05 : 0.62), 0).toFixed(2)}em + 14px)"` : ""}>${(MS[r.id] || 0) >= MISS_N ? `<button type="button" class="misswarn" data-tip="${MS[r.id]}회 연속 불참" aria-label="${MS[r.id]}회 연속 불참" title="${MS[r.id]}회 연속 불참">⚠️</button>` : ""}</div></td>
     <td><select class="cell w-st st-${r.status}" data-in="mcell" data-id="${r.id}" data-f="status">${Object.entries(MSTAT).map(([k, n]) => `<option value="${k}" ${r.status === k ? "selected" : ""}>${n}</option>`).join("")}</select></td>
@@ -11761,7 +11762,7 @@ function viewMembers0() {
     <td><input class="cell w-memo" type="text" value="${esc(r.memo)}" title="${esc(r.memo)}" placeholder="메모" data-in="mcell" data-id="${r.id}" data-f="memo"></td>
     <td class="num"><button class="attcell" data-act="attp" data-id="${r.id}"><b>${r.att}</b>회</button></td><td class="num"><div class="att-rate sm"><div class="att-bar"><i style="width:${r.attr}%"></i></div><span>${r.attr}%</span></div></td><td class="num">${r.attLast ? r.attLast.slice(5).replace("-", ".") : "-"}</td>
     <td class="acts"><button class="btn sm danger" data-act="mdel" data-id="${r.id}">삭제</button></td></tr>`).join("")}</tbody></table></div>
-  ${ibm(`칸을 눌러 바로 고치면 저장돼요. 회원 유형: 운영진(운영모드) · 특별회원(운영모드) · 정회원 · 장불회원(쉬는 회원, 신청·명단에서 빠져요) · 게스트. 장불회원으로 바꿔도 지난 기록은 그대로 남아요. 탈퇴·제명은 위 '탈퇴·제명' 메뉴에서 관리해요. 정회원이 ${MISS_N}회 연속 불참하면 줄이 주황색이 되고 이름 옆에 ⚠️가 떠요. ⚠️를 누르거나 마우스를 올리면 몇 회 연속 불참인지 보여요. 연락처와 메모는 운영모드에서만 보여요.`)}`;
+  ${ibm(`칸을 눌러 바로 고치면 저장됨. 회원 유형: 운영진(운영모드) · 특별회원(운영모드) · 정회원 · 장불회원(쉬는 회원, 신청·명단에서 빠짐) · 게스트. 장불회원으로 바꿔도 지난 기록은 그대로 남음. 탈퇴·제명은 위 '탈퇴·제명' 메뉴에서 관리함. 정회원이 ${MISS_N}회 연속 불참하면 줄이 주황색이 되고 이름 옆에 ⚠️가 뜸. ⚠️를 누르거나 마우스를 올리면 몇 회 연속 불참인지 보임. 연락처와 메모는 운영모드에서만 보임.`)}`;
   return h;
 }
 function parseMemberLines(txt) {
@@ -11795,9 +11796,9 @@ async function exportMembersCSV() {
   if (S.store?.dl) {
     try {
       await S.store.dl.save({ filename: name, data: blob });
-      toast("회원 명단을 저장했어요.");
+      toast("회원 명단을 저장함.");
     } catch (e) {
-      if (e?.code !== "declined") toast("이 화면에서는 저장할 수 없어요.");
+      if (e?.code !== "declined") toast("이 화면에서는 저장할 수 없음.");
     }
     return;
   }
@@ -11810,7 +11811,7 @@ async function exportMembersCSV() {
     URL.revokeObjectURL(a.href);
     a.remove();
   }, 1e3);
-  toast("회원 명단을 저장했어요.");
+  toast("회원 명단을 저장함.");
 }
 async function sendChat() {
   if (isMaster()) {
@@ -11826,7 +11827,7 @@ async function sendChat() {
   const mk = myTeam(cur());
   let name = mk ? pname(cur().captains[mk]) : S.admin ? S.me || "운영진" : S.me;
   if (!name) {
-    const n = prompt("채팅에 표시할 이름을 입력하세요");
+    const n = prompt("채팅에 표시할 이름을 입력하기");
     if (!n || !n.trim()) return;
     S.me = n.trim().slice(0, 12);
     save("me", S.me);
@@ -11981,7 +11982,7 @@ document.addEventListener("input", (e) => {
   const k = el.dataset.in;
   if (!k) return;
   if ((k === "stlfee" || k === "stldb") && S.sessions[S.sid]?.closed) {
-    toast("정산이 끝나 기록이 잠긴 경기예요.");
+    toast("정산이 끝나 기록이 잠긴 경기.");
     return;
   }
   if (k === "stlpayamt" && S.admin) {
@@ -11994,7 +11995,7 @@ document.addEventListener("input", (e) => {
   }
   if (k === "stlpayat" && S.admin) {
     const sid = S.sid, pid = el.dataset.id;
-    w(() => S.store.update(sp(sid), { [`settle.payout.${pid}.paidAt`]: el.value || null }), el.value ? "입금 일시를 기록했어요." : "");
+    w(() => S.store.update(sp(sid), { [`settle.payout.${pid}.paidAt`]: el.value || null }), el.value ? "입금 일시를 기록함." : "");
     return;
   }
   if (k === "stlfee" && S.admin) {
@@ -12026,7 +12027,7 @@ document.addEventListener("input", (e) => {
     S.meta = S.meta || {};
     S.meta.settle = { ...stlCfg(), [f]: el.value.trim().slice(0, 40) };
     clearTimeout(S.cfgT);
-    S.cfgT = setTimeout(() => w(() => S.store.set("meta/settle", S.meta.settle), "정산 규칙을 저장했어요."), 900);
+    S.cfgT = setTimeout(() => w(() => S.store.set("meta/settle", S.meta.settle), "정산 규칙을 저장함."), 900);
     return;
   }
   if (k === "stlcfg" && S.admin) {
@@ -12035,7 +12036,7 @@ document.addEventListener("input", (e) => {
     S.meta = S.meta || {};
     S.meta.settle = { ...stlCfg(), [f]: v };
     clearTimeout(S.cfgT);
-    S.cfgT = setTimeout(() => w(() => S.store.set("meta/settle", S.meta.settle), "정산 규칙을 저장했어요."), 800);
+    S.cfgT = setTimeout(() => w(() => S.store.set("meta/settle", S.meta.settle), "정산 규칙을 저장함."), 800);
     return;
   }
   if (k === "dbimg") {
@@ -12043,13 +12044,13 @@ document.addEventListener("input", (e) => {
     el.value = "";
     if (!fs.length) return;
     const keepDraft = () => ({ ...S.dbDraft || {}, amt: document.getElementById("db-amt")?.value, memo: document.getElementById("db-memo")?.value });
-    toast(`사진 ${fs.length}장을 줄이는 중이에요…`);
+    toast(`사진 ${fs.length}장을 줄이는 중…`);
     Promise.all(fs.map((f) => receiptImg(f).catch(() => null))).then((list) => {
       const ok2 = list.filter(Boolean);
       const D = keepDraft();
       D.imgs = [...D.imgs || [], ...ok2].slice(0, 10);
       S.dbDraft = D;
-      if (ok2.length < fs.length) toast(`${fs.length - ok2.length}장은 불러오지 못했어요.`);
+      if (ok2.length < fs.length) toast(`${fs.length - ok2.length}장은 불러오지 못함.`);
       document.activeElement?.blur?.();
       render();
     });
@@ -12151,7 +12152,7 @@ document.addEventListener("change", (e) => {
     f.arrayBuffer().then(readXlsx).then((sh) => {
       S.attImp = { fname: f.name, res: attFromSheets(sh) };
       render();
-    }).catch((err) => toast("엑셀을 읽지 못했어요: " + (err.message || err)));
+    }).catch((err) => toast("엑셀을 읽지 못함: " + (err.message || err)));
     return;
   }
   if (el.dataset?.in === "pairsel") {
@@ -12173,7 +12174,7 @@ document.addEventListener("change", (e) => {
     if (!ss) return;
     const c = +el.dataset.c === 2 ? 2 : 1;
     if (el.dataset.in === "ctvenue") {
-      w(() => S.store.update(sp(S.sid), { [c === 2 ? "venue2" : "venue"]: el.value.trim() }), `${c}구장 이름을 저장했어요.`);
+      w(() => S.store.update(sp(S.sid), { [c === 2 ? "venue2" : "venue"]: el.value.trim() }), `${c}구장 이름을 저장함.`);
       return;
     }
     const f = el.dataset.f === "p0" ? "p0" : "ops";
@@ -12181,7 +12182,7 @@ document.addEventListener("change", (e) => {
     while (arr.length < 2) arr.push("");
     arr[c - 1] = el.value;
     if (el.value && arr[2 - c] === el.value) arr[2 - c] = "";
-    w(() => S.store.update(sp(S.sid), { [f]: arr.slice(0, 2) }), el.value ? `${c}구장 ${f === "ops" ? "경기 운영자" : "구장 예약자"}: ${pname(el.value)}` : "지정을 비웠어요.");
+    w(() => S.store.update(sp(S.sid), { [f]: arr.slice(0, 2) }), el.value ? `${c}구장 ${f === "ops" ? "경기 운영자" : "구장 예약자"}: ${pname(el.value)}` : "지정을 비움.");
     return;
   }
   if (el.dataset.in === "schedym") {
@@ -12210,13 +12211,13 @@ document.addEventListener("change", (e) => {
     const free = [0, 1, 2, 3, 4].map((i) => "bootbg_" + i).filter((k) => !used.has(k));
     if (used.has("bootbg")) free.pop();
     if (!free.length) {
-      toast("배경은 5장까지예요. 하나를 지우고 올려 주세요.");
+      toast("배경은 5장까지. 하나를 지우고 올리기.");
       el.value = "";
       return;
     }
     const pick = files.slice(0, free.length);
-    if (files.length > pick.length) toast(`빈 자리가 ${free.length}칸이라 ${pick.length}장만 올려요.`);
-    else toast("사진을 줄이는 중이에요…");
+    if (files.length > pick.length) toast(`빈 자리가 ${free.length}칸이라 ${pick.length}장만 올림.`);
+    else toast("사진을 줄이는 중…");
     (async () => {
       let ok = 0;
       for (let i = 0; i < pick.length; i++) {
@@ -12245,7 +12246,7 @@ document.addEventListener("change", (e) => {
           console.error(e2);
         }
       }
-      toast(ok ? `배경 사진 ${ok}장을 저장했어요.` : "사진을 불러오지 못했어요. 다른 사진으로 해 주세요.");
+      toast(ok ? `배경 사진 ${ok}장을 저장함.` : "사진을 불러오지 못함. 다른 사진으로 하기.");
     })();
     el.value = "";
     return;
@@ -12267,7 +12268,7 @@ document.addEventListener("change", (e) => {
         });
         S.ocrBusy = false;
         if (!L.length) {
-          toast("이미지에서 이름을 찾지 못했어요. 참여자 목록이 잘 보이게 캡처해 주세요.");
+          toast("이미지에서 이름을 찾지 못함. 참여자 목록이 잘 보이게 캡처하기.");
           render();
           return;
         }
@@ -12277,7 +12278,7 @@ document.addEventListener("change", (e) => {
       } catch (e2) {
         console.error(e2);
         S.ocrBusy = false;
-        toast('글자를 읽지 못했어요. 인터넷 연결을 확인하거나, "글자로 붙여넣기"를 써 주세요.');
+        toast('글자를 읽지 못함. 인터넷 연결을 확인하거나, "글자로 붙여넣기"를 쓰기.');
         render();
       }
     })();
@@ -12346,11 +12347,11 @@ document.addEventListener("change", (e) => {
     return;
   }
   if (el.dataset.in === "lateuntoggle" && S.admin) {
-    if (!confirm(`${pname(el.dataset.id)} 님의 마감 후 취소 표시를 지울까요? (다음 경기 3순위가 해제돼요. 참가 명단에는 다시 들어가지 않아요)`)) {
+    if (!confirm(`${pname(el.dataset.id)} 님의 마감 후 취소 표시를 지울까요? (다음 경기 3순위가 해제됨. 참가 명단에는 다시 들어가지 않음)`)) {
       el.checked = true;
       return;
     }
-    w(() => S.store.update(sp(S.sid), { [`late.${el.dataset.id}`]: null }), "해제했어요.");
+    w(() => S.store.update(sp(S.sid), { [`late.${el.dataset.id}`]: null }), "해제함.");
     return;
   }
   if (el.dataset.in === "substin") {
@@ -12378,10 +12379,10 @@ document.addEventListener("change", (e) => {
   }
   if (el.dataset.in === "outcell" && S.admin) {
     const id = el.dataset.id, f = el.dataset.f, v = el.value.trim();
-    if (f === "outAt") w(() => S.store.update("players/" + id, { outAt: v }), "저장했어요.");
+    if (f === "outAt") w(() => S.store.update("players/" + id, { outAt: v }), "저장함.");
     else {
       const c = S.contacts?.[id] || {};
-      if ((c.outReason || "") !== v) w(() => S.store.set("contacts/" + id, { ...c, outReason: v.slice(0, 80) }), "저장했어요.");
+      if ((c.outReason || "") !== v) w(() => S.store.set("contacts/" + id, { ...c, outReason: v.slice(0, 80) }), "저장함.");
     }
     return;
   }
@@ -12394,27 +12395,27 @@ document.addEventListener("change", (e) => {
       }
       if (v !== S.players[id]?.name) {
         if (findPlayer(v)) {
-          toast("같은 이름의 회원이 이미 있어요.");
+          toast("같은 이름의 회원이 이미 있음.");
           render();
           return;
         }
-        w(() => S.store.update("players/" + id, { name: v.slice(0, 20) }), "저장했어요.");
+        w(() => S.store.update("players/" + id, { name: v.slice(0, 20) }), "저장함.");
       }
       return;
     }
     if (f === "status") {
       const out = GONE.has(v);
-      w(() => S.store.update("players/" + id, { status: v, guest: v === "guest", staff: v === "staff", outAt: out ? GONE.has(mstatus(S.players[id])) && S.players[id].outAt || today() : null }), `${S.players[id]?.name || ""} 님을 ${MSTAT[v] || v}(으)로 바꿨어요.${out ? " 로그인이 막히고 회원 정보는 남아요." : ""}`);
+      w(() => S.store.update("players/" + id, { status: v, guest: v === "guest", staff: v === "staff", outAt: out ? GONE.has(mstatus(S.players[id])) && S.players[id].outAt || today() : null }), `${S.players[id]?.name || ""} 님을 ${MSTAT[v] || v}(으)로 바꿈.${out ? " 로그인이 막히고 회원 정보는 남음." : ""}`);
       return;
     }
     const c = S.contacts?.[id] || {};
-    if ((c[f] || "") !== v) w(() => S.store.set("contacts/" + id, { ...c, [f]: v }), "저장했어요.");
+    if ((c[f] || "") !== v) w(() => S.store.set("contacts/" + id, { ...c, [f]: v }), "저장함.");
     return;
   }
   if (el.dataset.in === "cell" && S.admin) {
     const f = el.dataset.f, sid = el.dataset.sid;
     const v = f === "capacity" || f === "no" ? +el.value || 0 : el.value;
-    if (S.sessions[sid]?.[f] !== v) w(() => S.store.update(sp(sid), { [f]: v }), "저장했어요.");
+    if (S.sessions[sid]?.[f] !== v) w(() => S.store.update(sp(sid), { [f]: v }), "저장함.");
     return;
   }
   if (el.dataset.in === "sidpick") {
@@ -12457,20 +12458,20 @@ document.addEventListener("click", async (e) => {
   if (el.disabled) return;
   const act = el.dataset.act, id = el.dataset.id;
   if (isMaster() && ["dutyreq", "parkapply", "parkcancel", "mmrecask"].includes(act)) {
-    toast("마스터 계정은 신청 기록을 남기지 않아요.");
+    toast("마스터 계정은 신청 기록을 남기지 않음.");
     return;
   }
   if (LOCK_ACTS.has(act)) {
     const lsid = act === "dbsave" ? id : S.sid;
     if (S.sessions[lsid]?.closed) {
-      toast("정산이 끝나 기록이 잠긴 경기예요. 고치려면 운영비 정산에서 잠금을 풀어 주세요.");
+      toast("정산이 끝나 기록이 잠긴 경기. 고치려면 운영비 정산에서 잠금을 풀기.");
       return;
     }
   }
   const s = cur();
   const m = S.openMatch ? M(S.openMatch) : null;
   if (act && act.startsWith("mm") && !["mmtoggle", "mmtake", "mmgrab", "mmsetpair", "mmrelease", "mmmode", "mmrecask", "mmrecok", "mmrecno", "mmreclaim", "mmpick"].includes(act) && S.tab === "mm" && !mmIsCtl()) {
-    toast("보기 전용이에요. 진행자만 조작할 수 있어요.");
+    toast("보기 전용. 진행자만 조작할 수 있음.");
     return;
   }
   switch (act) {
@@ -12539,9 +12540,9 @@ document.addEventListener("click", async (e) => {
       const code = el.dataset.f === "m" ? RCPT_MANIFEST : rcptScript(S.rcptTok);
       try {
         await navigator.clipboard.writeText(code);
-        toast("코드를 복사했어요. Apps Script 편집기에 붙여 넣으세요.");
+        toast("코드를 복사함. Apps Script 편집기에 붙여 넣기.");
       } catch {
-        prompt("아래 코드를 복사하세요", code);
+        prompt("아래 코드를 복사하기", code);
       }
       break;
     }
@@ -12549,7 +12550,7 @@ document.addEventListener("click", async (e) => {
       if (!needAdmin()) break;
       const u = (document.getElementById("rc-url")?.value || "").trim();
       if (!/^https:\/\/script\.google\.com\/.+\/exec(\?.*)?$/.test(u)) {
-        toast("웹 앱 주소는 https://script.google.com/…/exec 형식이어야 해요.");
+        toast("웹 앱 주소는 https://script.google.com/…/exec 형식이어야 함.");
         break;
       }
       const cfg = { exec: u, token: S.rcptTok, at: Date.now() };
@@ -12558,10 +12559,10 @@ document.addEventListener("click", async (e) => {
         const j = await r.json();
         if (!j.ok) throw new Error(j.error || "응답 오류");
       } catch (e2) {
-        toast("연결을 확인하지 못했어요: " + e2.message + " (코드·배포 설정을 확인해 주세요)");
+        toast("연결을 확인하지 못함: " + e2.message + " (코드·배포 설정을 확인하기)");
         break;
       }
-      if (await w(() => S.store.set("meta/receipt", cfg), "드라이브 연결 완료! 이제 영수증은 구글 드라이브에 저장돼요.")) {
+      if (await w(() => S.store.set("meta/receipt", cfg), "드라이브 연결 완료! 이제 영수증은 구글 드라이브에 저장됨.")) {
         S.meta = { ...S.meta || {}, receipt: cfg };
         S.sheet = null;
         render();
@@ -12585,7 +12586,7 @@ document.addEventListener("click", async (e) => {
       if (v == null) break;
       const nx = { ...ytCfg(), [f]: v.trim(), at: 0 };
       if (f === "ch" && !nx.ch) break;
-      if (await w(() => S.store.set("meta/yt", nx), "저장했어요. 지금 찾기를 눌러 주세요.")) {
+      if (await w(() => S.store.set("meta/yt", nx), "저장함. 지금 찾기를 누르기.")) {
         S.meta = { ...S.meta || {}, yt: nx };
         render();
       }
@@ -12595,7 +12596,7 @@ document.addEventListener("click", async (e) => {
       try {
         const r = await fetch(rcptCfg().exec, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "ping", token: rcptCfg().token }) });
         const j = await r.json();
-        toast(j.ok ? "✅ 드라이브와 잘 연결돼 있어요." : "연결 오류: " + j.error);
+        toast(j.ok ? "✅ 드라이브와 잘 연결돼 있음." : "연결 오류: " + j.error);
       } catch (e2) {
         toast("연결 오류: " + e2.message);
       }
@@ -12606,7 +12607,7 @@ document.addEventListener("click", async (e) => {
       try {
         docs = await S.store.query("receipts", []) || [];
       } catch (e2) {
-        toast("예전 영수증을 읽지 못했어요.");
+        toast("예전 영수증을 읽지 못함.");
         break;
       }
       S.rcptLeft = docs.length;
@@ -12643,7 +12644,7 @@ document.addEventListener("click", async (e) => {
       }
       S.rcptBusy = null;
       S.rcptLeft = docs.length - n;
-      toast(`영수증 ${n}장을 드라이브로 옮겼어요.`);
+      toast(`영수증 ${n}장을 드라이브로 옮김.`);
       render();
       break;
     }
@@ -12682,19 +12683,19 @@ document.addEventListener("click", async (e) => {
       const k = myTeam(s0);
       const sid0 = S.sid;
       if (s0.pending?.p === id && (S.admin || s0.pending.t === k)) {
-        await w(() => S.store.update(sp(sid0), { pending: null }), "선택을 취소했어요.");
+        await w(() => S.store.update(sp(sid0), { pending: null }), "선택을 취소함.");
         break;
       }
       const last = (s0.picks || []).slice(-1)[0];
       if (!last || last.p !== id) {
-        toast("이미 다음 순번이 진행돼서 취소할 수 없어요. 운영진에게 요청해 주세요.");
+        toast("이미 다음 순번이 진행돼서 취소할 수 없음. 운영진에게 요청하기.");
         break;
       }
       if (!S.admin) {
-        toast("확정된 지명 되돌리기는 운영진만 할 수 있어요.");
+        toast("확정된 지명 되돌리기는 운영진만 할 수 있음.");
         break;
       }
-      if (!confirm(`${pname(id)} 지명을 되돌릴까요? ${team(s0, last.t).name} 차례로 돌아가요.`)) break;
+      if (!confirm(`${pname(id)} 지명을 되돌릴까요? ${team(s0, last.t).name} 차례로 돌아감.`)) break;
       await undoPick();
       break;
     }
@@ -12716,7 +12717,7 @@ document.addEventListener("click", async (e) => {
       if (fsWhOn()) {
         S.whistle = false;
         saveUI("whistle", false);
-        toast("이 기기 휘슬을 껐어요.");
+        toast("이 기기 휘슬을 끔.");
         S.schedSig = {};
         scheduleWhistles();
         render();
@@ -12732,7 +12733,7 @@ document.addEventListener("click", async (e) => {
       whistle([0.25]);
       S.schedSig = {};
       scheduleWhistles();
-      toast(fsWhOn() ? "🔊 이 기기에서 휘슬이 울려요." : "소리를 켜지 못했어요. 무음 모드·볼륨을 확인하고 한 번 더 눌러 주세요.");
+      toast(fsWhOn() ? "🔊 이 기기에서 휘슬이 울림." : "소리를 켜지 못함. 무음 모드·볼륨을 확인하고 한 번 더 누르기.");
       render();
       break;
     }
@@ -12782,13 +12783,13 @@ document.addEventListener("click", async (e) => {
         } catch {
         }
       }
-      toast("모두 지웠어요.");
+      toast("모두 지움.");
       break;
     }
     case "rulenew":
       if (!needAdmin()) break;
       S.ruleId = null;
-      S.ruleF = { kind: "event", event: "applyClose", offsetMin: -180, target: "unapplied", title: "⏰ {날짜} 경기 신청 마감 3시간 전", body: "{시간} {구장} · 아직 신청하지 않았어요." };
+      S.ruleF = { kind: "event", event: "applyClose", offsetMin: -180, target: "unapplied", title: "⏰ {날짜} 경기 신청 마감 3시간 전", body: "{시간} {구장} · 아직 신청하지 않음." };
       S.sheet = { type: "rule" };
       render();
       break;
@@ -12807,11 +12808,11 @@ document.addEventListener("click", async (e) => {
       if (!needAdmin()) break;
       const R2 = readRuleForm();
       if (!R2.title) {
-        toast("제목을 입력해 주세요.");
+        toast("제목을 입력하기.");
         break;
       }
       if (R2.kind === "trigger") {
-        if (await w(() => S.store.update("pushRules/" + S.ruleId, { title: R2.title, body: R2.body || "", updatedAt: Date.now() }), "기본 알림을 고쳤어요.")) {
+        if (await w(() => S.store.update("pushRules/" + S.ruleId, { title: R2.title, body: R2.body || "", updatedAt: Date.now() }), "기본 알림을 고침.")) {
           S.sheet = null;
           S.ruleF = null;
           S.ruleId = null;
@@ -12820,11 +12821,11 @@ document.addEventListener("click", async (e) => {
         break;
       }
       if (R2.kind === "date" && !R2.at) {
-        toast("보낼 날짜·시간을 골라 주세요.");
+        toast("보낼 날짜·시간을 고르기.");
         break;
       }
       const doc = { title: R2.title, body: R2.body || "", target: R2.target || "all", kind: R2.kind || "event", on: R2.on !== false, ...R2.kind === "date" ? { at: R2.at, event: null, offsetMin: null } : { event: R2.event, offsetMin: R2.offsetMin, at: null }, updatedAt: Date.now() };
-      const ok = S.ruleId ? await w(() => S.store.update("pushRules/" + S.ruleId, R2.kind === "date" && R2.at !== S.rules?.[S.ruleId]?.at ? { ...doc, sentAt: null } : doc), "자동 알림을 고쳤어요.") : await w(() => S.store.add("pushRules", { ...doc, createdAt: Date.now() }), "자동 알림을 만들었어요.");
+      const ok = S.ruleId ? await w(() => S.store.update("pushRules/" + S.ruleId, R2.kind === "date" && R2.at !== S.rules?.[S.ruleId]?.at ? { ...doc, sentAt: null } : doc), "자동 알림을 고침.") : await w(() => S.store.add("pushRules", { ...doc, createdAt: Date.now() }), "자동 알림을 만듦.");
       if (ok) {
         S.sheet = null;
         S.ruleF = null;
@@ -12836,14 +12837,14 @@ document.addEventListener("click", async (e) => {
     case "ruledel": {
       if (!needAdmin()) break;
       const R0 = S.rules?.[id];
-      if (!confirm(R0?.sys ? "이 기본 알림을 지울까요? (나중에 되살릴 수 있어요)" : "이 자동 알림을 지울까요?")) break;
-      await w(() => R0?.sys ? S.store.update("pushRules/" + id, { deleted: true, on: false }) : S.store.del("pushRules/" + id), "지웠어요.");
+      if (!confirm(R0?.sys ? "이 기본 알림을 지울까요? (나중에 되살릴 수 있음)" : "이 자동 알림을 지울까요?")) break;
+      await w(() => R0?.sys ? S.store.update("pushRules/" + id, { deleted: true, on: false }) : S.store.del("pushRules/" + id), "지움.");
       break;
     }
     case "sysrestore":
       if (!needAdmin()) break;
       for (const [rid, R0] of Object.entries(S.rules || {})) if (R0.sys && R0.deleted) await w(() => S.store.update("pushRules/" + rid, { deleted: false, on: true }));
-      toast("기본 알림을 되살렸어요.");
+      toast("기본 알림을 되살림.");
       break;
     case "rulereset": {
       const def = SYS_RULES[S.ruleId];
@@ -12902,11 +12903,11 @@ document.addEventListener("click", async (e) => {
       const t2 = document.getElementById("pn-title")?.value.trim(), b0 = document.getElementById("pn-body")?.value.trim();
       const pids = [...new Set(S.pnSel || [])];
       if (!pids.length) {
-        toast("받는 사람을 골라 주세요.");
+        toast("받는 사람을 고르기.");
         break;
       }
       if (!t2 || !b0) {
-        toast("제목과 내용을 입력해 주세요.");
+        toast("제목과 내용을 입력하기.");
         break;
       }
       if (!confirm(`${pids.length}명에게 알림을 보낼까요?`)) break;
@@ -12915,7 +12916,7 @@ document.addEventListener("click", async (e) => {
       S.pnBody = "";
       S.pnSel = [];
       document.activeElement?.blur?.();
-      toast(`${pids.length}명에게 알림을 보냈어요. 잠시 뒤 도착해요.`);
+      toast(`${pids.length}명에게 알림을 보냄. 잠시 뒤 도착함.`);
       render();
       break;
     }
@@ -12925,7 +12926,7 @@ document.addEventListener("click", async (e) => {
       if (!ps.length) break;
       if (!confirm(`${ps.map(pname).join(", ")} 님의 주차·공당·물당 신청과 지정을 지울까요?`)) break;
       for (const p0 of ps) await clearExtras(S.sid, p0);
-      toast("정리했어요.");
+      toast("정리함.");
       render();
       break;
     }
@@ -12941,7 +12942,7 @@ document.addEventListener("click", async (e) => {
       const t2 = document.getElementById("kk-text")?.value || "";
       const L = parseKakao(t2);
       if (!L.length) {
-        toast("이름을 찾지 못했어요. 다시 붙여넣어 주세요.");
+        toast("이름을 찾지 못함. 다시 붙여넣기.");
         break;
       }
       S.kk = L;
@@ -12972,7 +12973,7 @@ document.addEventListener("click", async (e) => {
     }
     case "orderreset":
       if (!needAdmin() || !confirm("직접 바꾼 순서를 지우고, 실제로 신청이 들어온 순서(서버 도착 시각)로 되돌릴까요?")) break;
-      await w(() => S.store.update(sp(S.sid), { appOrder: null }), "실제 신청 순서로 되돌렸어요.");
+      await w(() => S.store.update(sp(S.sid), { appOrder: null }), "실제 신청 순서로 되돌림.");
       break;
     case "appmove": {
       if (!needAdmin()) break;
@@ -12996,20 +12997,20 @@ document.addEventListener("click", async (e) => {
       const v = !attPublic();
       S.meta = { ...S.meta || {}, flags: { ...S.meta?.flags || {}, attPublic: v } };
       render();
-      if (await w(() => S.store.set("meta/flags", { ...S.meta?.flags || {}, attPublic: v }), v ? "회원에게 출석 현황을 공개했어요." : "출석 현황을 비공개로 바꿨어요. 회원은 자기 기록만 봐요.")) render();
+      if (await w(() => S.store.set("meta/flags", { ...S.meta?.flags || {}, attPublic: v }), v ? "회원에게 출석 현황을 공개함." : "출석 현황을 비공개로 바꿈. 회원은 자기 기록만 봄.")) render();
       break;
     }
     case "betatoggle": {
       if (!needAdmin()) break;
       const on = betaOn();
-      if (on && !confirm("정식 서비스를 오픈할까요?\n신청 순번 변경 기능이 잠기고, 순번은 서버 도착 시각으로만 정해져요.")) break;
-      if (!on && !confirm("다시 베타테스트 모드로 바꿀까요? 신청 순번을 바꿀 수 있게 돼요.")) break;
-      await w(() => S.store.set("meta/flags", { ...S.meta?.flags || {}, beta: !on, at: Date.now() }), on ? "정식 서비스로 전환했어요. 순번 변경이 잠겼어요." : "베타테스트 모드로 바꿨어요.");
+      if (on && !confirm("정식 서비스를 오픈할까요?\n신청 순번 변경 기능이 잠기고, 순번은 서버 도착 시각으로만 정해짐.")) break;
+      if (!on && !confirm("다시 베타테스트 모드로 바꿀까요? 신청 순번을 바꿀 수 있게 됨.")) break;
+      await w(() => S.store.set("meta/flags", { ...S.meta?.flags || {}, beta: !on, at: Date.now() }), on ? "정식 서비스로 전환함. 순번 변경이 잠김." : "베타테스트 모드로 바꿈.");
       break;
     }
     case "bootbgdel":
       if (!needAdmin() || !confirm("이 배경 사진을 지울까요?")) break;
-      await w(() => S.store.set("meta/" + el.dataset.k, { img: "", at: Date.now() }), "배경 사진을 지웠어요.");
+      await w(() => S.store.set("meta/" + el.dataset.k, { img: "", at: Date.now() }), "배경 사진을 지움.");
       break;
     case "colf": {
       const k = el.dataset.k;
@@ -13071,19 +13072,19 @@ document.addEventListener("click", async (e) => {
       if (!needAdmin()) break;
       const cur2 = document.getElementById("apc-cur")?.value || "", n1 = document.getElementById("apc-new")?.value || "", n2 = document.getElementById("apc-new2")?.value || "";
       if (!await adminPinOk(cur2)) {
-        toast("현재 운영모드 비밀번호가 달라요.");
+        toast("현재 운영모드 비밀번호가 다름.");
         break;
       }
       if (!/^\d{4,8}$/.test(n1)) {
-        toast("새 비밀번호는 숫자 4~8자리로 정해 주세요.");
+        toast("새 비밀번호는 숫자 4~8자리로 정하기.");
         break;
       }
       if (n1 !== n2) {
-        toast("새 비밀번호 두 번이 서로 달라요.");
+        toast("새 비밀번호 두 번이 서로 다름.");
         break;
       }
       const nh = await sha("wd-admin:" + n1);
-      if (await w(() => S.store.set("meta/admin", { h: nh, at: Date.now() }), "운영모드 비밀번호를 바꿨어요. 다른 운영진에게도 알려 주세요.")) ["apc-cur", "apc-new", "apc-new2"].forEach((i) => {
+      if (await w(() => S.store.set("meta/admin", { h: nh, at: Date.now() }), "운영모드 비밀번호를 바꿈. 다른 운영진에게도 알리기.")) ["apc-cur", "apc-new", "apc-new2"].forEach((i) => {
         const x = document.getElementById(i);
         if (x) x.value = "";
       });
@@ -13103,23 +13104,23 @@ document.addEventListener("click", async (e) => {
         } catch {
         }
       }
-      toast(v ? "차량번호를 저장했어요." : "차량번호를 지웠어요.");
+      toast(v ? "차량번호를 저장함." : "차량번호를 지움.");
       break;
     }
     case "appreload":
-      toast("최신 버전을 불러오는 중이에요…");
+      toast("최신 버전을 불러오는 중…");
       setTimeout(() => location.reload(), 300);
       break;
     case "dutyreq": {
       const me = myPid();
       if (!me) {
-        toast("로그인 후 신청할 수 있어요.");
+        toast("로그인 후 신청할 수 있음.");
         break;
       }
       const ss = S.sessions[id];
       const k = el.dataset.k;
       const on = !!ss?.dutyReq?.[k]?.[me];
-      await w(() => S.store.update(sp(id), { [`dutyReq.${k}.${me}`]: on ? null : Date.now() }), on ? `${k === "ball" ? "공당" : "물당"} 신청을 취소했어요.` : `${k === "ball" ? "공당" : "물당"}을 신청했어요. 운영진이 확정해요.`);
+      await w(() => S.store.update(sp(id), { [`dutyReq.${k}.${me}`]: on ? null : Date.now() }), on ? `${k === "ball" ? "공당" : "물당"} 신청을 취소함.` : `${k === "ball" ? "공당" : "물당"}을 신청함. 운영진이 확정함.`);
       break;
     }
     case "dutyfill": {
@@ -13128,7 +13129,7 @@ document.addEventListener("click", async (e) => {
       const k = el.dataset.kind;
       const ps = participants(ss);
       const vol = ps.filter((p) => ss.dutyReq?.[k]?.[p]);
-      await w(() => S.store.update(sp(id), { [`duty.${k}`]: vol }), "신청자로 지정했어요.");
+      await w(() => S.store.update(sp(id), { [`duty.${k}`]: vol }), "신청자로 지정함.");
       break;
     }
     case "nteams": {
@@ -13136,11 +13137,11 @@ document.addEventListener("click", async (e) => {
       const s0 = cur();
       const v = [2, 3, 4].includes(+el.dataset.v) ? +el.dataset.v : 3;
       if ((s0.draftStatus || "ready") !== "ready") {
-        toast("드래프트가 시작된 뒤에는 팀 수를 바꿀 수 없어요. 이전 단계로 되돌린 뒤 바꿔 주세요.");
+        toast("드래프트가 시작된 뒤에는 팀 수를 바꿀 수 없음. 이전 단계로 되돌린 뒤 바꾸기.");
         break;
       }
       if (sessMatches(s0.date).length) {
-        toast("경기 대진이 이미 있어요. 경기진행에서 대진을 먼저 삭제해 주세요.");
+        toast("경기 대진이 이미 있음. 경기진행에서 대진을 먼저 삭제하기.");
         break;
       }
       const up = { nTeams: v, order: [...KEYS.slice(0, v)] };
@@ -13154,7 +13155,7 @@ document.addEventListener("click", async (e) => {
       });
       S.mmDraft = null;
       S.mmPairs = null;
-      await w(() => S.store.update(sp(s0.date), up), `${v}팀${v === 2 ? " 맞대결" : " 풀리그"}로 바꿨어요.`);
+      await w(() => S.store.update(sp(s0.date), up), `${v}팀${v === 2 ? " 맞대결" : " 풀리그"}로 바꿈.`);
       break;
     }
     case "mmrecask":
@@ -13175,7 +13176,7 @@ document.addEventListener("click", async (e) => {
       const s2 = S.sessions[S.mmSid];
       if (!mmIsOps(s2) || !confirm("경기 운영자로서 기록 권한을 다시 가져올까요?")) break;
       const c = mmC(s2);
-      await w(() => S.store.update(sp(S.mmSid), { [CK("mmAuth", c)]: myPid(), [CK("mmReq", c)]: null, [CK("mmCtl", c)]: null }), "기록 권한을 다시 가져왔어요.");
+      await w(() => S.store.update(sp(S.mmSid), { [CK("mmAuth", c)]: myPid(), [CK("mmReq", c)]: null, [CK("mmCtl", c)]: null }), "기록 권한을 다시 가져옴.");
       if (S.mmRel) S.mmRel[S.mmSid + mmC(s2)] = null;
       break;
     }
@@ -13187,13 +13188,13 @@ document.addEventListener("click", async (e) => {
       const c = mmCtl(s2);
       if (!c.free && !c.stale && !c.mine) break;
       if (!c.free && !confirm(`${c.name} 님 대신 경기 진행을 맡을까요?`)) break;
-      if (await mmTake(S.mmSid, !c.free)) toast("이제 내가 경기를 진행해요.");
-      else toast("다른 사람이 먼저 진행을 맡았어요.");
+      if (await mmTake(S.mmSid, !c.free)) toast("이제 내가 경기를 진행함.");
+      else toast("다른 사람이 먼저 진행을 맡음.");
       break;
     }
     case "mmrelease": {
       const s2 = S.sessions[S.mmSid];
-      if (s2 && liveAny() && !confirm("경기가 진행 중이에요. 진행을 넘기면 휘슬은 새 진행자 폰에서 울려요. 넘길까요?")) break;
+      if (s2 && liveAny() && !confirm("경기가 진행 중. 진행을 넘기면 휘슬은 새 진행자 폰에서 울림. 넘길까요?")) break;
       await mmRelease(S.mmSid);
       {
         const s1 = S.sessions[S.mmSid];
@@ -13319,7 +13320,7 @@ document.addEventListener("click", async (e) => {
     case "mmtimesave": {
       const f = S.mmT;
       const s2 = S.sessions[S.mmSid];
-      if (await w(() => S.store.update(sp(s2.date), { timingV: 2, timing: { ...timing(s2), h1: Math.round(f.h1 * 60), gk: +f.gk, h2: Math.round(f.h2 * 60) }, "mm.timed": true }), "경기 시간을 저장했어요.")) {
+      if (await w(() => S.store.update(sp(s2.date), { timingV: 2, timing: { ...timing(s2), h1: Math.round(f.h1 * 60), gk: +f.gk, h2: Math.round(f.h2 * 60) }, "mm.timed": true }), "경기 시간을 저장함.")) {
         S.mmStage = null;
         S.mmT = null;
         render();
@@ -13330,7 +13331,7 @@ document.addEventListener("click", async (e) => {
       const m2 = M(id);
       if (!m2) break;
       if (sessMatches(m2.session).some((x) => x.status === "live" && x.id !== id && mcourt(x) === mcourt(m2))) {
-        toast("진행 중인 다른 경기를 먼저 끝내 주세요.");
+        toast("진행 중인 다른 경기를 먼저 끝내기.");
         break;
       }
       mmCountdown(m2);
@@ -13349,9 +13350,9 @@ document.addEventListener("click", async (e) => {
     }
     case "mmend": {
       const m2 = M(id);
-      if (clockInfo(m2).phase !== "full" && !confirm("아직 시간이 남았어요. 경기를 종료할까요?")) break;
+      if (clockInfo(m2).phase !== "full" && !confirm("아직 시간이 남음. 경기를 종료할까요?")) break;
       const e2 = elapsed(m2);
-      await w(() => S.store.update(mp(id), { status: "done", timer: { running: false, acc: e2, startedAt: 0 }, endedAt: nowS() }), `${m2.n}경기를 종료했어요.`);
+      await w(() => S.store.update(mp(id), { status: "done", timer: { running: false, acc: e2, startedAt: 0 }, endedAt: nowS() }), `${m2.n}경기를 종료함.`);
       break;
     }
     case "mmpg": {
@@ -13391,11 +13392,11 @@ document.addEventListener("click", async (e) => {
       if (!p) break;
       const name = (document.getElementById("ge-name")?.value || "").replace(/\(\s*게(스트)?\s*\)/g, "").trim().slice(0, 20);
       if (!name) {
-        toast("이름을 넣어 주세요.");
+        toast("이름을 넣기.");
         break;
       }
       const dup = Object.entries(S.players).find(([x, q]) => x !== id && normName(q.name) === normName(name) && !isGone(q));
-      if (dup && !confirm(`이미 “${dup[1].name}” 회원이 있어요. 같은 사람이면 아래 “회원과 합치기”를 쓰는 게 좋아요.
+      if (dup && !confirm(`이미 “${dup[1].name}” 회원이 있음. 같은 사람이면 아래 “회원과 합치기”를 쓰는 게 좋음.
 그래도 이 이름으로 바꿀까요?`)) break;
       const phone = (document.getElementById("ge-phone")?.value || "").trim(), memo = (document.getElementById("ge-memo")?.value || "").trim();
       const toMem = !!document.getElementById("ge-member")?.checked;
@@ -13403,7 +13404,7 @@ document.addEventListener("click", async (e) => {
         await S.store.update("players/" + id, { name, ...toMem ? { guest: false, status: "active" } : {} });
         const c = S.contacts?.[id] || {};
         if (phone !== (c.phone || "") || memo !== (c.memo || "")) await S.store.set("contacts/" + id, { ...c, phone, memo });
-      }, toMem ? `${name} 님을 정회원으로 바꿨어요.` : "게스트 정보를 저장했어요.");
+      }, toMem ? `${name} 님을 정회원으로 바꿈.` : "게스트 정보를 저장함.");
       if (ok) {
         S.sheet = null;
         S.gDraft = null;
@@ -13416,12 +13417,12 @@ document.addEventListener("click", async (e) => {
       const nm = (document.getElementById("ge-to")?.value || "").trim();
       const to = nm && findPlayer(nm);
       if (!to || to === id || mstatus(S.players[to]) === "guest") {
-        toast("합칠 회원 이름을 목록에서 골라 주세요.");
+        toast("합칠 회원 이름을 목록에서 고르기.");
         break;
       }
       if (!confirm(`게스트 “${pname(id)}”를 회원 “${S.players[to].name}”(으)로 합칠까요?
-신청·팀·경기 기록·골이 모두 회원 쪽으로 옮겨지고 게스트는 지워져요. 되돌릴 수 없어요.`)) break;
-      if (await w(() => applyMerge({ [id]: to }), `${S.players[to].name} 회원으로 합쳤어요.`)) {
+신청·팀·경기 기록·골이 모두 회원 쪽으로 옮겨지고 게스트는 지워짐. 되돌릴 수 없음.`)) break;
+      if (await w(() => applyMerge({ [id]: to }), `${S.players[to].name} 회원으로 합침.`)) {
         S.sheet = null;
         render();
       }
@@ -13461,7 +13462,7 @@ document.addEventListener("click", async (e) => {
       const e2 = S.events[eid];
       if (!e2) break;
       if (!confirm(`${e2.scorer ? pname(e2.scorer) : "선수 미지정"}${e2.og ? "(자책)" : ""} 골을 취소할까요?`)) break;
-      await w(() => S.store.del("events/" + eid), "골을 취소했어요.");
+      await w(() => S.store.del("events/" + eid), "골을 취소함.");
       break;
     }
     case "mmteam": {
@@ -13494,15 +13495,15 @@ document.addEventListener("click", async (e) => {
       const evs = Object.keys(S.events).filter((k) => ids.has(S.events[k].match));
       const played = ms.filter((x) => x.status !== "pending").length;
       if (!confirm(`경기 셋팅을 처음으로 되돌릴까요?
-대진과 경기 시간 설정이 지워지고 처음부터 다시 정해요.${played || evs.length ? `
+대진과 경기 시간 설정이 지워지고 처음부터 다시 정함.${played || evs.length ? `
 
-⚠️ 진행한 경기 ${played}개와 기록된 골 ${evs.length}개도 모두 지워져요.` : ""}`)) break;
-      if ((played || evs.length) && !confirm("정말 지울까요? 지운 기록은 되돌릴 수 없어요.")) break;
+⚠️ 진행한 경기 ${played}개와 기록된 골 ${evs.length}개도 모두 지워짐.` : ""}`)) break;
+      if ((played || evs.length) && !confirm("정말 지울까요? 지운 기록은 되돌릴 수 없음.")) break;
       const ok = await w(async () => {
         for (const k of evs) await S.store.del("events/" + k);
         for (const x of ms) await S.store.del(mp(x.id));
         await S.store.update(sp(s2.date), { mm: null });
-      }, "경기 셋팅을 초기화했어요. 대진부터 다시 정해 주세요.");
+      }, "경기 셋팅을 초기화함. 대진부터 다시 정하기.");
       if (ok) {
         S.mmStage = null;
         S.mmDraft = null;
@@ -13518,7 +13519,7 @@ document.addEventListener("click", async (e) => {
     case "mmsidesw": {
       const m2 = M(id);
       if (!m2 || m2.status !== "pending") break;
-      await w(() => S.store.update(mp(id), { home: m2.away, away: m2.home }), "진영을 바꿨어요.");
+      await w(() => S.store.update(mp(id), { home: m2.away, away: m2.home }), "진영을 바꿈.");
       break;
     }
     case "mmsel":
@@ -13533,7 +13534,7 @@ document.addEventListener("click", async (e) => {
       const evs = Object.entries(S.events).filter(([, e2]) => e2.match === m2.id && e2.team === k).sort((a, b) => b[1].at - a[1].at);
       if (!evs.length) break;
       if (!confirm(`${team(s2, k).name}의 마지막 골을 취소할까요?`)) break;
-      await w(() => S.store.del("events/" + evs[0][0]), "골을 취소했어요.");
+      await w(() => S.store.del("events/" + evs[0][0]), "골을 취소함.");
       break;
     }
     case "mmgoal": {
@@ -13557,7 +13558,7 @@ document.addEventListener("click", async (e) => {
       if (!ids.length) break;
       if (!confirm(`선택한 ${ids.length}명을 회원 명단에서 삭제할까요?
 ${ids.slice(0, 8).map(pname).join(", ")}${ids.length > 8 ? " …" : ""}
-지난 경기 기록의 이름은 "?"로 보일 수 있어요. 되돌릴 수 없어요.`)) break;
+지난 경기 기록의 이름은 "?"로 보일 수 있음. 되돌릴 수 없음.`)) break;
       if (await w(async () => {
         for (const id2 of ids) {
           await S.store.del("players/" + id2);
@@ -13570,7 +13571,7 @@ ${ids.slice(0, 8).map(pname).join(", ")}${ids.length > 8 ? " …" : ""}
           } catch {
           }
         }
-      }, `${ids.length}명을 삭제했어요.`)) {
+      }, `${ids.length}명을 삭제함.`)) {
         S.msel = {};
         render();
       }
@@ -13593,7 +13594,7 @@ ${ids.slice(0, 8).map(pname).join(", ")}${ids.length > 8 ? " …" : ""}
       if (k === "res") {
         const cur1 = ss.p0 || [];
         const on = cur1.includes(pid);
-        await w(() => S.store.update(sp(S.sid), { p0: on ? cur1.filter((x) => x !== pid) : [...cur1, pid] }), on ? `${pname(pid)} 님을 예약자에서 뺐어요.` : `${pname(pid)} 님을 예약자로 저장했어요.`);
+        await w(() => S.store.update(sp(S.sid), { p0: on ? cur1.filter((x) => x !== pid) : [...cur1, pid] }), on ? `${pname(pid)} 님을 예약자에서 뺌.` : `${pname(pid)} 님을 예약자로 저장함.`);
         break;
       }
       if (k === "ball" || k === "drink") break;
@@ -13613,11 +13614,11 @@ ${ids.slice(0, 8).map(pname).join(", ")}${ids.length > 8 ? " …" : ""}
       if (!x) break;
       if (x.done) {
         if (!confirm(`${pname(id)} 님 구장비 송금 기록을 취소할까요?`)) break;
-        await w(() => S.store.update(sp(S.sid), { [`settle.payout.${id}`]: { done: false, amt: x.amt, at: null, by: null, paidAt: null } }), "송금 기록을 취소했어요.");
+        await w(() => S.store.update(sp(S.sid), { [`settle.payout.${id}`]: { done: false, amt: x.amt, at: null, by: null, paidAt: null } }), "송금 기록을 취소함.");
         break;
       }
-      if (!x.amt && !confirm("송금액이 0원이에요. 그래도 완료로 체크할까요?")) break;
-      await w(() => S.store.update(sp(S.sid), { [`settle.payout.${id}`]: { done: true, amt: x.amt, at: Date.now(), by: S.me || "운영진", paidAt: x.paidAt || null } }), `${pname(id)} 님 구장비${x.rw ? " + 사례금" : ""} ${wn(x.amt + x.rw)}원 송금 완료로 기록했어요.`);
+      if (!x.amt && !confirm("송금액이 0원. 그래도 완료로 체크할까요?")) break;
+      await w(() => S.store.update(sp(S.sid), { [`settle.payout.${id}`]: { done: true, amt: x.amt, at: Date.now(), by: S.me || "운영진", paidAt: x.paidAt || null } }), `${pname(id)} 님 구장비${x.rw ? " + 사례금" : ""} ${wn(x.amt + x.rw)}원 송금 완료로 기록함.`);
       break;
     }
     case "stlrm": {
@@ -13631,7 +13632,7 @@ ${ids.slice(0, 8).map(pname).join(", ")}${ids.length > 8 ? " …" : ""}
       const v = document.getElementById("stl-add")?.value || "";
       const pid = findPlayer(v);
       if (!pid) {
-        toast("회원 목록에서 이름을 찾지 못했어요.");
+        toast("회원 목록에서 이름을 찾지 못함.");
         break;
       }
       const st = stlGet(S.sid);
@@ -13643,22 +13644,22 @@ ${ids.slice(0, 8).map(pname).join(", ")}${ids.length > 8 ? " …" : ""}
       const t2 = stlKakao(ss, stlCalc(ss));
       try {
         await navigator.clipboard.writeText(t2);
-        toast("정산 안내문을 복사했어요.");
+        toast("정산 안내문을 복사함.");
       } catch {
-        prompt("아래 내용을 복사하세요", t2);
+        prompt("아래 내용을 복사하기", t2);
       }
       break;
     }
     case "stlimg": {
       const ss = S.sessions[S.sid];
-      toast("이미지를 만드는 중이에요…");
+      toast("이미지를 만드는 중…");
       try {
         const c = await drawSettle(ss);
         const b = await new Promise((r) => c.toBlob(r, "image/png"));
         await shareBlob(b, `WDFS_운영비정산_${ss.date}.png`, el.dataset.v === "dl");
       } catch (e2) {
         console.error(e2);
-        toast("이미지를 만들지 못했어요.");
+        toast("이미지를 만들지 못함.");
       }
       break;
     }
@@ -13666,11 +13667,11 @@ ${ids.slice(0, 8).map(pname).join(", ")}${ids.length > 8 ? " …" : ""}
       if (!needAdmin()) break;
       const ss = S.sessions[S.sid];
       if (ss.closed) {
-        toast("정산이 끝나 기록이 잠긴 경기예요.");
+        toast("정산이 끝나 기록이 잠긴 경기.");
         break;
       }
       const old = ss.drinkBuy?.[id] || {};
-      await w(() => S.store.update(sp(S.sid), { [`drinkBuy.${id}`]: { ...old, amt: 0, at: Date.now(), by: myPid() || "admin" } }), `${pname(id)} 님 물 구입비를 0원(산 것 없음)으로 기록했어요.`);
+      await w(() => S.store.update(sp(S.sid), { [`drinkBuy.${id}`]: { ...old, amt: 0, at: Date.now(), by: myPid() || "admin" } }), `${pname(id)} 님 물 구입비를 0원(산 것 없음)으로 기록함.`);
       break;
     }
     case "stltbl":
@@ -13708,7 +13709,7 @@ ${ids.slice(0, 8).map(pname).join(", ")}${ids.length > 8 ? " …" : ""}
       }
       const C = stlCalc(ss);
       const snap = { v: 3, rwd: C.Rtot, at: Date.now(), by: S.me || "운영진", fee: C.F, reward: C.Rper, drink: C.D, penalty: C.penTot, collected: C.collected, diff: C.diff, rows: C.rows.map((x) => ({ pid: x.pid, owe: x.owe, get: x.get, pen: x.pen, buy: x.buy || 0 })) };
-      if (await w(() => S.store.update(sp(S.sid), { closed: { at: snap.at, by: snap.by }, "settle.result": snap }), "정산을 완료했어요. 이제 공지하고 입금을 확인해요.")) {
+      if (await w(() => S.store.update(sp(S.sid), { closed: { at: snap.at, by: snap.by }, "settle.result": snap }), "정산을 완료함. 이제 공지하고 입금을 확인함.")) {
         S.stlConfirm = null;
         S.stlStep = { ...S.stlStep || {}, [S.sid]: 1 };
         render();
@@ -13720,14 +13721,14 @@ ${ids.slice(0, 8).map(pname).join(", ")}${ids.length > 8 ? " …" : ""}
       if (!needAdmin()) break;
       if (S.stlConfirm !== "un" + S.sid) {
         S.stlConfirm = "un" + S.sid;
-        toast("한 번 더 누르면 잠금이 풀려요.");
+        toast("한 번 더 누르면 잠금이 풀림.");
         setTimeout(() => {
           if (S.stlConfirm === "un" + S.sid) S.stlConfirm = null;
         }, 4e3);
         break;
       }
       S.stlConfirm = null;
-      await w(() => S.store.update(sp(S.sid), { closed: null }), "잠금을 풀었어요. 다시 고칠 수 있어요.");
+      await w(() => S.store.update(sp(S.sid), { closed: null }), "잠금을 풂. 다시 고칠 수 있음.");
       break;
     }
     case "feemonth":
@@ -13748,20 +13749,20 @@ ${ids.slice(0, 8).map(pname).join(", ")}${ids.length > 8 ? " …" : ""}
       const memo = (document.getElementById("lg-memo")?.value || "").trim().slice(0, 40);
       const amt = parseInt((document.getElementById("lg-amt")?.value || "").replace(/[^\d]/g, ""), 10) || 0;
       if (!amt) {
-        toast("금액을 넣어 주세요.");
+        toast("금액을 넣기.");
         break;
       }
       const k = S.lgKind || "out";
       const ss = S.sessions[id];
       const ex = [...Array.isArray(ss?.settle?.extra) ? ss.settle.extra : [], { id: "x" + Date.now(), k, memo: memo || (k === "in" ? "기타 매입" : "기타 지출"), amt, at: Date.now(), by: S.me || "운영진" }];
-      await w(() => S.store.update(sp(id), { "settle.extra": ex }), k === "in" ? "매입을 넣었어요." : "지출을 넣었어요.");
+      await w(() => S.store.update(sp(id), { "settle.extra": ex }), k === "in" ? "매입을 넣음." : "지출을 넣음.");
       break;
     }
     case "lgdel": {
       if (!needAdmin() || !confirm("이 내역을 지울까요?")) break;
       const ss = S.sessions[S.sid];
       const ex = (ss?.settle?.extra || []).filter((x) => x.id !== id);
-      await w(() => S.store.update(sp(S.sid), { "settle.extra": ex }), "지웠어요.");
+      await w(() => S.store.update(sp(S.sid), { "settle.extra": ex }), "지움.");
       break;
     }
     case "gofee":
@@ -13781,7 +13782,7 @@ ${ids.slice(0, 8).map(pname).join(", ")}${ids.length > 8 ? " …" : ""}
       if (!needAdmin()) break;
       S.meta = S.meta || {};
       S.meta.settle = { ...stlCfg(), penUse: el.dataset.v === "1" };
-      await w(() => S.store.set("meta/settle", S.meta.settle), "정산 규칙을 저장했어요.");
+      await w(() => S.store.set("meta/settle", S.meta.settle), "정산 규칙을 저장함.");
       break;
     }
     case "dbopen":
@@ -13806,19 +13807,19 @@ ${ids.slice(0, 8).map(pname).join(", ")}${ids.length > 8 ? " …" : ""}
         S.dbDraft = { ...S.dbDraft || {}, amt: "0" };
       }
       const m0 = document.getElementById("db-memo");
-      if (m0 && !m0.value.trim()) m0.value = "가지고 있던 물을 가져왔어요";
-      toast("0원으로 넣었어요. 아래 “등록하기”를 눌러 주세요.");
+      if (m0 && !m0.value.trim()) m0.value = "가지고 있던 물을 가져옴";
+      toast("0원으로 넣음. 아래 “등록하기”를 누르기.");
       break;
     }
     case "dbsave": {
       const me = myPid();
       if (!me) {
-        toast("로그인 후 등록할 수 있어요.");
+        toast("로그인 후 등록할 수 있음.");
         break;
       }
       const rawA = String(document.getElementById("db-amt")?.value || "").replace(/[^\d]/g, "");
       if (rawA === "") {
-        toast("구입 금액을 넣어 주세요. 산 게 없으면 0을 넣거나 “산 게 없어요”를 눌러요.");
+        toast("구입 금액을 넣기. 산 게 없으면 0을 넣거나 “산 게 없음”를 누름.");
         break;
       }
       const amt = Math.max(0, parseInt(rawA, 10) || 0);
@@ -13833,7 +13834,7 @@ ${ids.slice(0, 8).map(pname).join(", ")}${ids.length > 8 ? " …" : ""}
         if (imgs.length) {
           if (rcptOn()) {
             for (let i = 0; i < imgs.length; i++) {
-              toast(`영수증을 드라이브에 올리는 중이에요… ${i + 1}/${imgs.length}`);
+              toast(`영수증을 드라이브에 올리는 중… ${i + 1}/${imgs.length}`);
               drives.push((await rcptUpload(id, me, imgs[i], drives.length + 1)).id);
             }
             n = drives.length;
@@ -13845,7 +13846,7 @@ ${ids.slice(0, 8).map(pname).join(", ")}${ids.length > 8 ? " …" : ""}
           }
         }
         await S.store.update(sp(id), { [`drinkBuy.${me}`]: { amt, memo: memo || null, at: Date.now(), by: me, img: n > 0, n, drives: drives.length ? drives : null, drive: null } });
-      }, amt ? "구입 금액을 등록했어요. 정산 때 낼 금액에서 빼 줘요." : "0원(산 것 없음)으로 등록했어요.");
+      }, amt ? "구입 금액을 등록함. 정산 때 낼 금액에서 뺌." : "0원(산 것 없음)으로 등록함.");
       if (ok) {
         S.dbDraft = null;
         S.sheet = null;
@@ -13871,7 +13872,7 @@ ${ids.slice(0, 8).map(pname).join(", ")}${ids.length > 8 ? " …" : ""}
           render();
         }
       } catch {
-        toast("영수증을 불러오지 못했어요.");
+        toast("영수증을 불러오지 못함.");
       }
       break;
     }
@@ -13898,10 +13899,10 @@ ${ids.slice(0, 8).map(pname).join(", ")}${ids.length > 8 ? " …" : ""}
       const ss = S.sessions[S.sid];
       const pids = ss.applicants || [];
       if (!pids.length) break;
-      if (ss.teamNoticeAt && !confirm("이미 팀 발표 알림을 보냈어요. 다시 보낼까요?")) break;
-      const body = `${fmtDate(ss.date)} ${ss.time || ""} 경기 팀이 나왔어요. ${teamData(ss).map((T) => T.name).join(" · ")} — 앱에서 우리 팀을 확인하세요.`;
+      if (ss.teamNoticeAt && !confirm("이미 팀 발표 알림을 보냄. 다시 보낼까요?")) break;
+      const body = `${fmtDate(ss.date)} ${ss.time || ""} 경기 팀이 나옴. ${teamData(ss).map((T) => T.name).join(" · ")} — 앱에서 우리 팀을 확인하기.`;
       await queuePush({ type: "notice", title: "팀 발표", body, target: "pids", pids, sid: ss.date });
-      await w(() => S.store.update(sp(S.sid), { teamNoticeAt: Date.now() }), `${pids.length}명에게 팀 발표 알림을 보냈어요.`);
+      await w(() => S.store.update(sp(S.sid), { teamNoticeAt: Date.now() }), `${pids.length}명에게 팀 발표 알림을 보냄.`);
       break;
     }
     case "goposter":
@@ -13952,7 +13953,7 @@ ${ids.slice(0, 8).map(pname).join(", ")}${ids.length > 8 ? " …" : ""}
       const pid = await loginFlow(document.getElementById("lg-name")?.value, document.getElementById("lg-pin")?.value, document.getElementById("lg-auto")?.checked);
       if (pid) {
         document.activeElement?.blur();
-        toast(`${pname(pid)} 님, 반가워요!`);
+        toast(`${pname(pid)} 님, 반가움!`);
         render();
         window.scrollTo(0, 0);
       }
@@ -13967,7 +13968,7 @@ ${ids.slice(0, 8).map(pname).join(", ")}${ids.length > 8 ? " …" : ""}
           const r = await ev.userChoice;
           if (r?.outcome === "accepted") {
             S.installed = true;
-            toast("설치했어요. 홈 화면의 WDFS 아이콘으로 열어 주세요.");
+            toast("설치함. 홈 화면의 WDFS 아이콘으로 열기.");
           }
         } catch {
         }
@@ -13987,16 +13988,16 @@ ${ids.slice(0, 8).map(pname).join(", ")}${ids.length > 8 ? " …" : ""}
       const p1 = prompt("새 비밀번호 (숫자 4자리)");
       if (p1 === null) break;
       if (!/^\d{4}$/.test(p1)) {
-        toast("숫자 4자리로 입력해 주세요.");
+        toast("숫자 4자리로 입력하기.");
         break;
       }
-      const p2x = prompt("새 비밀번호를 한 번 더 입력하세요");
+      const p2x = prompt("새 비밀번호를 한 번 더 입력하기");
       if (p2x !== p1) {
-        toast("두 번 입력한 번호가 달라요.");
+        toast("두 번 입력한 번호가 다름.");
         break;
       }
       const h = await pinHash(pid, p1);
-      if (await w(() => S.store.set("auth/" + pid, { h, at: Date.now() }), "비밀번호를 바꿨어요.")) {
+      if (await w(() => S.store.set("auth/" + pid, { h, at: Date.now() }), "비밀번호를 바꿈.")) {
         S.auth = { pid, h };
         saveAuth(S.auth, !!load("auth", null));
         render();
@@ -14004,8 +14005,8 @@ ${ids.slice(0, 8).map(pname).join(", ")}${ids.length > 8 ? " …" : ""}
       break;
     }
     case "pinreset": {
-      if (!needAdmin() || !confirm(`${pname(id)} 님의 비밀번호를 초기화할까요? 다음 로그인 때 새 번호를 등록하게 돼요.`)) break;
-      await w(() => S.store.del("auth/" + id), "비밀번호를 초기화했어요.");
+      if (!needAdmin() || !confirm(`${pname(id)} 님의 비밀번호를 초기화할까요? 다음 로그인 때 새 번호를 등록하게 됨.`)) break;
+      await w(() => S.store.del("auth/" + id), "비밀번호를 초기화함.");
       break;
     }
     case "schday": {
@@ -14013,7 +14014,7 @@ ${ids.slice(0, 8).map(pname).join(", ")}${ids.length > 8 ? " …" : ""}
       S.schSel = mk ? mk[0].sid : id;
       if (mk) S.schM = mk[0].sid.slice(0, 7);
       render();
-      if (mk) toast(`${fmtDate(mk[0].sid)} 경기 신청 ${mk[0].k === "open" ? "개시" : "마감"}일이에요.`);
+      if (mk) toast(`${fmtDate(mk[0].sid)} 경기 신청 ${mk[0].k === "open" ? "개시" : "마감"}일.`);
       break;
     }
     case "schm": {
@@ -14047,12 +14048,12 @@ ${ids.slice(0, 8).map(pname).join(", ")}${ids.length > 8 ? " …" : ""}
       const sid = id;
       const nm = document.getElementById("pk-nm").value.trim(), car = document.getElementById("pk-cr").value.replace(/\s+/g, "");
       if (!nm || !car) {
-        toast("이름과 차량번호를 입력하세요.");
+        toast("이름과 차량번호를 입력하기.");
         break;
       }
       const pid = await ensurePlayer(nm);
       if (!pid) break;
-      await w(() => S.store.update(sp(sid), { [`park.${pid}`]: { car: car.slice(0, 12), at: Date.now(), manual: true } }), "주차 신청을 추가했어요.");
+      await w(() => S.store.update(sp(sid), { [`park.${pid}`]: { car: car.slice(0, 12), at: Date.now(), manual: true } }), "주차 신청을 추가함.");
       break;
     }
     case "parkdel": {
@@ -14134,7 +14135,7 @@ ${ids.slice(0, 8).map(pname).join(", ")}${ids.length > 8 ? " …" : ""}
       const ppl = ss.duty?.drink || [];
       if (!ppl.length || !drinkItems(ss).length) break;
       const tk = drinkAssign(ss, ppl);
-      await w(() => S.store.update(sp(id), { drinkTask: tk }), "물품을 다시 배정했어요: " + ppl.map((p) => `${pname(p)} ${tk[p] || "-"}`).join(", "));
+      await w(() => S.store.update(sp(id), { drinkTask: tk }), "물품을 다시 배정함: " + ppl.map((p) => `${pname(p)} ${tk[p] || "-"}`).join(", "));
       break;
     }
     case "dutyedit":
@@ -14168,14 +14169,14 @@ ${ids.slice(0, 8).map(pname).join(", ")}${ids.length > 8 ? " …" : ""}
     case "parkimg": {
       const ss = S.sessions[id];
       if (!ss?.parkLadder) break;
-      toast("이미지를 만드는 중이에요…");
+      toast("이미지를 만드는 중…");
       try {
         const c = await drawParkImg(id);
         const b = await new Promise((r) => c.toBlob(r, "image/png"));
         await shareBlob(b, `WDFS_주차추첨_${id}.png`, el.dataset.v === "dl");
       } catch (e2) {
         console.error(e2);
-        toast("이미지를 만들지 못했어요.");
+        toast("이미지를 만들지 못함.");
       }
       break;
     }
@@ -14187,7 +14188,7 @@ ${ids.slice(0, 8).map(pname).join(", ")}${ids.length > 8 ? " …" : ""}
       const sid = S.sheet.sid;
       const me = myPid();
       if (!me) {
-        toast("먼저 이름을 입력해 주세요.");
+        toast("먼저 이름을 입력하기.");
         break;
       }
       if (await saveParking(sid, me, document.getElementById("pk-car2").value)) {
@@ -14199,7 +14200,7 @@ ${ids.slice(0, 8).map(pname).join(", ")}${ids.length > 8 ? " …" : ""}
     case "parkcancel": {
       const me = myPid();
       if (!me || !confirm("주차 신청을 취소할까요?")) break;
-      await w(() => S.store.update(sp(id), { [`park.${me}`]: null }), "주차 신청을 취소했어요.");
+      await w(() => S.store.update(sp(id), { [`park.${me}`]: null }), "주차 신청을 취소함.");
       break;
     }
     case "feeedit":
@@ -14236,7 +14237,7 @@ ${ids.slice(0, 8).map(pname).join(", ")}${ids.length > 8 ? " …" : ""}
         render();
         break;
       }
-      if (await w(() => S.store.update(sp(id), up), "구장 예약비 · 사례금을 저장했어요.")) {
+      if (await w(() => S.store.update(sp(id), up), "구장 예약비 · 사례금을 저장함.")) {
         S.sheet = null;
         S.feeDraft = null;
         render();
@@ -14268,7 +14269,7 @@ ${ids.slice(0, 8).map(pname).join(", ")}${ids.length > 8 ? " …" : ""}
       S.meta = { ...S.meta || {}, flags: fl };
       S.winOpen = null;
       render();
-      await w(() => S.store.set("meta/flags", fl), v === "rate" ? "개인 순위를 승률 방식으로 바꿨어요." : "개인 순위를 승점 방식으로 바꿨어요.");
+      await w(() => S.store.set("meta/flags", fl), v === "rate" ? "개인 순위를 승률 방식으로 바꿈." : "개인 순위를 승점 방식으로 바꿈.");
       break;
     }
     case "goalper":
@@ -14292,7 +14293,7 @@ ${ids.slice(0, 8).map(pname).join(", ")}${ids.length > 8 ? " …" : ""}
     case "staffsave": {
       const sid = S.sheet.sid;
       const res = await namesToIds(document.getElementById("se-res").value), ops = await namesToIds(document.getElementById("se-ops").value);
-      if (await w(() => S.store.update(sp(sid), { p0: res, ops }), "저장했어요.")) {
+      if (await w(() => S.store.update(sp(sid), { p0: res, ops }), "저장함.")) {
         S.sheet = null;
         render();
       }
@@ -14311,7 +14312,7 @@ ${ids.slice(0, 8).map(pname).join(", ")}${ids.length > 8 ? " …" : ""}
       const sh = S.sheet;
       let v = myPid() ? pname(myPid()) : document.getElementById("an-name")?.value || "";
       if (!v.trim()) {
-        toast("이름을 입력해 주세요.");
+        toast("이름을 입력하기.");
         break;
       }
       if (!myPid()) {
@@ -14321,7 +14322,7 @@ ${ids.slice(0, 8).map(pname).join(", ")}${ids.length > 8 ? " …" : ""}
       }
       const pkOn = document.getElementById("pk-on")?.checked, pkCar = document.getElementById("pk-car")?.value;
       if (pkOn && !(pkCar || "").trim()) {
-        toast("주차 신청을 하려면 차량번호를 입력해 주세요.");
+        toast("주차 신청을 하려면 차량번호를 입력하기.");
         break;
       }
       if (await setAppName(sh.sid, sh.key, v)) {
@@ -14336,7 +14337,7 @@ ${ids.slice(0, 8).map(pname).join(", ")}${ids.length > 8 ? " …" : ""}
     }
     case "appnameadmin": {
       if (!needAdmin()) break;
-      const v = prompt("이 신청자의 이름을 입력하세요");
+      const v = prompt("이 신청자의 이름을 입력하기");
       if (v && v.trim()) await setAppName(S.sid, id, v);
       break;
     }
@@ -14371,7 +14372,7 @@ ${ids.slice(0, 8).map(pname).join(", ")}${ids.length > 8 ? " …" : ""}
       const v = el.dataset.v;
       const ss = S.sessions[sh.sid];
       if (!ss || ss.stage !== "apply") {
-        toast("신청 단계에서만 순위를 바꿀 수 있어요.");
+        toast("신청 단계에서만 순위를 바꿀 수 있음.");
         break;
       }
       const r = classify(ss).rows.find((x) => x.k === sh.k);
@@ -14379,7 +14380,7 @@ ${ids.slice(0, 8).map(pname).join(", ")}${ids.length > 8 ? " …" : ""}
       const val = v === "auto" ? null : +v;
       if (await w(() => S.store.update(sp(sh.sid), { [`tierOv.${sh.k}`]: val }))) {
         S.sheet = null;
-        toast(val == null ? `${nm} 님 순위를 자동 계산으로 되돌렸어요.` : `${nm} 님을 ${TIER[val]}로 바꿨어요.`);
+        toast(val == null ? `${nm} 님 순위를 자동 계산으로 되돌림.` : `${nm} 님을 ${TIER[val]}로 바꿈.`);
         render();
       }
       break;
@@ -14411,11 +14412,11 @@ ${ids.slice(0, 8).map(pname).join(", ")}${ids.length > 8 ? " …" : ""}
         return d;
       }));
       if (!ok) {
-        toast("다른 팀이 쓰는 색이에요.");
+        toast("다른 팀이 쓰는 색.");
         break;
       }
       if (old !== c) {
-        sysChat(`${old} 팀이 ${c}(으)로 색을 바꿨어요.`);
+        sysChat(`${old} 팀이 ${c}(으)로 색을 바꿈.`);
         delete S.poster[S.sid];
       }
       break;
@@ -14430,10 +14431,10 @@ ${ids.slice(0, 8).map(pname).join(", ")}${ids.length > 8 ? " …" : ""}
         return d;
       }));
       if (!ok) {
-        toast("순번 정하기가 시작돼서 색을 바꿀 수 없어요.");
+        toast("순번 정하기가 시작돼서 색을 바꿀 수 없음.");
         break;
       }
-      sysChat(`${pname(s.captains?.[k])} 주장이 ${old} 색을 내려놓았어요. 다시 골라 주세요.`);
+      sysChat(`${pname(s.captains?.[k])} 주장이 ${old} 색을 내려놓음. 다시 고르기.`);
       break;
     }
     case "cardstart":
@@ -14450,8 +14451,8 @@ ${ids.slice(0, 8).map(pname).join(", ")}${ids.length > 8 ? " …" : ""}
       break;
     case "coloropen":
       if (!needAdmin()) break;
-      if (joinedCount(s) < TK(s).length && !confirm("아직 모든 주장이 입장하지 않았어요. 그래도 색 선택을 시작할까요?")) break;
-      if (await w(() => S.store.update(sp(S.sid), { "room.colorOpen": true }))) sysChat("색 선택을 시작합니다. 주장님들 팀 색을 골라 주세요!");
+      if (joinedCount(s) < TK(s).length && !confirm("아직 모든 주장이 입장하지 않음. 그래도 색 선택을 시작할까요?")) break;
+      if (await w(() => S.store.update(sp(S.sid), { "room.colorOpen": true }))) sysChat("색 선택을 시작합니다. 주장님들 팀 색을 고르기!");
       break;
     case "roommenu":
       S.sheet = { type: "roommenu" };
@@ -14491,9 +14492,9 @@ ${ids.slice(0, 8).map(pname).join(", ")}${ids.length > 8 ? " …" : ""}
       const kind = el.dataset.k, d = candList(kind)[+el.dataset.i];
       if (!d) break;
       document.querySelectorAll(`.pth[data-k="${kind}"]`).forEach((b) => b.classList.toggle("on", b === el));
-      toast("시안을 적용하는 중이에요…");
+      toast("시안을 적용하는 중…");
       await applyDesign(kind, { ...d });
-      toast(`${dName(kind, d)} 시안으로 바꿨어요.`);
+      toast(`${dName(kind, d)} 시안으로 바꿈.`);
       render();
       break;
     }
@@ -14545,15 +14546,15 @@ ${ids.slice(0, 8).map(pname).join(", ")}${ids.length > 8 ? " …" : ""}
       const nm = (document.getElementById("out-name")?.value || "").trim();
       const pid = nm && findPlayer(nm);
       if (!pid) {
-        toast("회원 이름을 확인해 주세요.");
+        toast("회원 이름을 확인하기.");
         break;
       }
       const kd = S.outKind || "left";
       const dt2 = document.getElementById("out-date")?.value || today();
       const why = (document.getElementById("out-why")?.value || "").trim().slice(0, 80);
       if (!confirm(`${pname(pid)} 님을 ${MSTAT[kd]} 처리할까요?
-로그인할 수 없고 신청·명단에서 빠져요. 회원 정보와 지난 기록은 남아요.`)) break;
-      if (await w(() => S.store.update("players/" + pid, { status: kd, guest: false, staff: false, outAt: dt2 }), `${pname(pid)} 님을 ${MSTAT[kd]} 처리했어요.`)) {
+로그인할 수 없고 신청·명단에서 빠짐. 회원 정보와 지난 기록은 남음.`)) break;
+      if (await w(() => S.store.update("players/" + pid, { status: kd, guest: false, staff: false, outAt: dt2 }), `${pname(pid)} 님을 ${MSTAT[kd]} 처리함.`)) {
         if (why) {
           const c = S.contacts?.[pid] || {};
           S.store.set("contacts/" + pid, { ...c, outReason: why }).catch(() => {
@@ -14564,8 +14565,8 @@ ${ids.slice(0, 8).map(pname).join(", ")}${ids.length > 8 ? " …" : ""}
       break;
     }
     case "outundo": {
-      if (!needAdmin() || !confirm(`${pname(id)} 님을 정회원으로 되돌릴까요? 다시 로그인할 수 있어요.`)) break;
-      await w(() => S.store.update("players/" + id, { status: "active", outAt: null }), "정회원으로 되돌렸어요.");
+      if (!needAdmin() || !confirm(`${pname(id)} 님을 정회원으로 되돌릴까요? 다시 로그인할 수 있음.`)) break;
+      await w(() => S.store.update("players/" + id, { status: "active", outAt: null }), "정회원으로 되돌림.");
       break;
     }
     case "attper":
@@ -14590,7 +14591,7 @@ ${ids.slice(0, 8).map(pname).join(", ")}${ids.length > 8 ? " …" : ""}
       if (!needAdmin()) break;
       const ss = S.sessions[id];
       const v = Math.max(0, Math.min(10, parkN(ss) + +el.dataset.d));
-      await w(() => S.store.update(sp(id), { parkN: v }), v ? `주차 자리 ${v}대` : "이번 경기는 주차 없음으로 바꿨어요.");
+      await w(() => S.store.update(sp(id), { parkN: v }), v ? `주차 자리 ${v}대` : "이번 경기는 주차 없음으로 바꿈.");
       break;
     }
     case "dutydraw": {
@@ -14653,7 +14654,7 @@ ${ids.slice(0, 8).map(pname).join(", ")}${ids.length > 8 ? " …" : ""}
           else delete nx.named[d];
         });
       }
-      const ok = await w(() => S.store.set("meta/att", nx), "출석 기록을 저장했어요.");
+      const ok = await w(() => S.store.set("meta/att", nx), "출석 기록을 저장함.");
       if (ok) {
         S.meta = S.meta || {};
         S.meta.att = nx;
@@ -14665,8 +14666,8 @@ ${ids.slice(0, 8).map(pname).join(", ")}${ids.length > 8 ? " …" : ""}
     }
     case "attclear": {
       if (!needAdmin()) break;
-      if (!confirm("올린 출석 기록을 모두 지울까요? 앱에서 진행한 경기 기록은 그대로 남아요.")) break;
-      const ok = await w(() => S.store.set("meta/att", { dates: {}, named: {}, base: {}, baseTotal: 0, at: Date.now() }), "올린 기록을 지웠어요.");
+      if (!confirm("올린 출석 기록을 모두 지울까요? 앱에서 진행한 경기 기록은 그대로 남음.")) break;
+      const ok = await w(() => S.store.set("meta/att", { dates: {}, named: {}, base: {}, baseTotal: 0, at: Date.now() }), "올린 기록을 지움.");
       if (ok) {
         S.meta.att = { dates: {}, named: {}, base: {}, baseTotal: 0 };
         render();
@@ -14691,19 +14692,19 @@ ${ids.slice(0, 8).map(pname).join(", ")}${ids.length > 8 ? " …" : ""}
       if (!needAdmin()) break;
       const f = el.dataset.f;
       const cur2 = f === "exec" ? sheetUrl() : sheetView();
-      const v = prompt(f === "exec" ? "기록 시트 웹 앱 주소 (Apps Script 배포 → 웹 앱 URL, …/exec 로 끝나요)\n비우면 기본 주소로 돌아가요." : "기록 시트 원본 주소 (구글 시트를 열었을 때 주소창의 주소)\n비우면 링크가 사라져요.", cur2);
+      const v = prompt(f === "exec" ? "기록 시트 웹 앱 주소 (Apps Script 배포 → 웹 앱 URL, …/exec 로 끝나요)\n비우면 기본 주소로 돌아감." : "기록 시트 원본 주소 (구글 시트를 열었을 때 주소창의 주소)\n비우면 링크가 사라짐.", cur2);
       if (v == null) break;
       const t2 = v.trim();
       if (t2 && f === "exec" && !/^https:\/\/script\.google\.com\/.+\/exec(\?.*)?$/.test(t2)) {
-        toast("웹 앱 주소는 https://script.google.com/…/exec 형식이어야 해요.");
+        toast("웹 앱 주소는 https://script.google.com/…/exec 형식이어야 함.");
         break;
       }
       if (t2 && f === "view" && !/^https:\/\/docs\.google\.com\/spreadsheets\//.test(t2)) {
-        toast("구글 시트 주소(https://docs.google.com/spreadsheets/…)를 넣어 주세요.");
+        toast("구글 시트 주소(https://docs.google.com/spreadsheets/…)를 넣기.");
         break;
       }
       const nx = { ...sheetCfg(), [f]: t2, at: Date.now() };
-      if (await w(() => S.store.set("meta/sheet", nx), t2 ? "시트 주소를 바꿨어요. 모든 운영진 기기에 적용돼요." : "기본값으로 돌렸어요.")) {
+      if (await w(() => S.store.set("meta/sheet", nx), t2 ? "시트 주소를 바꿈. 모든 운영진 기기에 적용됨." : "기본값으로 돌림.")) {
         S.meta = S.meta || {};
         S.meta.sheet = nx;
         S.sheetPing = null;
@@ -14716,11 +14717,11 @@ ${ids.slice(0, 8).map(pname).join(", ")}${ids.length > 8 ? " …" : ""}
     }
     case "sheetkey": {
       if (!needAdmin()) break;
-      const v = prompt("기록 시트의 연동 키를 입력하세요 (시트 메뉴 WD 기록 → 연동 키 보기)", sheetKey());
+      const v = prompt("기록 시트의 연동 키를 입력하기 (시트 메뉴 WD 기록 → 연동 키 보기)", sheetKey());
       if (v == null) break;
       save("sheetKey", v.trim());
       save("sheetHash", {});
-      toast(v.trim() ? "연동 키를 저장했어요." : "연동 키를 지웠어요.");
+      toast(v.trim() ? "연동 키를 저장함." : "연동 키를 지움.");
       render();
       sheetAutoSync();
       break;
@@ -14728,14 +14729,14 @@ ${ids.slice(0, 8).map(pname).join(", ")}${ids.length > 8 ? " …" : ""}
     case "sheetsum":
       try {
         await sheetPost({ action: "rebuildSummary" });
-        toast("시트의 선수기록을 다시 계산했어요.");
+        toast("시트의 선수기록을 다시 계산함.");
       } catch (e2) {
         toast("실패: " + e2.message);
       }
       break;
     case "sheetmigrate": {
       if (!needAdmin()) break;
-      if (!confirm("지금까지의 경기 기록과 출석부를 기록 시트로 옮길까요?\n이미 있는 날짜는 새 내용으로 바뀌어요.")) break;
+      if (!confirm("지금까지의 경기 기록과 출석부를 기록 시트로 옮길까요?\n이미 있는 날짜는 새 내용으로 바뀜.")) break;
       try {
         const t2 = today();
         const ids = Object.keys(S.sessions).filter((id2) => id2 <= t2 && (S.sessions[id2].stage === "match" || S.sessions[id2].draftStatus === "done" || S.sessions[id2].imported)).sort();
@@ -14765,7 +14766,7 @@ ${ids.slice(0, 8).map(pname).join(", ")}${ids.length > 8 ? " …" : ""}
         S.sheetMig = `✅ 옮기기 완료 · 경기 ${ids.length}회 · 지난 출석 ${all.length}건 · 회원 ${Object.keys(S.players).length}명`;
         loadSheetRec(true);
       } catch (e2) {
-        S.sheetMig = "⚠️ 옮기다가 멈췄어요: " + e2.message;
+        S.sheetMig = "⚠️ 옮기다가 멈춤: " + e2.message;
       }
       render();
       break;
@@ -14845,10 +14846,10 @@ ${ids.slice(0, 8).map(pname).join(", ")}${ids.length > 8 ? " …" : ""}
       if (ok) {
         S.sheet = null;
         S.ordDraft = null;
-        sysChat(`운영진이 순번을 바꿨어요: ${o.map((t2, n) => `${n + 1}번 ${team(s0, t2).name}(${pname(s0.captains?.[t2])})`).join(", ")}. 1순위부터 팀원을 골라요!`);
-        toast("순번을 바꿨어요.");
+        sysChat(`운영진이 순번을 바꿈: ${o.map((t2, n) => `${n + 1}번 ${team(s0, t2).name}(${pname(s0.captains?.[t2])})`).join(", ")}. 1순위부터 팀원을 고름!`);
+        toast("순번을 바꿈.");
         render();
-      } else toast("이미 지명이 시작돼서 바꿀 수 없어요.");
+      } else toast("이미 지명이 시작돼서 바꿀 수 없음.");
       break;
     }
     case "chatlog":
@@ -14883,7 +14884,7 @@ ${ids.slice(0, 8).map(pname).join(", ")}${ids.length > 8 ? " …" : ""}
       const s0 = cur();
       const k = pickTeamAt(s0, (s0.picks || []).length);
       if (!(S.admin || myTeam(s0) === k && s0.room?.[k]?.in)) {
-        toast("내 차례에만 선택 완료를 누를 수 있어요.");
+        toast("내 차례에만 선택 완료를 누를 수 있음.");
         break;
       }
       await nextTurn();
@@ -14891,12 +14892,12 @@ ${ids.slice(0, 8).map(pname).join(", ")}${ids.length > 8 ? " …" : ""}
     }
     case "resetroom":
       S.sheet = null;
-      if (!needAdmin() || !confirm("드래프트를 처음(주장 입장)부터 다시 할까요? 지명 내역이 모두 지워져요.")) break;
+      if (!needAdmin() || !confirm("드래프트를 처음(주장 입장)부터 다시 할까요? 지명 내역이 모두 지워짐.")) break;
       await openRoom();
       break;
     case "closenow":
       if (!needAdmin() || !confirm("지금 바로 신청을 마감할까요?")) break;
-      await w(() => S.store.update(sp(S.sid), { applyClose: nowLocal() }), "신청을 마감했어요.");
+      await w(() => S.store.update(sp(S.sid), { applyClose: nowLocal() }), "신청을 마감함.");
       break;
     case "apply":
       await doApply(id, false);
@@ -14929,7 +14930,7 @@ ${ids.slice(0, 8).map(pname).join(", ")}${ids.length > 8 ? " …" : ""}
       break;
     case "mdel": {
       const p = S.players[id];
-      if (!p || !confirm(`${p.name} 회원을 삭제할까요? 지난 경기 기록에는 "(삭제됨)"으로 남아요. 활동을 멈춘 회원은 삭제 대신 장불회원으로 바꾸는 걸 추천해요.`)) break;
+      if (!p || !confirm(`${p.name} 회원을 삭제할까요? 지난 경기 기록에는 "(삭제됨)"으로 남음. 활동을 멈춘 회원은 삭제 대신 장불회원으로 바꾸는 걸 추천함.`)) break;
       await w(async () => {
         await S.store.del("players/" + id);
         await S.store.del("contacts/" + id);
@@ -14937,24 +14938,24 @@ ${ids.slice(0, 8).map(pname).join(", ")}${ids.length > 8 ? " …" : ""}
           await S.store.del("auth/" + id);
         } catch {
         }
-      }, "삭제했어요.");
+      }, "삭제함.");
       break;
     }
     case "maddgo": {
       const n = document.getElementById("ma-name").value.trim();
       if (!n) {
-        toast("이름을 입력하세요.");
+        toast("이름을 입력하기.");
         break;
       }
       if (findPlayer(n)) {
-        toast("같은 이름의 회원이 이미 있어요.");
+        toast("같은 이름의 회원이 이미 있음.");
         break;
       }
       const ph = document.getElementById("ma-phone").value.trim(), memo = document.getElementById("ma-memo").value.trim(), st = document.getElementById("ma-st").value;
       if (await w(async () => {
         const nid = await S.store.add("players", { name: n.slice(0, 20), guest: st === "guest", staff: st === "staff", status: st, createdAt: Date.now() });
         if (ph || memo) await S.store.set("contacts/" + nid, { phone: ph, memo });
-      }, `${n} 회원을 추가했어요.`)) {
+      }, `${n} 회원을 추가함.`)) {
         S.sheet = null;
         render();
       }
@@ -14963,7 +14964,7 @@ ${ids.slice(0, 8).map(pname).join(", ")}${ids.length > 8 ? " …" : ""}
     case "mbulkgo": {
       const list = parseMemberLines(document.getElementById("mb-txt").value);
       if (!list.length) {
-        toast("이름을 찾지 못했어요.");
+        toast("이름을 찾지 못함.");
         break;
       }
       let n = 0;
@@ -14974,7 +14975,7 @@ ${ids.slice(0, 8).map(pname).join(", ")}${ids.length > 8 ? " …" : ""}
         }
       })) {
         S.sheet = null;
-        toast(`${n}명을 등록했어요.`);
+        toast(`${n}명을 등록함.`);
         render();
       }
       break;
@@ -15085,9 +15086,9 @@ ${ids.slice(0, 8).map(pname).join(", ")}${ids.length > 8 ? " …" : ""}
       const t2 = recruitText(S.tab === "notice" && S.noticeTab === "recruit" && S.sessions[S.nsid] ? S.sessions[S.nsid] : s);
       try {
         await navigator.clipboard.writeText(t2);
-        toast("모집 공지를 복사했어요.");
+        toast("모집 공지를 복사함.");
       } catch {
-        prompt("아래 내용을 복사하세요", t2.replace(/\n/g, " / "));
+        prompt("아래 내용을 복사하기", t2.replace(/\n/g, " / "));
       }
       break;
     }
@@ -15095,15 +15096,15 @@ ${ids.slice(0, 8).map(pname).join(", ")}${ids.length > 8 ? " …" : ""}
       const c = el.dataset.c;
       const k = S.admin ? S.adminTeam || el.dataset.k : myTeam(s);
       if (!k) {
-        toast(S.admin ? "먼저 어느 팀의 색인지 고르세요." : "주장만 고를 수 있어요.");
+        toast(S.admin ? "먼저 어느 팀의 색인지 고르기." : "주장만 고를 수 있음.");
         break;
       }
       if (!S.admin && s.room?.open && !s.room?.[k]?.in) {
-        toast("먼저 입장해 주세요.");
+        toast("먼저 입장하기.");
         break;
       }
       if (!S.admin && s.room?.open && !s.room?.colorOpen && (s.draftStatus || "ready") === "ready") {
-        toast("운영진이 색 선택을 시작하면 고를 수 있어요.");
+        toast("운영진이 색 선택을 시작하면 고를 수 있음.");
         break;
       }
       let all = false;
@@ -15116,12 +15117,12 @@ ${ids.slice(0, 8).map(pname).join(", ")}${ids.length > 8 ? " …" : ""}
         return d;
       }));
       if (!ok) {
-        toast("다른 팀이 먼저 고른 색이에요.");
+        toast("다른 팀이 먼저 고른 색.");
         break;
       }
       S.adminTeam = null;
       sysChat(`${k}팀(${pname(s.captains?.[k])} 주장)은 이제 ${c}!`);
-      if (all && s.room?.open && !s.ladder) sysChat("팀 색이 모두 정해졌어요. 사다리로 순번을 정해요!");
+      if (all && s.room?.open && !s.ladder) sysChat("팀 색이 모두 정해짐. 사다리로 순번을 정함!");
       break;
     }
     case "sub":
@@ -15181,9 +15182,9 @@ ${ids.slice(0, 8).map(pname).join(", ")}${ids.length > 8 ? " …" : ""}
     case "copytext":
       try {
         await navigator.clipboard.writeText(noticeText(s));
-        toast("공지 텍스트를 복사했어요.");
+        toast("공지 텍스트를 복사함.");
       } catch {
-        prompt("아래 내용을 복사하세요", noticeText(s));
+        prompt("아래 내용을 복사하기", noticeText(s));
       }
       break;
     case "mkmatches":
@@ -15273,17 +15274,17 @@ ${ids.slice(0, 8).map(pname).join(", ")}${ids.length > 8 ? " …" : ""}
       const evs = Object.entries(S.events).filter(([, e2]) => e2.session === S.sid);
       const played = ms.filter((m2) => m2.status !== "pending").length;
       if (!confirm(`${fmtDate(S.sid)} 경기 대진 ${ms.length}경기를 삭제할까요?${evs.length || played ? `
-진행된 경기 ${played}개와 골 기록 ${evs.length}건도 함께 지워져요.` : ""}
-신청자와 팀 구성은 그대로 남아요.`)) break;
-      if (played && prompt('기록이 있는 경기가 있어요. 정말 지우려면 "삭제"라고 입력하세요.') !== "삭제") {
-        toast("삭제를 취소했어요.");
+진행된 경기 ${played}개와 골 기록 ${evs.length}건도 함께 지워짐.` : ""}
+신청자와 팀 구성은 그대로 남음.`)) break;
+      if (played && prompt('기록이 있는 경기가 있음. 정말 지우려면 "삭제"라고 입력하기.') !== "삭제") {
+        toast("삭제를 취소함.");
         break;
       }
       const ok = await w(async () => {
         for (const [eid] of evs) await S.store.del("events/" + eid);
         for (const m2 of ms) await S.store.del(mp(m2.id));
         await S.store.update(sp(S.sid), { stage: "notice" });
-      }, "경기 대진을 삭제했어요.");
+      }, "경기 대진을 삭제함.");
       if (ok) {
         S.openMatch = null;
         S.tab = "run";
@@ -15295,7 +15296,7 @@ ${ids.slice(0, 8).map(pname).join(", ")}${ids.length > 8 ? " …" : ""}
     }
     case "opmode":
       if (!S.admin && !canOp()) {
-        toast("운영모드는 운영진·특별회원만 쓸 수 있어요.");
+        toast("운영모드는 운영진·특별회원만 쓸 수 있음.");
         break;
       }
       if (S.admin) {
@@ -15319,7 +15320,7 @@ ${ids.slice(0, 8).map(pname).join(", ")}${ids.length > 8 ? " …" : ""}
         S.sid = null;
         S.step = null;
         S.openMatch = null;
-        toast("운영모드로 전환했어요.");
+        toast("운영모드로 전환함.");
         render();
         window.scrollTo(0, 0);
         break;
@@ -15334,7 +15335,7 @@ ${ids.slice(0, 8).map(pname).join(", ")}${ids.length > 8 ? " …" : ""}
       {
         const pin = (document.getElementById("ap-pin")?.value || "").trim();
         if (!await adminPinOk(pin)) {
-          toast("비밀번호가 달라요.");
+          toast("비밀번호가 다름.");
           const x = document.getElementById("ap-pin");
           if (x) {
             x.value = "";
@@ -15350,7 +15351,7 @@ ${ids.slice(0, 8).map(pname).join(", ")}${ids.length > 8 ? " …" : ""}
         S.sid = null;
         S.step = null;
         S.openMatch = null;
-        toast("운영모드로 전환했어요.");
+        toast("운영모드로 전환함.");
         render();
         window.scrollTo(0, 0);
       }
@@ -15648,15 +15649,15 @@ function swipeTab(dir) {
   let why = "";
   try {
     S.store = window.claude && await artifactStore() || (CFG.firebase?.apiKey ? await firebaseStore(CFG.firebase) : null);
-    if (!S.store) why = "config.js에 Firebase 설정값(apiKey 등)이 비어 있어요.";
+    if (!S.store) why = "config.js에 Firebase 설정값(apiKey 등)이 비어 있음.";
   } catch (e) {
     console.error(e);
     const c = e?.code || "";
-    why = c === "auth/operation-not-allowed" || c === "auth/admin-restricted-operation" ? "Firebase Authentication에서 익명 로그인이 꺼져 있어요." : c === "auth/invalid-api-key" || c === "auth/api-key-not-valid.-please-pass-a-valid-api-key." ? "config.js의 apiKey 값이 올바르지 않아요." : c === "auth/unauthorized-domain" ? `Firebase 승인된 도메인에 ${location.hostname}을 추가해 주세요.` : `오류 코드: ${c || e?.message || "알 수 없음"}`;
+    why = c === "auth/operation-not-allowed" || c === "auth/admin-restricted-operation" ? "Firebase Authentication에서 익명 로그인이 꺼져 있음." : c === "auth/invalid-api-key" || c === "auth/api-key-not-valid.-please-pass-a-valid-api-key." ? "config.js의 apiKey 값이 올바르지 않음." : c === "auth/unauthorized-domain" ? `Firebase 승인된 도메인에 ${location.hostname}을 추가하기.` : `오류 코드: ${c || e?.message || "알 수 없음"}`;
   }
   if (!S.store) {
     hideBoot();
-    S.err = "데이터 서버에 연결하지 못했어요. " + why;
+    S.err = "데이터 서버에 연결하지 못함. " + why;
     S.ready = 3;
     render();
     return;
@@ -15664,7 +15665,7 @@ function swipeTab(dir) {
   const onErr = (e) => {
     const c = e?.code || "";
     hideBoot();
-    S.err = "데이터를 불러오지 못했어요. " + (c === "permission-denied" ? "Firestore 규칙이 게시되지 않았거나 익명 로그인이 꺼져 있어요." : c === "not-found" || /does not exist/i.test(e?.message || "") ? "Firestore Database가 아직 만들어지지 않았어요." : `오류 코드: ${c || e?.message || "알 수 없음"}`);
+    S.err = "데이터를 불러오지 못함. " + (c === "permission-denied" ? "Firestore 규칙이 게시되지 않았거나 익명 로그인이 꺼져 있음." : c === "not-found" || /does not exist/i.test(e?.message || "") ? "Firestore Database가 아직 만들어지지 않음." : `오류 코드: ${c || e?.message || "알 수 없음"}`);
     S.ready = 3;
     render();
   };
@@ -15702,9 +15703,9 @@ function swipeTab(dir) {
         S.pendingLink = null;
         S.sid = S.sessions[sid] ? sid : null;
         if (!S.sessions[sid] || !myTeam(S.sessions[sid])) {
-          toast("만료되었거나 잘못된 주장 링크예요. 운영진에게 새 링크를 받아 주세요.");
+          toast("만료되었거나 잘못된 주장 링크. 운영진에게 새 링크를 받기.");
           S.tab = "mhome";
-        } else toast(`${team(S.sessions[sid], myTeam(S.sessions[sid])).name} 주장으로 드래프트에 참여해요.`);
+        } else toast(`${team(S.sessions[sid], myTeam(S.sessions[sid])).name} 주장으로 드래프트에 참여함.`);
       }
       if (key === "sessions" && S.tab === "notice" && S.admin) S.schedImg = {};
       if (key === "sessions" && S.sid && (S.tab === "notice" || S.sub === "poster")) {

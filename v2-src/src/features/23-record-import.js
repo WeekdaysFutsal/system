@@ -47,10 +47,10 @@ function importTemplate() {
 }
 async function importRecord(f) {
   const r = parseRecord(f.text); const sid = f.date;
-  if (r.teams.length !== 3) { toast('[팀] 칸에 세 팀(색: 이름들)을 적어 주세요.'); return false }
-  if (!r.results.length) { toast('[경기결과]를 찾지 못했어요.'); return false }
-  const tcol = r.teams.map(t => t.color); const bad = r.results.find(x => !tcol.includes(x.home) || !tcol.includes(x.away)); if (bad) { toast(`결과의 색(${bad.home}/${bad.away})이 팀 색과 맞지 않아요.`); return false }
-  if (S.sessions[sid] && !confirm(`${fmtDate(sid)} 경기 기록이 이미 있어요. 붙여넣은 내용으로 바꿀까요? (기존 대진과 골 기록은 지워져요)`)) return false;
+  if (r.teams.length !== 3) { toast('[팀] 칸에 세 팀(색: 이름들)을 적기.'); return false }
+  if (!r.results.length) { toast('[경기결과]를 찾지 못함.'); return false }
+  const tcol = r.teams.map(t => t.color); const bad = r.results.find(x => !tcol.includes(x.home) || !tcol.includes(x.away)); if (bad) { toast(`결과의 색(${bad.home}/${bad.away})이 팀 색과 맞지 않음.`); return false }
+  if (S.sessions[sid] && !confirm(`${fmtDate(sid)} 경기 기록이 이미 있음. 붙여넣은 내용으로 바꿀까요? (기존 대진과 골 기록은 지워짐)`)) return false;
   const id = async n => await ensurePlayer(n); const ids = async arr => { const o = []; for (const n of arr) { const x = await id(n); if (x && !o.includes(x)) o.push(x) } return o };
   const ops = await ids(r.ops), res = await ids(r.res), t1 = await ids(r.t1), t2 = await ids(r.t2), t3 = await ids(r.t3), wait = await ids(r.wait), late = await ids(r.late);
   const K = {}; const teams = {}; const captains = {};
@@ -70,11 +70,11 @@ async function importRecord(f) {
     for (let i = 0; i < r.results.length; i++) { const x = r.results[i]; const n = i + 1; const mid = `${sid}_${n}`; const hk = K[x.home], ak = K[x.away];
       await S.store.set(mp(mid), { session: sid, n, round: Math.floor(i / 3) + 1, slot: i % 3 + 1, home: hk, away: ak, status: 'done', timer: { running: false, acc: 605, startedAt: 0 }, endedAt: at0 + n });
       for (const [tk, g] of [[hk, x.hg], [ak, x.ag]]) for (let j = 0; j < g; j++) { ev++; await S.store.set(`events/imp${sid.replace(/-/g, '')}e${String(ev).padStart(3, '0')}`, { session: sid, match: mid, team: tk, scorer: null, assist: null, og: false, sec: 60 * (j + 1), half: 'h1', at: at0 + ev }) } }
-  }, `${fmtDate(sid)} 경기 기록을 넣었어요.`);
+  }, `${fmtDate(sid)} 경기 기록을 넣음.`);
 }
 function importSheet() {
   const f = S.imp || (S.imp = { date: Object.keys(S.sessions).filter(id => id <= today() && !sessMatches(id).length).sort().pop() || today(), time: '21:00', venue: '용산 7구장', capacity: 18, text: importTemplate() });
-  return `<h4>경기 기록 붙여넣기${ib(`정리해 둔 지난 경기 기록을 붙여넣으면 경기 기록으로 저장돼요. [팀] 칸은 "색 이름: 선수들" 형식이고, 맨 앞 이름이 주장이에요. 경기결과는 "흰 0 0 검"처럼 한 줄에 한 경기예요. 득점자는 비워 두고, 나중에 경기진행 → 경기에서 채울 수 있어요.`)}</h4>
+  return `<h4>경기 기록 붙여넣기${ib(`정리해 둔 지난 경기 기록을 붙여넣으면 경기 기록으로 저장됨. [팀] 칸은 "색 이름: 선수들" 형식이고, 맨 앞 이름이 주장. 경기결과는 "흰 0 0 검"처럼 한 줄에 한 경기. 득점자는 비워 두고, 나중에 경기진행 → 경기에서 채울 수 있음.`)}</h4>
   <div class="panel"><div class="field grid2c"><label>날짜<input class="inp" type="date" value="${esc(f.date)}" data-in="impf" data-f="date"></label><label>시간<input class="inp" type="time" value="${esc(f.time)}" data-in="impf" data-f="time"></label></div>
   <div class="field grid2c"><label>장소<input class="inp" type="text" value="${esc(f.venue)}" list="venue-list" data-in="impf" data-f="venue"></label><label>정원<input class="inp" type="number" value="${f.capacity}" data-in="impf" data-f="capacity"></label></div>
   <div class="field"><label>기록<textarea class="inp" style="min-height:300px;font-size:14px" data-in="impf" data-f="text">${esc(f.text)}</textarea></label></div></div>

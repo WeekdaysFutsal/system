@@ -5,8 +5,8 @@ const sheetUrl = () => String(sheetCfg().exec || CFG.recordSheet || '').trim();
 const sheetView = () => String(sheetCfg().view || CFG.recordSheetView || '').trim();
 const sheetLink = (cls = 'btn sm') => sheetView() ? `<a class="${cls} sheetlink" href="${esc(sheetView())}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg>시트 원본 열기<span class="ext">↗</span></a>` : '';
 const sheetKey = () => load('sheetKey', '');
-async function sheetGet(q) { if (!sheetUrl()) throw new Error('시트 주소가 없어요'); const r = await fetch(sheetUrl() + '?' + new URLSearchParams(q)); const j = await r.json(); if (!j.ok) throw new Error(j.error || '시트 오류'); return j.data }
-async function sheetPost(body) { if (!sheetUrl()) throw new Error('시트 주소가 없어요'); const r = await fetch(sheetUrl(), { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ key: sheetKey(), ...body }) }); const j = await r.json(); if (!j.ok) throw new Error(j.error || '시트 오류'); return j.result }
+async function sheetGet(q) { if (!sheetUrl()) throw new Error('시트 주소가 없음'); const r = await fetch(sheetUrl() + '?' + new URLSearchParams(q)); const j = await r.json(); if (!j.ok) throw new Error(j.error || '시트 오류'); return j.data }
+async function sheetPost(body) { if (!sheetUrl()) throw new Error('시트 주소가 없음'); const r = await fetch(sheetUrl(), { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ key: sheetKey(), ...body }) }); const j = await r.json(); if (!j.ok) throw new Error(j.error || '시트 오류'); return j.result }
 // 시트에 있는 기록 읽기 (기기에 10분 저장)
 function loadSheetRec(force) { if (!sheetUrl() || (S.sheetRecP && !force)) return; const c = load('sheetRec', null); if (c && !force) { S.sheetRec = c.d; if (Date.now() - c.at < 6e5) { S.sheetRecP = Promise.resolve(); return } }
   S.sheetRecP = sheetGet({ action: 'all' }).then(d => { S.sheetRec = d; save('sheetRec', { at: Date.now(), d }); render() }).catch(() => { }) }
@@ -32,18 +32,18 @@ const rcptOn = () => !!(rcptCfg().exec && rcptCfg().token);
 const rcptThumb = id => `https://drive.google.com/thumbnail?id=${encodeURIComponent(id)}&sz=w1600`;
 async function rcptUpload(sid, pid, dataUrl, no) { const r = await fetch(rcptCfg().exec, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'upload', token: rcptCfg().token, sid, pid, name: (pname(pid) || pid) + (no ? '_' + no : ''), data: dataUrl }) }); const j = await r.json(); if (!j.ok) throw new Error(j.error || '드라이브 업로드 실패'); return j }
 const RCPT_MANIFEST = JSON.stringify({ timeZone: 'Asia/Seoul', dependencies: { enabledAdvancedServices: [{ userSymbol: 'YouTube', version: 'v3', serviceId: 'youtube' }] }, exceptionLogging: 'STACKDRIVER', runtimeVersion: 'V8', oauthScopes: ['https://www.googleapis.com/auth/drive', 'https://www.googleapis.com/auth/youtube.readonly'], webapp: { executeAs: 'USER_DEPLOYING', access: 'ANYONE_ANONYMOUS' } }, null, 2);
-function rcptScript(token) { return `// WD_FUTSAL 물당 영수증 → 구글 드라이브 저장용 (새 Apps Script 프로젝트에 그대로 붙여 넣으세요)
+function rcptScript(token) { return `// WD_FUTSAL 물당 영수증 → 구글 드라이브 저장용 (새 Apps Script 프로젝트에 그대로 붙여 넣기)
 const TOKEN = '${token}';
 const FOLDER = 'WD_FUTSAL 영수증';
 function doPost(e) {
   try {
     const b = JSON.parse(e.postData.contents);
-    if (b.token !== TOKEN) return out({ ok: false, error: '토큰이 맞지 않아요' });
+    if (b.token !== TOKEN) return out({ ok: false, error: '토큰이 맞지 않음' });
     if (b.action === 'upload') {
       const m = String(b.data || '').match(/^data:(image\\/[a-z+]+);base64,(.+)$/);
-      if (!m) return out({ ok: false, error: '이미지가 아니에요' });
+      if (!m) return out({ ok: false, error: '이미지가 아님' });
       const bytes = Utilities.base64Decode(m[2]);
-      if (bytes.length > 4 * 1024 * 1024) return out({ ok: false, error: '사진이 너무 커요' });
+      if (bytes.length > 4 * 1024 * 1024) return out({ ok: false, error: '사진이 너무 큼' });
       const sub = folder(String(b.sid || '기타').replace(/[^0-9-]/g, ''), folder(FOLDER, DriveApp.getRootFolder()));
       const name = String(b.sid) + '_' + String(b.name || b.pid).replace(/[\\/:*?"<>|]/g, '') + '.jpg';
       const old = sub.getFilesByName(name); while (old.hasNext()) old.next().setTrashed(true);
@@ -63,7 +63,7 @@ function authorize() { DriveApp.getRootFolder(); if (typeof YouTube !== 'undefin
 function ytLists(ch, kw) {
   if (typeof YouTube === 'undefined') return { ok: false, error: 'YT_SERVICE' };
   let cid = ch.replace(/^@/, '');
-  if (!/^UC[0-9A-Za-z_-]{20,}$/.test(cid)) { const c = YouTube.Channels.list('id', { forHandle: cid }); if (!c.items || !c.items.length) return { ok: false, error: '채널을 찾지 못했어요' }; cid = c.items[0].id }
+  if (!/^UC[0-9A-Za-z_-]{20,}$/.test(cid)) { const c = YouTube.Channels.list('id', { forHandle: cid }); if (!c.items || !c.items.length) return { ok: false, error: '채널을 찾지 못함' }; cid = c.items[0].id }
   const lists = []; let pt;
   do { const r = YouTube.Playlists.list('snippet', { channelId: cid, maxResults: 50, pageToken: pt });
     (r.items || []).forEach(p => { if (!kw || p.snippet.title.toLowerCase().indexOf(kw) >= 0) lists.push({ id: p.id, t: p.snippet.title, v: [] }) }); pt = r.nextPageToken } while (pt);
@@ -74,18 +74,18 @@ function ytLists(ch, kw) {
 function folder(n, parent) { const it = parent.getFoldersByName(n); return it.hasNext() ? it.next() : parent.createFolder(n) }
 function out(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON) }` }
 function rcptCard() { if (!S.admin) return ''; const c = rcptCfg(); const on = rcptOn(); const left = S.rcptLeft;
-  return `<h2>물당 영수증 저장${ib('영수증 사진을 Firebase 대신 운영진 구글 드라이브의 “WD_FUTSAL 영수증” 폴더에 경기별로 저장해요. Firebase 용량을 쓰지 않아요.')}</h2><div class="panel pad sheetcard">
+  return `<h2>물당 영수증 저장${ib('영수증 사진을 Firebase 대신 운영진 구글 드라이브의 “WD_FUTSAL 영수증” 폴더에 경기별로 저장함. Firebase 용량을 쓰지 않음.')}</h2><div class="panel pad sheetcard">
     <div class="sc-row"><span>저장 위치</span><b>${on ? '☁️ 구글 드라이브' : '⚠️ Firebase (드라이브 연결 전)'}</b>${on ? '<button class="btn sm" data-act="rcptping">연결 확인</button>' : ''}</div>
     <div class="sc-row"><span>업로드 주소</span><b class="url">${c.exec ? esc(c.exec.replace(/^https:\/\//, '').replace(/(.{30}).+(.{10})$/, '$1…$2')) : '<em>없음</em>'}</b><button class="btn sm" data-act="rcptsetup">${c.exec ? '다시 설정' : '연결하기'}</button></div>
-    ${on ? `<div class="sc-row"><span>예전 영수증</span><b>${left == null ? '<em>확인 전</em>' : left ? `Firebase에 ${left}장` : '모두 드라이브로 옮겼어요'}</b><button class="btn sm" data-act="rcptmigrate" ${left === 0 || S.rcptBusy ? 'disabled' : ''}>${S.rcptBusy ? esc(S.rcptBusy) : left == null ? '확인' : '드라이브로 옮기기'}</button></div>` : ''}</div>` }
+    ${on ? `<div class="sc-row"><span>예전 영수증</span><b>${left == null ? '<em>확인 전</em>' : left ? `Firebase에 ${left}장` : '모두 드라이브로 옮김'}</b><button class="btn sm" data-act="rcptmigrate" ${left === 0 || S.rcptBusy ? 'disabled' : ''}>${S.rcptBusy ? esc(S.rcptBusy) : left == null ? '확인' : '드라이브로 옮기기'}</button></div>` : ''}</div>` }
 function rcptSetupSheet() { const tok = S.rcptTok || (S.rcptTok = Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 6));
   return `<h4>☁️ 영수증을 구글 드라이브에 저장하기</h4><ol class="rs-steps">
-    <li><a href="https://script.google.com/home/projects/create" target="_blank" rel="noopener"><b>script.google.com</b></a>에서 <b>새 프로젝트</b>를 만들어요 (운영진 구글 계정).</li>
-    <li>아래 <b>코드 복사</b>를 눌러 편집기 내용을 지우고 붙여 넣은 뒤 저장해요.</li>
+    <li><a href="https://script.google.com/home/projects/create" target="_blank" rel="noopener"><b>script.google.com</b></a>에서 <b>새 프로젝트</b>를 만듦 (운영진 구글 계정).</li>
+    <li>아래 <b>코드 복사</b>를 눌러 편집기 내용을 지우고 붙여 넣은 뒤 저장함.</li>
     <li><b>프로젝트 설정(⚙)</b> → <b>“appsscript.json” 매니페스트 파일 표시</b> 체크 → 편집기의 <b>appsscript.json</b> 내용을 지우고 아래 <b>설정 파일 복사</b>로 붙여 넣고 저장 (드라이브·유튜브 권한).</li>
     <li>위쪽 함수 선택에서 <b>authorize</b>를 고르고 <b>실행</b> → 권한 검토 → 허용.</li>
     <li><b>배포 → 새 배포 → 웹 앱</b> · 실행: <b>나</b> · 액세스: <b>모든 사용자</b> → 배포 → 권한 허용.</li>
-    <li>나온 <b>웹 앱 URL</b>(…/exec)을 아래에 붙여 넣고 저장해요.</li></ol>
+    <li>나온 <b>웹 앱 URL</b>(…/exec)을 아래에 붙여 넣고 저장함.</li></ol>
     <div class="row stack2"><button class="btn" data-act="rcptcopy">📋 코드 복사</button><button class="btn" data-act="rcptcopy" data-f="m">⚙ 설정 파일 복사</button></div>
     <div class="field" style="margin-top:12px"><label for="rc-url">웹 앱 URL</label><input id="rc-url" class="inp" type="url" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(rcptCfg().exec || '')}"></div>
     <button class="btn primary block" data-act="rcptsave">저장하고 연결 확인</button>` }

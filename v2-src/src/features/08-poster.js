@@ -20,14 +20,14 @@ const FONT_FILES = [
   ['PaperlogyK', '100 900', 'https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-9Black.woff2'],
   ['SCDreamH', '100 900', 'https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_six@1.2/S-CoreDream-8Heavy.woff', 'woff'],
   ['SCDreamM', '100 900', 'https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_six@1.2/S-CoreDream-6Bold.woff', 'woff']];
-async function setPosterFont(kind, v) { if (!POSTER_FONTS.some(x => x[0] === v)) return; toast('글꼴을 불러오는 중이에요…');
-  const base = kind === 'team' ? teamDesign(cur()) : schedDesign(); const d = { ...base, font: v }; S.cand[kind] = candList(kind).map(x => ({ ...x, font: v })); await applyDesign(kind, d); toast(`${POSTER_FONTS.find(x => x[0] === v)[1]} 글꼴로 바꿨어요.`); render() }
+async function setPosterFont(kind, v) { if (!POSTER_FONTS.some(x => x[0] === v)) return; toast('글꼴을 불러오는 중…');
+  const base = kind === 'team' ? teamDesign(cur()) : schedDesign(); const d = { ...base, font: v }; S.cand[kind] = candList(kind).map(x => ({ ...x, font: v })); await applyDesign(kind, d); toast(`${POSTER_FONTS.find(x => x[0] === v)[1]} 글꼴로 바꿈.`); render() }
 // 포스터 글꼴 (모두 무료 폰트). 'auto'는 디자인마다 어울리는 글꼴을 골라요.
 const POSTER_FONTS = [['auto', '디자인 추천', ''], ['paperlogy', '페이퍼로지', '"PaperlogyH"'], ['paperlogyk', '페이퍼로지 블랙', '"PaperlogyK"'], ['scdream', '에스코어드림', '"SCDreamH"'], ['pretendard', '프리텐다드', '"PretendardH"'], ['nanumgothic', '나눔고딕', '"Nanum Gothic"'], ['nanummyeongjo', '나눔명조', '"Nanum Myeongjo"'], ['nanumpen', '나눔손글씨 펜', '"Nanum Pen Script"'], ['nanumbrush', '나눔손글씨 붓', '"Nanum Brush Script"']];
 const THEME_FONT = { stadium: 'paperlogy', night: 'scdream', clean: 'pretendard', stripe: 'paperlogyk' };
 function posterFontOf(s, th) { const f = s?.posterFont || S.meta?.poster?.font || 'auto'; const k = POSTER_FONTS.some(x => x[0] === f) ? f : 'auto'; return k === 'auto' ? THEME_FONT[th] || 'paperlogy' : k }
 function loadNanum() { if (S.nanumCss) return S.nanumCss; S.nanumCss = new Promise(res => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Nanum+Brush+Script&family=Nanum+Gothic:wght@800&family=Nanum+Myeongjo:wght@800&family=Nanum+Pen+Script&display=block'; l.onload = () => res(true); l.onerror = () => res(false); document.head.appendChild(l); setTimeout(() => res(false), 6000) }); return S.nanumCss }
-function loadFam(fam) { S.wf ??= {}; if (S.wf[fam]) return S.wf[fam]; // 필요한 글꼴만 그때그때 받아요
+function loadFam(fam) { S.wf ??= {}; if (S.wf[fam]) return S.wf[fam]; // 필요한 글꼴만 그때그때 받음
   return (S.wf[fam] = Promise.all(FONT_FILES.filter(f => f[0] === fam).map(async ([f0, wt, url, fmt]) => { const f = new FontFace(f0, `url(${url}) format('${fmt || 'woff2'}')`, { weight: wt, display: 'block' }); await Promise.race([f.load(), new Promise((_, rej) => setTimeout(() => rej('timeout'), 8000))]); document.fonts.add(f) })).then(() => true, () => false)) }
 async function loadWebFonts(extra) { const fams = ['PaperlogyH', 'Pretendard', ...(extra || [])]; const r = await Promise.all(fams.map(loadFam)); const ok = {}; fams.forEach((f, i) => { if (r[i]) ok[f] = true }); return ok }
 async function posterFonts(texts, fontKey) {
@@ -131,7 +131,7 @@ async function drawPoster(s, theme, font) {
   g.textBaseline = 'alphabetic';
   return c;
 }
-/* ───────── 포스터 시안 엔진: 레이아웃 × 팔레트 × 글꼴 조합으로 서로 다른 시안을 만들어요 ───────── */
+/* ───────── 포스터 시안 엔진: 레이아웃 × 팔레트 × 글꼴 조합으로 서로 다른 시안을 만듦 ───────── */
 const PAL = {
   navy: { n: '네이비', bg: '#0B1E5B', bg2: '#16348F', ink: '#FFFFFF', sub: '#AFC2FF', acc: '#FFD21F', card: '#FFFFFF', cardInk: '#0B1E5B', dark: true },
   pitch: { n: '피치', bg: '#123F22', bg2: '#1F6B38', ink: '#FFFFFF', sub: '#B8E6C4', acc: '#FDE047', card: '#F6FFF8', cardInk: '#123F22', dark: true },
@@ -311,9 +311,9 @@ async function drawSched(ym, d) {
 async function thumbOf(kind, d, key) { S.dthumb ??= {}; const k = `${kind}:${key}:${dKey(d)}`; if (S.dthumb[k]) return S.dthumb[k]; const big = kind === 'team' ? await drawTeam(cur(), d) : await drawSched(key, d); const t = document.createElement('canvas'); const r = big.height / big.width; t.width = 200; t.height = Math.round(200 * r); t.getContext('2d').drawImage(big, 0, 0, t.width, t.height); return (S.dthumb[k] = t.toDataURL('image/jpeg', .8)) }
 function candList(kind) { S.cand ??= {}; return S.cand[kind] || (S.cand[kind] = DESIGN_PRESETS[kind].map(x => ({ ...x }))) }
 function designPanel(kind, key, curD) { const L = candList(kind); const on = dKey(curD); const curF = curD.font || 'auto';
-  return `<h2>포스터 시안${ib(`마음에 드는 시안을 고르세요`)}</h2><div class="pthemes dz" data-kind="${kind}" style="--n:${L.length}">${L.map((d, i) => { const t = S.dthumb?.[`${kind}:${key}:${dKey(d)}`]; const sel = dKey(d) === on || (d.lay === curD.lay && d.pal === curD.pal && d.seed === curD.seed); return `<button class="pth ${sel ? 'on' : ''}" data-act="pdesign" data-k="${kind}" data-i="${i}" aria-pressed="${sel}">${t ? `<img src="${t}" alt="">` : `<span class="pth-ph" style="background:linear-gradient(160deg,${PAL[d.pal].bg} 0 55%,${PAL[d.pal].acc} 55%)"></span>`}<b>${dName(kind, d)}</b></button>` }).join('')}</div>
+  return `<h2>포스터 시안${ib(`마음에 드는 시안을 고르기`)}</h2><div class="pthemes dz" data-kind="${kind}" style="--n:${L.length}">${L.map((d, i) => { const t = S.dthumb?.[`${kind}:${key}:${dKey(d)}`]; const sel = dKey(d) === on || (d.lay === curD.lay && d.pal === curD.pal && d.seed === curD.seed); return `<button class="pth ${sel ? 'on' : ''}" data-act="pdesign" data-k="${kind}" data-i="${i}" aria-pressed="${sel}">${t ? `<img src="${t}" alt="">` : `<span class="pth-ph" style="background:linear-gradient(160deg,${PAL[d.pal].bg} 0 55%,${PAL[d.pal].acc} 55%)"></span>`}<b>${dName(kind, d)}</b></button>` }).join('')}</div>
   <div class="row" style="margin:4px 0 14px;gap:8px"><button class="btn" data-act="pnew" data-k="${kind}">🎲 새 시안 보기</button>${S.candNew?.[kind] ? `<button class="btn sm" data-act="preset" data-k="${kind}">기본 시안으로</button>` : ''}</div>
-  <h2>포스터 글꼴${ib(`모두 무료 글꼴이에요`)}</h2><label class="sr" for="pfsel-${kind}">포스터 글꼴</label><select id="pfsel-${kind}" class="inp pfsel" data-in="pfontsel" data-k="${kind}">${POSTER_FONTS.map(([k, n]) => `<option value="${k}" ${k === curF ? 'selected' : ''}>${n}${k === 'auto' ? ` (${POSTER_FONTS.find(x => x[0] === fontOf({ ...curD, font: 'auto' }))?.[1] || ''})` : ''}</option>`).join('')}</select>` }
+  <h2>포스터 글꼴${ib(`모두 무료 글꼴`)}</h2><label class="sr" for="pfsel-${kind}">포스터 글꼴</label><select id="pfsel-${kind}" class="inp pfsel" data-in="pfontsel" data-k="${kind}">${POSTER_FONTS.map(([k, n]) => `<option value="${k}" ${k === curF ? 'selected' : ''}>${n}${k === 'auto' ? ` (${POSTER_FONTS.find(x => x[0] === fontOf({ ...curD, font: 'auto' }))?.[1] || ''})` : ''}</option>`).join('')}</select>` }
 async function fillThumbs(kind, key) { if (S.thumbBusy?.[kind]) return; (S.thumbBusy ??= {})[kind] = 1; try { const L = candList(kind); for (let i = 0; i < L.length; i++) { const d = L[i]; const box = document.querySelector(`.pth[data-k="${kind}"][data-i="${i}"]`); if (!box || box.querySelector('img')) continue; const t = await thumbOf(kind, d, key); const b2 = document.querySelector(`.pth[data-k="${kind}"][data-i="${i}"]`); if (b2 && !b2.querySelector('img')) b2.insertAdjacentHTML('afterbegin', `<img src="${t}" alt="">`), b2.querySelector('.pth-ph')?.remove() } } catch (e) { console.error(e) } finally { S.thumbBusy[kind] = 0 } }
 function clearThumbs(kind, key) { for (const k in (S.dthumb || {})) if (k.startsWith(`${kind}:${key}:`)) delete S.dthumb[k] }
 async function applyDesign(kind, d) { if (kind === 'team') { const s = cur(); if (!s) return; await w(() => S.store.update(sp(S.sid), { posterDesign: d, posterTheme: null })); S.store.set('meta/poster', { ...(S.meta?.poster || {}), design: d }).catch(() => { }); const cv = await drawTeam({ ...s, posterDesign: d }, d); S.poster[S.sid] = cv.toDataURL('image/png'); const im = document.querySelector('img.poster:not(.schedimg)'); if (im) im.src = S.poster[S.sid] }
@@ -324,8 +324,8 @@ async function refreshPoster() { const s = cur(); if (!s) return; const c = awai
 async function sharePoster(download) {
   const b = await posterBlob(); const s0 = cur(); const name = `WF_매치데이_${S.sid.slice(5).replace('-', '')}${s0?.no ? `_${s0.no}회` : ''}.png`; const file = new File([b], name, { type: 'image/png' });
   if (!download && navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: 'WF MATCH DAY' }); return } catch (e) { if (e.name === 'AbortError') return } }
-  if (S.store?.dl) { try { await S.store.dl.save({ filename: name, data: b }); toast('이미지를 저장했어요.') } catch (e) { if (e?.code !== 'declined') toast('이 화면에서는 저장할 수 없어요.') } return }
-  const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove() }, 1000); toast('이미지를 저장했어요.');
+  if (S.store?.dl) { try { await S.store.dl.save({ filename: name, data: b }); toast('이미지를 저장함.') } catch (e) { if (e?.code !== 'declined') toast('이 화면에서는 저장할 수 없음.') } return }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove() }, 1000); toast('이미지를 저장함.');
 }
 function noticeText(s) {
   const lines = [`[${CFG.club?.short || 'WF'}] ${fmtDate(s.date)} ${s.time || ''} ${s.venue || ''}`.trim(), ''];

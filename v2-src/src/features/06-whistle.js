@@ -20,15 +20,15 @@ function awakeCheck() {
   const KA = CAP()?.KeepAwake; if (KA && want !== S.nativeAwake) { S.nativeAwake = want; try { want ? KA.keepAwake() : KA.allowSleep() } catch { } }
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { setTimeout(() => { try { render() } catch { } }, 0); awakeCheck(); if (Date.now() - (S.skewAt || 0) > 60000) syncClock() } });
-window.addEventListener('online', () => { syncClock(); toast('인터넷이 다시 연결됐어요.') });
-window.addEventListener('offline', () => toast('인터넷 연결이 끊겼어요. 신청·취소는 연결된 뒤에 해 주세요.'));
+window.addEventListener('online', () => { syncClock(); toast('인터넷이 다시 연결됨.') });
+window.addEventListener('offline', () => toast('인터넷 연결이 끊김. 신청·취소는 연결된 뒤에 하기.'));
 function watchPhases() {
   awakeCheck();
   scheduleWhistles(); const sid = S.mmSid || S.sid; if (!sid || !S.sessions[sid]) return; let run = false;
   for (const m of sessMatches(sid)) { const ci = clockInfo(m); const prev = S.prev[m.id]; S.prev[m.id] = ci.phase; if (m.timer?.running) run = true;
     if (prev === undefined || prev === ci.phase) continue; const e = ci.e;
     const sch = !!S.schedSig[m.id]; if ((prev === 'ready' || prev === 'rest') && ci.phase === 'h1' && e < 3) { if (!(S.startBlown[m.id] && Date.now() - S.startBlown[m.id] < 8000)) whistle([.9]) }
-    else if (sch) { } // 휘슬 엔진이 경기 시계에 맞춰 울려요
+    else if (sch) { } // 휘슬 엔진이 경기 시계에 맞춰 울림
     else if (prev === 'h1' && ci.phase === 'gk' && e - ci.a < 3) whistle([.3, .3]);
     else if (prev === 'gk' && ci.phase === 'h2' && e - ci.b < 3) whistle([.9]);
     else if (prev === 'h2' && ci.phase === 'full' && e - ci.c < 3) whistle([.3, .3, 1.3]); }

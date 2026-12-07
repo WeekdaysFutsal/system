@@ -30,17 +30,17 @@ async function applyMerge(map) {
       for (const col of ['auth', 'notifPrefs']) { try { const dv = await S.store.get(col + '/' + d); if (dv) { const cv = await S.store.get(col + '/' + c); if (!cv) await S.store.set(col + '/' + c, dv); await S.store.del(col + '/' + d) } } catch { } }
       try { for (const t of await S.store.query('pushTokens', [['pid', '==', d]])) await S.store.update('pushTokens/' + t.id, { pid: c }) } catch { }
       await S.store.del('players/' + d) } }
-async function mergeDups() { const groups = dupGroups(); if (!groups.length) { toast('같은 이름의 회원이 없어요.'); return }
+async function mergeDups() { const groups = dupGroups(); if (!groups.length) { toast('같은 이름의 회원이 없음.'); return }
   const plan = groups.map(ids => { const c = pickCanon(ids); return { canon: c, dups: ids.filter(x => x !== c) } }); const map = {}; plan.forEach(g => g.dups.forEach(d => map[d] = g.canon));
-  if (!confirm(`같은 이름 회원 ${plan.length}명을 한 사람으로 합칠까요?\n${plan.map(g => `· ${S.players[g.canon].name} (${g.dups.length + 1}개 → 1개)`).join('\n')}\n\n신청·팀·경기 기록·골/도움·연락처가 모두 합쳐지고, 되돌릴 수 없어요.`)) return;
-  S.merging = true; toast('합치는 중이에요… 잠시만 기다려 주세요.');
+  if (!confirm(`같은 이름 회원 ${plan.length}명을 한 사람으로 합칠까요?\n${plan.map(g => `· ${S.players[g.canon].name} (${g.dups.length + 1}개 → 1개)`).join('\n')}\n\n신청·팀·경기 기록·골/도움·연락처가 모두 합쳐지고, 되돌릴 수 없음.`)) return;
+  S.merging = true; toast('합치는 중… 잠시만 기다리기.');
   const ok = await w(() => applyMerge(map));
-  S.merging = false; if (ok) toast(`${plan.length}명의 중복 회원을 합쳤어요.`); render() }
+  S.merging = false; if (ok) toast(`${plan.length}명의 중복 회원을 합침.`); render() }
 const MSTAT = { staff: '운영진', special: '특별회원', active: '정회원', dormant: '장불회원', guest: '게스트', left: '탈퇴', expelled: '제명' };
-const GONE = new Set(['left', 'expelled']); const OUTST = new Set(['dormant', 'left', 'expelled']); // 탈퇴·제명: 로그인 불가, 신청·명단에서 빠지고 회원 정보와 지난 기록은 남아요
+const GONE = new Set(['left', 'expelled']); const OUTST = new Set(['dormant', 'left', 'expelled']); // 탈퇴·제명: 로그인 불가, 신청·명단에서 빠지고 회원 정보와 지난 기록은 남음
 const isGone = p => GONE.has(mstatus(p)); const isOut = p => OUTST.has(mstatus(p));
-const MISS_N = 10; // 정회원이 이만큼 연속으로 불참하면 회원 관리에서 표시해요
-function missStreaks() { const { ids, E } = attEntries('all'); const o = {}; Object.entries(S.players).forEach(([id, p]) => { if (mstatus(p) !== 'active') return; const first = ids.find(d => (E[d] || []).includes(id)) || ''; const cr = p.createdAt ? tsDay(p.createdAt) : ''; const c0 = first && cr ? (first < cr ? first : cr) : first || cr; let n = 0; for (let i = ids.length - 1; i >= 0; i--) { if (c0 && ids[i] < c0) break; if ((E[ids[i]] || []).includes(id)) break; n++ } o[id] = n }); return o } // 운영진·특별회원은 운영모드에 들어갈 수 있어요. (신청 0순위는 경기별 구장 예약자·경기 운영자만)
+const MISS_N = 10; // 정회원이 이만큼 연속으로 불참하면 회원 관리에서 표시함
+function missStreaks() { const { ids, E } = attEntries('all'); const o = {}; Object.entries(S.players).forEach(([id, p]) => { if (mstatus(p) !== 'active') return; const first = ids.find(d => (E[d] || []).includes(id)) || ''; const cr = p.createdAt ? tsDay(p.createdAt) : ''; const c0 = first && cr ? (first < cr ? first : cr) : first || cr; let n = 0; for (let i = ids.length - 1; i >= 0; i--) { if (c0 && ids[i] < c0) break; if ((E[ids[i]] || []).includes(id)) break; n++ } o[id] = n }); return o } // 운영진·특별회원은 운영모드에 들어갈 수 있음. (신청 0순위는 경기별 구장 예약자·경기 운영자만)
 function mstatus(p) { const st = p?.status || (p?.guest ? 'guest' : 'active'); return st === 'active' && p?.staff ? 'staff' : st }
 function stopAdminWatch() { for (const k of ['unsubAuth', 'unsubContacts', 'unRules']) { try { S[k]?.() } catch { } S[k] = null } }
 function watchContacts() { if (!S.admin || S.unsubContacts || !S.store) return; S.unsubAuth = S.store.watchCol('auth', docs => { const o = {}; docs.forEach(d => o[d.id] = true); S.authMap = o; render() }); S.unsubContacts = S.store.watchCol('contacts', docs => { const o = {}; docs.forEach(d => { const { id, ...r } = d; o[id] = r }); S.contacts = o; render() }) }
@@ -66,19 +66,19 @@ function colFilterSheet(k) { const c = mcol(k); const all = memberRows(); const 
   return `<h4>${c[1]}</h4><div class="cf-sort"><button class="btn sm" data-act="colsort" data-k="${k}" data-d="1">${c[3] === 'n' ? '작은 수부터 ▲' : '오름차순 ▲ (ㄱ→ㅎ)'}</button><button class="btn sm" data-act="colsort" data-k="${k}" data-d="-1">${c[3] === 'n' ? '큰 수부터 ▼' : '내림차순 ▼ (ㅎ→ㄱ)'}</button></div>
     <input class="inp" type="search" placeholder="값 검색" value="${esc(S.colQ || '')}" data-in="colq" style="margin:10px 0 6px">
     <div class="cf-all"><button class="linkbtn" data-act="colall">모두 선택</button><button class="linkbtn" data-act="colnone">모두 해제</button><span class="muted">${tmp.length}/${vals.length}개 선택</span></div>
-    <div class="cf-list">${shown.map(v => `<label class="cf-item"><input type="checkbox" data-in="colfv" value="${esc(v)}" ${tmp.includes(v) ? 'checked' : ''}><span>${v === '' ? '<i class="muted">(비어 있음)</i>' : esc(v)}</span><small>${cnt[v]}</small></label>`).join('') || '<p class="muted">맞는 값이 없어요.</p>'}</div>
+    <div class="cf-list">${shown.map(v => `<label class="cf-item"><input type="checkbox" data-in="colfv" value="${esc(v)}" ${tmp.includes(v) ? 'checked' : ''}><span>${v === '' ? '<i class="muted">(비어 있음)</i>' : esc(v)}</span><small>${cnt[v]}</small></label>`).join('') || '<p class="muted">맞는 값이 없음.</p>'}</div>
     <div class="row" style="margin-top:12px"><button class="btn" data-act="colclear" data-k="${k}">필터 해제</button><button class="btn primary" data-act="colapply" data-k="${k}" ${tmp.length ? '' : 'disabled'}>적용</button></div>` }
 function viewMembers() { const mv = ['att', 'out'].includes(S.memv) ? S.memv : 'list'; const nOut = Object.values(S.players).filter(isGone).length; const tg = subnav([['list', '회원 관리'], ['att', '출석 관리'], ['out', `탈퇴·제명${nOut ? ' ' + nOut : ''}`]], mv, 'memv'); if (mv === 'att') return tg + viewAttendance(); if (mv === 'out') return tg + viewOut(); return tg + viewMembers0() }
 function viewOut() { const ids = Object.keys(S.players).filter(id => isGone(S.players[id])).sort((a, b) => (S.players[b].outAt || '').localeCompare(S.players[a].outAt || '') || pname(a).localeCompare(pname(b), 'ko'));
   const cand = byName(Object.keys(S.players).filter(id => !isGone(S.players[id]))); const AT = {}; attRows('all').rows.forEach(r => AT[r.id] = r); const kd = S.outKind || 'left';
-  return `<section class="panel pad out-add"><h3 class="stl-h">탈퇴 · 제명 등록${ib(`등록하면 로그인할 수 없고, 신청·명단에서 빠져요. 회원 정보와 지난 경기 기록은 그대로 남아요.`)}</h3>
+  return `<section class="panel pad out-add"><h3 class="stl-h">탈퇴 · 제명 등록${ib(`등록하면 로그인할 수 없고, 신청·명단에서 빠짐. 회원 정보와 지난 경기 기록은 그대로 남음.`)}</h3>
     <div class="out-f"><input id="out-name" class="inp" list="out-list" placeholder="회원 이름"><datalist id="out-list">${cand.map(id => `<option value="${esc(pname(id))}">`).join('')}</datalist>
     <span class="stl-seg" role="group">${['left', 'expelled'].map(k => `<button class="${kd === k ? 'on' : ''}" data-act="outkind" data-v="${k}" aria-pressed="${kd === k}">${MSTAT[k]}</button>`).join('')}</span>
-    <input id="out-date" class="inp" type="date" value="${today()}" aria-label="처리일"><input id="out-why" class="inp" placeholder="사유 (운영진만 보여요)"><button class="btn sm primary" data-act="outadd">등록</button></div></section>
+    <input id="out-date" class="inp" type="date" value="${today()}" aria-label="처리일"><input id="out-why" class="inp" placeholder="사유 (운영진만 보임)"><button class="btn sm primary" data-act="outadd">등록</button></div></section>
   ${ids.length ? `<div class="panel sheetwrap" style="margin-top:12px"><table class="grid out-tbl"><thead><tr><th>이름</th><th>구분</th><th>처리일</th><th>사유</th><th>연락처</th><th>출석</th><th>최근 출석</th><th>관리</th></tr></thead><tbody>
     ${ids.map(id => { const p = S.players[id], c = S.contacts?.[id] || {}, st = mstatus(p); return `<tr class="out-${st}"><td><b>${esc(p.name)}</b></td><td><span class="out-tag ${st}">${MSTAT[st]}</span></td><td><input class="cell" type="date" value="${esc(p.outAt || '')}" data-in="outcell" data-id="${id}" data-f="outAt" style="width:140px"></td><td><input class="cell w-memo" type="text" value="${esc(c.outReason || '')}" placeholder="사유" data-in="outcell" data-id="${id}" data-f="outReason"></td><td>${esc(c.phone || '')}</td><td class="num">${AT[id]?.n || 0}회</td><td class="num">${AT[id]?.last ? AT[id].last.slice(2).replace(/-/g, '.') : '-'}</td><td class="acts"><button class="btn sm" data-act="outundo" data-id="${id}">정회원으로 되돌리기</button></td></tr>` }).join('')}</tbody></table></div>`
-  : '<div class="panel" style="margin-top:12px"><p class="empty">탈퇴·제명 처리된 회원이 없어요.</p></div>'}
-  ${ibm(`탈퇴·제명 회원은 회원 관리의 '전체' 목록에서 빠지고, 위 표에서만 관리해요. 되돌리면 다시 로그인할 수 있어요.`)}` }
+  : '<div class="panel" style="margin-top:12px"><p class="empty">탈퇴·제명 처리된 회원이 없음.</p></div>'}
+  ${ibm(`탈퇴·제명 회원은 회원 관리의 '전체' 목록에서 빠지고, 위 표에서만 관리함. 되돌리면 다시 로그인할 수 있음.`)}` }
 function viewMembers0() {
   const q = (S.mq || '').trim(); const f = S.mstat || 'all';
   const allRows = memberRows(); let rows = allRows.filter(r => !GONE.has(r.status)); const cnt = k => allRows.filter(r => r.status === k).length; const MS = missStreaks(); const nMiss = Object.values(MS).filter(n => n >= MISS_N).length;
@@ -89,10 +89,10 @@ function viewMembers0() {
   <div class="mtools"><input class="inp" type="search" id="mq" placeholder="이름, 연락처, 메모 검색" value="${esc(q)}" data-in="mq">
   <div class="seg">${[['all', `전체 ${allRows.filter(r => !GONE.has(r.status)).length}`], ...Object.entries(MSTAT).filter(([k]) => !GONE.has(k)).map(([k, n]) => [k, `${n} ${cnt(k)}`]), ...(nMiss ? [['miss', `⚠️ ${MISS_N}회 연속 불참 ${nMiss}`]] : [])].map(([k, n]) => `<button role="tab" data-act="mstat" data-k="${k}" aria-selected="${f === k}">${n}</button>`).join('')}</div>
 </div>${fk.length || S.colSort ? `<div class="cf-bar">${fk.map(k => `<button class="chip sel" data-act="colclear" data-k="${k}">${mcol(k)[1]}: ${S.colF[k].length > 2 ? S.colF[k].slice(0, 2).map(v => esc(v || '(빈칸)')).join(', ') + ` 외 ${S.colF[k].length - 2}` : S.colF[k].map(v => esc(v || '(빈칸)')).join(', ')} ✕</button>`).join('')}${S.colSort ? `<span class="chip">정렬: ${mcol(S.colSort.k)[1]} ${S.colSort.d > 0 ? '▲' : '▼'}</span>` : ''}<button class="linkbtn" data-act="colreset">모두 초기화</button><span class="muted">${rows.length}명 표시</span></div>` : ''}`;
-  { const dg = dupGroups(); if (dg.length) h += `<div class="panel pad dupbar"><div><b>⚠️ 같은 이름 회원 ${dg.length}명</b><p class="note" style="margin:4px 0 0">${dg.map(ids => esc(S.players[ids[0]].name) + ` ×${ids.length}`).join(', ')}${ibm(`한 사람으로 합치면 신청·팀·경기 기록·골/도움·연락처가 모두 합쳐져요.`)}</p></div><button class="btn primary" data-act="mergedups" ${S.merging ? 'disabled' : ''}>${S.merging ? '합치는 중…' : '한 사람으로 합치기'}</button></div>` }
+  { const dg = dupGroups(); if (dg.length) h += `<div class="panel pad dupbar"><div><b>⚠️ 같은 이름 회원 ${dg.length}명</b><p class="note" style="margin:4px 0 0">${dg.map(ids => esc(S.players[ids[0]].name) + ` ×${ids.length}`).join(', ')}${ibm(`한 사람으로 합치면 신청·팀·경기 기록·골/도움·연락처가 모두 합쳐짐.`)}</p></div><button class="btn primary" data-act="mergedups" ${S.merging ? 'disabled' : ''}>${S.merging ? '합치는 중…' : '한 사람으로 합치기'}</button></div>` }
   const nsel = Object.values(S.msel || {}).filter(Boolean).length;
   if (nsel) h += `<div class="bulkbar"><b>${nsel}명 선택</b><button class="btn sm" data-act="mselclear">선택 해제</button><button class="btn sm danger" data-act="mbulkdel">선택 삭제</button></div>`;
-  if (!rows.length) return h + `<div class="panel"><p class="empty">${q || fk.length ? '조건에 맞는 회원이 없어요.' : '회원이 없어요. 회원 추가나 명단 붙여넣기로 등록하세요.'}</p></div>`;
+  if (!rows.length) return h + `<div class="panel"><p class="empty">${q || fk.length ? '조건에 맞는 회원이 없음.' : '회원이 없음. 회원 추가나 명단 붙여넣기로 등록하기.'}</p></div>`;
   h += `<div class="panel sheetwrap memwrap"><table class="grid"><thead><tr><th class="ck"><input type="checkbox" class="staffck" data-in="mselall" aria-label="모두 선택" ${rows.length && rows.every(r => S.msel?.[r.id]) ? 'checked' : ''}></th>${mTh('name', 'stick')}${mTh('status')}${mTh('login')}${mTh('birth')}${mTh('phone')}${mTh('memo')}${mTh('att')}${mTh('attr')}${mTh('attLast')}<th>관리</th></tr></thead><tbody>
   ${rows.map(r => `<tr class="${S.msel?.[r.id] ? 'msel' : ''} ${(MS[r.id] || 0) >= MISS_N ? 'miss10' : ''}" ${(MS[r.id] || 0) >= MISS_N ? `title="${MS[r.id]}회 연속 불참"` : ''}><td class="ck"><input type="checkbox" class="staffck" data-in="msel" data-id="${r.id}" ${S.msel?.[r.id] ? 'checked' : ''} aria-label="${esc(r.name)} 선택"></td><td class="stick"><div class="nmcell ${(MS[r.id] || 0) >= MISS_N ? 'miss' : ''}"><input class="cell w-name" type="text" value="${esc(r.name)}" data-in="mcell" data-id="${r.id}" data-f="name" ${(MS[r.id] || 0) >= MISS_N ? `style="width:calc(${[...r.name].reduce((a, ch) => a + (/[가-힣]/.test(ch) ? 1.05 : .62), 0).toFixed(2)}em + 14px)"` : ''}>${(MS[r.id] || 0) >= MISS_N ? `<button type="button" class="misswarn" data-tip="${MS[r.id]}회 연속 불참" aria-label="${MS[r.id]}회 연속 불참" title="${MS[r.id]}회 연속 불참">⚠️</button>` : ''}</div></td>
     <td><select class="cell w-st st-${r.status}" data-in="mcell" data-id="${r.id}" data-f="status">${Object.entries(MSTAT).map(([k, n]) => `<option value="${k}" ${r.status === k ? 'selected' : ''}>${n}</option>`).join('')}</select></td>
@@ -102,7 +102,7 @@ function viewMembers0() {
     <td><input class="cell w-memo" type="text" value="${esc(r.memo)}" title="${esc(r.memo)}" placeholder="메모" data-in="mcell" data-id="${r.id}" data-f="memo"></td>
     <td class="num"><button class="attcell" data-act="attp" data-id="${r.id}"><b>${r.att}</b>회</button></td><td class="num"><div class="att-rate sm"><div class="att-bar"><i style="width:${r.attr}%"></i></div><span>${r.attr}%</span></div></td><td class="num">${r.attLast ? r.attLast.slice(5).replace('-', '.') : '-'}</td>
     <td class="acts"><button class="btn sm danger" data-act="mdel" data-id="${r.id}">삭제</button></td></tr>`).join('')}</tbody></table></div>
-  ${ibm(`칸을 눌러 바로 고치면 저장돼요. 회원 유형: 운영진(운영모드) · 특별회원(운영모드) · 정회원 · 장불회원(쉬는 회원, 신청·명단에서 빠져요) · 게스트. 장불회원으로 바꿔도 지난 기록은 그대로 남아요. 탈퇴·제명은 위 '탈퇴·제명' 메뉴에서 관리해요. 정회원이 ${MISS_N}회 연속 불참하면 줄이 주황색이 되고 이름 옆에 ⚠️가 떠요. ⚠️를 누르거나 마우스를 올리면 몇 회 연속 불참인지 보여요. 연락처와 메모는 운영모드에서만 보여요.`)}`;
+  ${ibm(`칸을 눌러 바로 고치면 저장됨. 회원 유형: 운영진(운영모드) · 특별회원(운영모드) · 정회원 · 장불회원(쉬는 회원, 신청·명단에서 빠짐) · 게스트. 장불회원으로 바꿔도 지난 기록은 그대로 남음. 탈퇴·제명은 위 '탈퇴·제명' 메뉴에서 관리함. 정회원이 ${MISS_N}회 연속 불참하면 줄이 주황색이 되고 이름 옆에 ⚠️가 뜸. ⚠️를 누르거나 마우스를 올리면 몇 회 연속 불참인지 보임. 연락처와 메모는 운영모드에서만 보임.`)}`;
   return h;
 }
 function parseMemberLines(txt) {
@@ -124,14 +124,14 @@ async function exportMembersCSV() {
   const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
   const csv = '\ufeff' + [['이름', '회원 유형', '연락처', '메모', '출석', '출석률(%)', '최근 출석', '골'], ...rows.map(r => [r.name, MSTAT[r.status], r.phone, r.memo, r.att, r.attr, r.attLast, r.g])].map(r => r.map(q).join(',')).join('\n');
   const name = `WD_FUTSAL_회원명단_${today().replace(/-/g, '')}.csv`; const blob = new Blob([csv], { type: 'text/csv' });
-  if (S.store?.dl) { try { await S.store.dl.save({ filename: name, data: blob }); toast('회원 명단을 저장했어요.') } catch (e) { if (e?.code !== 'declined') toast('이 화면에서는 저장할 수 없어요.') } return }
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove() }, 1000); toast('회원 명단을 저장했어요.');
+  if (S.store?.dl) { try { await S.store.dl.save({ filename: name, data: blob }); toast('회원 명단을 저장함.') } catch (e) { if (e?.code !== 'declined') toast('이 화면에서는 저장할 수 없음.') } return }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove() }, 1000); toast('회원 명단을 저장함.');
 }
 
 async function sendChat() { if (isMaster()) { const i = document.getElementById('chatin'); if (i) i.value = ''; return } if (!S.admin && !myTeam(cur()) && quietView()) return;
   const inp = document.getElementById('chatin'); if (!inp || S.sending) return; const text = inp.value.trim(); if (!text) return;
   const mk = myTeam(cur()); let name = mk ? pname(cur().captains[mk]) : S.admin ? (S.me || '운영진') : S.me;
-  if (!name) { const n = prompt('채팅에 표시할 이름을 입력하세요'); if (!n || !n.trim()) return; S.me = n.trim().slice(0, 12); save('me', S.me); name = S.me }
+  if (!name) { const n = prompt('채팅에 표시할 이름을 입력하기'); if (!n || !n.trim()) return; S.me = n.trim().slice(0, 12); save('me', S.me); name = S.me }
   S.sending = true; inp.value = ''; let sent = false;
   try { sent = await w(() => S.store.add(sp(S.sid) + '/chat', { name, uid: myUid(), team: mk || null, admin: !mk && S.admin, text: text.slice(0, 300), at: Date.now() })) } finally { S.sending = false; if (!sent) { const i2 = document.getElementById('chatin'); if (i2 && !i2.value) i2.value = text } }
   document.getElementById('chatin')?.focus();
