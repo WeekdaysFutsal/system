@@ -117,3 +117,15 @@ async function drawParking(sid) {
   if (await w(() => S.store.update(sp(sid), { parkWin: win, parkDrawAt: Date.now(), parkLadder: L }))) { S.sheet = { type: 'parkladder', sid }; render(); setTimeout(() => toast(`주차 당첨: ${win.map(pname).join(', ')}`), Math.min(6000, 1100 + elig.length * 450)) }
 }
 
+
+// 마감 후 역할 추천 (재정립: 반복은 기본값으로): 빈자리만 채움 — 운영자는 이번 시즌 운영 횟수 적은 순 · 출석 많은 순, 주장은 시즌 승점 높은 순, 당번은 자원한 사람
+function autoRoles(s) { const ps = participants(s).filter(p => p && S.players[p] && !isGuest(p)); const up = {}; const SY = s.date.slice(0, 4);
+  const past = Object.values(S.sessions).filter(x => x && x.date < s.date && x.date.startsWith(SY));
+  const opN = p => past.filter(x => (x.ops || []).includes(p)).length, attN = p => past.filter(x => (x.applicants || []).includes(p)).length;
+  const caps = TK(s).map(k => s.captains?.[k]).filter(Boolean); let ops = (s.ops || []).filter(p => p && S.players[p]);
+  if (ops.length < nC(s)) { const add = ps.filter(p => !ops.includes(p) && !caps.includes(p)).sort((a, b) => opN(a) - opN(b) || attN(b) - attN(a)).slice(0, nC(s) - ops.length); if (add.length) { ops = [...ops, ...add]; up.ops = ops } }
+  const miss = TK(s).filter(k => !s.captains?.[k]);
+  if (miss.length) { const pts = Object.fromEntries(winRows(SY).rows.map(r => [r.id, r.pts])); const cand = ps.filter(p => !ops.includes(p) && !caps.includes(p)).sort((a, b) => (pts[b] || 0) - (pts[a] || 0) || attN(b) - attN(a));
+    miss.forEach((k, i) => { if (cand[i]) { up['captains.' + k] = cand[i]; up['captainTokens.' + k] = rand() } }) }
+  for (const k of ['ball', 'drink']) { if ((s.duty?.[k] || []).length) continue; const vol = ps.filter(p => s.dutyReq?.[k]?.[p]); if (!vol.length) continue; up['duty.' + k] = vol; if (k === 'drink') { const tk = drinkAssign(s, vol); if (tk) up.drinkTask = tk } }
+  return up }

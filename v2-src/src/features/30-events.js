@@ -251,11 +251,11 @@ document.addEventListener('click', async e => {
     case 'stlimg': { const ss = S.sessions[S.sid]; toast('이미지를 만드는 중이에요…'); try { const c = await drawSettle(ss); const b = await new Promise(r => c.toBlob(r, 'image/png')); await shareBlob(b, `WDFS_운영비정산_${ss.date}.png`, el.dataset.v === 'dl') } catch (e) { console.error(e); toast('이미지를 만들지 못했어요.') } break }
     case 'stldb0': { if (!needAdmin()) break; const ss = S.sessions[S.sid]; if (ss.closed) { toast('정산이 끝나 기록이 잠긴 경기예요.'); break } const old = ss.drinkBuy?.[id] || {}; await w(() => S.store.update(sp(S.sid), { [`drinkBuy.${id}`]: { ...old, amt: 0, at: Date.now(), by: myPid() || 'admin' } }), `${pname(id)} 님 물 구입비를 0원(산 것 없음)으로 기록했어요.`); break }
     case 'stltbl': S.sheet = { type: 'stltbl', sid: S.sid }; render(); break;
-    case 'stlstep': { const v = Math.max(0, Math.min(3, +el.dataset.v || 0)); S.stlStep = { ...(S.stlStep || {}), [S.sid]: v }; S.stlConfirm = null; render(); window.scrollTo(0, 0); break }
+    case 'stlstep': { const v = Math.max(0, Math.min(1, +el.dataset.v || 0)); S.stlStep = { ...(S.stlStep || {}), [S.sid]: v }; S.stlConfirm = null; render(); window.scrollTo(0, 0); break }
     case 'stlrecv': { if (!needAdmin()) break; const ss = S.sessions[S.sid]; const on = !!ss?.settle?.recv?.[id]; await w(() => S.store.update(sp(S.sid), { [`settle.recv.${id}`]: on ? null : { at: Date.now(), by: S.me || '운영진' } })); break }
     case 'stlclose': { if (!needAdmin()) break; const ss = S.sessions[S.sid]; if (ss.closed) break; if (!el.dataset.v) { S.stlConfirm = S.sid; render(); break } if (el.dataset.v === '0') { S.stlConfirm = null; render(); break }
       const C = stlCalc(ss); const snap = { v: 3, rwd: C.Rtot, at: Date.now(), by: S.me || '운영진', fee: C.F, reward: C.Rper, drink: C.D, penalty: C.penTot, collected: C.collected, diff: C.diff, rows: C.rows.map(x => ({ pid: x.pid, owe: x.owe, get: x.get, pen: x.pen, buy: x.buy || 0 })) };
-      if (await w(() => S.store.update(sp(S.sid), { closed: { at: snap.at, by: snap.by }, 'settle.result': snap }), '정산을 완료했어요. 이제 공지하고 입금을 확인해요.')) { S.stlConfirm = null; S.stlStep = { ...(S.stlStep || {}), [S.sid]: 3 }; render(); window.scrollTo(0, 0) } break }
+      if (await w(() => S.store.update(sp(S.sid), { closed: { at: snap.at, by: snap.by }, 'settle.result': snap }), '정산을 완료했어요. 이제 공지하고 입금을 확인해요.')) { S.stlConfirm = null; S.stlStep = { ...(S.stlStep || {}), [S.sid]: 1 }; render(); window.scrollTo(0, 0) } break }
     case 'stlunlock': { if (!needAdmin()) break; if (S.stlConfirm !== 'un' + S.sid) { S.stlConfirm = 'un' + S.sid; toast('한 번 더 누르면 잠금이 풀려요.'); setTimeout(() => { if (S.stlConfirm === 'un' + S.sid) S.stlConfirm = null }, 4000); break } S.stlConfirm = null; await w(() => S.store.update(sp(S.sid), { closed: null }), '잠금을 풀었어요. 다시 고칠 수 있어요.'); break }
     case 'feemonth': S.feeMonth = el.dataset.v; render(); break;
     case 'lgkind': S.lgKind = el.dataset.v; { const ss = S.sessions[S.sid]; const bk = document.getElementById('stl-bank'); if (ss && bk) bk.innerHTML = stlLedger(ss, stlCalc(ss)); else render() } break;
@@ -465,6 +465,11 @@ document.addEventListener('click', async e => {
     case 'calmove': { const [y, m] = id.split('-'); S.cal = { mode: 'move', from: id, y: +y, m: +m - 1, sel: [] }; S.sheet = { type: 'cal' }; render(); break }
     case 'calnav': { const c = S.cal; c.m += +el.dataset.d; if (c.m < 0) { c.m = 11; c.y-- } if (c.m > 11) { c.m = 0; c.y++ } render(); break }
     case 'calday': { const c = S.cal; if (c.mode === 'move') c.sel = [id]; else c.sel = c.sel.includes(id) ? c.sel.filter(x => x !== id) : [...c.sel, id]; if (c.mode !== 'move' && c.f && c.f.noAuto !== false) { const f0 = c.sel.slice().sort()[0]; c.f.no = f0 ? nextNoFor(f0) : '' } render(); break }
+    case 'autoroles': { if (!needAdmin()) break; const ss = S.sessions[id]; if (!ss) break; const up = autoRoles(ss); const n = Object.keys(up).length;
+      if (!n) { toast('채울 빈자리 없음'); break } await w(() => S.store.update(sp(id), up), '추천으로 채움 · 바꿀 사람만 수정'); break }
+    case 'calrep': { const c = S.cal; if (!c || !c.sel.length) break; const f0 = c.sel.slice().sort()[0]; const n = Math.max(1, Math.min(12, +el.dataset.v || 4)); const L = [];
+      for (let i = 0; i < n; i++) { const d = new Date(f0 + 'T00:00'); d.setDate(d.getDate() + 7 * i); const id = `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`; if (!S.sessions[id]) L.push(id) }
+      c.sel = L; if (c.f && c.f.noAuto !== false) c.f.no = L[0] ? nextNoFor(L[0]) : ''; render(); break }
     case 'caladdgo': await addSessions(); break;
     case 'calmovego': await moveSession(); break;
     case 'copyrecruit': { const t = recruitText(S.tab === 'notice' && S.noticeTab === 'recruit' && S.sessions[S.nsid] ? S.sessions[S.nsid] : s); try { await navigator.clipboard.writeText(t); toast('모집 공지를 복사했어요.') } catch { prompt('아래 내용을 복사하세요', t.replace(/\n/g, ' / ')) } break }

@@ -59,7 +59,7 @@ function calSheet() {
   ${feeFields({ fee: f.fee, paid: !!f.paid, reward: f.reward, attr: f => `data-in="calf" data-f="${f}"`, hasRes: true })}
   <div class="field"><span>신청 오픈</span><div class="offs">경기 <input class="inp w-num" type="number" min="0" max="30" value="${f.openD}" data-in="calf" data-f="openD">일 전 <input class="inp" type="time" value="${esc(f.openT)}" data-in="calf" data-f="openT"></div></div>
   <div class="field"><span>신청 마감</span><div class="offs">경기 <input class="inp w-num" type="number" min="0" max="30" value="${f.closeD}" data-in="calf" data-f="closeD">일 전 <input class="inp" type="time" value="${esc(f.closeT)}" data-in="calf" data-f="closeT"></div></div></div>
-  ${c.sel.length ? `<p class="note">${c.sel.slice().sort().map(id => fmtDate(id)).join(', ')}</p>` : ''}
+  ${c.sel.length ? `<div class="np-rep"><span>${dow(c.sel.slice().sort()[0])}요일 매주 반복</span>${[4, 8, 12].map(n => `<button class="chip" data-act="calrep" data-v="${n}">${n}주</button>`).join('')}</div><p class="note">${c.sel.slice().sort().map(id => fmtDate(id)).join(', ')}</p>` : ''}
   <div class="row" style="margin-top:12px"><button class="btn primary" data-act="caladdgo" ${c.sel.length ? '' : 'disabled'}>${c.sel.length ? `${c.sel.length}개 경기 추가` : '날짜를 고르세요'}</button></div>`;
 }
 // 경기 등록·수정: 구장 예약비(+예약자에게 지급했는지)와 예약자 사례금 — 정산 화면에 그대로 불러와요
@@ -136,16 +136,16 @@ function nextBar(s, step) { if (!S.admin) return ''; const ms = sessMatches(s.da
   else if (step === 'captain') { const nOp = (s.ops || []).filter(p => p && S.players[p]).length, nCap = TK(s).filter(k => s.captains?.[k]).length; const pk = parkApps(s).length, pw = (s.parkWin || []).length;
     chk(nOp >= nC(s), `운영자 ${Math.min(nOp, nC(s))}/${nC(s)}`); chk(nCap === nT(s), `주장 ${nCap}/${nT(s)}`); chk((s.duty?.ball || []).length, '공당'); chk((s.duty?.drink || []).length, '물당'); chk(!parkN(s) || !pk || pw >= Math.min(pk, parkN(s)), !parkN(s) ? '주차 없음' : pk ? `주차 ${pw}/${Math.min(pk, parkN(s))}` : '주차 신청 없음');
     if ((s.draftStatus || 'ready') !== 'ready' || s.room?.open) { btn = go('draft'); label = '드래프트로'; items = [] } // 주장이 먼저 '입장'만 눌러 둔 경우(room은 있지만 열리지 않음)에는 아직 방 열기
-    else { on = items.every(x => x[0]); btn = 'data-act="openroom"'; label = '드래프트 방 열기' } }
+    else { on = items.every(x => x[0]); btn = 'data-act="openroom"'; label = '드래프트 방 열기'; if (!on) sec = `<button class="btn" data-act="autoroles" data-id="${s.date}">추천으로 채우기</button>` } }
   else if (step === 'draft') { const tot = (s.applicants || []).length, picked = TK(s).reduce((a, k) => a + teamPlayers(s, k).length, 0);
     if (s.draftStatus === 'done') { btn = go('trade'); label = '팀 확정·공지로' } else { chk(false, s.draftStatus === 'live' ? `지명 ${picked}/${tot}` : '드래프트 시작 전'); on = false; btn = go('trade'); label = '팀 확정·공지로' } }
   else if (step === 'trade') { chk(s.draftStatus === 'done', '드래프트 완료'); chk(!!s.teamNoticeAt, s.teamNoticeAt ? '팀 발표 알림 보냄' : '팀 발표 알림 (선택)'); items = items.map((x, i) => i === 1 ? [true, x[1], !s.teamNoticeAt] : x);
     on = s.draftStatus === 'done' && allPicked(s); if (ms.length) { btn = go('match'); label = '경기진행으로' } else { btn = 'data-act="mkmatches"'; label = '팀 확정 · 경기 일정 만들기' } }
   else if (step === 'match') { const d = ms.filter(m => m.status === 'done').length; chk(ms.length && d === ms.length, `경기 ${d}/${ms.length || NG(s)}`); on = !!ms.length && d === ms.length; btn = go('result'); label = '경기결과로' }
   else if (step === 'result') { if (stlOn(s)) { btn = go('settle'); label = '운영비 정산으로' } else { btn = ''; label = '모든 단계 완료 ✓' } }
-  else if (step === 'settle') { if (s.closed) { const k = stlStepOf(s); if (k < 3) { btn = 'data-act="stlstep" data-v="3"'; label = '공지·입금 확인'; on = true } else { const R = stlRecv(s, stlCalc(s)); on = false; label = R.todo.length ? `입금 확인 ${R.done}/${R.todo.length}` : '정산 완료됨 ✓'; btn = '' } }
+  else if (step === 'settle') { if (s.closed) { const k = stlStepOf(s); if (k < 1) { btn = 'data-act="stlstep" data-v="1"'; label = '공지·입금 확인'; on = true } else { const R = stlRecv(s, stlCalc(s)); on = false; label = R.todo.length ? `입금 확인 ${R.done}/${R.todo.length}` : '정산 완료됨 ✓'; btn = '' } }
     else if (S.stlConfirm === s.date) { btn = 'data-act="stlclose" data-v="1"'; label = '정말 정산 완료'; sec = '<button class="btn" data-act="stlclose" data-v="0">취소</button>' }
-    else { const C = stlCalc(s); const k = stlStepOf(s); chk(C.F > 0, '구장 사용료'); if (k < 2) { btn = `data-act="stlstep" data-v="${k + 1}"`; label = `다음: ${STL_STEPS[k + 1][1]}`; on = true } else { btn = 'data-act="stlclose"'; label = '정산 확정하고 잠그기'; on = C.F > 0 } } }
+    else { const C = stlCalc(s); const k = stlStepOf(s); chk(C.F > 0, '구장 사용료'); if (k < 1) { btn = `data-act="stlstep" data-v="${k + 1}"`; label = `다음: ${STL_STEPS[k + 1][1]}`; on = true } else { btn = 'data-act="stlclose"'; label = '정산 확정하고 잠그기'; on = C.F > 0 } } }
   else return '';
   const chips = items.map(([ok, txt, opt]) => `<span class="nb-c ${ok ? (opt ? 'opt' : 'ok') : ''}">${ok && !opt ? '✓' : '○'} ${esc(txt)}</span>`).join('');
   setTimeout(() => { const d = document.querySelector('.chatdock'); document.documentElement.style.setProperty('--cdh', (d && d.getClientRects().length ? Math.round(d.getBoundingClientRect().height) : 0) + 'px') }, 0);
