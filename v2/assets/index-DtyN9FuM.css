@@ -4024,3 +4024,8 @@ html body .board-table:not(.dmbt) .stk .jf.mini{--fw:64px}
 .jf .pfg,.jf .pfx{position:absolute;top:2%;display:grid;place-items:center;width:calc(var(--fw)*.26);height:calc(var(--fw)*.26);border-radius:50%;font:900 calc(var(--fw)*.16)/1 'Noto Sans KR',sans-serif;font-style:normal;z-index:3;pointer-events:none}
 .jf .pfg{left:4%;background:#FFC83D;color:#2A1A00;box-shadow:0 0 0 1.5px rgba(0,0,0,.35)}
 .jf .pfx{right:4%;background:rgba(10,15,28,.85);color:#fff;box-shadow:0 0 0 1.5px rgba(255,255,255,.5)}
+/* PC 홈: 왼쪽·오른쪽 열 높이 맞춤 — 짧은 쪽 열의 주 카드가 늘어나고 내용은 가운데 */
+html .e-home.eg.eg-2c{align-items:stretch!important}
+html .e-home.eg.eg-2c>.eg-c1>.eg-hero{flex:1 1 auto;justify-content:center}
+html .e-home.eg.eg-2c>.eg-c2>section:last-of-type{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center}
+html .e-home.eg.eg-2c>.eg-c2>section:last-of-type>.apbig{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center}
