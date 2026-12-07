@@ -76,6 +76,7 @@ document.addEventListener('click', async e => {
   if (LOCK_ACTS.has(act)) { const lsid = act === 'dbsave' ? id : S.sid; if (S.sessions[lsid]?.closed) { toast('정산이 끝나 기록이 잠긴 경기예요. 고치려면 운영비 정산에서 잠금을 풀어 주세요.'); return } } const s = cur(); const m = S.openMatch ? M(S.openMatch) : null;
   if (act && act.startsWith('mm') && !['mmtoggle', 'mmtake', 'mmgrab', 'mmsetpair', 'mmrelease', 'mmmode', 'mmrecask', 'mmrecok', 'mmrecno', 'mmreclaim', 'mmpick'].includes(act) && S.tab === 'mm' && !mmIsCtl()) { toast('보기 전용이에요. 진행자만 조작할 수 있어요.'); return }
   switch (act) {
+    case 'gorank': S.tab = 'results'; S.resv = 'win'; S.detail = null; render(); window.scrollTo(0, 0); break;
     case 'tab': if (S.fs) fsExit(); S.tab = el.dataset.v; if (S.admin && S.tab === 'run') { const r = runSid(); if (r) { S.sid = r; S.step = null; watchChat() } } S.openMatch = null; S.sheet = null; S.sel = null; S.sub = null; S.detail = null; render(); window.scrollTo(0, 0); break;
     case 'home': S.sid = null; S.step = null; watchChat(); render(); break;
     case 'gostage': if (!needAdmin() && el.dataset.v !== 'trade') break; if (el.dataset.v === 'captain' && !(await freezeApps(s))) break; await setStage(el.dataset.v); break;
@@ -508,7 +509,7 @@ document.addEventListener('click', async e => {
       { S.sheet = { type: 'adminpin' }; render(); setTimeout(() => document.getElementById('ap-pin')?.focus(), 60) } break;
     case 'adminpinok': { const pin = (document.getElementById('ap-pin')?.value || '').trim(); if (!(await adminPinOk(pin))) { toast('비밀번호가 달라요.'); const x = document.getElementById('ap-pin'); if (x) { x.value = ''; x.focus() } break }
         document.activeElement?.blur(); S.sheet = null; S.adminOn = true; save('admin', true); S.tab = 'todo'; S.sid = null; S.step = null; S.openMatch = null; toast('운영모드로 전환했어요.'); render(); window.scrollTo(0, 0) } break;
-    case 'theme': { if (!canTheme()) break; const t = id === 'xmas' ? 'xmas' : 'e'; S.theme = t; saveUI('theme', t); applyTheme(); render(); break }
+    case 'theme': { if (!canTheme()) break; const t = ['np', 'e', 'xmas'].includes(id) ? id : 'np'; S.theme = t; saveUI('theme', t); applyTheme(); render(); break }
     case 'whistle': { S.whistle = !S.whistle; saveUI('whistle', S.whistle); if (S.whistle) { audio(); whistle([.35]) } render(); break }
     case 'closesheet': document.activeElement?.blur?.(); S.sheet = null; render(); break;
   }
