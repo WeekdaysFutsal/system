@@ -241,10 +241,6 @@ html.th-nx.th-xmas.th-np .np-mrow b{color:#FFC83D}
 html.th-nx.th-xmas.th-np .np-fx>div>span{background:rgba(255,255,255,.04)}
 html.th-nx.th-xmas.th-np .np-fx .st-live i{color:#FF6B6B}
 html.th-nx.th-xmas.th-np .np-res-k small{color:#FFC83D}
-html.th-nx.th-xmas.th-np .rflow li.done i{background:rgba(182,43,52,.28)!important;color:#E9C467!important}
-html.th-nx.th-xmas.th-np .rflow li.done button{border-color:rgba(182,43,52,.45)!important;color:#F2F5FA!important}
-html.th-nx.th-xmas.th-np .rflow li:not(.done):not(.now) i{color:#AEB8CA!important;border-color:#254F3B!important}
-html.th-nx.th-xmas.th-np .rflow li.now i{background:#fff!important;color:#E2B236!important}
 html.th-nx.th-xmas.th-np .scd.has:not(.st-open){background:#204936!important}
 html.th-nx.th-xmas.th-np .scd.has:not(.st-open) :is(.dn,.ev,.ev *){color:#F2F5FA!important}
 html.th-nx.th-xmas.th-np .scd.has.st-open{background:#B62B34!important}

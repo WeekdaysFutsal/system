@@ -2,7 +2,7 @@
    자동 변환은 theme-nw.gen.css (scripts/gen-variants.py), 아래는 손으로 다듬은 규칙 */
 html.th-nw.th-xmas.th-np{color-scheme:light;background:#EEF1F5!important;
   --bg:#EEF1F5;--surface:#FFFFFF;--surface2:#F4F6F9;--ink:#111827;--muted:#5B6577;--line:#DDE3EA;--line2:#E8ECF1;
-  --accent:#2E8F8D;--accent-ink:#FFFFFF;--np-t:#1F7472;--eg-acc:#1F7472;--eg-pilli:#1F7472;--e-t:#1F7472;--eg-ink:#111827;--eg-sub:#5B6577;--eg-mute:#6B7280;--eg-dim:#5B6577;--eg-line:#E3E8EF;--eg-hair:#E3E8EF;--eg-track:#E3E8EF}
+  --accent:#2E8F8D;--accent-ink:#FFFFFF;--np-t:#1F7472;--rf-acc:#2E8F8D;--rf-on:#1F7472;--rf-mut:#5B6577;--rf-line:#DDE3EA;--rf-done:rgba(46,143,141,.14);--rf-ck:#1F7472;--eg-acc:#1F7472;--eg-pilli:#1F7472;--e-t:#1F7472;--eg-ink:#111827;--eg-sub:#5B6577;--eg-mute:#6B7280;--eg-dim:#5B6577;--eg-line:#E3E8EF;--eg-hair:#E3E8EF;--eg-track:#E3E8EF}
 html.th-nw.th-xmas.th-np body{background:#EEF1F5!important;color:#111827}
 html.th-nw.th-xmas.th-np #boot{background:#EEF1F5!important}
 /* 면: 흰 카드 + 옅은 테두리 */
@@ -25,11 +25,6 @@ html.th-nw.th-nw.th-xmas.th-np body .eg-hero .bc.tn{color:#111827!important}
 html.th-nw.th-nw.th-xmas.th-np body :is(.sun,.scd.sun .dn,.dn.sun){color:#D93848!important}
 html.th-nw.th-nw.th-xmas.th-np body :is(.sat,.scd.sat .dn,.dn.sat){color:#3B5BDB!important}
 html.th-nw.th-nw.th-xmas.th-np body .amk-close{color:#C47A12!important}
-/* 경기 진행 단계 띠 */
-html.th-nw.th-nw.th-xmas.th-np body .rflow li.now button,html.th-nw.th-nw.th-xmas.th-np body .rflow li.now .rf-s{color:#FFFFFF!important}
-html.th-nw.th-nw.th-xmas.th-np body .rflow li.done i{background:rgba(46,143,141,.14)!important;color:#1F7472!important}
-html.th-nw.th-nw.th-xmas.th-np body .rflow li.done button{color:#111827!important;background:#FFFFFF!important}
-html.th-nw.th-nw.th-xmas.th-np body .rflow li:not(.done):not(.now) i{color:#5B6577!important;border-color:#DDE3EA!important}
 /* 상태 배지 */
 html.th-nw.th-nw.th-xmas.th-np body :is(.hc-st.ok,i.g,.nb-c.ok,b.ok){color:#1F7472!important;background:rgba(46,143,141,.12)!important}
 html.th-nw.th-nw.th-xmas.th-np body .hc-st:not(.ok){color:#A35A00!important;background:#FFF4E5!important}
@@ -37,8 +32,6 @@ html.th-nw.th-nw.th-xmas.th-np body b.t2{color:#4338CA!important;background:#EEF
 html.th-nw.th-nw.th-xmas.th-np body b.t1{color:#1F7472!important}
 html.th-nw.th-nw.th-xmas.th-np body .subnav button[aria-selected=true]{background:#2E8F8D!important;color:#FFFFFF!important;box-shadow:none!important}
 html.th-nw.th-nw.th-xmas.th-np body :is(.chip,.opbtn,.stl-chip)[aria-pressed=true],html.th-nw.th-nw.th-xmas.th-np body :is(.chip,.opbtn).on{background:#2E8F8D!important;color:#FFFFFF!important;box-shadow:none!important}
-html.th-nw.th-nw.th-xmas.th-np body .rflow li.now button{background:#2E8F8D!important;color:#FFFFFF!important;border-color:#2E8F8D!important}
-html.th-nw.th-nw.th-xmas.th-np body .rflow li.now i{background:#FFFFFF!important;color:#1F7472!important}
 /* 화이트: 카드 안 날씨 효과를 밝은 바탕에 맞게 */
 html.th-nw .wx.wx-rain,html.th-nw .wx.wx-storm,html.th-nw .wx.wx-drizzle{background:linear-gradient(180deg,rgba(96,125,170,.16),rgba(96,125,170,0))}
 html.th-nw .wx.wx-cloud,html.th-nw .wx.wx-fog{background:linear-gradient(180deg,rgba(120,135,160,.16),rgba(120,135,160,0))}

@@ -190,7 +190,7 @@ function courtMs(s, c) {
 const recTeams = (n) => n >= 22 ? 4 : n >= 13 ? 3 : 2;
 const PAIRS = [["A", "B"], ["B", "C"], ["C", "A"]];
 const STAGES = [["apply", "신청"], ["captain", "주장"], ["draft", "드래프트"], ["trade", "밸런스 조정"], ["notice", "공지"], ["match", "경기"]];
-const APP_VERSION = "0.6.65";
+const APP_VERSION = "0.6.66";
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 };
 const PALETTE = CFG.colors || [{ name: "BLUE", color: "#1E46C8" }, { name: "BLACK", color: "#16181C" }, { name: "RED", color: "#D7263D" }, { name: "WHITE", color: "#F2F3F5" }, { name: "YELLOW", color: "#F5C518" }, { name: "GREEN", color: "#1E9E57" }];
 const NEUTRAL = { A: "#5B6573", B: "#8A939E", C: "#B3BAC4", D: "#4A5260" };
@@ -4595,6 +4595,7 @@ function viewSheet() {
   return h;
 }
 const CHANGELOG = [
+  ["0.6.66", "2026.12.07", ["[운영진] 경기 진행 단계 띠: 모든 단계 이름을 항상 표시, 지금 단계만 굵게 강조하고 나머지는 흐리게 · 단계 사이 연결선 (끝난 구간은 포인트 색)"]],
   ["0.6.65", "2026.12.07", ["홈 다음 경기 카드 날씨: 예전 앱처럼 카드 안에서 움직이는 날씨(구름 · 비 · 눈 · 뇌우 · 안개, 밤에는 별 · 달)와 날씨 칩(날씨 · 기온 · 강수확률)으로 되돌림"]],
   ["0.6.64", "2026.12.07", ["크리스마스 테마는 12.25까지만: 12.26 0시부터 테마 선택은 나이트 피치 · 화이트만, 크리스마스를 쓰던 기기는 나이트 피치로 (기존 주소 · v2 모두)"]],
   ["0.6.63", "2026.12.07", ["오류 수정: 홈에서 “처리 중 오류: Can't find variable: ytParse” — 0.6.60 정리 때 잘못 지운 경기 영상 제목 해석 함수 복구"]],

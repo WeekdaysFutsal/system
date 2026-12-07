@@ -2,7 +2,7 @@
    html.th-xmas.th-np: 크리스마스 다크 레이아웃을 그대로 쓰고(.xmas 장식은 끔) 색만 바꿈.
    색 변환은 theme-np.gen.css (scripts/gen-np.py), 아래는 손으로 다듬은 규칙. */
 @import './theme-np.gen.css';
-html.th-xmas.th-np{color-scheme:dark;
+html.th-xmas.th-np{color-scheme:dark;--rf-acc:#2E8F8D;--rf-on:#7FD3CF;--rf-mut:#AEB8CA;--rf-line:#2A3650;--rf-done:rgba(46,143,141,.28);--rf-ck:#7FD3CF;
   --bg:#0A0F1C;--surface:#121A2B;--surface2:#0F1626;--ink:#F2F5FA;--muted:#8C98AE;--line:#1E2A42;--line2:#172238;
   --accent:#2E8F8D;--accent-ink:#FFFFFF;--accent-soft:rgba(46,143,141,.16);--amber:#2E8F8D;--np-t:#4FB0AD;--np-gold:#FFC83D;
   --glass:#121A2B;--glass-sh:none;--cta:#2E8F8D;
@@ -98,10 +98,6 @@ html.th-xmas.th-np .scd.today .dn{box-shadow:0 0 0 2px #4FB0AD!important;color:#
 .np-rep{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:12px}.np-rep>span{font-size:14px;font-weight:700;margin-right:4px}
 /* 운영 단계 막대: 완료 체크는 글꼴 대신 아이콘, 대비 높임 */
 .rflow i .rf-ck{display:block}
-html.th-xmas.th-np .rflow li.done i{background:rgba(46,143,141,.28)!important;color:#7FD3CF!important;border-color:transparent!important}
-html.th-xmas.th-np .rflow li.done button{border-color:rgba(46,143,141,.45)!important;color:#F2F5FA!important}
-html.th-xmas.th-np .rflow li:not(.done):not(.now) i{color:#AEB8CA!important;border-color:#2A3650!important}
-html.th-xmas.th-np .rflow li.now i{background:#fff!important;color:#1F6664!important}
 /* 일정 달력: 지난·예정 경기 칸 글씨 대비 */
 html.th-xmas.th-np .scd.has:not(.st-open){background:#24304A!important}
 html.th-xmas.th-np .scd.has:not(.st-open) :is(.dn,.ev,.ev *){color:#F2F5FA!important}
@@ -430,3 +426,17 @@ html.th-xmas.th-np body .eg-hero{position:relative;isolation:isolate;overflow:hi
 .eg-hero-tr{position:absolute;top:14px;right:16px;display:inline-flex;align-items:center;gap:8px;z-index:1}
 .eg-hero-tr .wx-chip{font-size:12px;border-radius:8px!important;padding:5px 9px}
 .eg-dday2{font-size:20px;font-weight:700;line-height:1;color:var(--eg-acc)}
+
+/* 경기 진행 단계 띠: 모든 단계 이름을 항상 표시 · 지금 단계만 강조, 나머지는 흐리게 (색은 테마 변수) */
+html.th-xmas body:not(.e-dm) .abar .rflow{display:flex!important;justify-content:space-between!important;gap:0!important;overflow:visible!important;padding:0!important;margin-top:8px!important;-webkit-mask-image:none!important;mask-image:none!important}
+html.th-xmas body:not(.e-dm) .abar .rflow li{flex:1 1 0!important;min-width:0;position:relative}
+html.th-xmas body:not(.e-dm) .abar .rflow li:not(:last-child)::after{display:block!important;content:""!important;position:absolute;top:13px;left:calc(50% + 16px);right:calc(-50% + 16px);width:auto!important;height:2px;background:var(--rf-line)!important;transform:none!important;border-radius:2px}
+html.th-xmas body:not(.e-dm) .abar .rflow li.done:not(:last-child)::after{background:var(--rf-acc)!important;opacity:.7}
+html.th-xmas body:not(.e-dm) .abar .rflow li button,html.th-xmas body:not(.e-dm) .abar .rflow li:not(.now) button{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;width:100%!important;height:auto!important;padding:0!important;gap:5px!important;background:none!important;border:0!important;box-shadow:none!important;color:var(--rf-mut)!important}
+html.th-xmas body:not(.e-dm) .abar .rflow i{width:28px!important;height:28px!important;font-size:12px!important;background:transparent!important;border:1.5px solid var(--rf-line)!important;color:var(--rf-mut)!important}
+html.th-xmas body:not(.e-dm) .abar .rflow li.done i{background:var(--rf-done)!important;border-color:transparent!important;color:var(--rf-ck)!important}
+html.th-xmas body:not(.e-dm) .abar .rflow li.now i{background:var(--rf-acc)!important;border-color:var(--rf-acc)!important;color:#fff!important;box-shadow:0 0 0 4px var(--rf-done)!important}
+html.th-xmas body:not(.e-dm) .abar .rflow .rf-l{display:none!important}
+html.th-xmas body:not(.e-dm) .abar .rflow li .rf-s,html.th-xmas body:not(.e-dm) .abar .rflow li:not(.now) .rf-s{display:block!important;font-size:11px!important;font-weight:600!important;line-height:1.2;color:var(--rf-mut)!important;opacity:.5;white-space:nowrap;letter-spacing:-.02em}
+html.th-xmas body:not(.e-dm) .abar .rflow li.now .rf-s{opacity:1;font-weight:800!important;font-size:12px!important;color:var(--rf-on)!important}
+@media (min-width:1024px){html.th-xmas body:not(.e-dm) .abar .rflow li .rf-s{font-size:12px!important}html.th-xmas body:not(.e-dm) .abar .rflow li.now .rf-s{font-size:13px!important}}
