@@ -190,7 +190,7 @@ function courtMs(s, c) {
 const recTeams = (n) => n >= 22 ? 4 : n >= 13 ? 3 : 2;
 const PAIRS = [["A", "B"], ["B", "C"], ["C", "A"]];
 const STAGES = [["apply", "신청"], ["captain", "주장"], ["draft", "드래프트"], ["trade", "밸런스 조정"], ["notice", "공지"], ["match", "경기"]];
-const APP_VERSION = "0.6.44";
+const APP_VERSION = "0.6.45";
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 };
 const PALETTE = CFG.colors || [{ name: "BLUE", color: "#1E46C8" }, { name: "BLACK", color: "#16181C" }, { name: "RED", color: "#D7263D" }, { name: "WHITE", color: "#F2F3F5" }, { name: "YELLOW", color: "#F5C518" }, { name: "GREEN", color: "#1E9E57" }];
 const NEUTRAL = { A: "#5B6573", B: "#8A939E", C: "#B3BAC4", D: "#4A5260" };
@@ -4593,6 +4593,7 @@ function viewSheet() {
   return h;
 }
 const CHANGELOG = [
+  ["0.6.45", "2026.12.07", ["PC: 전체 화면 스크롤 없이 한 화면에 — 2단은 두 열 높이 같게, 긴 목록(득점자 · 순위 · 시즌 기록 표 등)만 그 안에서 스크롤", "MY · 운영 설정 PC 2단 (왼쪽 내 정보·시즌 기록 · 오른쪽 알림·화면·버전)", "낮은 PC 화면: 홈 카드·달력 칸 높이 자동 축소", "기록 시트 원본 링크는 운영모드에서만", "유튜브 버튼 재생 아이콘 가운데 정렬"]],
   ["0.6.44", "2026.12.07", ["상단 오른쪽 알림 버튼 왼쪽에 앱 버전 표시"]],
   ["0.6.43", "2026.12.07", ["PC 화면 정리: 상단 여백 62 → 16px, 홈·할 일 폭을 다른 화면과 통일", "기록(출석 · 개인 승점 · 승률 · 득점) PC 2단: 왼쪽 시상대·내 기록(고정) · 오른쪽 순위 목록", "경기 결과 PC 2단: 왼쪽 우승·팀 순위·경기별 결과 · 오른쪽 득점·팀 구성", "MY · 운영 설정 PC 2단 배치", "일정 메뉴: 달력/목록 탭과 오른쪽 버튼 겹침 해결", "운영 할 일 PC: 지금 할 일 카드 왼쪽 · 나머지 목록 오른쪽"]],
   ["0.6.42", "2026.12.07", ["신청 카드 높이 축소: 카드 안 이중 테두리 제거, 고정 높이 해제, PC는 오픈 시각과 버튼 가로 배치", "PC 홈: 내 팀 카드 늘리지 않음 · 2줄 높이 274 → 124", "신청 오픈 전 버튼은 시각만 (13:00 Open · 정원 18명)"]],
@@ -5525,7 +5526,7 @@ function ytFor(s) {
 }
 const ytUrl = (id, list) => list ? `https://www.youtube.com/playlist?list=${id}` : `https://www.youtube.com/watch?v=${id}`;
 function ytBtn(id, label, list, cls = "") {
-  return `<a class="ytbtn ${cls}${label ? " lb" : ""}" href="${ytUrl(id, list)}" target="_blank" rel="noopener" data-act="ytopen" aria-label="${esc(label || "경기 영상 보기")}" title="${esc(label || "경기 영상 보기")}"><i class="ytic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8.6 6.9c0-1 1.1-1.6 1.9-1.1l7.6 4.6c.8.5.8 1.7 0 2.2l-7.6 4.6c-.8.5-1.9-.1-1.9-1.1z" fill="#fff"/></svg></i>${label ? `<span>${esc(label)}</span>` : ""}</a>`;
+  return `<a class="ytbtn ${cls}${label ? " lb" : ""}" href="${ytUrl(id, list)}" target="_blank" rel="noopener" data-act="ytopen" aria-label="${esc(label || "경기 영상 보기")}" title="${esc(label || "경기 영상 보기")}"><i class="ytic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7.9 6.9c0-1 1.1-1.6 1.9-1.1l7.6 4.6c.8.5.8 1.7 0 2.2l-7.6 4.6c-.8.5-1.9-.1-1.9-1.1z" fill="#fff"/></svg></i>${label ? `<span>${esc(label)}</span>` : ""}</a>`;
 }
 function ytOpen(u) {
   const path = u.replace(/^https:\/\/(www\.|m\.)?youtube\.com\//, "");
@@ -6871,7 +6872,7 @@ function subnav(items, cur2, act) {
 function viewResults() {
   const rv = ["att", "win", "goal"].includes(S.resv) ? S.resv : "res";
   const tg = subnav([["res", "경기 결과"], ["att", "출석 현황"], ["win", rankMode() === "rate" ? "개인 승률" : "개인 승점"], ["goal", "득점 순위"]], rv, "resv");
-  const lk = canOp() && sheetView() ? `<div class="reslink">${sheetLink("linkbtn")}</div>` : "";
+  const lk = S.admin && sheetView() ? `<div class="reslink">${sheetLink("linkbtn")}</div>` : "";
   if (rv === "att") return tg + lk + viewAttendance();
   if (rv === "win") return tg + viewWinRate();
   if (rv === "goal") return tg + viewGoalRank();
@@ -9590,6 +9591,7 @@ function fitTables() {
   ws.forEach((w2) => fitOne(w2, ws.length === 1 ? 220 : 1e9, top0, nav));
 }
 function fitAp() {
+  setTimeout(pcFit, 0);
   fitTables();
   const nav = innerWidth < 900 ? document.querySelector(".tabs")?.offsetHeight || 64 : 0;
   const top0 = stickyTopH();
@@ -9659,6 +9661,63 @@ function vApplyTable(s) {
   const tip = ad && (canTier || canRm) ? `<p>🛠 운영진 도움말${ibm(`${canTier ? "순위 칸을 누르면 0~3순위를 직접 바꿀 수 있음(✎ 표시는 직접 바꾼 순위). " : ""}${canRm ? "“삭제”는 마감 후 취소(3순위) 기록 없이 명단에서 지움. 다음 경기 3순위로 남기려면 “마감 후 취소”를 쓰기." : ""}`)}</p>` : "";
   const prevB = c.base ? prevSessionId(s) : null;
   return h + `<div class="apnotes"><details class="rules-d"><summary>신청 ${c.sel.length + c.wait.length}${s.capacity ? " / " + s.capacity : ""}명 (선발 ${c.sel.length}명, 대기 ${c.wait.length}명)${c.base ? "" : " · <b>선착순 구장</b>"} · 순위 규칙·운영 도움말 보기</summary>${c.base ? "" : "<p><b>The Base 구장이 아니라서 순위 없이 신청 순서대로(선착순) 선발함.</b></p>"}<p>0순위 구장 예약자·경기 운영자(정원 무관) → 1순위 직전 용산 경기${prevB ? `(${fmtDate(prevB)})` : ""} 미참여 → 2순위 선착순 → 3순위 직전 경기(구장 상관없이) 신청 마감 후 취소자. 같은 순위 안에서는 신청 순서대로. 1순위는 다른 구장 경기를 따지지 않음. (순위는 The Base 구장에만 적용 · 다른 구장도 마감 후 취소자는 맨 뒤)</p>${tip}</details></div>`;
+}
+const PCFIT_SEL = ".hgrid, .board-table, .tcards, .rx-list, .tblwrap, .sheetwrap, .memwrap, .apscroll, .stl-groups, .rx-teams, .setsec, .capgrid, .ms-tbl, div:has(>table)";
+function pcFit() {
+  document.querySelectorAll("[data-pcfit]").forEach((e) => {
+    e.style.maxHeight = "";
+    e.style.overflowY = "";
+    e.removeAttribute("data-pcfit");
+  });
+  document.querySelectorAll(".rx-cols.pcf").forEach((c) => {
+    c.classList.remove("pcf");
+    c.style.height = "";
+  });
+  if (!isDesk() || S.fs || S.dm || S.tab === "mm" || document.querySelector(".dmroot,.mmfs")) return;
+  document.querySelectorAll(".setwrap:not(.st2)").forEach((w2) => {
+    const secs = [...w2.children].filter((x) => x.classList.contains("setsec"));
+    if (secs.length < 2) return;
+    const L = document.createElement("div"), R2 = document.createElement("div");
+    L.className = "rx-l";
+    R2.className = "rx-r";
+    L.appendChild(secs[0]);
+    secs.slice(1).forEach((x) => {
+      if (x.children.length) R2.appendChild(x);
+      else x.remove();
+    });
+    [...w2.children].forEach((x) => R2.appendChild(x));
+    w2.append(L, R2);
+    w2.classList.add("st2", "rx-cols");
+  });
+  const nav = document.querySelector(".tabs nav");
+  const bottom = (nav ? nav.getBoundingClientRect().top : innerHeight) - 14;
+  document.querySelectorAll(".rx-cols").forEach((c) => {
+    const cols = [...c.children];
+    const top = c.getBoundingClientRect().top + scrollY;
+    const nat = Math.max(...cols.map((x) => x.scrollHeight));
+    const h = Math.max(260, Math.min(bottom + scrollY - top, nat));
+    c.style.height = h + "px";
+    c.classList.add("pcf");
+    const over = document.documentElement.scrollHeight - innerHeight;
+    if (over > 0) c.style.height = Math.max(260, h - over) + "px";
+  });
+  const docH = () => document.documentElement.scrollHeight;
+  for (let k = 0; k < 6; k++) {
+    const over = docH() - innerHeight;
+    if (over <= 2) break;
+    const C = [...document.querySelectorAll(".wrap " + PCFIT_SEL.split(", ").join(", .wrap "))].filter((e2) => !e2.closest(".rx-cols.pcf") && !e2.hasAttribute("data-pcfit") && e2.scrollHeight > 200 && !e2.querySelector("[data-pcfit]")).sort((a, b) => b.getBoundingClientRect().height - a.getBoundingClientRect().height);
+    const e = C.find((x) => !C.some((y) => y !== x && x.contains(y) && y.getBoundingClientRect().height > x.getBoundingClientRect().height - over));
+    if (!e) break;
+    const h = e.getBoundingClientRect().height;
+    e.style.maxHeight = Math.max(160, Math.round(h - over)) + "px";
+    e.style.overflowY = "auto";
+    e.setAttribute("data-pcfit", "1");
+  }
+  const left = document.documentElement.scrollHeight - innerHeight;
+  if (left > 2) {
+    const F = [...document.querySelectorAll("[data-pcfit]")].sort((a, b) => b.getBoundingClientRect().height - a.getBoundingClientRect().height)[0];
+    if (F) F.style.maxHeight = Math.max(120, Math.round(F.getBoundingClientRect().height - left)) + "px";
+  }
 }
 function monthsWithSessions() {
   return [...new Set(Object.keys(S.sessions).map((id) => id.slice(0, 7)))].sort();

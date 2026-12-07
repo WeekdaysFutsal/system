@@ -123,7 +123,8 @@ html .e-home.eg.eg-2c{max-width:1040px!important;margin:0 auto;display:grid!impo
 html .e-home.eg.eg-2c>.eg-cell{display:flex;flex-direction:column;gap:12px;min-width:0;grid-column:auto!important;grid-row:auto!important}
 html .e-home.eg.eg-2c>.eg-cell>*{margin-top:0!important;margin-bottom:0!important}
 html .e-home.eg.eg-2c>.c-hero>*,html .e-home.eg.eg-2c>.c-info>*{flex:1 1 auto}
-html .e-home.eg.eg-2c>:is(.c-cur,.c-next)>section.gl:first-of-type,html .e-home.eg.eg-2c>.c-cur>.eg-team{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center}
+html .e-home.eg.eg-2c>:is(.c-cur,.c-next)>section.gl:first-of-type{flex:1 1 auto}
+html .e-home.eg.eg-2c>:is(.c-cur,.c-next)>section.eg-misc:first-of-type{display:flex;flex-direction:column;justify-content:center}
 html .e-home.eg.eg-2c>.c-cur:has(.eg-team)>section.gl:first-of-type:not(.eg-team){flex:0 0 auto}
 html .e-home.eg.eg-2c section.gl>.apbig{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center}
 html .e-home.eg.eg-2c>.c-info .np-me{align-items:center}
@@ -187,3 +188,43 @@ html .e-home.eg.eg-2c .eg-misc .apbig.soon .applybtn{font-size:15px!important;pa
 .appbar .np-ver{align-self:center;margin-left:auto;margin-right:8px;font:600 12px/1 'Barlow Condensed','Noto Sans KR',sans-serif;letter-spacing:.3px;color:var(--eg-mute,var(--muted));white-space:nowrap}
 .appbar .np-ver~.e-bell{margin-left:0!important}
 .appbar .np-ver~.e-exit{margin-left:0!important}
+/* PC 2단 높이 맞춤 + 긴 목록만 스크롤 (pcFit이 .pcf와 높이를 넣음) */
+@media (min-width:1024px){
+  .rx-cols.pcf{align-items:stretch!important}
+  .rx-cols.pcf>.rx-l,.rx-cols.pcf>.rx-r{position:static!important;height:100%;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+  .rx-cols.pcf>.rx-r>.rx-list,.rx-cols.pcf>.rx-l>.rx-list:last-child{flex:1 1 0;min-height:120px;overflow-y:auto;overscroll-behavior:contain}
+  .rx-cols.pcf>.rx-r:has(>.rx-list){overflow:hidden}
+  [data-pcfit]{overscroll-behavior:contain}
+}
+@media (min-width:1024px){body:has(.nb-sp) .chatdock-space{display:none!important}}
+@media (min-width:1024px) and (max-height:820px){html .e-home.eg.eg-2c{row-gap:12px!important;padding-top:4px!important}html .e-home.eg.eg-2c .eg-hero{padding:16px 20px!important}html .e-home.eg.eg-2c .eg-big>span:first-child{font-size:64px}}
+@media (min-width:1024px){
+  .rx-cols.pcf>div>*{flex-shrink:0}
+  .rx-cols.pcf>.rx-r>.rx-list,.rx-cols.pcf>.rx-l>.rx-list:last-child{flex:1 1 0!important}
+  .setwrap:not(.tabbed){column-count:auto!important;display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+  .setwrap:not(.tabbed)>.setsec{display:block;margin:0}
+  .setwrap.tabbed{column-count:auto!important}
+}
+/* 유튜브 아이콘: 재생 삼각형 가운데 정렬 */
+.ytbtn svg,.ytbtn.row svg,.ytbtn.mini svg,.ytic svg{margin:0!important;display:block}
+.ytic{display:flex!important;align-items:center;justify-content:center}
+@media (min-width:1024px){
+  .setwrap.st2{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:24px!important;column-count:auto!important}
+  .setwrap.st2>div>.setsec{margin:0!important}
+  .setwrap.st2>div>.setsec[hidden]{display:none!important}
+  .rx-cols.pcf>.rx-l .setsec{display:flex;flex-direction:column;gap:10px;min-height:0;flex:1 1 auto}
+  .rx-cols.pcf>.rx-l .setsec>.tblwrap{flex:1 1 0;min-height:120px;overflow-y:auto}
+  .rx-cols.pcf>.rx-l:has(.setsec>.tblwrap){overflow:hidden}
+}
+@media (min-width:1024px){
+  .rx-cols.pcf>.rx-l .setsec>*{flex-shrink:0}
+  .rx-cols.pcf>.rx-l .setsec>.tblwrap{flex:1 1 0!important}
+  .planwrap .scgrid{grid-auto-rows:clamp(54px,calc((100vh - 330px) / 6),84px)!important}
+}
+@media (min-width:1024px) and (max-height:820px){
+  html .e-home.eg.eg-2c .eg-hero{padding:12px 18px!important}
+  html .e-home.eg.eg-2c .eg-big>span:first-child{font-size:56px}
+  html .e-home.eg.eg-2c :is(.np-kick,.np-mis,.np-res,.np-me){padding:12px 16px!important}
+  html .e-home.eg.eg-2c .np-kick>b{font-size:44px}
+  html .e-home.eg.eg-2c>.eg-cell{gap:10px}
+}

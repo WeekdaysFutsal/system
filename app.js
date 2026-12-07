@@ -23,7 +23,7 @@ function courtMs(s, c) { const ms = sessMatches(s.date); return nC(s) === 2 ? ms
 const recTeams = n => n >= 22 ? 4 : n >= 13 ? 3 : 2; // 인원 기준 추천 팀 수 (팀당 5~7명)
 const PAIRS = [['A', 'B'], ['B', 'C'], ['C', 'A']];
 const STAGES = [['apply', '신청'], ['captain', '주장'], ['draft', '드래프트'], ['trade', '밸런스 조정'], ['notice', '공지'], ['match', '경기']];
-const APP_VERSION = '0.5.30';
+const APP_VERSION = '0.5.31';
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 }; // 전후반 6분 · GK 교체(하프타임) 3초 · 쉬는 시간 없음
 const PALETTE = CFG.colors || [{ name: 'BLUE', color: '#1E46C8' }, { name: 'BLACK', color: '#16181C' }, { name: 'RED', color: '#D7263D' }, { name: 'WHITE', color: '#F2F3F5' }, { name: 'YELLOW', color: '#F5C518' }, { name: 'GREEN', color: '#1E9E57' }];
 const NEUTRAL = { A: '#5B6573', B: '#8A939E', C: '#B3BAC4', D: '#4A5260' };
@@ -1417,6 +1417,7 @@ function viewSheet() {
   h += `<div class="row" style="margin-top:14px"><button class="btn" data-act="closesheet">닫기</button></div></div></div>`; return h;
 }
 const CHANGELOG = [
+  ['0.5.31','2026.12.07',['기록 시트 원본 링크는 운영모드에서만 표시','유튜브 버튼 재생 아이콘 가운데 정렬']],
   ['0.5.30','2026.12.07',['신청 오픈 전 버튼: 위에 날짜가 있어 버튼은 시각만 (13:00 Open · 정원 18명)']],
   ['0.5.29','2026.12.07',['신청 오픈 전 카드: 정원을 버튼 안에 넣고 아래 안내 줄 삭제']],
   ['0.5.28','2026.12.07',['시각 안내를 짧게: ○○에 열림 → ○○ Open, 신청이 마감됨 → 신청 마감']],
@@ -1887,7 +1888,7 @@ function ytFor(s) { const sid = s?.date; if (!sid) return null; const L = (ytCfg
   vids.forEach(x => { if (used.has(x.v) || !x.pair) return; const c = ms.filter(m => !out[m.id] && same(m, x.pair) && (!x.r || rd(m) === x.r)); if (c.length === 1) put(c[0], x) });
   return { pl: L[0].id, v: out } }
 const ytUrl = (id, list) => list ? `https://www.youtube.com/playlist?list=${id}` : `https://www.youtube.com/watch?v=${id}`;
-function ytBtn(id, label, list, cls = '') { return `<a class="ytbtn ${cls}${label ? ' lb' : ''}" href="${ytUrl(id, list)}" target="_blank" rel="noopener" data-act="ytopen" aria-label="${esc(label || '경기 영상 보기')}" title="${esc(label || '경기 영상 보기')}"><i class="ytic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8.6 6.9c0-1 1.1-1.6 1.9-1.1l7.6 4.6c.8.5.8 1.7 0 2.2l-7.6 4.6c-.8.5-1.9-.1-1.9-1.1z" fill="#fff"/></svg></i>${label ? `<span>${esc(label)}</span>` : ''}</a>` }
+function ytBtn(id, label, list, cls = '') { return `<a class="ytbtn ${cls}${label ? ' lb' : ''}" href="${ytUrl(id, list)}" target="_blank" rel="noopener" data-act="ytopen" aria-label="${esc(label || '경기 영상 보기')}" title="${esc(label || '경기 영상 보기')}"><i class="ytic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7.9 6.9c0-1 1.1-1.6 1.9-1.1l7.6 4.6c.8.5.8 1.7 0 2.2l-7.6 4.6c-.8.5-1.9-.1-1.9-1.1z" fill="#fff"/></svg></i>${label ? `<span>${esc(label)}</span>` : ''}</a>` }
 // 휴대폰은 유튜브 앱, PC는 유튜브 사이트(새 탭)
 function ytOpen(u) { const path = u.replace(/^https:\/\/(www\.|m\.)?youtube\.com\//, ''); const ua = navigator.userAgent;
   if (isIOS()) { let gone = false; const h = () => { if (document.hidden) gone = true }; document.addEventListener('visibilitychange', h);
@@ -2346,7 +2347,7 @@ function viewGoalRank() { const per = seasonOf(S.goalPer); const { sids, rows } 
 /* 화면 상단 하위 메뉴 (모든 화면 공통 모양) */
 function subnav(items, cur, act) { return `<nav class="subnav" role="tablist">${items.map(([k, n]) => `<button role="tab" data-act="${act}" data-k="${k}" aria-selected="${cur === k}">${n}</button>`).join('')}</nav>` }
 function viewResults() { const rv = ['att', 'win', 'goal'].includes(S.resv) ? S.resv : 'res'; const tg = subnav([['res', '경기 결과'], ['att', '출석 현황'], ['win', rankMode() === 'rate' ? '개인 승률' : '개인 승점'], ['goal', '득점 순위']], rv, 'resv');
-  const lk = canOp() && sheetView() ? `<div class="reslink">${sheetLink('linkbtn')}</div>` : ''; if (rv === 'att') return tg + lk + viewAttendance(); if (rv === 'win') return tg + viewWinRate(); if (rv === 'goal') return tg + viewGoalRank(); return tg + lk + viewResults0() }
+  const lk = S.admin && sheetView() ? `<div class="reslink">${sheetLink('linkbtn')}</div>` : ''; if (rv === 'att') return tg + lk + viewAttendance(); if (rv === 'win') return tg + viewWinRate(); if (rv === 'goal') return tg + viewGoalRank(); return tg + lk + viewResults0() }
 function viewResults0() {
   const ids = pastSids(); if (!ids.length) return `<div class="panel"><p class="empty">아직 끝난 경기가 없음.</p></div>`;
   if (!S.detail || !ids.includes(S.detail)) S.detail = ids[0];

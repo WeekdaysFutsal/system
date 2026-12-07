@@ -2394,3 +2394,5 @@ html.xmas body:has(.chatdock)::after{bottom:calc(58px + env(safe-area-inset-bott
 :root{--cssv:"0.5.28"}
 :root{--cssv:"0.5.29"}
 :root{--cssv:"0.5.30"}
+.ytbtn svg,.ytbtn.row svg,.ytbtn.mini svg,.ytic svg{margin:0!important;display:block}
+:root{--cssv:"0.5.31"}

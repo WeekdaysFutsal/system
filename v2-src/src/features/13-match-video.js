@@ -27,7 +27,7 @@ function ytFor(s) { const sid = s?.date; if (!sid) return null; const L = (ytCfg
   vids.forEach(x => { if (used.has(x.v) || !x.pair) return; const c = ms.filter(m => !out[m.id] && same(m, x.pair) && (!x.r || rd(m) === x.r)); if (c.length === 1) put(c[0], x) });
   return { pl: L[0].id, v: out } }
 const ytUrl = (id, list) => list ? `https://www.youtube.com/playlist?list=${id}` : `https://www.youtube.com/watch?v=${id}`;
-function ytBtn(id, label, list, cls = '') { return `<a class="ytbtn ${cls}${label ? ' lb' : ''}" href="${ytUrl(id, list)}" target="_blank" rel="noopener" data-act="ytopen" aria-label="${esc(label || '경기 영상 보기')}" title="${esc(label || '경기 영상 보기')}"><i class="ytic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8.6 6.9c0-1 1.1-1.6 1.9-1.1l7.6 4.6c.8.5.8 1.7 0 2.2l-7.6 4.6c-.8.5-1.9-.1-1.9-1.1z" fill="#fff"/></svg></i>${label ? `<span>${esc(label)}</span>` : ''}</a>` }
+function ytBtn(id, label, list, cls = '') { return `<a class="ytbtn ${cls}${label ? ' lb' : ''}" href="${ytUrl(id, list)}" target="_blank" rel="noopener" data-act="ytopen" aria-label="${esc(label || '경기 영상 보기')}" title="${esc(label || '경기 영상 보기')}"><i class="ytic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7.9 6.9c0-1 1.1-1.6 1.9-1.1l7.6 4.6c.8.5.8 1.7 0 2.2l-7.6 4.6c-.8.5-1.9-.1-1.9-1.1z" fill="#fff"/></svg></i>${label ? `<span>${esc(label)}</span>` : ''}</a>` }
 // 휴대폰은 유튜브 앱, PC는 유튜브 사이트(새 탭)
 function ytOpen(u) { const path = u.replace(/^https:\/\/(www\.|m\.)?youtube\.com\//, ''); const ua = navigator.userAgent;
   if (isIOS()) { let gone = false; const h = () => { if (document.hidden) gone = true }; document.addEventListener('visibilitychange', h);

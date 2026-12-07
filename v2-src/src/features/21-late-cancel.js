@@ -70,7 +70,7 @@ function fitOne(w, minH, top0, nav) { const de = document.documentElement; w.sty
 function fitTables() { const nav = innerWidth < 900 ? (document.querySelector('.tabs')?.offsetHeight || 64) : 0; const top0 = stickyTopH();
   const ws = [...document.querySelectorAll('.sheetwrap:not(.apscroll):not(.memwrap), .tblwrap, .stl-tw')]; ws.forEach(w => { w.style.maxHeight = 'none' });
   ws.forEach(w => fitOne(w, ws.length === 1 ? 220 : 1e9, top0, nav)) }
-function fitAp() { fitTables(); const nav = innerWidth < 900 ? (document.querySelector('.tabs')?.offsetHeight || 64) : 0; const top0 = stickyTopH();
+function fitAp() { setTimeout(pcFit, 0); fitTables(); const nav = innerWidth < 900 ? (document.querySelector('.tabs')?.offsetHeight || 64) : 0; const top0 = stickyTopH();
   ['.apscroll', '.memwrap'].forEach(sel => { const w = document.querySelector(sel); if (w) fitOne(w, innerWidth < 900 ? 200 : 220, top0, nav) }) }
 addEventListener('resize', () => { clearTimeout(S.fitT); S.fitT = setTimeout(fitAp, 120) });
 function vApplyTable(s) {
@@ -104,3 +104,19 @@ function vApplyTable(s) {
   const prevB = c.base ? prevSessionId(s) : null; return h + `<div class="apnotes"><details class="rules-d"><summary>신청 ${c.sel.length + c.wait.length}${s.capacity ? ' / ' + s.capacity : ''}명 (선발 ${c.sel.length}명, 대기 ${c.wait.length}명)${c.base ? '' : ' · <b>선착순 구장</b>'} · 순위 규칙·운영 도움말 보기</summary>${c.base ? '' : '<p><b>The Base 구장이 아니라서 순위 없이 신청 순서대로(선착순) 선발함.</b></p>'}<p>0순위 구장 예약자·경기 운영자(정원 무관) → 1순위 직전 용산 경기${prevB ? `(${fmtDate(prevB)})` : ''} 미참여 → 2순위 선착순 → 3순위 직전 경기(구장 상관없이) 신청 마감 후 취소자. 같은 순위 안에서는 신청 순서대로. 1순위는 다른 구장 경기를 따지지 않음. (순위는 The Base 구장에만 적용 · 다른 구장도 마감 후 취소자는 맨 뒤)</p>${tip}</details></div>`;
 }
 
+
+// PC: 전체 화면 스크롤 없이 — 2단은 두 열 높이를 같게(화면 높이 안), 긴 목록만 그 안에서 스크롤. 그 밖의 화면은 가장 긴 블록 하나(또는 몇 개)를 줄여 그 블록만 스크롤
+const PCFIT_SEL = '.hgrid, .board-table, .tcards, .rx-list, .tblwrap, .sheetwrap, .memwrap, .apscroll, .stl-groups, .rx-teams, .setsec, .capgrid, .ms-tbl, div:has(>table)';
+function pcFit() { document.querySelectorAll('[data-pcfit]').forEach(e => { e.style.maxHeight = ''; e.style.overflowY = ''; e.removeAttribute('data-pcfit') }); document.querySelectorAll('.rx-cols.pcf').forEach(c => { c.classList.remove('pcf'); c.style.height = '' });
+  if (!isDesk() || S.fs || S.dm || S.tab === 'mm' || document.querySelector('.dmroot,.mmfs')) return;
+  // 설정(MY·운영 설정): 왼쪽 = 첫 묶음(내 정보·시즌 기록), 오른쪽 = 나머지 — 빈 묶음은 숨김
+  document.querySelectorAll('.setwrap:not(.st2)').forEach(w => { const secs = [...w.children].filter(x => x.classList.contains('setsec')); if (secs.length < 2) return; const L = document.createElement('div'), R = document.createElement('div'); L.className = 'rx-l'; R.className = 'rx-r'; L.appendChild(secs[0]); secs.slice(1).forEach(x => { if (x.children.length) R.appendChild(x); else x.remove() }); [...w.children].forEach(x => R.appendChild(x)); w.append(L, R); w.classList.add('st2', 'rx-cols') });
+  const nav = document.querySelector('.tabs nav'); const bottom = (nav ? nav.getBoundingClientRect().top : innerHeight) - 14;
+  document.querySelectorAll('.rx-cols').forEach(c => { const cols = [...c.children]; const top = c.getBoundingClientRect().top + scrollY; const nat = Math.max(...cols.map(x => x.scrollHeight)); const h = Math.max(260, Math.min(bottom + scrollY - top, nat)); c.style.height = h + 'px'; c.classList.add('pcf'); const over = document.documentElement.scrollHeight - innerHeight; if (over > 0) c.style.height = Math.max(260, h - over) + 'px' });
+  const docH = () => document.documentElement.scrollHeight; const lim = () => Math.round(bottom + 14 + (innerHeight - (nav ? nav.getBoundingClientRect().top : innerHeight)) - 0);
+  for (let k = 0; k < 6; k++) { const over = docH() - innerHeight; if (over <= 2) break;
+    const C = [...document.querySelectorAll('.wrap ' + PCFIT_SEL.split(', ').join(', .wrap '))].filter(e => !e.closest('.rx-cols.pcf') && !e.hasAttribute('data-pcfit') && e.scrollHeight > 200 && !e.querySelector('[data-pcfit]'))
+      .sort((a, b) => b.getBoundingClientRect().height - a.getBoundingClientRect().height);
+    const e = C.find(x => !C.some(y => y !== x && x.contains(y) && y.getBoundingClientRect().height > x.getBoundingClientRect().height - over)); if (!e) break;
+    const h = e.getBoundingClientRect().height; e.style.maxHeight = Math.max(160, Math.round(h - over)) + 'px'; e.style.overflowY = 'auto'; e.setAttribute('data-pcfit', '1') }
+  const left = document.documentElement.scrollHeight - innerHeight; if (left > 2) { const F = [...document.querySelectorAll('[data-pcfit]')].sort((a, b) => b.getBoundingClientRect().height - a.getBoundingClientRect().height)[0]; if (F) F.style.maxHeight = Math.max(120, Math.round(F.getBoundingClientRect().height - left)) + 'px' } }
