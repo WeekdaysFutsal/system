@@ -64,7 +64,8 @@ function stageIdx(st) { return STAGES.findIndex(x => x[0] === st) }
 let toastT; function toast(t) { document.querySelectorAll('.toast').forEach(x => x.remove()); const d = document.createElement('div'); d.className = 'toast'; d.setAttribute('role', 'status'); d.textContent = t; document.body.appendChild(d); clearTimeout(toastT); toastT = setTimeout(() => d.remove(), Math.min(7000, Math.max(2600, String(t).length * 75))) }
 function needAdmin() { if (!S.admin) { toast('운영진만 할 수 있음.'); return false } return true }
 function rand() { const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let o = ''; for (let i = 0; i < 6; i++) o += A[Math.floor(Math.random() * A.length)]; return o }
-const EMBLEM_SRC = window.WF_EMBLEM || '../assets/emblem.png';
+const WF_BASE = window.WF_BASE || '../'; /* 기존 주소(/system/)에서 열면 './', v2(/system/v2/)에서는 '../' */
+const EMBLEM_SRC = window.WF_EMBLEM || WF_BASE + 'assets/emblem.png';
 const IS_ARTIFACT = !!window.WF_ARTIFACT;
 function isMe(id) { const me = myPid(); if (!me || !id) return false; if (id === me) return true; const a = normName(S.players[id]?.name), b = normName(S.players[me]?.name); return !!a && a === b } // 같은 이름이면 같은 사람(주장 코드 없이 입장)
 function myTeam(s) { if (!s) return null; const me = myPid(); if (me) { const k = KEYS.find(k => isMe(s.captains?.[k])); if (k) return k } const l = S.capLinks[s.date || S.sid]; if (!l) return null; return s.captainTokens?.[l.k] && s.captainTokens[l.k] === l.t ? l.k : null }

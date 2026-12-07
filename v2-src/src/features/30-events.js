@@ -291,7 +291,7 @@ document.addEventListener('click', async e => {
     case 'fillnos': if (!needAdmin()) break; await fillNos(); break;
     case 'login': { S.tab = S.tab && !ADMIN_TABS.includes(S.tab) ? S.tab : 'mhome'; const pid = await loginFlow(document.getElementById('lg-name')?.value, document.getElementById('lg-pin')?.value, document.getElementById('lg-auto')?.checked); if (pid) { document.activeElement?.blur(); toast(`${pname(pid)} 님, 반가움!`); render(); window.scrollTo(0, 0) } break }
     case 'appinstall': { if (S.bip) { const ev = S.bip; S.bip = null; try { ev.prompt(); const r = await ev.userChoice; if (r?.outcome === 'accepted') { S.installed = true; toast('설치함. 홈 화면의 WDFS 아이콘으로 열기.') } } catch { } render(); break }
-      const os = devOS(); location.href = '../install.html' + (os ? '#' + os : ''); break }
+      const os = devOS(); location.href = WF_BASE + 'install.html' + (os ? '#' + os : ''); break }
     case 'logout': if (confirm('로그아웃할까요?')) logout(); break;
     case 'pinchange': { const pid = myPid(); if (!pid) break; const p1 = prompt('새 비밀번호 (숫자 4자리)'); if (p1 === null) break; if (!/^\d{4}$/.test(p1)) { toast('숫자 4자리로 입력하기.'); break } const p2x = prompt('새 비밀번호를 한 번 더 입력하기'); if (p2x !== p1) { toast('두 번 입력한 번호가 다름.'); break }
       const h = await pinHash(pid, p1); if (await w(() => S.store.set('auth/' + pid, { h, at: Date.now() }), '비밀번호를 바꿈.')) { S.auth = { pid, h }; saveAuth(S.auth, !!load('auth', null)); render() } break }
