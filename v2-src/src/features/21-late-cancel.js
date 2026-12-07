@@ -106,7 +106,7 @@ function vApplyTable(s) {
 
 
 // PC: 전체 화면 스크롤 없이 — 2단은 두 열 높이를 같게(화면 높이 안), 긴 목록만 그 안에서 스크롤. 그 밖의 화면은 가장 긴 블록 하나(또는 몇 개)를 줄여 그 블록만 스크롤
-const PCFIT_SEL = '.hgrid, .rx-list, .tblwrap, .sheetwrap, .memwrap, .apscroll, .stl-groups, .rx-teams, .setsec, .capgrid, .ms-tbl, div:has(>table)';
+const PCFIT_SEL = '.hgrid, .dgrid > section, .rx-list, .tblwrap, .sheetwrap, .memwrap, .apscroll, .stl-groups, .rx-teams, .setsec, .capgrid, .ms-tbl, div:has(>table)';
 function pcFit() { document.querySelectorAll('[data-pcfit]').forEach(e => { e.style.maxHeight = ''; e.style.overflowY = ''; e.removeAttribute('data-pcfit') }); document.querySelectorAll('.rx-cols.pcf').forEach(c => { c.classList.remove('pcf'); c.style.height = '' });
   if (!isDesk() || S.fs || S.dm || S.tab === 'mm' || document.querySelector('.dmroot,.mmfs')) return;
   // 설정(MY·운영 설정): 왼쪽 = 첫 묶음(내 정보·시즌 기록), 오른쪽 = 나머지 — 빈 묶음은 숨김

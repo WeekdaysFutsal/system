@@ -4126,16 +4126,16 @@ html .e-home.eg.eg-2c .eg-misc .apbig.soon .applybtn{font-size:15px!important;pa
 /* 경기 결과 PC 왼쪽: 남는 높이는 팀 순위 줄이 나눠 가짐 (경기별 결과는 내용만큼) */
 @media (min-width:1024px){
   .rx-cols-res.pcf>.rx-l>.rx-list.rx-games{flex:0 0 auto!important}
-  .rx-cols-res.pcf>.rx-l>.rx-list:not(.rx-games){flex:1 1 auto!important;display:flex!important;flex-direction:column;overflow:hidden}
+  .rx-cols-res.pcf>.rx-l>.rx-list:not(.rx-games){flex:1 1 auto!important;display:flex!important;flex-direction:column}
   .rx-cols-res.pcf>.rx-l>.rx-list:not(.rx-games)>.rx-row{flex:1 1 0;min-height:64px;align-items:center}
   .rx-cols-res.pcf>.rx-l>.rx-list:not(.rx-games)>.rx-row .rx-nm b{font-size:18px}
   .rx-cols-res.pcf>.rx-l>.rx-list:not(.rx-games)>.rx-row .rx-val b{font-size:30px}
 }
 /* 경기 결과 PC 왼쪽: 팀 순위 박스와 경기별 결과 박스를 같은 높이로 나눔 */
 @media (min-width:1024px){
-  .rx-cols-res.pcf>.rx-l>.rx-list:not(.rx-games),.rx-cols-res.pcf>.rx-l>.rx-list.rx-games{flex:1 1 0!important;min-height:0}
+  .rx-cols-res.pcf>.rx-l>.rx-list:not(.rx-games),.rx-cols-res.pcf>.rx-l>.rx-list.rx-games{flex:1 1 0!important;min-height:auto!important}
   .rx-cols-res.pcf>.rx-l>.rx-list.rx-games{display:flex!important;flex-direction:column;justify-content:center;overflow-y:auto}
-  .rx-cols-res.pcf>.rx-l>.rx-list:not(.rx-games)>.rx-row{min-height:0}
+  .rx-cols-res.pcf>.rx-l>.rx-list:not(.rx-games)>.rx-row{min-height:56px}
   .rx-cols-res.pcf>.rx-l>.rx-list:not(.rx-games)>.rx-row .rx-nm b{font-size:16px}
   .rx-cols-res.pcf>.rx-l>.rx-list:not(.rx-games)>.rx-row .rx-val b{font-size:24px}
 }
@@ -4151,3 +4151,63 @@ html.th-xmas body .wrap:has(.nb-sp) .chatdock-space{display:none!important}
 html.th-xmas body:not(.e-dm):not(:has(.chatdock)):has(.nextbar) .wrap .nb-sp{height:calc(var(--nbh,64px) + 8px)!important}
 html.th-xmas body:not(.e-dm):not(:has(.chatdock)):not(:has(.nextbar)) .wrap .nb-sp{height:0!important}
 html.th-xmas body:not(.e-dm):has(.chatdock):has(.nextbar) .wrap .nb-sp{height:calc(var(--nbh,64px) + 8px)!important}
+/* 상단 바와 본문 좌우 정렬 통일: 로고·버튼이 본문 카드의 왼쪽·오른쪽 끝과 같은 선 */
+html.th-xmas body:not(.e-dm) .appbar{padding-left:0!important;padding-right:0!important}
+html.th-xmas body:not(.e-dm) .appbar .in{max-width:1180px!important;margin:0 auto!important;padding-left:16px!important;padding-right:16px!important;box-sizing:border-box!important;width:100%}
+@media (min-width:1024px){html.th-xmas body:not(.e-dm) .appbar .in{padding-left:36px!important;padding-right:36px!important}}
+/* 카드 안 표: 첫 칸·끝 칸 안쪽 여백 */
+html.th-xmas .wrap :is(.panel,.gl,section) table :is(td,th):first-child{padding-left:14px!important}
+html.th-xmas .wrap :is(.panel,.gl,section) table :is(td,th):last-child{padding-right:14px!important}
+html .e-home.eg,html .e-home.eg.eg-2c,html .e-home.eg.eg-todo{max-width:none!important}
+@media (max-width:1023px){html.th-xmas body:not(.e-dm) .appbar .in{max-width:600px!important}}
+html.th-xmas.th-np body .wrap .e-home.eg.eg:not(.x){max-width:none!important;width:100%}
+/* 내 팀 카드 엠블럼 장식이 카드 밖으로 나가지 않게 */
+.eg-team{overflow:hidden!important}
+/* 경기별 결과 한 경기 보기: 경기 번호는 위 버튼에 있으니 숨기고, 스코어보드는 가운데 한 덩어리 · 영상 버튼은 오른쪽 위 */
+.rx-one{position:relative}
+.rx-one .rx-g{max-width:520px;margin:0 auto}
+.rx-one .rx-gno,.rx-one .rx-yt0{display:none!important}
+.rx-one .rx-g-r,.rx-one .rx-g-sc{grid-template-columns:minmax(0,1fr) 84px minmax(0,1fr)!important}
+.rx-one .rx-g-sc .h{grid-column:1!important}.rx-one .rx-g-sc .a{grid-column:3!important}
+.rx-one .rx-g-r>:is(a,.ytbtn,.rx-live){position:absolute;top:12px;right:14px}
+/* 팀 표시: 색 점 대신 팀 색 원 + 클럽 엠블럼 */
+.rx-dot{position:relative;display:inline-block!important;width:18px!important;height:18px!important;flex:none;border-radius:50%!important;background:var(--tc,#888)!important;box-shadow:0 0 0 1px rgba(255,255,255,.22);vertical-align:-3px}
+.rx-dot::after{content:"";position:absolute;inset:2px;background:var(--ti,#fff);-webkit-mask:url('./emblem-mask-CziXZK_S.png') center/contain no-repeat;mask:url('./emblem-mask-CziXZK_S.png') center/contain no-repeat}
+/* 경기 카드 (스코어보드) */
+.rx-one{padding:0!important;overflow:hidden}
+.gc{display:flex;flex-direction:column;height:100%}
+.gc-hd{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;padding:12px 16px 0;font-size:13px;color:var(--eg-mute,var(--muted))}
+.gc-hd b{color:var(--eg-ink,var(--ink));font-weight:800}
+.gc-hd span::before{content:"·";margin-right:8px}
+.gc-hd .ytbtn{position:absolute!important;right:12px;top:8px}
+.gc-sb{flex:1 1 auto;display:grid;grid-template-columns:minmax(0,1fr) auto auto auto minmax(0,1fr);align-items:center;gap:14px;padding:14px 16px 16px}
+.gc-t{display:flex;align-items:center;gap:10px;min-width:0}
+.gc-t.h{justify-content:flex-end}
+.gc-t b{font-size:18px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gc-emb{position:relative;flex:none;width:46px;height:46px;border-radius:50%;background:var(--tc);box-shadow:0 0 0 2px rgba(255,255,255,.14),0 6px 14px -8px rgba(0,0,0,.6)}
+.gc-emb::after{content:"";position:absolute;inset:4px;background:var(--ti,#fff);-webkit-mask:url('./emblem-mask-CziXZK_S.png') center/contain no-repeat;mask:url('./emblem-mask-CziXZK_S.png') center/contain no-repeat}
+.gc-s{font-family:'Barlow Condensed',sans-serif;font-size:48px;font-weight:800;line-height:1;min-width:28px;text-align:center;color:var(--eg-mute,var(--muted))}
+.gc-s.w{color:var(--eg-ink,#fff)}
+.gc-st{padding:5px 10px;border-radius:99px;background:rgba(255,255,255,.08);font-size:12px;font-weight:800;white-space:nowrap;color:var(--eg-sub,var(--muted))}
+.gc-st.live{background:#E5483B;color:#fff}
+.gc-sc{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--eg-line,var(--line))}
+.gc-sc>div{display:flex;flex-direction:column;gap:6px;padding:12px 16px;min-width:0}
+.gc-sc>.h{align-items:flex-end;border-right:1px solid var(--eg-line,var(--line))}
+.gc-sc span{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--eg-ink,var(--ink))}
+.gc-sc em{font-style:normal;color:var(--eg-mute,var(--muted));font-family:'Barlow Condensed',sans-serif;font-size:15px}
+.gc-ball{display:flex;width:15px;height:15px;color:var(--eg-sub,var(--muted))}.gc-ball svg{width:15px;height:15px}
+@media (max-width:600px){.gc-sb{gap:8px;padding:12px 10px 14px}.gc-emb{width:34px;height:34px}.gc-t b{font-size:15px}.gc-s{font-size:38px}.gc-t{gap:6px}.gc-sc>div{padding:10px 12px}.gc-sc span{font-size:13px}}
+@media (min-width:1024px){
+  .rx-cols-res.pcf>.rx-l>.rx-list:not(.rx-games),.rx-cols-res.pcf>.rx-l>.rx-list.rx-games{flex:0 0 auto!important}
+  .rx-cols-res.pcf>.rx-l>.rx-list.rx-games{overflow:visible!important}
+  .rx-cols-res.pcf>.rx-l>.rx-list:not(.rx-games)>.rx-row{flex:0 0 auto;min-height:52px}
+}
+@media (min-width:1024px){
+  .rx-cols-res.pcf>.rx-r>.rx-list.rx-games{flex:0 0 auto!important;overflow:visible!important}
+  .rx-cols-res.pcf>.rx-r>.rx-list:not(.rx-games){flex:1 1 0!important;min-height:120px;overflow-y:auto}
+  .rx-cols-res.pcf>.rx-l>.rx-teams{flex:1 1 auto}
+  .rx-cols-res.pcf>.rx-l>.rx-teams>.rx-tm{height:100%}
+}
+@media (min-width:1024px) and (max-width:1279px){.gc-sb{gap:8px;padding:10px 12px 12px}.gc-emb{width:36px;height:36px}.gc-t b{font-size:15px}.gc-s{font-size:38px}.gc-t{gap:6px}.gc-st{padding:4px 8px;font-size:11px}}
+/* PC 포스터 미리보기: 화면 높이에 맞춰 축소 (오른쪽 단 버튼까지 한 화면) */
+@media (min-width:1024px){html body .wrap img.poster{max-height:calc(100vh - 420px)!important;width:auto!important;height:auto!important;max-width:100%!important;display:block;margin:0 auto}}

@@ -34,7 +34,7 @@ function vResultDetail(s) {
     h += `<section class="rx-champ" style="--tc:${t.color};--ti:${inkOn(t.color)}"><img src="${EMBLEM_SRC}" alt=""><div class="rx-champ-t"><span class="rx-pill">우승</span>${tops.length ? `<span class="rx-king">득점왕 <b>${tops.length <= 2 ? tops.map(x => esc(pname(x.id))).join(' · ') : `${tops.length}명`}</b> <em class="bc tn">${top.g}</em></span>` : ''}</div><b class="bc">${ch.map(x => esc(team(s, x.k).name)).join(' · ')}</b><small>${ch.length === 1 ? `${r.w}승 ${r.d}무 ${r.l}패 · 승점 ${r.pts} · 득실 ${r.gf - r.ga > 0 ? '+' : ''}${r.gf - r.ga}` : '공동 1위'}</small></section>` }
   // 팀 순위
   h += `<div class="rx-sec">팀 순위${fin ? ' · 최종' : ''}</div><section class="gl rx-list">${rows.map(r => { const t = team(s, r.k); const gd = r.gf - r.ga;
-    return `<div class="rx-row rx-team ${r.k === myK ? 'me' : ''}">${rxRank(r.p ? r.rank : 0)}<span class="rx-nm"><b><i class="rx-dot" style="--tc:${t.color}"></i>${esc(t.name)}</b><small>${r.w}승 ${r.d}무 ${r.l}패 · 득실 ${gd > 0 ? '+' : ''}${gd}</small></span><span class="rx-val"><b class="bc tn">${r.pts}</b><small>점</small></span></div>` }).join('')}</section>`;
+    return `<div class="rx-row rx-team ${r.k === myK ? 'me' : ''}">${rxRank(r.p ? r.rank : 0)}<span class="rx-nm"><b><i class="rx-dot" style="--tc:${t.color};--ti:${inkOn(t.color)}"></i>${esc(t.name)}</b><small>${r.w}승 ${r.d}무 ${r.l}패 · 득실 ${gd > 0 ? '+' : ''}${gd}</small></span><span class="rx-val"><b class="bc tn">${r.pts}</b><small>점</small></span></div>` }).join('')}</section>`;
   // 경기별 결과
   const yt = ytFor(s); ytAuto();
   const gmin = e => e.sec != null ? `${Math.floor(e.sec / 60) + 1}'` : '';
@@ -42,21 +42,34 @@ function vResultDetail(s) {
     return [...mp.values()].map(({ n, e, t }) => `<span class="${e.og ? 'og' : ''}">${e.scorer ? esc(pname(e.scorer)) : '미지정'}${t.length ? ` <i>${t.join(' ')}</i>` : n > 1 ? ` ×${n}` : ''}${e.og ? ' (자책)' : ''}</span>`).join('') };
   const grow = m => { const H = team(s, m.home), A = team(s, m.away); const [a, b] = score(m); const pend = m.status === 'pending'; const w = m.status === 'done' ? (a > b ? 'h' : a < b ? 'a' : 'd') : ''; const v = yt?.v[m.id];
     const evs = Object.values(S.events).filter(e => e.match === m.id).sort((x, y) => (x.sec ?? 0) - (y.sec ?? 0)); const hs = side(evs, m.home), as = side(evs, m.away);
-    return `<div class="rx-g w-${w}"><div class="rx-g-r"><span class="rx-gno bc tn">${m.n}</span><span class="rx-gt h"><b>${esc(H.name)}</b><i class="rx-dot" style="--tc:${H.color}"></i></span><span class="rx-gs bc tn">${pend ? 'vs' : `<b class="sh">${a}</b>:<b class="sa">${b}</b>`}</span><span class="rx-gt a"><i class="rx-dot" style="--tc:${A.color}"></i><b>${esc(A.name)}</b></span>${m.status === 'live' ? '<em class="rx-live">LIVE</em>' : v ? ytBtn(v, '', false, 'row') : '<span class="rx-yt0"></span>'}</div>${hs || as ? `<div class="rx-g-sc"><div class="h">${hs}</div><div class="a">${as}</div></div>` : ''}</div>` };
+    return `<div class="rx-g w-${w}"><div class="rx-g-r"><span class="rx-gno bc tn">${m.n}</span><span class="rx-gt h"><b>${esc(H.name)}</b><i class="rx-dot" style="--tc:${H.color};--ti:${inkOn(H.color)}"></i></span><span class="rx-gs bc tn">${pend ? 'vs' : `<b class="sh">${a}</b>:<b class="sa">${b}</b>`}</span><span class="rx-gt a"><i class="rx-dot" style="--tc:${A.color};--ti:${inkOn(A.color)}"></i><b>${esc(A.name)}</b></span>${m.status === 'live' ? '<em class="rx-live">LIVE</em>' : v ? ytBtn(v, '', false, 'row') : '<span class="rx-yt0"></span>'}</div>${hs || as ? `<div class="rx-g-sc"><div class="h">${hs}</div><div class="a">${as}</div></div>` : ''}</div>` };
+  // 경기 카드 (K리그 스코어보드 형식): 팀 이름 · 팀 엠블럼 · 점수 · 상태 / 아래 칸 나눠 득점자
+  const gCard = m => { const H = team(s, m.home), A = team(s, m.away); const [a, b] = score(m); const pend = m.status === 'pending', live = m.status === 'live'; const v = yt?.v[m.id];
+    const evs = Object.values(S.events).filter(e => e.match === m.id).sort((x, y) => (x.sec ?? 0) - (y.sec ?? 0));
+    const scl = k => evs.filter(e => e.team === k).map(e => `<span class="${e.og ? 'og' : ''}"><i class="gc-ball" aria-hidden="true">${EG_RI.ball}</i>${e.scorer ? esc(pname(e.scorer)) : '미지정'}${e.og ? ' (자책)' : ''}${gmin(e) ? ` <em>${gmin(e)}</em>` : ''}</span>`).join('');
+    const emb = T => `<i class="gc-emb" style="--tc:${T.color};--ti:${inkOn(T.color)}" aria-hidden="true"></i>`;
+    const hs = scl(m.home), as = scl(m.away);
+    return `<div class="gc"><div class="gc-hd"><b>${m.n}경기</b><span>${rxMd(sid)} ${dow(sid)}${s.time ? ' ' + esc(s.time) : ''}</span>${v ? ytBtn(v, '', false, 'row') : ''}</div>
+      <div class="gc-sb"><div class="gc-t h"><b>${esc(H.name)}</b>${emb(H)}</div><b class="gc-s bc tn ${!pend && a > b ? 'w' : ''}">${pend ? '-' : a}</b><span class="gc-st ${live ? 'live' : ''}">${pend ? '경기 전' : live ? 'LIVE' : '경기종료'}</span><b class="gc-s bc tn ${!pend && b > a ? 'w' : ''}">${pend ? '-' : b}</b><div class="gc-t a">${emb(A)}<b>${esc(A.name)}</b></div></div>
+      ${hs || as ? `<div class="gc-sc"><div class="h">${hs}</div><div class="a">${as}</div></div>` : ''}</div>` };
   // 경기별 결과: 위에 경기 번호 버튼(1~N), 누른 경기 하나만 아래에 크게
   const all = [...ms].sort((x, y) => x.n - y.n);
   if (S.rxGd !== sid) { S.rxGd = sid; S.rxG = (all.find(m => m.status === 'live') || all[0] || {}).n }
   const cur = all.find(m => m.n === S.rxG) || all[0];
   const btn = m => { const [a, b] = score(m); const H = team(s, m.home), A = team(s, m.away); const w = m.status === 'done' ? (a > b ? H.color : a < b ? A.color : '') : '';
     return `<button class="rx-gb ${m === cur ? 'on' : ''} st-${m.status}" data-act="rxg" data-v="${m.n}" aria-pressed="${m === cur}" aria-label="${m.n}경기 ${esc(H.name)} ${m.status === 'pending' ? '대' : a + '대' + b} ${esc(A.name)}" style="--wc:${w || 'transparent'}"><b class="bc tn">${m.n}</b><small class="bc tn">${m.status === 'pending' ? '-' : m.status === 'live' ? 'LIVE' : a + ':' + b}</small></button>` };
-  h += `<div class="rx-sec">경기별 결과${yt ? ytBtn(yt.pl, '전체 영상', true, 'h2') : ''}</div>${all.length ? `<div class="rx-gbs" style="--n:${Math.min(all.length, 9)}">${all.map(btn).join('')}</div><section class="gl rx-list rx-games rx-one">${grow(cur)}</section>` : '<section class="gl rx-empty">경기 기록이 없음.</section>'}`;
-  const hL = h; h = '';
+  const h0 = h; h = '';
+  h += `<div class="rx-sec">경기별 결과${yt ? ytBtn(yt.pl, '전체 영상', true, 'h2') : ''}</div>${all.length ? `<div class="rx-gbs" style="--n:${Math.min(all.length, 9)}">${all.map(btn).join('')}</div><section class="gl rx-list rx-games rx-one">${gCard(cur)}</section>` : '<section class="gl rx-empty">경기 기록이 없음.</section>'}`;
+  const gS = h; h = '';
   // 득점
-  h += `<div class="rx-sec">득점${rk.ogN ? ` · 자책 ${rk.ogN}` : ''}</div>${rk.length ? `<section class="gl rx-list">${rk.map(r => rxRow({ rank: r.rank, name: esc(pname(r.id)), me: r.id === me, tag: r.tname ? `<i class="rx-dot" style="--tc:${r.color}" title="${esc(r.tname)}"></i>` : '', val: r.g, unit: '골' })).join('')}</section>` : '<section class="gl rx-empty">이름으로 기록된 골이 없음.</section>'}`;
+  h += `<div class="rx-sec">득점${rk.ogN ? ` · 자책 ${rk.ogN}` : ''}</div>${rk.length ? `<section class="gl rx-list">${rk.map(r => rxRow({ rank: r.rank, name: esc(pname(r.id)), me: r.id === me, tag: r.tname ? `<i class="rx-dot" style="--tc:${r.color};--ti:${inkOn(r.color)}" title="${esc(r.tname)}"></i>` : '', val: r.g, unit: '골' })).join('')}</section>` : '<section class="gl rx-empty">이름으로 기록된 골이 없음.</section>'}`;
+  const sS = h; h = '';
   // 팀 구성
   h += `<div class="rx-sec">팀 구성</div><div class="rx-teams n${nT(s)}">${TK(s).map(k => { const t = team(s, k); const ps = teamPlayers(s, k); const rr = rows.find(r => r.k === k);
     return `<section class="gl rx-tm" style="--tc:${t.color};--ti:${inkOn(t.color)}"><div class="rx-tm-hd"><b class="bc">${esc(t.name)}</b><small>${rr && rr.p ? rr.rank + '위' : ''}</small></div><ul>${ps.map(id => `<li class="${id === me ? 'me' : ''}">${esc(pname(id))}${captainOf(s, k) === id ? '<em>C</em>' : ''}</li>`).join('')}</ul></section>` }).join('')}</div>`;
-  return `<div class="rx-cols rx-cols-res"><div class="rx-l">${hL}</div><div class="rx-r">${h}</div></div>` }
+  // PC: 왼쪽 = 우승·팀 순위·팀 구성, 오른쪽 = 경기별 결과·득점 / 모바일: 우승 → 팀 순위 → 경기별 결과 → 득점 → 팀 구성
+  const [cl, cr] = isDesk() ? [h0 + h, gS + sS] : [h0 + gS, sS + h];
+  return `<div class="rx-cols rx-cols-res"><div class="rx-l">${cl}</div><div class="rx-r">${cr}</div></div>` }
 
 /* 출석 현황 */
 function viewAttendance() { const per = seasonOf(S.attPer); const { ids, rows, total } = attRows(per, true); const me = myPid(); const mine = rows.find(r => r.id === me);

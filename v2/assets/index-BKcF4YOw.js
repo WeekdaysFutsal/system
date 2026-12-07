@@ -190,7 +190,7 @@ function courtMs(s, c) {
 const recTeams = (n) => n >= 22 ? 4 : n >= 13 ? 3 : 2;
 const PAIRS = [["A", "B"], ["B", "C"], ["C", "A"]];
 const STAGES = [["apply", "신청"], ["captain", "주장"], ["draft", "드래프트"], ["trade", "밸런스 조정"], ["notice", "공지"], ["match", "경기"]];
-const APP_VERSION = "0.6.48";
+const APP_VERSION = "0.6.49";
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 };
 const PALETTE = CFG.colors || [{ name: "BLUE", color: "#1E46C8" }, { name: "BLACK", color: "#16181C" }, { name: "RED", color: "#D7263D" }, { name: "WHITE", color: "#F2F3F5" }, { name: "YELLOW", color: "#F5C518" }, { name: "GREEN", color: "#1E9E57" }];
 const NEUTRAL = { A: "#5B6573", B: "#8A939E", C: "#B3BAC4", D: "#4A5260" };
@@ -4593,6 +4593,7 @@ function viewSheet() {
   return h;
 }
 const CHANGELOG = [
+  ["0.6.49", "2026.12.07", ["상단 로고·버튼을 본문 좌우 끝과 같은 선에 정렬 (PC·태블릿·모바일)", "카드 안 표 첫 칸·끝 칸 안쪽 여백 14px", "홈 PC 폭을 다른 화면과 통일", "경기별 결과를 스코어보드 형식으로: 팀 이름 · 팀 엠블럼 · 점수 · 경기종료 / 아래 칸 나눠 득점자", "팀 색 점 대신 팀 색 원 + 클럽 엠블럼", "경기 결과 PC: 왼쪽 우승·팀 순위·팀 구성 · 오른쪽 경기별 결과·득점"]],
   ["0.6.48", "2026.12.07", ["화면 점검 수정: 아래 고정 바(다음 단계·채팅) 자리 여백이 이중으로 잡혀 생기던 빈 공간 제거 (PC·모바일)", "모바일 홈 경기 카드 안쪽 여백 통일", "팀·도우미 공당·물당 카드의 빈 안내문 자리 제거", "운영 할 일 하나일 때 카드 전체 폭", "PC 경기 진행 화면: 신청 명단 표·팀·도우미 카드가 화면 높이에 맞게 표시"]],
   ["0.6.47", "2026.12.07", ["경기 결과 PC: 팀 순위 박스와 경기별 결과 박스를 같은 높이로"]],
   ["0.6.46", "2026.12.07", ["경기 결과 PC: 남는 높이를 팀 순위 1~3위 줄이 나눠 가짐 (글씨 크게) · 경기별 결과 칸은 내용만큼"]],
@@ -6980,31 +6981,23 @@ function vResultDetail(s) {
   h += `<div class="rx-sec">팀 순위${fin ? " · 최종" : ""}</div><section class="gl rx-list">${rows.map((r) => {
     const t2 = team(s, r.k);
     const gd = r.gf - r.ga;
-    return `<div class="rx-row rx-team ${r.k === myK ? "me" : ""}">${rxRank(r.p ? r.rank : 0)}<span class="rx-nm"><b><i class="rx-dot" style="--tc:${t2.color}"></i>${esc(t2.name)}</b><small>${r.w}승 ${r.d}무 ${r.l}패 · 득실 ${gd > 0 ? "+" : ""}${gd}</small></span><span class="rx-val"><b class="bc tn">${r.pts}</b><small>점</small></span></div>`;
+    return `<div class="rx-row rx-team ${r.k === myK ? "me" : ""}">${rxRank(r.p ? r.rank : 0)}<span class="rx-nm"><b><i class="rx-dot" style="--tc:${t2.color};--ti:${inkOn(t2.color)}"></i>${esc(t2.name)}</b><small>${r.w}승 ${r.d}무 ${r.l}패 · 득실 ${gd > 0 ? "+" : ""}${gd}</small></span><span class="rx-val"><b class="bc tn">${r.pts}</b><small>점</small></span></div>`;
   }).join("")}</section>`;
   const yt = ytFor(s);
   ytAuto();
   const gmin = (e) => e.sec != null ? `${Math.floor(e.sec / 60) + 1}'` : "";
-  const side = (evs, k) => {
-    const mp2 = /* @__PURE__ */ new Map();
-    evs.filter((e) => e.team === k).forEach((e) => {
-      const key = (e.og ? "og:" : "") + (e.scorer || "-");
-      const o = mp2.get(key) || { n: 0, e, t: [] };
-      o.n++;
-      if (gmin(e)) o.t.push(gmin(e));
-      mp2.set(key, o);
-    });
-    return [...mp2.values()].map(({ n, e, t: t2 }) => `<span class="${e.og ? "og" : ""}">${e.scorer ? esc(pname(e.scorer)) : "미지정"}${t2.length ? ` <i>${t2.join(" ")}</i>` : n > 1 ? ` ×${n}` : ""}${e.og ? " (자책)" : ""}</span>`).join("");
-  };
-  const grow = (m) => {
+  const gCard = (m) => {
     const H = team(s, m.home), A = team(s, m.away);
     const [a, b] = score(m);
-    const pend = m.status === "pending";
-    const w2 = m.status === "done" ? a > b ? "h" : a < b ? "a" : "d" : "";
+    const pend = m.status === "pending", live = m.status === "live";
     const v = yt?.v[m.id];
     const evs = Object.values(S.events).filter((e) => e.match === m.id).sort((x, y) => (x.sec ?? 0) - (y.sec ?? 0));
-    const hs = side(evs, m.home), as = side(evs, m.away);
-    return `<div class="rx-g w-${w2}"><div class="rx-g-r"><span class="rx-gno bc tn">${m.n}</span><span class="rx-gt h"><b>${esc(H.name)}</b><i class="rx-dot" style="--tc:${H.color}"></i></span><span class="rx-gs bc tn">${pend ? "vs" : `<b class="sh">${a}</b>:<b class="sa">${b}</b>`}</span><span class="rx-gt a"><i class="rx-dot" style="--tc:${A.color}"></i><b>${esc(A.name)}</b></span>${m.status === "live" ? '<em class="rx-live">LIVE</em>' : v ? ytBtn(v, "", false, "row") : '<span class="rx-yt0"></span>'}</div>${hs || as ? `<div class="rx-g-sc"><div class="h">${hs}</div><div class="a">${as}</div></div>` : ""}</div>`;
+    const scl = (k) => evs.filter((e) => e.team === k).map((e) => `<span class="${e.og ? "og" : ""}"><i class="gc-ball" aria-hidden="true">${EG_RI.ball}</i>${e.scorer ? esc(pname(e.scorer)) : "미지정"}${e.og ? " (자책)" : ""}${gmin(e) ? ` <em>${gmin(e)}</em>` : ""}</span>`).join("");
+    const emb = (T) => `<i class="gc-emb" style="--tc:${T.color};--ti:${inkOn(T.color)}" aria-hidden="true"></i>`;
+    const hs = scl(m.home), as = scl(m.away);
+    return `<div class="gc"><div class="gc-hd"><b>${m.n}경기</b><span>${rxMd(sid)} ${dow(sid)}${s.time ? " " + esc(s.time) : ""}</span>${v ? ytBtn(v, "", false, "row") : ""}</div>
+      <div class="gc-sb"><div class="gc-t h"><b>${esc(H.name)}</b>${emb(H)}</div><b class="gc-s bc tn ${!pend && a > b ? "w" : ""}">${pend ? "-" : a}</b><span class="gc-st ${live ? "live" : ""}">${pend ? "경기 전" : live ? "LIVE" : "경기종료"}</span><b class="gc-s bc tn ${!pend && b > a ? "w" : ""}">${pend ? "-" : b}</b><div class="gc-t a">${emb(A)}<b>${esc(A.name)}</b></div></div>
+      ${hs || as ? `<div class="gc-sc"><div class="h">${hs}</div><div class="a">${as}</div></div>` : ""}</div>`;
   };
   const all = [...ms].sort((x, y) => x.n - y.n);
   if (S.rxGd !== sid) {
@@ -7018,17 +7011,22 @@ function vResultDetail(s) {
     const w2 = m.status === "done" ? a > b ? H.color : a < b ? A.color : "" : "";
     return `<button class="rx-gb ${m === cur2 ? "on" : ""} st-${m.status}" data-act="rxg" data-v="${m.n}" aria-pressed="${m === cur2}" aria-label="${m.n}경기 ${esc(H.name)} ${m.status === "pending" ? "대" : a + "대" + b} ${esc(A.name)}" style="--wc:${w2 || "transparent"}"><b class="bc tn">${m.n}</b><small class="bc tn">${m.status === "pending" ? "-" : m.status === "live" ? "LIVE" : a + ":" + b}</small></button>`;
   };
-  h += `<div class="rx-sec">경기별 결과${yt ? ytBtn(yt.pl, "전체 영상", true, "h2") : ""}</div>${all.length ? `<div class="rx-gbs" style="--n:${Math.min(all.length, 9)}">${all.map(btn).join("")}</div><section class="gl rx-list rx-games rx-one">${grow(cur2)}</section>` : '<section class="gl rx-empty">경기 기록이 없음.</section>'}`;
-  const hL = h;
+  const h0 = h;
   h = "";
-  h += `<div class="rx-sec">득점${rk.ogN ? ` · 자책 ${rk.ogN}` : ""}</div>${rk.length ? `<section class="gl rx-list">${rk.map((r) => rxRow({ rank: r.rank, name: esc(pname(r.id)), me: r.id === me, tag: r.tname ? `<i class="rx-dot" style="--tc:${r.color}" title="${esc(r.tname)}"></i>` : "", val: r.g, unit: "골" })).join("")}</section>` : '<section class="gl rx-empty">이름으로 기록된 골이 없음.</section>'}`;
+  h += `<div class="rx-sec">경기별 결과${yt ? ytBtn(yt.pl, "전체 영상", true, "h2") : ""}</div>${all.length ? `<div class="rx-gbs" style="--n:${Math.min(all.length, 9)}">${all.map(btn).join("")}</div><section class="gl rx-list rx-games rx-one">${gCard(cur2)}</section>` : '<section class="gl rx-empty">경기 기록이 없음.</section>'}`;
+  const gS = h;
+  h = "";
+  h += `<div class="rx-sec">득점${rk.ogN ? ` · 자책 ${rk.ogN}` : ""}</div>${rk.length ? `<section class="gl rx-list">${rk.map((r) => rxRow({ rank: r.rank, name: esc(pname(r.id)), me: r.id === me, tag: r.tname ? `<i class="rx-dot" style="--tc:${r.color};--ti:${inkOn(r.color)}" title="${esc(r.tname)}"></i>` : "", val: r.g, unit: "골" })).join("")}</section>` : '<section class="gl rx-empty">이름으로 기록된 골이 없음.</section>'}`;
+  const sS = h;
+  h = "";
   h += `<div class="rx-sec">팀 구성</div><div class="rx-teams n${nT(s)}">${TK(s).map((k) => {
     const t2 = team(s, k);
     const ps = teamPlayers(s, k);
     const rr2 = rows.find((r) => r.k === k);
     return `<section class="gl rx-tm" style="--tc:${t2.color};--ti:${inkOn(t2.color)}"><div class="rx-tm-hd"><b class="bc">${esc(t2.name)}</b><small>${rr2 && rr2.p ? rr2.rank + "위" : ""}</small></div><ul>${ps.map((id) => `<li class="${id === me ? "me" : ""}">${esc(pname(id))}${captainOf(s, k) === id ? "<em>C</em>" : ""}</li>`).join("")}</ul></section>`;
   }).join("")}</div>`;
-  return `<div class="rx-cols rx-cols-res"><div class="rx-l">${hL}</div><div class="rx-r">${h}</div></div>`;
+  const [cl, cr] = isDesk() ? [h0 + h, gS + sS] : [h0 + gS, sS + h];
+  return `<div class="rx-cols rx-cols-res"><div class="rx-l">${cl}</div><div class="rx-r">${cr}</div></div>`;
 }
 function viewAttendance() {
   const per = seasonOf(S.attPer);
@@ -9668,7 +9666,7 @@ function vApplyTable(s) {
   const prevB = c.base ? prevSessionId(s) : null;
   return h + `<div class="apnotes"><details class="rules-d"><summary>신청 ${c.sel.length + c.wait.length}${s.capacity ? " / " + s.capacity : ""}명 (선발 ${c.sel.length}명, 대기 ${c.wait.length}명)${c.base ? "" : " · <b>선착순 구장</b>"} · 순위 규칙·운영 도움말 보기</summary>${c.base ? "" : "<p><b>The Base 구장이 아니라서 순위 없이 신청 순서대로(선착순) 선발함.</b></p>"}<p>0순위 구장 예약자·경기 운영자(정원 무관) → 1순위 직전 용산 경기${prevB ? `(${fmtDate(prevB)})` : ""} 미참여 → 2순위 선착순 → 3순위 직전 경기(구장 상관없이) 신청 마감 후 취소자. 같은 순위 안에서는 신청 순서대로. 1순위는 다른 구장 경기를 따지지 않음. (순위는 The Base 구장에만 적용 · 다른 구장도 마감 후 취소자는 맨 뒤)</p>${tip}</details></div>`;
 }
-const PCFIT_SEL = ".hgrid, .rx-list, .tblwrap, .sheetwrap, .memwrap, .apscroll, .stl-groups, .rx-teams, .setsec, .capgrid, .ms-tbl, div:has(>table)";
+const PCFIT_SEL = ".hgrid, .dgrid > section, .rx-list, .tblwrap, .sheetwrap, .memwrap, .apscroll, .stl-groups, .rx-teams, .setsec, .capgrid, .ms-tbl, div:has(>table)";
 function pcFit() {
   document.querySelectorAll("[data-pcfit]").forEach((e) => {
     e.style.maxHeight = "";
