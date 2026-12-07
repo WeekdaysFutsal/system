@@ -3913,20 +3913,20 @@ html.th-xmas.th-np #boot{background:#0A0F1C!important}
 html.th-xmas.th-np .eg-wxbg.snow2{display:block}
 /* 면: 유리 대신 테두리·그림자 없는 평평한 면 */
 html.th-xmas.th-np :is(.gl,.panel,.card,.hp-card,.hero,.notice,.xpill,.mm-card,.lgcard,.steps button,.applied,.seat.hostbox,.board-table .seat:not(.host),.kpi,.apbox,.mm,.e-card){
-  background:#121A2B!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;text-shadow:none!important;border-radius:16px!important}
+  background:#121A2B!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;text-shadow:none!important;border-radius:10px!important}
 html.th-xmas.th-np :is(.gl,.e-card)::before,html.th-xmas.th-np :is(.gl,.e-card)::after{display:none!important}
 html.th-xmas.th-np .eg-hero{padding:18px 20px!important}
 html.th-xmas.th-np .rx-row{border-bottom-color:#1E2A42!important}
 html.th-xmas.th-np .rx-row.me{background:rgba(46,143,141,.14)!important}
 /* 버튼: 평평한 아쿠아 · 흰 글씨 */
 html.th-xmas.th-np :is(.btn.cta:not(:disabled),.btn.primary.cta:not(:disabled),.fx .btn.cta:not(:disabled),.btn.primary:not(:disabled),.eg-cta,.mmtab .mmball,.mmtop .mmball,.capico,.opchips .chip.on,.hbtn.undo){
-  background:#2E8F8D!important;color:#fff!important;border:0!important;box-shadow:none!important;text-shadow:none!important;border-radius:12px!important}
-html.th-xmas.th-np .btn{border-radius:12px!important}
+  background:#2E8F8D!important;color:#fff!important;border:0!important;box-shadow:none!important;text-shadow:none!important;border-radius:8px!important}
+html.th-xmas.th-np .btn{border-radius:8px!important}
 html.th-xmas.th-np .btn:not(.cta):not(.primary){background:transparent;border:1px solid #1E2A42;color:#F2F5FA}
 html.th-xmas.th-np :is(.inp,input,select,textarea){background:#0F1626;border-color:#1E2A42;color:#F2F5FA}
 /* 상단 · 하단 메뉴 */
-html.th-xmas.th-np .tabs nav{background:rgba(10,15,28,.96)!important;border:1px solid #1E2A42!important;box-shadow:0 10px 30px -12px rgba(0,0,0,.6)!important;border-radius:18px!important}
-html.th-xmas.th-np .tabs nav>button:not(.mmtab){color:#6E7A90!important;background:transparent!important;border-radius:12px!important}
+html.th-xmas.th-np .tabs nav{background:rgba(10,15,28,.96)!important;border:1px solid #1E2A42!important;box-shadow:0 10px 30px -12px rgba(0,0,0,.6)!important;border-radius:12px!important}
+html.th-xmas.th-np .tabs nav>button:not(.mmtab){color:#6E7A90!important;background:transparent!important;border-radius:8px!important}
 html.th-xmas.th-np .tabs nav>button[aria-current=page]:not(.mmtab){background:rgba(46,143,141,.16)!important;color:#4FB0AD!important}
 html.th-xmas.th-np .subnav button[aria-selected=true]{background:#2E8F8D!important;color:#fff!important}
 html.th-xmas.th-np :is(.sheet,.inbox,.cappop){background:#121A2B!important}
@@ -3973,7 +3973,7 @@ html.th-xmas.th-np .scd.today .dn{box-shadow:0 0 0 2px #4FB0AD!important;color:#
 .np-mrow i{display:flex;width:22px;height:22px;color:#FFC83D}.np-mrow i svg{width:22px;height:22px}
 .np-mrow span{font-size:14px;color:var(--eg-sub,var(--muted))}.np-mrow b{margin-left:auto;font-size:15px;color:#FFC83D}
 .np-fx>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(68px,1fr));gap:8px}
-.np-fx>div>span{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px;border-radius:12px;background:rgba(255,255,255,.04)}
+.np-fx>div>span{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px;border-radius:8px;background:rgba(255,255,255,.04)}
 .np-fx em{font-style:normal;font-size:13px;color:var(--eg-mute,var(--muted))}.np-fx b{font-size:14px}.np-fx i{font-style:normal;font-size:20px;font-weight:800}
 .np-fx .st-live i{color:#FF6B6B}.np-fx .st-done i{color:var(--np-t,var(--accent))}
 .np-res-hd{display:flex;flex-direction:column;gap:2px}.np-res-hd b{font-size:22px;font-weight:900;display:flex;align-items:center;gap:8px}
@@ -4211,24 +4211,24 @@ html.th-xmas.th-np body .wrap .e-home.eg.eg:not(.x){max-width:none!important;wid
 /* PC 포스터 미리보기: 화면 높이에 맞춰 축소 (오른쪽 단 버튼까지 한 화면) */
 @media (min-width:1024px){html body .wrap img.poster{max-height:calc(100vh - 420px)!important;width:auto!important;height:auto!important;max-width:100%!important;display:block;margin:0 auto}}
 /* ── 모서리 곡률 통일: 큰 면 16 · 버튼·입력·칸 12 · 작은 배지 8 · 원형은 원 ── */
-html.th-xmas.th-np body :is(.gl,.panel,.card,.hc,.mm,.mm-card,.lgcard,.e-card,.eg-team,.rx-champ,.rx-tm,.rx-list,.rx-me,.np-now,.seat,.tcard,.tchd,.capcard,.md-box,.verbox,.apbox,.kpi,.sheet,.inbox,.cappop,.att-pub,.subnav,.tabs nav,.felt,.board-table .seat,.stl-g,.notice,.dbnudge,details.panel){border-radius:16px!important}
-html.th-xmas.th-np body :is(.btn,button.btn,.eg-cta,.eg-mini,.eg-tile,.chip,.opbtn,.e-opbtn,.e-bell,.inp,input.inp,select,select.inp,textarea,.rx-gb,.scd,.subnav button,.tabs nav>button,.nb-left,.seg,.seg>button,.hp-pill,.tierbtn,.mm-pick,.fs-b,.rx-row.me,.rx-row.rx-team,.np-me,.mr-p,.tok,.sb-p,.hc-acts .btn,.stl-steps button,.rflow button){border-radius:12px!important}
-html.th-xmas.th-np body :is(.rx-rk,.rx-metag,.st,.dday,.bib,.rx-pill,.eg-pill,.metag,.tb,.cc-tag,.badge,.tag,.pill,.nb-c,.hc-st,.mm-st,.src,i.r1,i.r2,i.r3,.gc-st,em.ev,.scd .ev,.rx-tm-hd){border-radius:8px!important}
+html.th-xmas.th-np body :is(.gl,.panel,.card,.hc,.mm,.mm-card,.lgcard,.e-card,.eg-team,.rx-champ,.rx-tm,.rx-list,.rx-me,.np-now,.seat,.tcard,.tchd,.capcard,.md-box,.verbox,.apbox,.kpi,.sheet,.inbox,.cappop,.att-pub,.subnav,.tabs nav,.felt,.board-table .seat,.stl-g,.notice,.dbnudge,details.panel){border-radius:10px!important}
+html.th-xmas.th-np body :is(.btn,button.btn,.eg-cta,.eg-mini,.eg-tile,.chip,.opbtn,.e-opbtn,.e-bell,.inp,input.inp,select,select.inp,textarea,.rx-gb,.scd,.subnav button,.tabs nav>button,.nb-left,.seg,.seg>button,.hp-pill,.tierbtn,.mm-pick,.fs-b,.rx-row.me,.rx-row.rx-team,.np-me,.mr-p,.tok,.sb-p,.hc-acts .btn,.stl-steps button,.rflow button){border-radius:8px!important}
+html.th-xmas.th-np body :is(.rx-rk,.rx-metag,.st,.dday,.bib,.rx-pill,.eg-pill,.metag,.tb,.cc-tag,.badge,.tag,.pill,.nb-c,.hc-st,.mm-st,.src,i.r1,i.r2,i.r3,.gc-st,em.ev,.scd .ev,.rx-tm-hd){border-radius:6px!important}
 html.th-xmas.th-np body .rx-tm-hd{border-radius:0!important}
 html.th-xmas.th-np body :is(.gc-emb,.rx-dot,.np-ver,.eg-ring,.eg-check,.e-bell.round,.rflow i,.av,.hb-av,.capico){border-radius:50%!important}
 html.th-xmas.th-np body .eg-tg{border-radius:0!important}
 html.th-xmas.th-np body .np-card{border-radius:0!important}
 html.th-xmas.th-np body .rx-list>.rx-row:not(.me):not(.rx-team){border-radius:0!important}
-html.th-xmas.th-np body :is(.plink,input.cell,select.cell,.tcol,.pth,.navb,.nt-opt,.stepper,.hbtn,.cd-bar .btn,.cd-bar input,.cd-bar .inp,.tradehost,.tp,.gsc,.fx,img.poster,.e-opbtn,.chip.on,.btn.primary,.btn.cta,.eg-cta){border-radius:12px!important}
-html.th-xmas.th-np body :is(.eg-chips>span,i.g,b.t1,b.t2,b.t0,b.ok,.stl-chip,.pth-ph,.tchd i,.hc-n){border-radius:8px!important}
+html.th-xmas.th-np body :is(.plink,input.cell,select.cell,.tcol,.pth,.navb,.nt-opt,.stepper,.hbtn,.cd-bar .btn,.cd-bar input,.cd-bar .inp,.tradehost,.tp,.gsc,.fx,img.poster,.e-opbtn,.chip.on,.btn.primary,.btn.cta,.eg-cta){border-radius:8px!important}
+html.th-xmas.th-np body :is(.eg-chips>span,i.g,b.t1,b.t2,b.t0,b.ok,.stl-chip,.pth-ph,.tchd i,.hc-n){border-radius:6px!important}
 html.th-xmas.th-np body :is(.ib,.ib.inl){border-radius:50%!important}
 html.th-xmas.th-np body .gc-sc{border-radius:0!important}
-html.th-xmas.th-np body:not(.e-dm) .chatdock .cd-bar :is(.btn,input,.inp){border-radius:12px!important}
-html.th-xmas.th-np body .mm-setup{border-radius:16px!important}
+html.th-xmas.th-np body:not(.e-dm) .chatdock .cd-bar :is(.btn,input,.inp){border-radius:8px!important}
+html.th-xmas.th-np body .mm-setup{border-radius:10px!important}
 
 /* 켜기·끄기 스위치: 둥근 사각형 (바탕 8px · 손잡이 6px) */
-html.th-xmas.th-np body .eg-tg>i{border-radius:8px!important}
-html.th-xmas.th-np body .eg-tg>i::after{border-radius:6px!important}
+html.th-xmas.th-np body .eg-tg>i{border-radius:6px!important}
+html.th-xmas.th-np body .eg-tg>i::after{border-radius:4px!important}
 @media (min-width:1024px){html.th-xmas body:not(.e-dm) .wrap{padding-bottom:var(--pbw,104px)!important}}
 @media (min-width:1024px){.rx-cols.pcf:not(.rx-cols-res)>.rx-l:has(>.rx-me){overflow:hidden}
 .rx-cols.pcf:not(.rx-cols-res)>.rx-l>.rx-me:last-child{flex:0 1 auto!important;min-height:0;display:flex;flex-direction:column;justify-content:flex-start}
@@ -4240,7 +4240,7 @@ html.th-xmas.th-np body .eg-tg>i::after{border-radius:6px!important}
 .rx-me-ht{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;font-weight:700;color:var(--eg-sub)}
 .rx-me-ht small{font-size:11px;font-weight:600;opacity:.8}
 .rx-me-hl{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:6px;overflow:auto;min-height:0;align-content:start;padding-right:2px}
-.rx-me-hl span{display:flex;justify-content:space-between;align-items:baseline;gap:6px;padding:8px 10px;background:rgba(255,255,255,.035);border-radius:8px;font-size:13px}
+.rx-me-hl span{display:flex;justify-content:space-between;align-items:baseline;gap:6px;padding:8px 10px;background:rgba(255,255,255,.035);border-radius:6px;font-size:13px}
 .rx-me-hl i{font-style:normal;color:var(--eg-sub);font-size:12px}
 .rx-me-hl b{font-weight:800;color:var(--eg-txt,#E8EDF5)}
 .rx-me-hl b small{font-size:11px;font-weight:600;color:var(--eg-sub)}
@@ -4267,9 +4267,13 @@ html.th-xmas.th-np body .eg-tg>i::after{border-radius:6px!important}
 
 /* 공당·물당 처리 기록 (마스터) */
 .dlog{display:flex;flex-direction:column;gap:8px;max-height:60vh;overflow:auto}
-.dlog-r{padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.04)}
+.dlog-r{padding:10px 12px;border-radius:8px;background:rgba(255,255,255,.04)}
 .dlog-r.man{box-shadow:inset 3px 0 0 #E0A23B}
 .dlog-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:4px}
 .dlog-h b{font-size:14px}.dlog-h em{font-style:normal;color:#E0A23B}
 .dlog-h small{font-size:12px;color:var(--eg-sub);white-space:nowrap}
 .dlog-r p{margin:2px 0;font-size:13px}.dlog-r p.muted{font-size:12px}
+
+/* 모서리 각지게 (0.6.59): 큰 박스 10 · 버튼·입력 8 · 배지 6 */
+html.th-xmas.th-np body :is(.tblwrap,.sheetwrap,.stl-tw){clip-path:inset(0 round 10px)}
+html.th-xmas.th-np body .hero-info{clip-path:inset(0 round 10px)}

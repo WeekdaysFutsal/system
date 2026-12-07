@@ -190,7 +190,7 @@ function courtMs(s, c) {
 const recTeams = (n) => n >= 22 ? 4 : n >= 13 ? 3 : 2;
 const PAIRS = [["A", "B"], ["B", "C"], ["C", "A"]];
 const STAGES = [["apply", "신청"], ["captain", "주장"], ["draft", "드래프트"], ["trade", "밸런스 조정"], ["notice", "공지"], ["match", "경기"]];
-const APP_VERSION = "0.6.58";
+const APP_VERSION = "0.6.59";
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 };
 const PALETTE = CFG.colors || [{ name: "BLUE", color: "#1E46C8" }, { name: "BLACK", color: "#16181C" }, { name: "RED", color: "#D7263D" }, { name: "WHITE", color: "#F2F3F5" }, { name: "YELLOW", color: "#F5C518" }, { name: "GREEN", color: "#1E9E57" }];
 const NEUTRAL = { A: "#5B6573", B: "#8A939E", C: "#B3BAC4", D: "#4A5260" };
@@ -4595,6 +4595,7 @@ function viewSheet() {
   return h;
 }
 const CHANGELOG = [
+  ["0.6.59", "2026.12.07", ["모서리 더 각지게: 큰 박스 16→10px · 버튼·입력 12→8px · 배지 8→6px · 아래 메뉴 18→12px"]],
   ["0.6.58", "2026.12.07", ["[마스터] 공당·물당 처리 기록: 뽑기 · 다시 뽑기 · 직접 추가/제외 · 물품 재배정 · 추천 채우기를 누가 언제 했는지 남기고, 경기 진행 화면 공당·물당 카드의 “🔒 처리 기록”에서 확인 (마스터 계정만 보임)"]],
   ["0.6.57", "2026.12.07", ["운영진 출석 관리 PC: 왼쪽 단에 관리 · 시즌 요약 · 경기별 출석 인원 (오른쪽 치우침 해소)", "표가 화면에 다 들어가면 표 안 스크롤을 만들지 않음 (탈퇴·제명 표 등)", "표 관리 칸 줄 어긋남 수정"]],
   ["0.6.56", "2026.12.07", ["순위 화면 PC: 두 단 높이를 왼쪽 내용 끝에 맞추고 오른쪽 순위 목록은 그 안에서 스크롤"]],
