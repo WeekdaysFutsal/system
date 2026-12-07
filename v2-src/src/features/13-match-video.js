@@ -9,6 +9,12 @@ function ytDate(t) { const m = String(t).match(/(20\d{2})\s*[년.\-/]\s*(\d{1,2}
 const YT_SEED = [
   { id: 'PLLE7B0AjPR9k', d: '2026-10-21', t: '[Weekdays Futsal] 2026년 10월 21일(수)', v: [['j6j_hcIBlO8', 'Round 01 Game 01 / Blue vs. Red'], ['VNR9lnPsIVQ', 'Round 01 Game 02 / Red vs. Black'], ['VPURB_85BIY', 'Round 01 Game 03 / Black vs. Blue'], ['CKoIQChyxpw', 'Round 02 Game 01 / Blue vs. Red'], ['5CJXfvDIVWM', 'Round 02 Game 02 / Red vs. Black'], ['HGq-1M1RKtk', 'Round 02 Game 03 / Blue vs. Black'], ['rQF-wlrxm-s', 'Round 03 Game 01 / Red vs. Blue'], ['_NgxH_fFyHg', 'Round 03 Game 02 / Red vs. Black'], ['_N9StffUzx4', 'Round 03 Game 03 / Black vs. Blue']] },
   { id: 'PLcymveartwmU', d: '2026-09-29', t: '[Weekdays Futsal] 2026년 9월 29일', v: [['vepgmSfr9fU', 'Game 01-02 / 🔵:⚫'], ['urbG7BCZUMI', 'Game 01-03 / ⚪:🔵'], ['A9q3kiCyN2w', 'Game 02-01 / ⚪:⚫'], ['RrnIUNTlv9k', 'Game 02-02 / 🔵:⚫'], ['0aFt46M2ISg', 'Game 02-03 / ⚪:🔵'], ['xYANr16GU00', 'Game 03-01 / ⚫:⚪'], ['fU90G8hwJz8', 'Game 03-02 / ⚫:🔵'], ['ZrZaBpPtjeM', 'Game 03-03 / ⚪:🔵']] }];
+function ytParse(title) { let t = String(title).replace(/\[[^\]]*\]/g, ' ').replace(/(20\d{2})\s*[년.\-/]\s*\d{1,2}\s*[월.\-/]\s*\d{1,2}\s*일?(\s*\([^)]*\))?/g, ' ');
+  let r = null, g = null, n = null, x;
+  if ((x = t.match(/round\s*0*(\d+)\D{0,8}?game\s*0*(\d+)/i) || t.match(/(\d+)\s*라운드\D{0,8}?(\d+)\s*(?:경기|게임)/) || t.match(/(?:game|게임|경기)\s*0*(\d+)\s*[-–_.]\s*0*(\d+)/i) || t.match(/\bR\s*0*(\d+)\s*[-_ ]?\s*G\s*0*(\d+)\b/i))) { r = +x[1]; g = +x[2] }
+  else if ((x = t.match(/(?:game|게임|경기)\s*0*(\d+)/i) || t.match(/(\d+)\s*(?:경기|게임)/))) n = +x[1];
+  const cols = YT_COL.map(([k, re]) => { const m = t.match(re); return m ? [k, m.index] : null }).filter(Boolean).sort((p, q) => p[1] - q[1]).map(p => p[0]);
+  return { r, g, n, pair: cols.length === 2 ? cols : null } }
 function ytFor(s) { const sid = s?.date; if (!sid) return null; const L = (ytCfg().lists?.length ? ytCfg().lists : YT_SEED).filter(l => l.d === sid); if (!L.length) return null;
   const ms = sessMatches(sid); const out = {}; const used = new Set(); const nm = k => String(team(s, k).name || '').toUpperCase();
   const same = (m, pair) => { const a = [nm(m.home), nm(m.away)].sort().join('|'); return a === [...pair].sort().join('|') };

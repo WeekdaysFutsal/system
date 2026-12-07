@@ -190,7 +190,7 @@ function courtMs(s, c) {
 const recTeams = (n) => n >= 22 ? 4 : n >= 13 ? 3 : 2;
 const PAIRS = [["A", "B"], ["B", "C"], ["C", "A"]];
 const STAGES = [["apply", "신청"], ["captain", "주장"], ["draft", "드래프트"], ["trade", "밸런스 조정"], ["notice", "공지"], ["match", "경기"]];
-const APP_VERSION = "0.6.62";
+const APP_VERSION = "0.6.63";
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 };
 const PALETTE = CFG.colors || [{ name: "BLUE", color: "#1E46C8" }, { name: "BLACK", color: "#16181C" }, { name: "RED", color: "#D7263D" }, { name: "WHITE", color: "#F2F3F5" }, { name: "YELLOW", color: "#F5C518" }, { name: "GREEN", color: "#1E9E57" }];
 const NEUTRAL = { A: "#5B6573", B: "#8A939E", C: "#B3BAC4", D: "#4A5260" };
@@ -4595,6 +4595,7 @@ function viewSheet() {
   return h;
 }
 const CHANGELOG = [
+  ["0.6.63", "2026.12.07", ["오류 수정: 홈에서 “처리 중 오류: Can't find variable: ytParse” — 0.6.60 정리 때 잘못 지운 경기 영상 제목 해석 함수 복구"]],
   ["0.6.62", "2026.12.07", ["기존 앱 주소(/system/)도 v2로 업데이트: 12.25까지는 크리스마스 테마만, 12.26부터 나이트 피치 · 화이트도 선택 가능", "예전 앱(0.5.31)은 /system/v1.html 에 보관"]],
   ["0.6.61", "2026.12.07", ["테마 정리: 나이트 피치 · 화이트 · 크리스마스 3가지 (모두 같은 레이아웃) — 설정 → 내 정보 → 화면·소리에서 선택", "화이트: 밝은 바탕 · 흰 카드 · 아쿠아 포인트", "크리스마스: 숲색 바탕 · 빨강/금색 포인트 · 위쪽 크리스마스 띠 · 눈 내리는 효과", "예전 라이트 글래스 · 크리스마스 테마 삭제 (쓰던 기기는 나이트 피치로)"]],
   ["0.6.60", "2026.12.07", ["전체 점검: 쓰지 않는 함수 14개 정리, 변경 기록 문구 간결체로 통일, 맞춤법(셋팅→세팅)", "PC 드래프트·팀 조정: 채팅 입력줄을 다음 단계 바와 한 줄로, 드래프트 판은 화면 높이에 맞춰 축소, 드래프트 다시하기를 버튼 줄로 옮김", "운영 할 일: 지금 할 일 · 다가오는 경기(단계·신청 인원) 2단 구성", "설정 운영·연습 탭 두 단 균형 배치, 알림·일정 상세·팀 공지 화면도 PC에서 페이지 스크롤 없이", "경기 진행 출석 체크 팀 이름을 색 점 + 흰 글씨로 (어두운 팀 색 대비 개선)", "숨김 라벨 때문에 생기던 불필요한 페이지 스크롤 제거"]],
@@ -5487,6 +5488,7 @@ function rcptSetupSheet() {
 const ytCfg = () => S.meta?.yt || {};
 const ytCh = () => ytCfg().ch || "@Express_Zilpung";
 const ytKw = () => ytCfg().kw ?? "weekdays";
+const YT_COL = [["RED", /\bred\b|레드|빨강|🔴|🟥|❤️/i], ["BLUE", /\bblue\b|블루|파랑|🔵|🟦|💙/i], ["BLACK", /\bblack\b|블랙|검정|⚫|⬛|🖤/i], ["WHITE", /\bwhite\b|화이트|흰색|하양|⚪|⬜|🤍/i], ["YELLOW", /\byellow\b|옐로|노랑|🟡|🟨|💛/i], ["GREEN", /\bgreen\b|그린|초록|🟢|🟩|💚/i], ["ORANGE", /\borange\b|오렌지|주황|🟠|🟧|🧡/i], ["PURPLE", /\bpurple\b|퍼플|보라|🟣|🟪|💜/i], ["PINK", /\bpink\b|핑크|분홍|🩷/i], ["NAVY", /\bnavy\b|네이비|남색/i], ["GRAY", /\bgr[ae]y\b|그레이|회색/i]];
 function ytDate(t2) {
   const m = String(t2).match(/(20\d{2})\s*[년.\-/]\s*(\d{1,2})\s*[월.\-/]\s*(\d{1,2})/);
   return m ? `${m[1]}-${p2(+m[2])}-${p2(+m[3])}` : null;
@@ -5495,6 +5497,19 @@ const YT_SEED = [
   { id: "PLLE7B0AjPR9k", d: "2026-10-21", t: "[Weekdays Futsal] 2026년 10월 21일(수)", v: [["j6j_hcIBlO8", "Round 01 Game 01 / Blue vs. Red"], ["VNR9lnPsIVQ", "Round 01 Game 02 / Red vs. Black"], ["VPURB_85BIY", "Round 01 Game 03 / Black vs. Blue"], ["CKoIQChyxpw", "Round 02 Game 01 / Blue vs. Red"], ["5CJXfvDIVWM", "Round 02 Game 02 / Red vs. Black"], ["HGq-1M1RKtk", "Round 02 Game 03 / Blue vs. Black"], ["rQF-wlrxm-s", "Round 03 Game 01 / Red vs. Blue"], ["_NgxH_fFyHg", "Round 03 Game 02 / Red vs. Black"], ["_N9StffUzx4", "Round 03 Game 03 / Black vs. Blue"]] },
   { id: "PLcymveartwmU", d: "2026-09-29", t: "[Weekdays Futsal] 2026년 9월 29일", v: [["vepgmSfr9fU", "Game 01-02 / 🔵:⚫"], ["urbG7BCZUMI", "Game 01-03 / ⚪:🔵"], ["A9q3kiCyN2w", "Game 02-01 / ⚪:⚫"], ["RrnIUNTlv9k", "Game 02-02 / 🔵:⚫"], ["0aFt46M2ISg", "Game 02-03 / ⚪:🔵"], ["xYANr16GU00", "Game 03-01 / ⚫:⚪"], ["fU90G8hwJz8", "Game 03-02 / ⚫:🔵"], ["ZrZaBpPtjeM", "Game 03-03 / ⚪:🔵"]] }
 ];
+function ytParse(title) {
+  let t2 = String(title).replace(/\[[^\]]*\]/g, " ").replace(/(20\d{2})\s*[년.\-/]\s*\d{1,2}\s*[월.\-/]\s*\d{1,2}\s*일?(\s*\([^)]*\))?/g, " ");
+  let r = null, g = null, n = null, x;
+  if (x = t2.match(/round\s*0*(\d+)\D{0,8}?game\s*0*(\d+)/i) || t2.match(/(\d+)\s*라운드\D{0,8}?(\d+)\s*(?:경기|게임)/) || t2.match(/(?:game|게임|경기)\s*0*(\d+)\s*[-–_.]\s*0*(\d+)/i) || t2.match(/\bR\s*0*(\d+)\s*[-_ ]?\s*G\s*0*(\d+)\b/i)) {
+    r = +x[1];
+    g = +x[2];
+  } else if (x = t2.match(/(?:game|게임|경기)\s*0*(\d+)/i) || t2.match(/(\d+)\s*(?:경기|게임)/)) n = +x[1];
+  const cols = YT_COL.map(([k, re]) => {
+    const m = t2.match(re);
+    return m ? [k, m.index] : null;
+  }).filter(Boolean).sort((p, q) => p[1] - q[1]).map((p) => p[0]);
+  return { r, g, n, pair: cols.length === 2 ? cols : null };
+}
 function ytFor(s) {
   const sid = s?.date;
   if (!sid) return null;
