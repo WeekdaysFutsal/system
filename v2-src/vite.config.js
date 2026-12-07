@@ -28,8 +28,8 @@ function rootIndex() {
       let h = readFileSync(resolve(__dirname, '../v2/index.html'), 'utf8');
       h = h.replaceAll('./assets/', 'v2/assets/').replace('src="../config.js"', 'src="config.js"').replace('src="snow.js"', 'src="v2/snow.js"')
         .replace('<title>WD_FUTSAL v2</title>', '<title>WD_FUTSAL</title>').replaceAll('content="WDFS v2"', 'content="WDFS"')
-        .replace('<meta name="theme-color" content="#0A0F1C">', '<meta name="theme-color" content="#0A1712">')
-        .replace('html.th-np #boot{background:#0A0F1C}', 'html.th-np #boot{background:#0A0F1C}html.th-nw #boot{background:#EEF1F5}html.th-nx #boot{background:#0A1712}')
+        .replace('<meta name="theme-color" content="#0A0F1C">', '<meta name="theme-color" content="#060A18">')
+        .replace('html.th-np #boot{background:#0A0F1C}', 'html.th-np #boot{background:#0A0F1C}html.th-nw #boot{background:#EEF1F5}html.th-nx #boot{background:#060A18}')
         .replace('<head>\n<script>', `<head>\n<script>window.WF_BASE='./';window.WF_THEME_LOCK=${JSON.stringify(ROOT_LOCK)}</script>\n<script>`);
       if (!h.includes('WF_THEME_LOCK=')) throw new Error('root index: lock script not injected');
       writeFileSync(resolve(__dirname, '../index.html'), h);

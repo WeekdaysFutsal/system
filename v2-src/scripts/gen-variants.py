@@ -121,12 +121,14 @@ def mapW(c, prop, sel):
     return c
 def mapX(c, prop, sel):
     r,g,b,a = parse(c); h,l,s = colorsys.rgb_to_hls(r/255,g/255,b/255); H = h*360
+    if l < .3 and 80 <= H <= 175 and s >= .15:                  # 어두운 초록(예전 크리스마스 바탕) → 밤 네이비
+        return hls2(228/360, max(.05, l * .9), .5, a)
     if s >= .25 and 160 <= H <= 200 and .2 < l < .9:              # 아쿠아 포인트 → 빨강(바탕) · 금색(글씨)
         t = isText(prop)
         if t: return hls2(43/360, .66 if l > .45 else .55, .75, a)
         return hls2(356/360, .44 if l < .6 else .62, .62, a)
     if (s < .5 and l < .3 and 200 <= H <= 240) or (l < .2 and s >= .2 and 200 <= H <= 240):   # 네이비 → 짙은 숲색
-        return hls2(152/360, l * .95, min(.45, s + .05), a)
+        return hls2(228/360, l * .88, min(.55, s + .12), a)   # 네이비 → 더 짙은 밤 네이비
     return c
 FILES_ALL = ['theme-np.gen.css', 'theme-np.css']   # 실제 적용 순서: gen이 theme-np.css 맨 앞에 import됨
 FILES_SC = ['theme-xmas.css', 'eg.css', 'e-layout.css', 'e-screens.css', 'base.css']
