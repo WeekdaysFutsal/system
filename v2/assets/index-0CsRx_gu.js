@@ -190,7 +190,7 @@ function courtMs(s, c) {
 const recTeams = (n) => n >= 22 ? 4 : n >= 13 ? 3 : 2;
 const PAIRS = [["A", "B"], ["B", "C"], ["C", "A"]];
 const STAGES = [["apply", "신청"], ["captain", "주장"], ["draft", "드래프트"], ["trade", "밸런스 조정"], ["notice", "공지"], ["match", "경기"]];
-const APP_VERSION = "0.6.37";
+const APP_VERSION = "0.6.38";
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 };
 const PALETTE = CFG.colors || [{ name: "BLUE", color: "#1E46C8" }, { name: "BLACK", color: "#16181C" }, { name: "RED", color: "#D7263D" }, { name: "WHITE", color: "#F2F3F5" }, { name: "YELLOW", color: "#F5C518" }, { name: "GREEN", color: "#1E9E57" }];
 const NEUTRAL = { A: "#5B6573", B: "#8A939E", C: "#B3BAC4", D: "#4A5260" };
@@ -4593,6 +4593,7 @@ function viewSheet() {
   return h;
 }
 const CHANGELOG = [
+  ["0.6.38", "2026.12.07", ["시각 안내를 짧게: ○○에 열림 → ○○ Open, 신청이 마감됨 → 신청 마감"]],
   ["0.6.37", "2026.12.07", ["화면 문구를 간결한 종결로 통일 (~해요 → ~함 · ~됨 · ~기) · 확인 질문(~할까요?)은 유지"]],
   ["0.6.36", "2026.12.07", ["홈 경기 당일: 내 경기 순서 카드 제거 (경기 현황에서 확인)"]],
   ["0.6.35", "2026.12.07", ["유니폼 이름: 모두 같은 글씨 크기 · 유니폼 안에만 표시 (긴 이름은 가로로만 좁힘)", "게스트: 이름의 (게) 대신 왼쪽 어깨 G 견장 · 선택 취소 ✕는 오른쪽 어깨 동그라미", "운영 단계 막대: 완료 체크를 아이콘으로 바꾸고 글씨 대비 높임", "나이트 피치: 공통 화면에 남아 있던 라임·초록 포인트를 아쿠아로 통일 · 일정 달력 칸 글씨 대비 개선"]],
@@ -8662,7 +8663,7 @@ function applyBox(s, compact, inHero) {
     const om = new Date(s.applyOpen).getTime();
     const od = new Date(om);
     const sameDay = od.toDateString() === new Date(nowS()).toDateString();
-    return `<div class="apbig soon"><div class="aptop">${sameDay ? `<small>신청 오픈까지</small><b class="apcd" data-cd="${om}">${cdTxt(om - nowS())}</b>` : `<small>신청 오픈</small><b class="apcd apday">${od.getMonth() + 1}.${od.getDate()} (${DOW[od.getDay()]}) ${p2(od.getHours())}:${p2(od.getMinutes())}</b>`}</div><button class="applybtn soonbtn" disabled>${sameDay ? "" : `${od.getMonth() + 1}.${od.getDate()} `}${(s.applyOpen || "").slice(11, 16)}에 열림</button><div class="apfoot soon"><span>${sameDay ? fmtDT(s.applyOpen) + (s.capacity ? ` · 정원 ${s.capacity}명` : "") : `당일 0시부터 카운트다운이 시작됨${s.capacity ? ` · 정원 ${s.capacity}명` : ""}`}</span></div></div>`;
+    return `<div class="apbig soon"><div class="aptop">${sameDay ? `<small>신청 오픈까지</small><b class="apcd" data-cd="${om}">${cdTxt(om - nowS())}</b>` : `<small>신청 오픈</small><b class="apcd apday">${od.getMonth() + 1}.${od.getDate()} (${DOW[od.getDay()]}) ${p2(od.getHours())}:${p2(od.getMinutes())}</b>`}</div><button class="applybtn soonbtn" disabled>${sameDay ? "" : `${od.getMonth() + 1}.${od.getDate()} `}${(s.applyOpen || "").slice(11, 16)} Open</button><div class="apfoot soon"><span>${sameDay ? fmtDT(s.applyOpen) + (s.capacity ? ` · 정원 ${s.capacity}명` : "") : `당일 0시부터 카운트다운이 시작됨${s.capacity ? ` · 정원 ${s.capacity}명` : ""}`}</span></div></div>`;
   }
   if (a.k === "in" && a.auto) return `<div class="applied"><span>✓ 자동 신청 · 0순위<small>${a.role}(으)로 자동 참가 신청돼 있음. 빠지려면 운영진에게 ${a.role} 해제를 요청하기.</small></span></div>${(() => {
     const x = parkBox(s) + dutyBox(s);
@@ -8683,7 +8684,7 @@ function applyBox(s, compact, inHero) {
       const x = parkBox(s) + dutyBox(s);
       return x ? `<div class="extras">${x}</div>` : "";
     })()}`;
-    return `<div class="applied wait"><span>대기 ${a.n}번${a.tier != null && isBase(s) && s.stage === "apply" ? ` · ${TIER[a.tier]}` : ""}<small>${a.noname ? "이름을 입력하기!" : st.k === "open" ? "자리가 나면 자동으로 선발됨" : "신청이 마감됨. 자리가 나면 운영진이 알림"}</small></span>${nameBtn}${canW ? `<button class="btn sm" data-act="applycancel" data-id="${s.date}">${st.k === "open" ? "취소" : "대기 취소"}</button>` : ""}</div>${a.noname ? "" : (() => {
+    return `<div class="applied wait"><span>대기 ${a.n}번${a.tier != null && isBase(s) && s.stage === "apply" ? ` · ${TIER[a.tier]}` : ""}<small>${a.noname ? "이름을 입력하기!" : st.k === "open" ? "자리가 나면 자동으로 선발됨" : "신청 마감. 자리가 나면 운영진이 알림"}</small></span>${nameBtn}${canW ? `<button class="btn sm" data-act="applycancel" data-id="${s.date}">${st.k === "open" ? "취소" : "대기 취소"}</button>` : ""}</div>${a.noname ? "" : (() => {
       const x = parkBox(s) + dutyBox(s);
       return x ? `<div class="extras">${x}</div>${ibm(`대기 중에도 미리 신청해 둘 수 있음. 선발되면 주차 추첨·당번 후보에 자동으로 들어감.`)}` : "";
     })()}`;
@@ -8744,11 +8745,11 @@ async function doApply(sid, cancel) {
   if (S.applyBusy && Date.now() - S.applyBusyAt < 2e4) return;
   const st = sStatus(s);
   if (st.k === "soon") {
-    toast(`아직 신청 시간이 아님. ${fmtDT(s.applyOpen)}에 열림.`);
+    toast(`신청 전 · ${fmtDT(s.applyOpen)} Open`);
     return;
   }
   if (st.k !== "open" || s.stage !== "apply") {
-    toast("신청이 마감됨.");
+    toast("신청 마감.");
     return;
   }
   if (myApp(s) && !myApp(s).auto) {
@@ -10220,7 +10221,7 @@ function pushGroups(s0) {
 const RULE_TARGETS = [["all", "전체 회원"], ["apps", "신청자 (대기 포함)"], ["unapplied", "아직 신청 안 한 회원"], ["sel", "참가자 (대기 제외)"], ["ball", "⚽ 공당"], ["drink", "🥤 물당"], ["park", "🚗 주차 신청자"]];
 const RULE_EVENTS = [["applyOpen", "신청 오픈"], ["applyClose", "신청 마감"], ["match", "경기 시작"]];
 const SYS_RULES = {
-  sys_open: { sys: "open", ptype: "open", kind: "event", event: "applyOpen", offsetMin: 0, target: "all", title: "📢 경기 신청이 열림", body: "{날짜} {시간} · {구장}\n지금 앱에서 신청하기! (선착순)" },
+  sys_open: { sys: "open", ptype: "open", kind: "event", event: "applyOpen", offsetMin: 0, target: "all", title: "📢 경기 신청 Open", body: "{날짜} {시간} · {구장}\n지금 앱에서 신청하기! (선착순)" },
   sys_closing: { sys: "closing", ptype: "closing", kind: "event", event: "applyClose", offsetMin: -120, target: "unapplied", title: "⏰ 신청 마감 2시간 전", body: "{날짜} {시간} · {구장}\n아직 신청하지 않음." },
   sys_day: { sys: "day", ptype: "day", kind: "event", event: "match", offsetMin: -540, target: "sel", title: "⚽ 오늘 {시간} 경기가 있음", body: "{구장}\n공당 {공당} · 물당 {물당}" },
   sys_promote: { sys: "promote", ptype: "promote", kind: "trigger", trigger: "promote", title: "🎉 선발됨!", body: "{날짜} 경기 대기에서 선발로 올라감. 꼭 참석하기!" },
@@ -10326,7 +10327,7 @@ function ruleSheet() {
     <div class="row" style="margin-top:8px"><button class="btn" data-act="rulereset">처음 내용으로</button><button class="btn primary" data-act="rulesave">저장</button></div>`;
   }
   return `<h4>${S.ruleId ? "자동 알림 수정" : "새 자동 알림"}</h4>
-    <label class="pf"><span>제목</span><input class="inp" id="rf-title" maxlength="40" value="${esc(R2.title || "")}" placeholder="예: {날짜} 경기 신청이 곧 마감됨"></label>
+    <label class="pf"><span>제목</span><input class="inp" id="rf-title" maxlength="40" value="${esc(R2.title || "")}" placeholder="예: {날짜} 경기 신청이 곧 마감"></label>
     <label class="pf"><span>내용</span><textarea class="inp" id="rf-body" rows="3" maxlength="200" placeholder="예: {시간} {구장} · 아직 신청 안 했다면 서두르기">${esc(R2.body || "")}</textarea></label>
     ${ibm(`글 속에 <b>{날짜}</b> <b>{시간}</b> <b>{구장}</b> <b>{마감}</b> <b>{공당}</b> <b>{물당}</b>을 쓰면 그 경기 정보로 바뀜.`)}
     <label class="pf"><span>받는 대상</span><select class="inp" id="rf-target">${RULE_TARGETS.map(([k, n]) => `<option value="${k}" ${(R2.target || "all") === k ? "selected" : ""}>${n}</option>`).join("")}</select></label>

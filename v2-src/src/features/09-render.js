@@ -125,7 +125,7 @@ function stepGuide(s, step) {
   const op = (s.ops || []).map(pname).join(', ');
   let w = [], a = '', tip = '';
   if (step === 'apply') { const o = s.applyOpen ? new Date(s.applyOpen).getTime() : 0, cl = s.applyClose ? new Date(s.applyClose).getTime() : 0;
-    if (o && now < o) { w = ['mem']; a = `신청 오픈 전 · ${fmtDT(s.applyOpen)}에 열림`; tip = '정원·마감·구장 예약자를 미리 확인해 두기.' }
+    if (o && now < o) { w = ['mem']; a = `신청 오픈 전 · ${fmtDT(s.applyOpen)} Open`; tip = '정원·마감·구장 예약자를 미리 확인해 두기.' }
     else if (!cl || now < cl) { w = ['mem']; a = `회원이 신청하는 중 · ${n}명${s.capacity ? '/' + s.capacity : ''}${cl ? ` · 마감 ${fmtDT(s.applyClose)}` : ''}`; tip = '대신 신청이 필요하면 아래 “신청자 추가”로 넣음.' }
     else { w = ['ops']; a = `신청 마감 · ${n}명 → <b>${recTeams(n)}팀 추천</b>`; tip = '명단을 확인하고 “확정 후 주장정하기”를 누름.' } }
   else if (step === 'captain') { const caps = TK(s).filter(k => s.captains?.[k]).length; w = ['ops'];

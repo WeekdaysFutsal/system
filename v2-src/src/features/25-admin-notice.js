@@ -7,7 +7,7 @@ function pushGroups(s0) { if (!s0) return {}; const c = s0.stage === 'apply' ? c
 const RULE_TARGETS = [['all', '전체 회원'], ['apps', '신청자 (대기 포함)'], ['unapplied', '아직 신청 안 한 회원'], ['sel', '참가자 (대기 제외)'], ['ball', '⚽ 공당'], ['drink', '🥤 물당'], ['park', '🚗 주차 신청자']];
 const RULE_EVENTS = [['applyOpen', '신청 오픈'], ['applyClose', '신청 마감'], ['match', '경기 시작']];
 const SYS_RULES = {
-  sys_open: { sys: 'open', ptype: 'open', kind: 'event', event: 'applyOpen', offsetMin: 0, target: 'all', title: '📢 경기 신청이 열림', body: '{날짜} {시간} · {구장}\n지금 앱에서 신청하기! (선착순)' },
+  sys_open: { sys: 'open', ptype: 'open', kind: 'event', event: 'applyOpen', offsetMin: 0, target: 'all', title: '📢 경기 신청 Open', body: '{날짜} {시간} · {구장}\n지금 앱에서 신청하기! (선착순)' },
   sys_closing: { sys: 'closing', ptype: 'closing', kind: 'event', event: 'applyClose', offsetMin: -120, target: 'unapplied', title: '⏰ 신청 마감 2시간 전', body: '{날짜} {시간} · {구장}\n아직 신청하지 않음.' },
   sys_day: { sys: 'day', ptype: 'day', kind: 'event', event: 'match', offsetMin: -540, target: 'sel', title: '⚽ 오늘 {시간} 경기가 있음', body: '{구장}\n공당 {공당} · 물당 {물당}' },
   sys_promote: { sys: 'promote', ptype: 'promote', kind: 'trigger', trigger: 'promote', title: '🎉 선발됨!', body: '{날짜} 경기 대기에서 선발로 올라감. 꼭 참석하기!' },
@@ -56,7 +56,7 @@ function ruleSheet() { const R = S.ruleF || {}; const kind = R.kind || 'event';
     ${ibm(`쓸 수 있는 글자: <b>${d[2].split(' ').join('</b> <b>')}</b>`)}
     <div class="row" style="margin-top:8px"><button class="btn" data-act="rulereset">처음 내용으로</button><button class="btn primary" data-act="rulesave">저장</button></div>` }
   return `<h4>${S.ruleId ? '자동 알림 수정' : '새 자동 알림'}</h4>
-    <label class="pf"><span>제목</span><input class="inp" id="rf-title" maxlength="40" value="${esc(R.title || '')}" placeholder="예: {날짜} 경기 신청이 곧 마감됨"></label>
+    <label class="pf"><span>제목</span><input class="inp" id="rf-title" maxlength="40" value="${esc(R.title || '')}" placeholder="예: {날짜} 경기 신청이 곧 마감"></label>
     <label class="pf"><span>내용</span><textarea class="inp" id="rf-body" rows="3" maxlength="200" placeholder="예: {시간} {구장} · 아직 신청 안 했다면 서두르기">${esc(R.body || '')}</textarea></label>
     ${ibm(`글 속에 <b>{날짜}</b> <b>{시간}</b> <b>{구장}</b> <b>{마감}</b> <b>{공당}</b> <b>{물당}</b>을 쓰면 그 경기 정보로 바뀜.`)}
     <label class="pf"><span>받는 대상</span><select class="inp" id="rf-target">${RULE_TARGETS.map(([k, n]) => `<option value="${k}" ${(R.target || 'all') === k ? 'selected' : ''}>${n}</option>`).join('')}</select></label>

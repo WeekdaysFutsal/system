@@ -2391,3 +2391,4 @@ html.xmas body:has(.chatdock)::after{bottom:calc(58px + env(safe-area-inset-bott
 }
 :root{--cssv:"0.5.26"}
 :root{--cssv:"0.5.27"}
+:root{--cssv:"0.5.28"}
