@@ -23,7 +23,6 @@ const EG_PIN = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stro
 function eRing(n, cap) { const p = cap ? Math.min(100, Math.round(n / cap * 100)) : 0;
   return `<div class="eg-ring" role="img" aria-label="신청 ${n} / ${cap || '-'}" style="--p:${p}%"><div class="eg-ring-bar" aria-hidden="true"></div><div class="eg-ring-n"><span class="bc tn">${n}</span><small class="bc">/ ${cap || '-'}</small></div></div>` }
 function eRow(act, id, label, cls = '', extra = '') { return `<button class="eg-row ${cls}" data-act="${act}" data-id="${id}" ${extra}><span>${label}</span><i aria-hidden="true">›</i></button>` }
-function eRowInfo(label, sub) { return `<div class="eg-row info"><span>${label}</span><em>${sub}</em></div>` }
 // 주차·공당·물당·캘린더: 가로 한 줄 타일 — 글자 설명 없이 아이콘 + 이름, 신청하면 금색 + 체크
 const EG_CAL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M12 13v5M9.5 15.5h5"/></svg>';
 function eTile(act, id, ico, label, st = '', extra = '', note = '') { const inner = `<span class="eg-ti">${ico}</span><b>${label}</b>${note ? `<small>${note}</small>` : ''}${st === 'on' ? '<i class="eg-tck" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></i>' : ''}`;
@@ -71,8 +70,6 @@ ${canC && !w ? '<p class="np-warn">마감 후 취소 시 다음 경기 신청 �
 function eUpcoming(sid) { const ids = Object.keys(S.sessions).filter(id => id > sid && !S.sessions[id]?.practice && !isComplete(id)).sort().slice(0, 2);
   return (!ids.length ? '' : `<section class="eg-up" aria-label="다가오는 경기">${ids.map(id => { const x = S.sessions[id]; const [, m, d] = id.split('-'); const o = x.applyOpen ? new Date(x.applyOpen) : null;
     return `<button class="gl" data-act="tab" data-v="sched" data-id="${id}"><b>${+m}.${p2(+d)} ${dow(id)}</b><span>${x.no ? x.no + '회 · ' : ''}${o ? `${o.getMonth() + 1}.${p2(o.getDate())} 신청` : esc(x.time || '')}</span></button>` }).join('')}</section>`) }
-function eReview(sid) { const last = pastSids().find(id => id !== sid); if (!last) return ''; const s = S.sessions[last]; const rows = standings(last); const mt = myTeamIn(s);
-  return `<div class="e-sec"><span>지난 경기</span><small>${fmtDate(last)}</small></div><button class="e-card e-review" data-act="result" data-id="${last}">${rows.map(r => { const t = team(s, r.k); return `<span class="e-rv ${mt === r.k ? 'mine' : ''}"><em>${r.rank}</em>${bib(t.color)}<b>${esc(t.name)}</b><i>${r.w}승 ${r.d}무 ${r.l}패</i><strong>${r.pts}점</strong></span>` }).join('')}</button>` }
 // 경기 당일 (재정립 3단계): 킥오프 카운트다운 · 내 미션(공 당번·물 당번)
 function eKick(s, sid) { if (sid !== today() || !s.time) return 0; const t = new Date(`${sid}T${s.time}`).getTime(); return t > nowS() ? t : 0 }
 function eMatchday(s, sid, mt, live) { const me = myPid(); const d = s.duty || {}; let h = '';

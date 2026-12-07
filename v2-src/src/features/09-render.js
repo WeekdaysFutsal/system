@@ -120,26 +120,6 @@ function render() { applyTheme(); scheduleFlip(); if (S.tab === 'mm' && !S.admin
 const WHO = { ops: ['운영진', 'w-ops'], mem: ['회원', 'w-mem'], cap: ['주장', 'w-cap'], op: ['경기 운영자', 'w-op'] };
 const who = k => `<em class="who ${WHO[k][1]}">${WHO[k][0]}</em>`;
 function attState(s) { const ids = s.applicants || []; let late = 0, ab = 0; ids.forEach(p => { const r = stlRoles(s, p); if (r.late) late++; if (r.absent) ab++ }); return { late, ab, n: ids.length } }
-function stepGuide(s, step) {
-  const now = Date.now(); const c = appCounts(s); const n = c.sel; const ms = sessMatches(s.date); const done = ms.filter(m => m.status === 'done').length;
-  const op = (s.ops || []).map(pname).join(', ');
-  let w = [], a = '', tip = '';
-  if (step === 'apply') { const o = s.applyOpen ? new Date(s.applyOpen).getTime() : 0, cl = s.applyClose ? new Date(s.applyClose).getTime() : 0;
-    if (o && now < o) { w = ['mem']; a = `신청 오픈 전 · ${fmtDT(s.applyOpen)} Open`; tip = '정원·마감·구장 예약자를 미리 확인해 두기.' }
-    else if (!cl || now < cl) { w = ['mem']; a = `회원이 신청하는 중 · ${n}명${s.capacity ? '/' + s.capacity : ''}${cl ? ` · 마감 ${fmtDT(s.applyClose)}` : ''}`; tip = '대신 신청이 필요하면 아래 “신청자 추가”로 넣음.' }
-    else { w = ['ops']; a = `신청 마감 · ${n}명 → <b>${recTeams(n)}팀 추천</b>`; tip = '명단을 확인하고 “확정 후 주장정하기”를 누름.' } }
-  else if (step === 'captain') { const caps = TK(s).filter(k => s.captains?.[k]).length; w = ['ops'];
-    const two = nC(s) === 2; const nOp = (s.ops || []).filter(p => p && S.players[p]).length, nRs = (s.p0 || []).filter(p => p && S.players[p]).length;
-    const todo = [[true, `팀 수 ${nT(s)}팀${two ? ' · 구장 2면' : ''}`], ...(two ? [[nOp === 2, `구장별 경기 운영자 ${nOp}/2`], [nRs === 2, `구장 예약자 ${nRs}/2`]] : [[(s.ops || []).length, `경기 운영자${op ? ' ' + op : ''}`]]), [caps === nT(s), `주장 ${caps}/${nT(s)}`], [(s.duty?.ball || []).length && (s.duty?.drink || []).length, '공당·물당']];
-    a = `팀 구성 준비<span class="sg-chips">${todo.map(([ok, l]) => `<span class="${ok ? 'ok' : 'todo'}">${ok ? '✓' : '○'} ${esc(l)}</span>`).join('')}</span>`; tip = `신청 ${n}명 기준 ${recTeams(n)}팀을 추천함. 다 정하면 드래프트를 시작함. 주장으로 지정된 회원은 로그인하면 오른쪽 위 👑 버튼으로 드래프트 방에 바로 들어옴. 드래프트는 ① 팀 색 선택 → ② 순번 정하기 → ③ 팀원 선택 순서로 진행함.` }
-  else if (step === 'draft') { w = ['cap', 'ops']; a = s.draftStatus === 'done' ? '드래프트 완료 · 팀 확정·공지로 넘어감' : '주장이 차례대로 선수를 뽑음'; tip = '주장이 자리에 없으면 운영진이 대신 지명할 수 있음.' }
-  else if (step === 'trade') { w = ['ops']; const sent = !!s.teamNoticeAt; a = `밸런스 조정 → 팀 공지 → <span class="${sent ? 'ok' : 'todo'}">${sent ? '✓ 알림 보냄' : '○ 팀 발표 알림'}</span> → 경기 일정`; tip = '회원은 알림을 받으면 홈 화면에서 자기 팀을 확인함.' }
-  else if (step === 'match') { const at = attState(s); w = ['op']; a = `경기 ${done}/${ms.length || NG(s)} 기록 · 출석 체크 지각 ${at.late} · 불참 ${at.ab}`; tip = nC(s) === 2 ? `두 구장이 동시에 진행됨. 1구장 ${esc(courtOps(s, 1).map(pname).join('') || '미지정')} · 2구장 ${esc(courtOps(s, 2).map(pname).join('') || '미지정')} 운영자가 각자 기록함. 회원은 경기모드에서 두 구장을 골라 Live로 봄.` : `경기 기록은 경기 운영자${op ? `(${esc(op)})` : ''}가 함. 다른 회원은 요청해서 권한을 넘겨받음. 회원은 경기모드에서 Live로 봄.` }
-  else if (step === 'result') { w = ['op', 'mem']; a = `결과 확인 · 물당 등록 ${(s.duty?.drink || []).filter(p => dbReg((s.drinkBuy || {})[p])).length}/${(s.duty?.drink || []).length}`; tip = '잘못 기록된 골은 경기를 눌러 고침. 물당은 구입 금액을 올림.' }
-  else if (step === 'settle') { w = ['ops']; a = s.closed ? (stlPayLeft(s).length ? `정산 확정됨 · 구장비 송금 대기 ${stlPayLeft(s).length}명` : '정산 확정됨 · 경기별 입출금에 정리') : '구장비·영수증 확인 → 정산 확정 → 이미지 공유'; tip = '이 경기에서 들어온 돈·나간 돈은 정산 화면의 “이 경기 입출금”에 정리됨.' }
-  if (!a) return '';
-  return `<div class="sguide"><div class="sg-l"><small>지금 할 일 ${w.map(who).join('')}${ib(tip)}</small><p>${a}</p></div><button class="btn sm ghost sg-flow" data-act="flowsheet" aria-label="운영 흐름">📋<span> 운영 흐름</span></button></div>`;
-}
 const FLOW = [
   ['일정 등록', 'ops', '경기 며칠 전', '날짜·시간·구장·정원·신청 오픈/마감·구장 예약자 입력 (반복 일정 가능)'],
   ['참가 신청', 'mem', '오픈 ~ 마감', '신청·취소. 순번은 서버 도착 시각으로 정해지고 대기자는 자동 승격'],
@@ -154,7 +134,7 @@ const FLOW = [
 function flowSheet() { return `<h4>경기 운영 흐름</h4><p>기본은 3팀 풀리그(9경기)이고, 인원에 따라 2팀 맞대결·4팀 리그로 바꿀 수 있음.</p><ol class="flowtl">${FLOW.map(([t, w, when, d], i) => `<li><i>${i + 1}</i><div><b>${t}</b>${who(w)}<small>${when}</small><p>${d}</p></div></li>`).join('')}</ol>
   <table class="fmt"><thead><tr><th>팀 수</th><th>방식</th><th>경기 수</th></tr></thead><tbody><tr><td>2팀</td><td>맞대결 반복 (홈/원정 교대)</td><td>1~15 (기본 6)</td></tr><tr><td>3팀</td><td>풀리그 3라운드</td><td>9</td></tr><tr><td>4팀</td><td>구장 2면 동시 · 풀리그 (1~3바퀴)</td><td>6 × 바퀴 (구장마다 3 × 바퀴)</td></tr></tbody></table>` }
 function attPanel(s) { if (!S.admin) return ''; const at = attState(s); const lock = !!s.closed;
-  const rows = teamData(s).map(T => `<div class="att-t"><b style="color:${T.color}">${esc(T.name)}</b>${T.list.map(p => { const r = stlRoles(s, p);
+  const rows = teamData(s).map(T => `<div class="att-t"><b><i class="att-dot" style="background:${T.color}"></i>${esc(T.name)}</b>${T.list.map(p => { const r = stlRoles(s, p);
     return `<div class="att-r ${r.absent ? 'ab' : r.late ? 'lt' : ''}"><span>${esc(pname(p))}</span><button class="stl-chip r-late" data-act="stlrole" data-id="${p}" data-k="late" aria-pressed="${!!r.late}" ${lock ? 'disabled' : ''}>지각</button><button class="stl-chip r-absent" data-act="stlrole" data-id="${p}" data-k="absent" aria-pressed="${!!r.absent}" ${lock ? 'disabled' : ''}>불참</button></div>` }).join('')}</div>`).join('');
   return `<details class="panel attp" ${S.attOpen ? 'open' : ''}><summary data-act="atttog"><b>출석 체크</b>${ib('지각·불참은 정산에 그대로 반영됨')}<small>지각 ${at.late} · 불참 ${at.ab}</small></summary><div class="att-g n${nT(s)}">${rows}</div></details>` }
 function adminBar() {

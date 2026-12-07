@@ -36,7 +36,7 @@ function classify0(s) {
   const lp = prevAnyId(s); const fd = id => id ? `${+id.slice(5, 7)}/${+id.slice(8, 10)}` : '';
   const why0 = r => { if (r.auto) return '이 경기 경기 운영자라 자동으로 신청되고 0순위.'; if (!base) return r.pid && late.has(r.pid) ? `직전 경기(${fd(lp)})에서 신청 마감 후 취소해서 맨 뒤로 밀림.` : '이 구장은 순위 없이 신청한 순서대로 선발함.';
     if (!r.pid) return '이름을 아직 넣지 않아 선착순(2순위)으로 봄.'; if (staff.has(r.pid)) return (s.p0 || []).includes(r.pid) ? '이 경기 구장 예약자이고 직접 신청해서 0순위. 정원과 상관없이 선발됨.' : '이 경기 경기 운영자라 0순위. 정원과 상관없이 선발됨.';
-    if (late.has(r.pid)) return `직전 경기(${fd(lp)})에서 신청 마감 후 취소해서 3순위(맨 뒤)예요.`; if (!prev) return '직전 용산 경기 기록이 없어 선착순(2순위).';
+    if (late.has(r.pid)) return `직전 경기(${fd(lp)})에서 신청 마감 후 취소해서 3순위(맨 뒤).`; if (!prev) return '직전 용산 경기 기록이 없어 선착순(2순위).';
     return played.has(r.pid) ? `직전 용산 경기(${fd(prev)})에 참가해서 선착순(2순위).` : `직전 용산 경기(${fd(prev)})에 참가하지 않아 1순위.` };
   rows.forEach(r => { r.why0 = why0(r); r.why = r.tierOv ? `운영진이 ${TIER[r.tier]}로 직접 정함. (자동 계산이면 ${TIER[r.tier0]}: ${r.why0})` : r.why0 });
   const cap = s.capacity || Infinity; const sel = new Set();

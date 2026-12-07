@@ -148,7 +148,7 @@ document.addEventListener('click', async e => {
     case 'kakaoapply': { if (!needAdmin() || !S.kk) break; if (await applyKakao(S.sid, S.kk)) { S.sheet = null; S.kk = null; render() } break }
     case 'orderreset': if (!needAdmin() || !confirm('직접 바꾼 순서를 지우고, 실제로 신청이 들어온 순서(서버 도착 시각)로 되돌릴까요?')) break; await w(() => S.store.update(sp(S.sid), { appOrder: null }), '실제 신청 순서로 되돌림.'); break;
     case 'appmove': { if (!needAdmin()) break; const rows = dispRows(S.sessions[S.sid]); const i = rows.findIndex(r => r.k === el.dataset.k); await moveApp(S.sid, el.dataset.k, i + (+el.dataset.d)); break }
-    case 'appmoveto': { if (!needAdmin()) break; const rows = dispRows(S.sessions[S.sid]); const n = rows.length; const v = prompt(`표에서 몇 번째 자리로 옮길까요? (1 ~ ${n}, 자동 신청 줄은 빼고 셉니다)`); const t = parseInt(v, 10); if (!t) break; await moveApp(S.sid, el.dataset.k, t - 1); break }
+    case 'appmoveto': { if (!needAdmin()) break; const rows = dispRows(S.sessions[S.sid]); const n = rows.length; const v = prompt(`표에서 몇 번째 자리로 옮길까요? (1 ~ ${n}, 자동 신청 줄은 빼고 셈)`); const t = parseInt(v, 10); if (!t) break; await moveApp(S.sid, el.dataset.k, t - 1); break }
     case 'attpub': { if (!needAdmin()) break; const v = !attPublic(); S.meta = { ...(S.meta || {}), flags: { ...(S.meta?.flags || {}), attPublic: v } }; render(); if (await w(() => S.store.set('meta/flags', { ...(S.meta?.flags || {}), attPublic: v }), v ? '회원에게 출석 현황을 공개함.' : '출석 현황을 비공개로 바꿈. 회원은 자기 기록만 봄.')) render(); break }
     case 'betatoggle': { if (!needAdmin()) break; const on = betaOn(); if (on && !confirm('정식 서비스를 오픈할까요?\n신청 순번 변경 기능이 잠기고, 순번은 서버 도착 시각으로만 정해짐.')) break; if (!on && !confirm('다시 베타테스트 모드로 바꿀까요? 신청 순번을 바꿀 수 있게 됨.')) break;
       await w(() => S.store.set('meta/flags', { ...(S.meta?.flags || {}), beta: !on, at: Date.now() }), on ? '정식 서비스로 전환함. 순번 변경이 잠김.' : '베타테스트 모드로 바꿈.'); break }
@@ -225,9 +225,9 @@ document.addEventListener('click', async e => {
       if (pos === 'h') { if (k === m.home) break; if (k === m.away) { nh = m.away; na = m.home } else nh = k } else { if (k === m.away) break; if (k === m.home) { nh = m.away; na = m.home } else na = k }
       await mmSetTeams(m, nh, na); break }
     case 'mmreset': { const s = S.sessions[S.mmSid]; if (!s || !mmCtl(s).mine) break; const ms = sessMatches(s.date); const ids = new Set(ms.map(x => x.id)); const evs = Object.keys(S.events).filter(k => ids.has(S.events[k].match)); const played = ms.filter(x => x.status !== 'pending').length;
-      if (!confirm(`경기 셋팅을 처음으로 되돌릴까요?\n대진과 경기 시간 설정이 지워지고 처음부터 다시 정함.${played || evs.length ? `\n\n⚠️ 진행한 경기 ${played}개와 기록된 골 ${evs.length}개도 모두 지워짐.` : ''}`)) break;
+      if (!confirm(`경기 세팅을 처음으로 되돌릴까요?\n대진과 경기 시간 설정이 지워지고 처음부터 다시 정함.${played || evs.length ? `\n\n⚠️ 진행한 경기 ${played}개와 기록된 골 ${evs.length}개도 모두 지워짐.` : ''}`)) break;
       if ((played || evs.length) && !confirm('정말 지울까요? 지운 기록은 되돌릴 수 없음.')) break;
-      const ok = await w(async () => { for (const k of evs) await S.store.del('events/' + k); for (const x of ms) await S.store.del(mp(x.id)); await S.store.update(sp(s.date), { mm: null }) }, '경기 셋팅을 초기화함. 대진부터 다시 정하기.');
+      const ok = await w(async () => { for (const k of evs) await S.store.del('events/' + k); for (const x of ms) await S.store.del(mp(x.id)); await S.store.update(sp(s.date), { mm: null }) }, '경기 세팅을 초기화함. 대진부터 다시 정하기.');
       if (ok) { S.mmStage = null; S.mmDraft = null; S.mmPairs = null; S.mmT = null; S.mmSel = null; S.mmOg = {}; render(); window.scrollTo(0, 0) } break }
     case 'mmsidesw': { const m = M(id); if (!m || m.status !== 'pending') break; await w(() => S.store.update(mp(id), { home: m.away, away: m.home }), '진영을 바꿈.'); break }
     case 'mmsel': S.mmSel = id || null; render(); break;
@@ -365,7 +365,7 @@ document.addEventListener('click', async e => {
     case 'drawcard': await drawCard(+el.dataset.i); break;
     case 'reorder': S.sheet = null; if (!needAdmin() || !confirm('순번을 다시 정할까요?')) break; await resetOrder(); break;
     case 'coloropen': if (!needAdmin()) break; if (joinedCount(s) < TK(s).length && !confirm('아직 모든 주장이 입장하지 않음. 그래도 색 선택을 시작할까요?')) break;
-      if (await w(() => S.store.update(sp(S.sid), { 'room.colorOpen': true }))) sysChat('색 선택을 시작합니다. 주장님들 팀 색을 고르기!'); break;
+      if (await w(() => S.store.update(sp(S.sid), { 'room.colorOpen': true }))) sysChat('색 선택 시작. 주장은 팀 색 고르기!'); break;
     case 'roommenu': S.sheet = { type: 'roommenu' }; render(); break;
     case 'stageback': if (!needAdmin()) break; await stageBack(el.dataset.v); break;
     case 'caladd2': S.sheet = { type: 'calpick', id }; render(); break;

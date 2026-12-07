@@ -86,7 +86,7 @@ function genGames(s, o = {}) { const sw = o.swap || {}; const out = [];
   return out }
 function mmNPairView(s) { const four = nT(s) === 4; const d = S.mmDraft || (S.mmDraft = { n: nT(s) === 2 ? NG(s) : null, r: four ? R4(s) : null, swap: { ...(s.mm?.swap || {}) } }); if (!four && d.n == null) d.n = NG(s); if (four && d.r == null) d.r = R4(s); if (!d.swap) d.swap = {};
   const games = genGames(s, { n: d.n, r: d.r, swap: d.swap }); const cnt = four ? d.r : d.n;
-  return `<div class="mm-card"><h3>① ${four ? '4팀 풀리그 바퀴 수' : '2팀 맞대결 경기 수'}${ib(`${four ? '네 팀이 서로 한 번씩 붙으면 1바퀴(6경기)예요. 한 팀이 연달아 뛰지 않는 순서로 짜고, 바퀴마다 좌우를 바꿈.' : `${esc(team(s, 'A').name)}와 ${esc(team(s, 'B').name)}가 정한 경기 수만큼 맞붙음. 경기마다 좌우를 번갈아 바꿈.`}`)}</h3>
+  return `<div class="mm-card"><h3>① ${four ? '4팀 풀리그 바퀴 수' : '2팀 맞대결 경기 수'}${ib(`${four ? '네 팀이 서로 한 번씩 붙으면 1바퀴(6경기). 한 팀이 연달아 뛰지 않는 순서로 짜고, 바퀴마다 좌우를 바꿈.' : `${esc(team(s, 'A').name)}와 ${esc(team(s, 'B').name)}가 정한 경기 수만큼 맞붙음. 경기마다 좌우를 번갈아 바꿈.`}`)}</h3>
     <div class="mm-row mm-gn"><span class="mm-lab">${four ? '바퀴 수' : '경기 수'}</span><div class="stepper"><button class="btn sm" data-act="mmgn" data-d="-1" ${cnt <= 1 ? 'disabled' : ''} aria-label="줄이기">−</button><b>${four ? `${cnt}바퀴 · ${cnt * 6}경기` : `${cnt}경기`}</b><button class="btn sm" data-act="mmgn" data-d="1" ${cnt >= (four ? 3 : 15) ? 'disabled' : ''} aria-label="늘리기">＋</button></div></div></div>
   <div class="mm-card"><h3>전체 대진${ib(`⇄ 로 좌우 위치를 바꿀 수 있음`)}</h3><div class="mm-games">${games.map(g => { const A = team(s, g.home), B = team(s, g.away); return `<div class="mm-g"><em>${g.n}경기</em><span>${bib(A.color)}${esc(A.name)}</span><button class="btn sm" data-act="mmsw" data-n="${g.n}" aria-label="좌우 바꾸기">⇄</button><span>${esc(B.name)}${bib(B.color)}</span></div>` }).join('')}</div>
     <button class="btn primary block cta" data-act="mmpairsave" style="margin-top:10px">이 대진으로 정하기</button></div>` }
@@ -128,7 +128,7 @@ function mmTimeView(s) {
   return `<div class="mm-card"><h3>② 경기 시간 설정${ib(`한 경기는 전반 → GK 교체 → 후반으로 진행됨. 시작, 전반 종료, 후반 시작, 경기 종료 때 휘슬이 울림.`)}</h3>
     ${st('h1', '전반', '분', 0.5)}${st('gk', 'GK 교체', '초', 1)}${st('h2', '후반', '분', 0.5)}
     <p class="mm-sum">한 경기 ${Math.floor((f.h1 * 60 + f.gk + f.h2 * 60) / 60)}분 ${Math.round((f.h1 * 60 + f.gk + f.h2 * 60) % 60)}초</p>
-    <button class="btn primary block mm-go cta" data-act="mmtimesave">설정 완료</button><button class="btn block mm-back" data-act="mmstage" data-v="pair">← 이전 화면</button>${mmReady(s) ? '<button class="btn danger block mm-reset" data-act="mmreset">⟲ 경기 셋팅 초기화</button>' : ''}</div>`;
+    <button class="btn primary block mm-go cta" data-act="mmtimesave">설정 완료</button><button class="btn block mm-back" data-act="mmstage" data-v="pair">← 이전 화면</button>${mmReady(s) ? '<button class="btn danger block mm-reset" data-act="mmreset">⟲ 경기 세팅 초기화</button>' : ''}</div>`;
 }
 /* ── 경기모드 전체화면 점수판 (가로 화면 지원) ── */
 /* 시계 글자 크기를 화면 남는 공간에 꽉 차게 자동 맞춤 (글꼴·화면 방향과 상관없이) */
@@ -153,22 +153,6 @@ function fsSched(s, ctl) { const ms = sessMatches(s.date); const curM = ms.find(
   const ctlBtns = m.status === 'pending' ? `<button class="fs-b go" data-act="mmstart" data-id="${m.id}">▶ 시작</button>` : m.status === 'live' ? `${run ? `<button class="fs-b" data-act="mmpause" data-id="${m.id}">일시정지</button>` : `<button class="fs-b go" data-act="mmresume" data-id="${m.id}">▶ 재개</button>`}<button class="fs-b" data-act="mmend" data-id="${m.id}">종료</button>` : '';
   return fsBoard({ H, A, hs, as, clockAttr: `data-bigclock="${m.id}"`, phaseAttr: `data-phase="${m.id}"`, time: ci.time, label: ci.label, phase: ci.phase, ctl, goals: ctl && (m.status === 'live' || (m.status === 'done' && S.mmSel === m.id)), goal: k => `data-act="mmgoal" data-id="${m.id}" data-k="${key(k)}"`, ungoal: k => `data-act="mmungoal" data-id="${m.id}" data-k="${key(k)}"`, ctlBtns, title: `${m.round}라운드 · ${m.n}경기 / 9` }) }
 /* 경기모드: 게임별 양팀 선수 목록 → 이름을 눌러 득점(자책골 포함), 아래 득점자 버튼을 눌러 취소, 시작 전 팀(색) 바꾸기 */
-function mmRoster(s, m, ctl, canGoal) { const evs = Object.entries(S.events).filter(([, e]) => e.match === m.id).sort((a, b) => (a[1].sec || 0) - (b[1].sec || 0) || (a[1].at || 0) - (b[1].at || 0));
-  const og = (S.mmOg || {})[m.id]; const pend = m.status === 'pending';
-  const side = (k, pos) => { const t = team(s, k); const other = k === m.home ? m.away : m.home; const ogMode = og === k; const ps = teamPlayers(s, k); const cap = captainOf(s, k);
-    const goals = id => evs.filter(([, e]) => e.scorer === id && !e.og).length;
-    const pick = ctl && pend && nT(s) <= 2 ? `<div class="mr-pick" role="group" aria-label="${pos === 'h' ? '왼쪽' : '오른쪽'} 팀 색 고르기">${TK(s).map(x => { const T = team(s, x); return `<button class="mr-sw ${x === k ? 'on' : ''}" style="--tc:${T.color};--ti:${inkOn(T.color)}" data-act="mmteam" data-id="${m.id}" data-side="${pos}" data-k="${x}" aria-pressed="${x === k}" aria-label="${esc(T.name)}">${esc(T.name)}</button>` }).join('')}</div>` : '';
-    return `<div class="mr-col ${ogMode ? 'og' : ''}" style="--tc:${t.color};--ti:${inkOn(t.color)}">${pick}<div class="mr-hd"><b>${esc(t.name)}</b><span>${ps.length}명</span></div>
-      ${ogMode ? `<p class="mr-ogt">자책골을 넣은 선수를 누르기 · ${esc(team(s, other).name)} 득점</p>` : ''}
-      <div class="mr-ps">${ps.map(id => { const g = goals(id); return `<button class="mr-p" ${canGoal ? `data-act="mmpg" data-id="${m.id}" data-k="${k}" data-p="${id}"` : 'disabled'}>${id === cap ? '<i class="cb">C</i>' : ''}<span>${esc(pname(id))}</span>${g ? `<em class="mr-g">${'⚽'.repeat(Math.min(g, 3))}${g > 3 ? g : ''}</em>` : ''}</button>` }).join('')}</div>
-      ${canGoal ? `<div class="mr-ft"><button class="mr-og ${ogMode ? 'on' : ''}" data-act="mmog" data-id="${m.id}" data-k="${k}">${ogMode ? '자책골 취소' : '자책골'}</button><button class="mr-ng" data-act="mmgoal" data-id="${m.id}" data-k="${k}">미지정 골</button></div>` : ''}</div>` };
-  const chip = ([id, e]) => { const T = team(s, e.team); const who = e.scorer ? pname(e.scorer) : '선수 미지정'; const min = e.sec != null ? `${Math.floor(e.sec / 60) + 1}'` : '';
-    return `<button class="mr-chip ${e.og ? 'og' : ''}" style="--tc:${T.color};--ti:${inkOn(T.color)}" ${ctl ? `data-act="mmdelg" data-e="${id}"` : 'disabled'} aria-label="${esc(who)} 골 ${ctl ? '취소' : ''}"><i></i>${min ? `<em>${min}</em>` : ''}<b>${esc(who)}</b>${e.og ? '<small>자책</small>' : ''}${ctl ? '<span class="x" aria-hidden="true">✕</span>' : ''}</button>` };
-  void chip; const A = ctl && S.mmAst && S.mmAst.m === m.id && S.events[S.mmAst.eid] && !S.events[S.mmAst.eid].assist ? S.mmAst : null;
-  const ast = A ? `<div class="mm-ast"><b><em>${esc(pname(A.p))}</em> 골! 도움은?</b><div>${teamPlayers(s, A.k).filter(p => p !== A.p).map(p => `<button class="btn sm" data-act="mmast" data-p="${p}">${esc(pname(p))}</button>`).join('')}<button class="btn sm primary" data-act="mmast">도움 없음</button></div></div>` : '';
-  const log = evs.slice().reverse();
-  return `${ast}<div class="mm-roster">${side(m.home, 'h')}${side(m.away, 'a')}</div>
-    <div class="mm-scorers"><div class="ms-hd"><b>골 기록</b><small>${evs.length}골</small></div>${evs.length ? `<table class="mm-log"><thead><tr><th class="l">시간</th><th>팀</th><th class="l">골</th>${ctl ? '<th><span class="sr">취소</span></th>' : ''}</tr></thead><tbody>${log.map(([id, e]) => { const T = team(s, e.team); return `<tr><td class="l num">${e.sec != null ? `${Math.floor(e.sec / 60)}:${p2(e.sec % 60)}` : '-'}</td><td>${bib(T.color)}</td><td class="l"><b>${e.scorer ? esc(pname(e.scorer)) : '미지정'}</b>${e.og ? ' <small>자책</small>' : ''}</td>${ctl ? `<td><button class="mm-x" data-act="mmdelg" data-e="${id}" aria-label="이 골 취소">✕</button></td>` : ''}</tr>` }).join('')}</tbody></table>` : '<p class="ms-empty">아직 골이 없음</p>'}</div>` }
 async function mmSetTeams(m, nh, na) { const s = S.sessions[m.session]; const ms = sessMatches(s.date); const key = (a, b) => [a, b].sort().join('');
   if (nh === na) return; const oldK = key(m.home, m.away), newK = key(nh, na); const same = (x) => x.home === m.home; // 원래 방향과 같은지
   const upd = {}; const rounds = m.round === 1 ? [1, 2, 3] : [m.round];
@@ -236,7 +220,7 @@ function mmPlayView(s, ctl) {
       : m.status === 'live' ? `${run ? `<button class="btn mm-big" data-act="mmpause" data-id="${m.id}">⏸ 일시정지</button>` : `<button class="btn primary mm-big" data-act="mmresume" data-id="${m.id}">▶ 재개</button>`}<button class="btn ${ci.phase === 'full' ? 'primary' : ''} mm-big" data-act="mmend" data-id="${m.id}">경기 종료</button>`
       : allDone ? `<div class="mm-done">🎉 ${nC(s) === 2 ? mmC(s) + '구장 ' + ms.length : '오늘 ' + NG(s)}경기가 모두 끝남!</div>` : ''}</div>
     ${mmDash(s, m, ms, curM, ctl)}
-    ${ctl ? '<button class="btn danger block mm-reset" data-act="mmreset">⟲ 경기 셋팅 초기화</button>' : ''}
+    ${ctl ? '<button class="btn danger block mm-reset" data-act="mmreset">⟲ 경기 세팅 초기화</button>' : ''}
     ${ibm(`${ctl ? '골이 들어가면 그 팀 점수를 눌러 넣은 선수를 고름(상대 선수를 고르면 자책골). 끝난 경기는 경기별 기록에서 눌러 고칠 수 있음. ' : ''}경기모드 화면에 있는 동안은 화면이 꺼지지 않음. ${ctl ? '다른 메뉴로 가도 시간과 휘슬은 계속 이어짐.' : '휘슬은 진행자 폰에서 울림.'}`)}</div>`;
   return h;
 }

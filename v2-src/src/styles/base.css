@@ -1653,9 +1653,9 @@ body:has(.chatdock) .nb-sp{height:calc(var(--cdh,0px) + 96px)!important}@media (
 :root{--cssv:"0.4.21"}
 :root{--cssv:"0.4.22"}
 /* 불참 교체 */
-.trd-btns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+.trd-btns{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px}.trd-btns .trd-redo{color:var(--danger)}
 .trd-btns .btn{min-height:46px}
-@media (max-width:600px){.trd-btns{grid-template-columns:1fr 1fr}.trd-btns .btn:first-child{grid-column:1/-1}}
+@media (max-width:600px){.trd-btns{grid-template-columns:1fr 1fr}}
 .subs-log{margin:8px 0 0;font-size:13px;color:var(--muted)}.subs-log b{color:var(--ink)}
 .sb-h{margin:16px 0 8px;font-size:14px;font-weight:800}
 .sb-teams{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:8px}

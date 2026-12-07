@@ -4,12 +4,6 @@ const ytCh = () => ytCfg().ch || '@Express_Zilpung';
 const ytKw = () => ytCfg().kw ?? 'weekdays';
 const YT_COL = [['RED', /\bred\b|레드|빨강|🔴|🟥|❤️/i], ['BLUE', /\bblue\b|블루|파랑|🔵|🟦|💙/i], ['BLACK', /\bblack\b|블랙|검정|⚫|⬛|🖤/i], ['WHITE', /\bwhite\b|화이트|흰색|하양|⚪|⬜|🤍/i], ['YELLOW', /\byellow\b|옐로|노랑|🟡|🟨|💛/i], ['GREEN', /\bgreen\b|그린|초록|🟢|🟩|💚/i], ['ORANGE', /\borange\b|오렌지|주황|🟠|🟧|🧡/i], ['PURPLE', /\bpurple\b|퍼플|보라|🟣|🟪|💜/i], ['PINK', /\bpink\b|핑크|분홍|🩷/i], ['NAVY', /\bnavy\b|네이비|남색/i], ['GRAY', /\bgr[ae]y\b|그레이|회색/i]];
 function ytDate(t) { const m = String(t).match(/(20\d{2})\s*[년.\-/]\s*(\d{1,2})\s*[월.\-/]\s*(\d{1,2})/); return m ? `${m[1]}-${p2(+m[2])}-${p2(+m[3])}` : null }
-function ytParse(title) { let t = String(title).replace(/\[[^\]]*\]/g, ' ').replace(/(20\d{2})\s*[년.\-/]\s*\d{1,2}\s*[월.\-/]\s*\d{1,2}\s*일?(\s*\([^)]*\))?/g, ' ');
-  let r = null, g = null, n = null, x;
-  if ((x = t.match(/round\s*0*(\d+)\D{0,8}?game\s*0*(\d+)/i) || t.match(/(\d+)\s*라운드\D{0,8}?(\d+)\s*(?:경기|게임)/) || t.match(/(?:game|게임|경기)\s*0*(\d+)\s*[-–_.]\s*0*(\d+)/i) || t.match(/\bR\s*0*(\d+)\s*[-_ ]?\s*G\s*0*(\d+)\b/i))) { r = +x[1]; g = +x[2] }
-  else if ((x = t.match(/(?:game|게임|경기)\s*0*(\d+)/i) || t.match(/(\d+)\s*(?:경기|게임)/))) n = +x[1];
-  const cols = YT_COL.map(([k, re]) => { const m = t.match(re); return m ? [k, m.index] : null }).filter(Boolean).sort((p, q) => p[1] - q[1]).map(p => p[0]);
-  return { r, g, n, pair: cols.length === 2 ? cols : null } }
 // 경기일의 재생목록과 경기별 영상 { pl: 재생목록 id, v: { matchId: videoId } }
 // 운영진이 유튜브 연결(지금 찾기) 전에도 보이도록 넣어 둔 기본 재생목록 (연결 후에는 자동으로 읽은 목록을 써요)
 const YT_SEED = [

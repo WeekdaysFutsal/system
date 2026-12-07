@@ -13,7 +13,7 @@ async function loginFlow(name, pin, remember) {
   if (name === MASTER_P.name && pin === '1009' && !findPlayer(name)) { S.players[MASTER_PID] = MASTER_P; S.auth = { pid: MASTER_PID, h: 'm' }; saveAuth(S.auth, remember); S.me = '운영진'; toast('마스터 계정으로 들어옴'); return MASTER_PID }
   if (name === TEST_P.name && pin === '9999' && !findPlayer(name)) { S.players[TEST_PID] = TEST_P; S.auth = { pid: TEST_PID, h: 'test' }; saveAuth(S.auth, remember); S.me = name; save('me', name); guardTest(); toast('테스트 계정으로 들어옴 · 일반 회원 화면 (보기 전용)'); return TEST_PID }
   const pid = findPlayer(name);
-  if (!pid) { const msg = '회원 목록에 포함되어 있지 않습니다. 다시 확인해보기.'; toast(msg); document.querySelectorAll('.lgerr').forEach(e => { e.textContent = `"${name}" — ${msg}`; e.hidden = false }); return null }
+  if (!pid) { const msg = '회원 명단에 없는 이름. 이름을 다시 확인하기.'; toast(msg); document.querySelectorAll('.lgerr').forEach(e => { e.textContent = `"${name}" — ${msg}`; e.hidden = false }); return null }
   if (isGone(S.players[pid])) { const msg = `${MSTAT[mstatus(S.players[pid])]} 처리된 회원이라 로그인할 수 없음. 운영진에게 문의하기.`; toast(msg); document.querySelectorAll('.lgerr').forEach(e => { e.textContent = msg; e.hidden = false }); return null }
   const h = await pinHash(pid, pin); let a = null; try { a = await S.store.get('auth/' + pid) } catch { }
   if (!a || !a.h) { if (!confirm(`${name} 님의 비밀번호를 ${pin.replace(/./g, '•')}(으)로 등록할까요? 다른 기기에서도 이 번호로 로그인함.`)) return null;
