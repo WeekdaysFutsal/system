@@ -4205,8 +4205,7 @@ html.th-xmas.th-np body .wrap .e-home.eg.eg:not(.x){max-width:none!important;wid
 @media (min-width:1024px){
   .rx-cols-res.pcf>.rx-r>.rx-list.rx-games{flex:0 0 auto!important;overflow:visible!important}
   .rx-cols-res.pcf>.rx-r>.rx-list:not(.rx-games){flex:1 1 0!important;min-height:120px;overflow-y:auto}
-  .rx-cols-res.pcf>.rx-l>.rx-teams{flex:1 1 auto}
-  .rx-cols-res.pcf>.rx-l>.rx-teams>.rx-tm{height:100%}
+  .rx-cols-res.pcf>.rx-l>.rx-teams{flex:0 0 auto}
 }
 @media (min-width:1024px) and (max-width:1279px){.gc-sb{gap:8px;padding:10px 12px 12px}.gc-emb{width:36px;height:36px}.gc-t b{font-size:15px}.gc-s{font-size:38px}.gc-t{gap:6px}.gc-st{padding:4px 8px;font-size:11px}}
 /* PC 포스터 미리보기: 화면 높이에 맞춰 축소 (오른쪽 단 버튼까지 한 화면) */

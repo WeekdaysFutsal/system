@@ -190,7 +190,7 @@ function courtMs(s, c) {
 const recTeams = (n) => n >= 22 ? 4 : n >= 13 ? 3 : 2;
 const PAIRS = [["A", "B"], ["B", "C"], ["C", "A"]];
 const STAGES = [["apply", "신청"], ["captain", "주장"], ["draft", "드래프트"], ["trade", "밸런스 조정"], ["notice", "공지"], ["match", "경기"]];
-const APP_VERSION = "0.6.51";
+const APP_VERSION = "0.6.52";
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 };
 const PALETTE = CFG.colors || [{ name: "BLUE", color: "#1E46C8" }, { name: "BLACK", color: "#16181C" }, { name: "RED", color: "#D7263D" }, { name: "WHITE", color: "#F2F3F5" }, { name: "YELLOW", color: "#F5C518" }, { name: "GREEN", color: "#1E9E57" }];
 const NEUTRAL = { A: "#5B6573", B: "#8A939E", C: "#B3BAC4", D: "#4A5260" };
@@ -4593,6 +4593,7 @@ function viewSheet() {
   return h;
 }
 const CHANGELOG = [
+  ["0.6.52", "2026.12.07", ["경기 결과 PC: 팀 구성 카드는 내용 높이만큼 · 오른쪽 득점 목록을 왼쪽 단 높이에 맞춰 줄이고 스크롤"]],
   ["0.6.51", "2026.12.07", ["켜기·끄기 스위치를 둥근 사각형으로 (바탕 8px · 손잡이 6px)"]],
   ["0.6.50", "2026.12.07", ["모서리 곡률 통일: 카드·패널 16px · 버튼·입력·칸 12px · 작은 배지 8px · 엠블럼·아이콘은 원형"]],
   ["0.6.49", "2026.12.07", ["상단 로고·버튼을 본문 좌우 끝과 같은 선에 정렬 (PC·태블릿·모바일)", "카드 안 표 첫 칸·끝 칸 안쪽 여백 14px", "홈 PC 폭을 다른 화면과 통일", "경기별 결과를 스코어보드 형식으로: 팀 이름 · 팀 엠블럼 · 점수 · 경기종료 / 아래 칸 나눠 득점자", "팀 색 점 대신 팀 색 원 + 클럽 엠블럼", "경기 결과 PC: 왼쪽 우승·팀 순위·팀 구성 · 오른쪽 경기별 결과·득점"]],
@@ -9700,7 +9701,7 @@ function pcFit() {
   document.querySelectorAll(".rx-cols").forEach((c) => {
     const cols = [...c.children];
     const top = c.getBoundingClientRect().top + scrollY;
-    const nat = Math.max(...cols.map((x) => x.scrollHeight));
+    const nat = c.classList.contains("rx-cols-res") ? cols[0].scrollHeight : Math.max(...cols.map((x) => x.scrollHeight));
     const h = Math.max(260, Math.min(bottom + scrollY - top, nat));
     c.style.height = h + "px";
     c.classList.add("pcf");
