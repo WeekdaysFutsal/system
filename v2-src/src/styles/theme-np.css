@@ -67,18 +67,6 @@ html.th-xmas.th-np :is(.eg-lab,.eg-pill){color:#4FB0AD}
 html.th-xmas.th-np :is(.st-open,.scd.has.st-open,.aptbl b.ok){background:#2E8F8D!important;border-color:#2E8F8D!important;color:#fff!important}
 html.th-xmas.th-np .scd.sel{outline:0!important;box-shadow:0 0 0 2px #0A0F1C,0 0 0 4px #2E8F8D!important}
 html.th-xmas.th-np .scd.today .dn{box-shadow:0 0 0 2px #4FB0AD!important;color:#F2F5FA}
-/* PC 홈: 두 열 각각 위에서부터 쌓기 (빈 공간 없음) */
-html .e-home.eg.eg-2c{max-width:1040px!important;margin:0 auto;display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;column-gap:24px!important;align-items:start!important;padding-top:12px!important}
-html .e-home.eg.eg-2c>.eg-c1{grid-column:1!important;grid-row:1!important}
-html .e-home.eg.eg-2c>.eg-c2{grid-column:2!important;grid-row:1!important}
-html .e-home.eg.eg-2c>div{display:flex;flex-direction:column;gap:12px;min-width:0}
-html .e-home.eg.eg-2c>div>*{margin-top:0!important;margin-bottom:0!important}
-html .e-home.eg.eg-2c .eg-sec{margin-top:8px!important}
-html .e-home.eg.eg-2c .np-me{margin-top:0}
-html.th-xmas.th-np .e-home.eg.eg-2c .eg-hero{background:#121A2B!important;padding:24px!important}
-html .e-home.eg.eg-2c .eg-up{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important;width:100%}
-html .e-home.eg.eg-2c .eg-up>button{width:100%;min-width:0}
-html .e-home.eg .eg-up>button:only-child{grid-column:1/-1}
 /* ── 재정립 흐름 화면 요소 ── */
 .np-warn{margin:8px 4px 0;font-size:13px;color:var(--eg-mute,var(--muted))}
 :is(.np-kick,.np-mis,.np-fx,.np-res,.np-now){display:flex;flex-direction:column;gap:6px;padding:16px 18px;margin-top:12px}
@@ -129,8 +117,21 @@ html body .board-table:not(.dmbt) .stk .jf.mini{--fw:64px}
 .jf .pfg,.jf .pfx{position:absolute;top:2%;display:grid;place-items:center;width:calc(var(--fw)*.26);height:calc(var(--fw)*.26);border-radius:50%;font:900 calc(var(--fw)*.16)/1 'Noto Sans KR',sans-serif;font-style:normal;z-index:3;pointer-events:none}
 .jf .pfg{left:4%;background:#FFC83D;color:#2A1A00;box-shadow:0 0 0 1.5px rgba(0,0,0,.35)}
 .jf .pfx{right:4%;background:rgba(10,15,28,.85);color:#fff;box-shadow:0 0 0 1.5px rgba(255,255,255,.5)}
-/* PC 홈: 왼쪽·오른쪽 열 높이 맞춤 — 짧은 쪽 열의 주 카드가 늘어나고 내용은 가운데 */
-html .e-home.eg.eg-2c{align-items:stretch!important}
-html .e-home.eg.eg-2c>.eg-c1>.eg-hero{flex:1 1 auto;justify-content:center}
-html .e-home.eg.eg-2c>.eg-c2>section:last-of-type{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center}
-html .e-home.eg.eg-2c>.eg-c2>section:last-of-type>.apbig{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center}
+
+/* PC 홈: 2줄 × 2칸, 같은 줄 높이 같게 · 칸 안의 마지막 카드가 남는 높이를 채움 */
+html .e-home.eg.eg-2c{max-width:1040px!important;margin:0 auto;display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;grid-auto-rows:auto;column-gap:24px!important;row-gap:24px!important;align-items:stretch!important;padding-top:12px!important}
+html .e-home.eg.eg-2c>.eg-cell{display:flex;flex-direction:column;gap:12px;min-width:0;grid-column:auto!important;grid-row:auto!important}
+html .e-home.eg.eg-2c>.eg-cell>*{margin-top:0!important;margin-bottom:0!important}
+html .e-home.eg.eg-2c>.r1a>*,html .e-home.eg.eg-2c>.r2a>*{flex:1 1 auto}
+html .e-home.eg.eg-2c>:is(.r1b,.r2b)>section.gl:first-of-type,html .e-home.eg.eg-2c>.r1b>.eg-team{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center}
+html .e-home.eg.eg-2c>.r1b:has(.eg-team)>section.gl:first-of-type:not(.eg-team){flex:0 0 auto}
+html .e-home.eg.eg-2c section.gl>.apbig{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center}
+html .e-home.eg.eg-2c>.r2a .np-me{align-items:center}
+html .e-home.eg.eg-2c>.r2a .eg-up>button{height:100%;display:flex;flex-direction:column;justify-content:center}
+html .e-home.eg .eg-up>button:only-child{grid-column:1/-1!important}
+html .e-home.eg.eg-2c .eg-hero{justify-content:center}
+html .e-home.eg.eg-2c .eg-sec{margin:0!important}
+html .e-home.eg.eg-2c .eg-up{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important;width:100%}
+html .e-home.eg.eg-2c .eg-up>button{width:100%;min-width:0}
+html .e-home.eg.eg-2c .np-me{margin-top:0}
+html.th-xmas.th-np .e-home.eg.eg-2c .eg-hero{background:#121A2B!important;padding:24px!important}

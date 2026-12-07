@@ -190,7 +190,7 @@ function courtMs(s, c) {
 const recTeams = (n) => n >= 22 ? 4 : n >= 13 ? 3 : 2;
 const PAIRS = [["A", "B"], ["B", "C"], ["C", "A"]];
 const STAGES = [["apply", "신청"], ["captain", "주장"], ["draft", "드래프트"], ["trade", "밸런스 조정"], ["notice", "공지"], ["match", "경기"]];
-const APP_VERSION = "0.6.39";
+const APP_VERSION = "0.6.40";
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 };
 const PALETTE = CFG.colors || [{ name: "BLUE", color: "#1E46C8" }, { name: "BLACK", color: "#16181C" }, { name: "RED", color: "#D7263D" }, { name: "WHITE", color: "#F2F3F5" }, { name: "YELLOW", color: "#F5C518" }, { name: "GREEN", color: "#1E9E57" }];
 const NEUTRAL = { A: "#5B6573", B: "#8A939E", C: "#B3BAC4", D: "#4A5260" };
@@ -4593,6 +4593,7 @@ function viewSheet() {
   return h;
 }
 const CHANGELOG = [
+  ["0.6.40", "2026.12.07", ["PC 홈: 2줄 배치 — 1줄 다음 경기(경기 카드 · 내 팀/신청 상태), 2줄 지난 기록 · 다음 신청, 같은 줄 높이 같게", "내 미션에서 주차 제외 (공 당번 · 물 당번만)"]],
   ["0.6.39", "2026.12.07", ["신청 오픈 전 카드: 정원을 버튼 안에 넣고 아래 안내 줄 삭제", "PC 홈: 왼쪽·오른쪽 열 아래 끝 높이 맞춤"]],
   ["0.6.38", "2026.12.07", ["시각 안내를 짧게: ○○에 열림 → ○○ Open, 신청이 마감됨 → 신청 마감"]],
   ["0.6.37", "2026.12.07", ["화면 문구를 간결한 종결로 통일 (~해요 → ~함 · ~됨 · ~기) · 확인 질문(~할까요?)은 유지"]],
@@ -6343,7 +6344,7 @@ function eMatchday(s, sid, mt, live) {
   const ko = live ? 0 : eKick(s, sid);
   if (ko) h += `<section class="gl np-kick"><small>킥오프까지</small><b class="bc tn" data-cd="${ko}">${cdTxt(ko - nowS())}</b><span>${esc(s.time)} · ${esc(venueTxt(s) || "")}</span></section>`;
   if (me) {
-    const L = [(d.ball || []).includes(me) && ["ball", "공 당번", "공 챙기기"], (d.drink || []).includes(me) && ["drink", "물 당번", drinkTaskOf(s, me) || "물·음료 준비"], (s.parkWin || []).includes(me) && ["park", "주차", "주차 당첨"]].filter(Boolean);
+    const L = [(d.ball || []).includes(me) && ["ball", "공 당번", "공 챙기기"], (d.drink || []).includes(me) && ["drink", "물 당번", drinkTaskOf(s, me) || "물·음료 준비"]].filter(Boolean);
     if (L.length) h += `<section class="gl np-mis"><small>내 미션</small>${L.map(([k, n, t2]) => `<div class="np-mrow"><i class="eg-ri">${EG_RI[k]}</i><span>${n}</span><b>${esc(t2)}</b></div>`).join("")}</section>`;
   }
   return h;
@@ -6393,9 +6394,9 @@ function eMyCard() {
 }
 function viewEHome() {
   const sid = nextSid();
-  let hero = "", act = "";
+  let hero = "", cur2 = "", nxt = "";
   const dd = myDrinkDue();
-  if (dd) act += `<button class="dbnudge" data-act="dbopen" data-id="${dd}">🥤 <span><b>${fmtDate(dd)} 물당 구입 금액 등록</b></span><em>등록 ›</em></button>`;
+  if (dd) cur2 += `<button class="dbnudge" data-act="dbopen" data-id="${dd}">🥤 <span><b>${fmtDate(dd)} 물당 구입 금액 등록</b></span><em>등록 ›</em></button>`;
   const na = nextApplySid(sid);
   if (!sid) hero += `<section class="gl eg-hero"><span class="eg-lab">NEXT MATCH</span><div class="eg-empty">예정된 경기 없음</div></section>`;
   else {
@@ -6405,19 +6406,19 @@ function viewEHome() {
     const s = S.sessions[sid];
     const st = sStatus(s);
     hero += eHero(s, sid, st);
-    act += eState(s, sid, st);
+    cur2 += eState(s, sid, st);
   }
   if (na && na !== sid) {
     const s2 = S.sessions[na];
     const st2 = sStatus(s2);
-    act += `<div class="eg-sec">다음 신청 · ${fmtDate(na)}</div>` + eState(s2, na, st2);
+    nxt += `<div class="eg-sec">다음 신청 · ${fmtDate(na)}</div>` + eState(s2, na, st2);
   }
-  const res = sid === today() ? "" : eMyResult();
-  if (res) act = res + act;
   [sid, na].forEach((x) => x && closePush(S.sessions[x]));
-  const info = eMyCard() + eUpcoming(na && na > sid ? na : sid || today());
-  if (isDesk()) return `<div class="e-home eg eg-2c"><div class="eg-c1">${hero}${info}</div><div class="eg-c2">${act}</div></div>`;
-  return `<div class="e-home eg">${hero}${act}${info}</div>`;
+  const res = sid === today() ? "" : eMyResult();
+  const more = eMyCard() + eUpcoming(na && na > sid ? na : sid || today());
+  const info = res + more;
+  if (isDesk()) return `<div class="e-home eg eg-2c"><div class="eg-cell r1a">${hero}</div><div class="eg-cell r1b">${cur2}</div>${info || nxt ? `<div class="eg-cell r2a">${info}</div><div class="eg-cell r2b">${nxt}</div>` : ""}</div>`;
+  return `<div class="e-home eg">${hero}${res}${cur2}${nxt}${more}</div>`;
 }
 function eDraftBar(s) {
   if (!s) return "";

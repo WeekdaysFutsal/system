@@ -73,11 +73,11 @@ function eUpcoming(sid) { const ids = Object.keys(S.sessions).filter(id => id > 
     return `<button class="gl" data-act="tab" data-v="sched" data-id="${id}"><b>${+m}.${p2(+d)} ${dow(id)}</b><span>${x.no ? x.no + '회 · ' : ''}${o ? `${o.getMonth() + 1}.${p2(o.getDate())} 신청` : esc(x.time || '')}</span></button>` }).join('')}</section>`) }
 function eReview(sid) { const last = pastSids().find(id => id !== sid); if (!last) return ''; const s = S.sessions[last]; const rows = standings(last); const mt = myTeamIn(s);
   return `<div class="e-sec"><span>지난 경기</span><small>${fmtDate(last)}</small></div><button class="e-card e-review" data-act="result" data-id="${last}">${rows.map(r => { const t = team(s, r.k); return `<span class="e-rv ${mt === r.k ? 'mine' : ''}"><em>${r.rank}</em>${bib(t.color)}<b>${esc(t.name)}</b><i>${r.w}승 ${r.d}무 ${r.l}패</i><strong>${r.pts}점</strong></span>` }).join('')}</button>` }
-// 경기 당일 (재정립 3단계): 킥오프 카운트다운 · 내 미션(당번·주차)
+// 경기 당일 (재정립 3단계): 킥오프 카운트다운 · 내 미션(공 당번·물 당번)
 function eKick(s, sid) { if (sid !== today() || !s.time) return 0; const t = new Date(`${sid}T${s.time}`).getTime(); return t > nowS() ? t : 0 }
 function eMatchday(s, sid, mt, live) { const me = myPid(); const d = s.duty || {}; let h = '';
   const ko = live ? 0 : eKick(s, sid); if (ko) h += `<section class="gl np-kick"><small>킥오프까지</small><b class="bc tn" data-cd="${ko}">${cdTxt(ko - nowS())}</b><span>${esc(s.time)} · ${esc(venueTxt(s) || '')}</span></section>`;
-  if (me) { const L = [(d.ball || []).includes(me) && ['ball', '공 당번', '공 챙기기'], (d.drink || []).includes(me) && ['drink', '물 당번', drinkTaskOf(s, me) || '물·음료 준비'], (s.parkWin || []).includes(me) && ['park', '주차', '주차 당첨']].filter(Boolean);
+  if (me) { const L = [(d.ball || []).includes(me) && ['ball', '공 당번', '공 챙기기'], (d.drink || []).includes(me) && ['drink', '물 당번', drinkTaskOf(s, me) || '물·음료 준비']].filter(Boolean);
     if (L.length) h += `<section class="gl np-mis"><small>내 미션</small>${L.map(([k, n, t]) => `<div class="np-mrow"><i class="eg-ri">${EG_RI[k]}</i><span>${n}</span><b>${esc(t)}</b></div>`).join('')}</section>` }
   return h }
 // 경기 결과 카드 (재정립 4단계): 경기 끝난 뒤 3일 동안 홈 맨 위에 내 결과
@@ -94,16 +94,17 @@ function eMyResult() { const me = myPid(); if (!me) return ''; const sid = pastS
 function eMyCard() { const me = myPid(); if (!me || !S.players[me] || isGuest(me)) return ''; const SY = curSeason(); const r = winRows(SY).rows.find(x => x.id === me); const g = goalRows(SY).rows.find(x => x.id === me);
   if (!r) return '';
   return `<button class="gl np-me" data-act="gorank" aria-label="내 시즌 기록 보기"><span class="np-card"><b>${r.rank}</b><small>위</small></span><span class="np-me-t"><small>${SY} 시즌 · 내 기록</small><b>승점 ${r.pts} · ${r.n}경기${g ? ` · ${g.g}골` : ''}</b></span><i aria-hidden="true">›</i></button>` }
-// PC(넓은 화면): 왼쪽 열 = 경기 정보(경기 카드 · 내 시즌 카드 · 다가오는 경기), 오른쪽 열 = 할 일(신청 · 내 팀 · 다음 신청) — 두 열 높이를 비슷하게 맞춰 빈 공간 없앰
-function viewEHome() { const sid = nextSid(); let hero = '', act = '';
-  const dd = myDrinkDue(); if (dd) act += `<button class="dbnudge" data-act="dbopen" data-id="${dd}">🥤 <span><b>${fmtDate(dd)} 물당 구입 금액 등록</b></span><em>등록 ›</em></button>`;
+// PC(넓은 화면): 2줄 × 2칸 — 1줄 = 다음 경기(왼쪽 경기 카드 · 오른쪽 내 팀/신청 상태), 2줄 = 지난 기록(왼쪽 결과·시즌 카드·다가오는 경기) · 다음 신청(오른쪽). 같은 줄은 높이 같게
+function viewEHome() { const sid = nextSid(); let hero = '', cur = '', nxt = '';
+  const dd = myDrinkDue(); if (dd) cur += `<button class="dbnudge" data-act="dbopen" data-id="${dd}">🥤 <span><b>${fmtDate(dd)} 물당 구입 금액 등록</b></span><em>등록 ›</em></button>`;
   const na = nextApplySid(sid);
   if (!sid) hero += `<section class="gl eg-hero"><span class="eg-lab">NEXT MATCH</span><div class="eg-empty">예정된 경기 없음</div></section>`;
-  else { S.sid = sid; S.naTopSid = null; S.heroEx = ''; const s = S.sessions[sid]; const st = sStatus(s); hero += eHero(s, sid, st); act += eState(s, sid, st) }
-  if (na && na !== sid) { const s2 = S.sessions[na]; const st2 = sStatus(s2); act += `<div class="eg-sec">다음 신청 · ${fmtDate(na)}</div>` + eState(s2, na, st2) }
-  const res = sid === today() ? '' : eMyResult(); if (res) act = res + act; [sid, na].forEach(x => x && closePush(S.sessions[x]));
-  const info = eMyCard() + eUpcoming(na && na > sid ? na : (sid || today()));
-  if (isDesk()) return `<div class="e-home eg eg-2c"><div class="eg-c1">${hero}${info}</div><div class="eg-c2">${act}</div></div>`;
-  return `<div class="e-home eg">${hero}${act}${info}</div>` }
+  else { S.sid = sid; S.naTopSid = null; S.heroEx = ''; const s = S.sessions[sid]; const st = sStatus(s); hero += eHero(s, sid, st); cur += eState(s, sid, st) }
+  if (na && na !== sid) { const s2 = S.sessions[na]; const st2 = sStatus(s2); nxt += `<div class="eg-sec">다음 신청 · ${fmtDate(na)}</div>` + eState(s2, na, st2) }
+  [sid, na].forEach(x => x && closePush(S.sessions[x]));
+  const res = sid === today() ? '' : eMyResult();
+  const more = eMyCard() + eUpcoming(na && na > sid ? na : (sid || today())); const info = res + more;
+  if (isDesk()) return `<div class="e-home eg eg-2c"><div class="eg-cell r1a">${hero}</div><div class="eg-cell r1b">${cur}</div>${info || nxt ? `<div class="eg-cell r2a">${info}</div><div class="eg-cell r2b">${nxt}</div>` : ''}</div>`;
+  return `<div class="e-home eg">${hero}${res}${cur}${nxt}${more}</div>` }
 // 드래프트 방 상단 바 (E안): ‹ 드래프트 · 42회 · 운영진 상태
 function eDraftBar(s) { if (!s) return ''; const host = !!s.room?.admin?.in; return `<div class="e-dbar"><button class="e-dback" data-act="${S.tab === 'draft' ? 'gohome' : 'sub'}" data-v="" aria-label="나가기">‹</button><b>드래프트${s.no ? ` · ${s.no}회` : ''}</b><span class="e-dhost ${host ? 'on' : ''}">${host ? '운영진 입장' : '운영진 대기'}</span></div>` }
