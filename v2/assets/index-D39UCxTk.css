@@ -4230,3 +4230,4 @@ html.th-xmas.th-np body .mm-setup{border-radius:16px!important}
 html.th-xmas.th-np body .eg-tg>i{border-radius:8px!important}
 html.th-xmas.th-np body .eg-tg>i::after{border-radius:6px!important}
 @media (min-width:1024px){html.th-xmas body:not(.e-dm) .wrap{padding-bottom:var(--pbw,104px)!important}}
+@media (min-width:1024px){.rx-cols.pcf:not(.rx-cols-res)>.rx-l>.rx-me:last-child{flex:1 1 auto!important;display:flex;flex-direction:column;justify-content:center}}
