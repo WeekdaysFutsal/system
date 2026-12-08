@@ -128,6 +128,8 @@ html.th-nx.th-nx.th-xmas.th-np body:not(.e-dm) .appbar{padding-bottom:12px!impor
 /* 0.6.75 PC 회원 화면은 모바일처럼 세로 한 줄 (운영모드만 PC 넓게) — body.pc1 = PC && 회원 */
 @media (min-width:1024px){
   body.pc1 .wrap{max-width:760px!important;margin-left:auto!important;margin-right:auto!important}
+  /* 0.6.80 위 타이틀(WD FUTSAL) · 앱 설치 · 버전 · 알림도 본문 카드와 같은 가로 폭으로 */
+  html.th-xmas body.pc1:not(.e-dm) .appbar>.in,html body.pc1 .appbar>.in{max-width:760px!important;margin-left:auto!important;margin-right:auto!important;padding-left:36px!important;padding-right:36px!important}
   html.th-xmas body.pc1 .e-home.eg.eg-v3{display:flex!important;flex-direction:column;align-items:stretch!important;gap:12px;max-width:none!important}
   html.th-xmas body.pc1 .e-home.eg.eg-v3>*{margin:0!important}
   html body.pc1 .wrap :is(.dgrid,.rdgrid,.pnwrap,.homegrid,.rx-cols){grid-template-columns:minmax(0,1fr)!important;grid-template-areas:none!important}
@@ -231,3 +233,42 @@ html body .setwrap:not(.tabbed)>.setsec.ss-noti:not(:empty),html body .setwrap:n
 .ms-formbtn{width:100%;display:flex;align-items:center;gap:10px;text-align:left;cursor:pointer;color:inherit;font:inherit}
 .ms-formbtn>span{flex:1}
 .ms-formbtn>em{font-style:normal;font-size:20px;color:var(--eg-sub);margin-left:2px}
+/* 0.6.80 운영모드를 쓸 수 있는 계정: 운영모드 · 알림 · 화면/소리 세 칸 한 줄 */
+html body .setwrap:not(.tabbed):has(>.ss-op){grid-template-columns:repeat(3,minmax(0,1fr))}
+html body .setwrap:not(.tabbed)>.setsec.ss-op{grid-column:auto}
+.ss-op .panel{height:calc(100% - 34px)}
+.setwrap:has(>.ss-op) :is(.ss-op,.ss-noti,.ss-pref) .e-pref{flex-wrap:wrap;gap:6px}
+/* 0.6.80 다음 경기 카드(신청 전): 신청 단계(오픈 → 마감 → 팀 발표)를 장소 · 정원 오른쪽에 (폭 600px 이상) */
+@media (min-width:600px){
+  .eg-hero.eg-mcard:has(>.egm-body>.egm-apl){display:grid!important;grid-template-columns:auto minmax(0,1fr);column-gap:28px;align-content:start}
+  .eg-hero.eg-mcard:has(>.egm-body>.egm-apl)>:is(.eg-lab,.eg-big){grid-column:1/-1}
+  .eg-hero.eg-mcard:has(>.egm-body>.egm-apl)>.eg-venue{grid-column:1;grid-row:3}
+  .eg-hero.eg-mcard:has(>.egm-body>.egm-apl)>.egm-body,.eg-hero.eg-mcard:has(>.egm-body>.egm-apl) .egm-apl{display:contents}
+  .eg-hero.eg-mcard:has(>.egm-body>.egm-apl) .egm-tl{grid-column:2;grid-row:3;align-self:center;margin:6px 0 0!important;position:relative;z-index:1}
+  .eg-hero.eg-mcard:has(>.egm-body>.egm-apl) .egm-tl b{font-size:13px}
+  .eg-hero.eg-mcard:has(>.egm-body>.egm-apl) .egm-tl span{font-size:12px;white-space:nowrap}
+}
+
+/* 0.6.80 오늘 경기 카드 '전체 팀' 버튼: 배경과 구분되게 (밝은 테두리 + 반투명 흰 바탕) */
+html.th-xmas.th-xmas.th-xmas body .eg-hero .eg-btns>button.gl.gl.gl{background:rgba(255,255,255,.16)!important;border:1.5px solid rgba(255,255,255,.55)!important;color:#fff!important;font-weight:800;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+html.th-xmas.th-xmas.th-xmas body .eg-hero .eg-btns>button.gl.gl.gl:hover{background:rgba(255,255,255,.26)!important}
+
+/* 0.6.80 MY 운영모드 · 알림 · 화면/소리 칸 높이 맞춤: 제목 아래 칸을 남은 높이만큼 늘리고, '알림 ⓘ'은 한 줄로 */
+html body .setwrap:not(.tabbed)>.setsec:is(.ss-op,.ss-noti,.ss-pref){display:flex;flex-direction:column}
+html body .setwrap:not(.tabbed)>.setsec:is(.ss-op,.ss-noti,.ss-pref)>.panel{flex:1 1 auto;height:auto!important;display:flex;flex-direction:column;justify-content:center}
+.setsec:is(.ss-op,.ss-noti,.ss-pref) .e-pref>span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+
+/* 0.6.80 경기 결과 스코어보드: 두 팀 점수 모두 흰색 */
+html body .gc .gc-sb>b.gc-s.gc-s{color:#fff!important}
+
+/* 0.6.80 게스트: 이름 뒤 (게) 대신 이름 오른쪽 G 아이콘 (드래프트 유니폼 G 견장과 같은 노란 동그라미) */
+.gbadge{display:inline-grid;place-items:center;width:1.3em;height:1.3em;margin-left:.3em;border-radius:50%;background:#FFC83D;color:#2A1A00;font:900 .78em/1 'Noto Sans KR',sans-serif;font-style:normal;vertical-align:.1em;box-shadow:0 0 0 1.5px rgba(0,0,0,.35);flex:none;letter-spacing:0}
+
+/* 0.6.80 팀 구성(밸런스 조정) 카드: 이름은 모두 가운데, 주장은 이름 칸 오른쪽에 팀 색 대각선 띠 + C */
+html body .tcard ol.tpl .tp{position:relative;overflow:hidden;justify-content:center!important;text-align:center}
+html body .tcard ol.tpl .tp>b{flex:0 1 auto;max-width:100%;text-align:center}
+html body .tcard ol.tpl .tp.cap>b{max-width:calc(100% - 2 * (1.9em + 6%))}
+html body .tcard ol.tpl .tp.cap>em{position:absolute!important;top:0;bottom:0;right:6%;width:1.9em!important;height:auto!important;border-radius:0!important;background:none!important;color:var(--ti)!important;outline:none!important;display:flex!important;align-items:center;justify-content:center;font:400 1.15em/1 'Anton','Barlow Condensed',sans-serif!important;font-style:normal;z-index:0}
+html body .tcard ol.tpl .tp.cap>em::before{content:"";position:absolute;inset:0;background:var(--tc);transform:skewX(-20deg);z-index:-1}
+html body .tcard.tdk ol.tpl .tp.cap>em::before,html body .tdk .tcard ol.tpl .tp.cap>em::before{background:#7A7F87}
+html body .tcard.tdk ol.tpl .tp.cap>em,html body .tdk .tcard ol.tpl .tp.cap>em{color:#fff!important}

@@ -29,6 +29,9 @@ const DOW = '일월화수목금토';
 function dow(id) { const [y, m, d] = id.split('-'); return DOW[new Date(+y, +m - 1, +d).getDay()] }
 function fmtDate(id) { const [, m, d] = id.split('-'); return `${+m}월 ${+d}일 (${dow(id)})` }
 function fmt(s) { s = Math.max(0, s); return p2(Math.floor(s / 60)) + ':' + p2(Math.floor(s % 60)) }
+// 화면에 그린 뒤 이름 뒤 "(게)"를 이름 오른쪽 G 아이콘으로 바꿈 (드래프트 유니폼 G 견장과 같은 모양) — 입력칸 · 선택 목록은 그대로
+function gBadges(root) { if (!root) return; const re = /([^\s(])\(게\)/; const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n => re.test(n.nodeValue) && !n.parentElement?.closest('textarea,option,select,script,style,svg,title,.no-gb') ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP }); const L = []; while (w.nextNode()) L.push(w.currentNode);
+  L.forEach(n => { const parts = n.nodeValue.split(/\(게\)/); if (parts.length < 2) return; const f = document.createDocumentFragment(); parts.forEach((t, i) => { if (t) f.appendChild(document.createTextNode(t)); if (i < parts.length - 1) { if (/[^\s(]$/.test(t)) { const b = document.createElement('i'); b.className = 'gbadge'; b.textContent = 'G'; b.setAttribute('aria-label', '게스트'); f.appendChild(b) } else f.appendChild(document.createTextNode('(게)')) } }); n.replaceWith(f) }) }
 function pname(id) { if (!id) return '미지정'; const p = S.players[id]; if (!p) return '(삭제됨)'; return p.name + (p.guest ? '(게)' : '') }
 function team(s, k) { const t = s?.teams?.[k] || {}; const p = PALETTE.find(x => x.name === t.colorName); if (p) return { name: p.name, color: p.color, picked: true };
   return { name: k + '팀', color: NEUTRAL[k], picked: false } }

@@ -100,7 +100,7 @@ function render() { applyTheme(); scheduleFlip(); if (S.tab === 'mm' && !S.admin
   h += '</div>' + applyFloat() + tabs();
   if (S.openMatch && S.matches[S.openMatch]) h += viewMatch();
   if (S.sheet) h += viewSheet();
-  document.getElementById('app').innerHTML = h + (S.admin ? venueList() : ''); fitPool(); liftBubbles(); placeBall(); presTick(); sheetAutoSync(); { const tb = isDesk() && document.querySelector('.tabs'); document.documentElement.style.setProperty('--tabsb', (tb ? tb.getBoundingClientRect().bottom : (document.querySelector('.appbar')?.offsetHeight || 0)) + 'px') } if (S.flySnap) requestAnimationFrame(draftFly);
+  document.getElementById('app').innerHTML = h + (S.admin ? venueList() : ''); gBadges(document.getElementById('app')); fitPool(); liftBubbles(); placeBall(); presTick(); sheetAutoSync(); { const tb = isDesk() && document.querySelector('.tabs'); document.documentElement.style.setProperty('--tabsb', (tb ? tb.getBoundingClientRect().bottom : (document.querySelector('.appbar')?.offsetHeight || 0)) + 'px') } if (S.flySnap) requestAnimationFrame(draftFly);
   if (S.slideDir) { const wr = document.querySelector('.wrap'); if (wr) { wr.classList.add('tabslide-' + S.slideDir) } }
   const nNow = S.chat.length; const grew = nNow !== S.lastChatN; S.lastChatN = nNow; if (grew) S.chatUp = false;
   const toBottom = () => document.querySelectorAll('.msgs').forEach(nb => { if (!S.chatUp) nb.scrollTop = nb.scrollHeight });

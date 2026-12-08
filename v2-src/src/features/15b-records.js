@@ -49,7 +49,7 @@ function vResultDetail(s) {
     const scl = k => evs.filter(e => e.team === k).map(e => `<span class="${e.og ? 'og' : ''}"><i class="gc-ball" aria-hidden="true">${EG_RI.ball}</i>${e.scorer ? esc(pname(e.scorer)) : '미지정'}${e.og ? ' (자책)' : ''}${gmin(e) ? ` <em>${gmin(e)}</em>` : ''}</span>`).join('');
     const emb = T => `<i class="gc-emb" style="--tc:${T.color};--ti:${inkOn(T.color)}" aria-hidden="true"></i>`;
     const hs = scl(m.home), as = scl(m.away);
-    return `<div class="gc"><div class="gc-hd"><b>${m.n}경기</b><span>${rxMd(sid)} ${dow(sid)}${s.time ? ' ' + esc(s.time) : ''}</span>${v ? ytBtn(v, '', false, 'row') : ''}</div>
+    return `<div class="gc"><div class="gc-hd"><b>${m.n}경기</b>${v ? ytBtn(v, '', false, 'row') : ''}</div>
       <div class="gc-sb"><div class="gc-t h"><b>${esc(H.name)}</b>${emb(H)}</div><b class="gc-s bc tn ${!pend && a > b ? 'w' : ''}">${pend ? '-' : a}</b><span class="gc-st ${live ? 'live' : ''}">${pend ? '경기 전' : live ? 'LIVE' : '경기종료'}</span><b class="gc-s bc tn ${!pend && b > a ? 'w' : ''}">${pend ? '-' : b}</b><div class="gc-t a">${emb(A)}<b>${esc(A.name)}</b></div></div>
       ${hs || as ? `<div class="gc-sc"><div class="h">${hs}</div><div class="a">${as}</div></div>` : ''}</div>` };
   // 경기별 결과: 위에 경기 번호 버튼(1~N), 누른 경기 하나만 아래에 크게
