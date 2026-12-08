@@ -82,3 +82,8 @@ function swipeTab(dir) {
   if (!IS_ARTIFACT && 'serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register(WF_BASE + 'sw.js', { updateViaCache: 'none', scope: WF_BASE }).then(r => r.update()).catch(() => { });
 })();
 
+// 화면 확대·축소 잠금: 두 손가락 확대(iOS 사파리는 viewport 설정을 무시함) · PC Ctrl+휠 · Ctrl +/-/0
+document.addEventListener('touchmove', e => { if (e.touches.length > 1 || (e.scale && e.scale !== 1)) e.preventDefault() }, { passive: false });
+['gesturestart', 'gesturechange', 'gestureend'].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));
+window.addEventListener('wheel', e => { if (e.ctrlKey) e.preventDefault() }, { passive: false });
+window.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && ['+', '-', '=', '0', '_'].includes(e.key)) e.preventDefault() });

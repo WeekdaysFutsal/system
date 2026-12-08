@@ -116,7 +116,7 @@ function viewEHome() { const sid = nextSid(); let main = '', side = '';
   else { S.sid = sid; S.naTopSid = null; S.heroEx = ''; const s = S.sessions[sid]; const st = sStatus(s); main += eHero(s, sid, st, eMatchBody(s, sid, st), { cap: !['teams', 'live'].includes(st.k) }) }
   if (na && na !== sid) { const s2 = S.sessions[na]; const st2 = sStatus(s2); side += eHero(s2, na, st2, eMatchBody(s2, na, st2), { lab: sid === today() ? 'NEXT MATCH' : 'UPCOMING', cap: true }) }
   [sid, na].forEach(x => x && closePush(S.sessions[x]));
-  side += ePrev();
+  /* 지난 경기 카드는 홈에서 뺌 (기록 탭 경기 결과에서 봄) */
   if (isDesk() && S.admin) return `<div class="e-home eg eg-2c eg-v3"><div class="eg-cell c-main">${main}</div><div class="eg-cell c-side">${side}</div></div>`;
   return `<div class="e-home eg eg-v3">${main}${side}</div>` }
 // 드래프트 방 상단 바 (E안): ‹ 드래프트 · 42회 · 운영진 상태
