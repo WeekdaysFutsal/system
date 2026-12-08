@@ -49,9 +49,9 @@ html .e-home.eg.eg-v3 .eg-hero.eg-mcard{justify-content:flex-start!important}
 /* 0.6.72 PC: 신청 일정은 좁게 왼쪽, 신청 버튼(오픈 전엔 남은 시간)은 카드 오른쪽 · 내 팀 칸 더 촘촘하게 */
 @media (min-width:1024px){
   /* 신청 전·신청 중 카드: 왼쪽 = 날짜 · 장소 · 일정, 오른쪽 = 남은 시간 / 신청 칸 (날씨 아래부터 카드 끝까지) */
-  .eg-hero.eg-mcard:is(:has(.egm-apl),:has(>.egm-body>section.eg-apply)){display:grid!important;grid-template-columns:minmax(0,1fr) minmax(190px,36%);grid-auto-rows:auto;column-gap:20px;align-content:start}
-  .eg-hero.eg-mcard:is(:has(.egm-apl),:has(>.egm-body>section.eg-apply))>:is(.eg-lab,.eg-big,.eg-venue){grid-column:1}
-  .eg-hero.eg-mcard:is(:has(.egm-apl),:has(>.egm-body>section.eg-apply))>.egm-body,.egm-apl{display:contents}
+  body:not(:has(.apfloat)) .eg-hero.eg-mcard:has(>.egm-body>section.eg-apply){display:grid!important;grid-template-columns:minmax(0,1fr) minmax(190px,36%);grid-auto-rows:auto;column-gap:20px;align-content:start}
+  body:not(:has(.apfloat)) .eg-hero.eg-mcard:has(>.egm-body>section.eg-apply)>:is(.eg-lab,.eg-big,.eg-venue){grid-column:1}
+  body:not(:has(.apfloat)) .eg-hero.eg-mcard:has(>.egm-body>section.eg-apply)>.egm-body{display:contents}
   .egm-apl>.egm-tl{grid-column:1;position:relative;z-index:1;margin:6px 0 0}
   .egm-apl .egm-tl span{font-size:12px}
   .egm-apl>.egm-cd,.egm-body>section.eg-apply{grid-column:2;grid-row:2/span 4;align-self:stretch;position:relative;z-index:1;margin:12px 0 0!important}
@@ -130,7 +130,6 @@ html.th-nx.th-nx.th-xmas.th-np body:not(.e-dm) .appbar{padding-bottom:12px!impor
   body.pc1 .wrap{max-width:760px!important;margin-left:auto!important;margin-right:auto!important}
   html.th-xmas body.pc1 .e-home.eg.eg-v3{display:flex!important;flex-direction:column;align-items:stretch!important;gap:12px;max-width:none!important}
   html.th-xmas body.pc1 .e-home.eg.eg-v3>*{margin:0!important}
-  html body.pc1 .wrap .setwrap{display:block!important;column-count:auto!important}
   html body.pc1 .wrap :is(.dgrid,.rdgrid,.pnwrap,.homegrid,.rx-cols){grid-template-columns:minmax(0,1fr)!important;grid-template-areas:none!important}
   html body.pc1 .wrap :is(.dgrid,.rdgrid,.pnwrap,.homegrid,.rx-cols)>*{grid-column:auto!important;grid-row:auto!important;grid-area:auto!important}
 }
@@ -188,3 +187,47 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:10
 body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 input,textarea,select,[contenteditable],[contenteditable] *{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 img{-webkit-user-drag:none}
+
+/* 0.6.79 날씨: 상자 없이 오른쪽 정렬 (오늘 · 다음 경기 카드 오른쪽 끝을 버튼 · 내용 끝에 맞춤) · D-day는 날짜 오른쪽 */
+html body .eg-hero>.eg-hero-tr{top:16px;right:var(--hero-px,20px)}
+html body .eg-hero>.eg-hero-tr .wx-chip{background:none!important;border:0!important;padding:0!important;box-shadow:none!important;backdrop-filter:none!important;font-size:13px;color:var(--eg-sub)}
+.eg-big>.eg-dday3{margin-left:auto;align-self:center;font-size:30px;font-weight:700;line-height:1;color:var(--eg-acc)}
+/* 신청 일정과 남은 시간 / 신청 버튼 사이 띄우기 (모바일) */
+@media (max-width:1023px){
+  .egm-apl>.egm-cd{margin-top:18px!important}
+  .egm-body>.egm-apl+*,.egm-body>section.eg-apply{margin-top:18px!important}
+}
+
+/* 0.6.79 신청 당일 떠 있는 신청 바 (아래 메뉴 바로 위) */
+.apfloat{position:fixed;left:50%;transform:translateX(-50%);bottom:var(--navb,96px);z-index:60;width:min(calc(100% - 24px),736px);display:flex;align-items:center;gap:12px;padding:10px 10px 10px 16px;border-radius:14px;background:rgba(22,32,66,.94);border:1px solid rgba(255,255,255,.16);box-shadow:0 12px 30px -10px rgba(0,0,0,.6);backdrop-filter:blur(10px);animation:apfIn .35s ease-out}
+.apf-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.apf-t small{font-size:12px;color:var(--eg-sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.apf-t span{font-size:14px;color:var(--eg-ink);white-space:nowrap}
+.apf-t span b{font-size:20px;color:var(--eg-acc);margin-left:2px}
+.apfloat>.eg-cta{flex:none;width:auto!important;min-width:112px;height:46px;padding:0 18px;margin:0!important;font-size:16px}
+.apfloat.soon>.eg-cta{opacity:.55;filter:saturate(.4)}
+.apfloat.open>.eg-cta{animation:apfPulse 1.6s ease-in-out infinite}
+@keyframes apfIn{from{opacity:0;transform:translate(-50%,12px)}to{opacity:1;transform:translate(-50%,0)}}
+@keyframes apfPulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--eg-cta,#c8323c) 55%,transparent)}50%{box-shadow:0 0 0 8px transparent}}
+body:has(.apfloat) .wrap{padding-bottom:calc(var(--navb,96px) + 60px)!important}
+/* 떠 있는 신청 바가 있으면 카드 안 신청 칸은 숨김 (버튼 하나만) */
+body:has(.apfloat) .egm-body>section.eg-apply{display:none!important}
+html.th-nw .apfloat{background:color-mix(in srgb,var(--eg-cta,#c8323c) 8%,#fff)}
+
+/* 0.6.79 순위 카드: 순위 배지 오른쪽에 이름 (한 줄) → 카드 높이 줄임 */
+.rx-champ.rx-rh{display:grid!important;grid-template-columns:auto minmax(0,1fr);column-gap:8px;row-gap:2px;align-items:center}
+.rx-champ.rx-rh>.rx-pill{grid-column:1;grid-row:1;margin:0!important}
+.rx-champ.rx-rh>.rx-rh-nm{grid-column:2;grid-row:1}
+.rx-champ.rx-rh>.rx-rh-pt,.rx-champ.rx-rh>.rx-rh-sub{grid-column:1/-1}
+.rx-champ.rx-rh>.rx-rh-pt{margin-top:4px}
+@media (max-width:599px){.rx-champ.rx-rh{column-gap:6px}.rx-champ.rx-rh>.rx-pill{padding:2px 6px;font-size:11px}.rx-champ>b.rx-rh-nm,.rx-top3 .rx-champ>b.rx-rh-nm{font-size:16px}}
+/* MY: 알림 · 화면/소리 한 줄 · 최근 5경기 카드 누르면 전체 기록 팝업 */
+html body .setwrap:not(.tabbed){display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:10px;column-count:auto!important}
+html body .setwrap:not(.tabbed)>.setsec{grid-column:1/-1;min-width:0}
+html body .setwrap:not(.tabbed){grid-auto-flow:row dense}
+html body .setwrap:not(.tabbed)>.setsec:not(:has(*)){display:none}
+html body .setwrap:not(.tabbed)>.setsec.ss-noti:not(:empty),html body .setwrap:not(.tabbed)>.setsec.ss-pref{grid-column:auto}
+.ss-noti .panel,.ss-pref .panel{height:calc(100% - 34px)}
+.ms-formbtn{width:100%;display:flex;align-items:center;gap:10px;text-align:left;cursor:pointer;color:inherit;font:inherit}
+.ms-formbtn>span{flex:1}
+.ms-formbtn>em{font-style:normal;font-size:20px;color:var(--eg-sub);margin-left:2px}

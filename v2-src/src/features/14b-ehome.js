@@ -35,9 +35,9 @@ function eHero(s, sid, st, inner = '', o = {}) { const [, m, d] = sid.split('-')
   const v = venueTxt(s) || '장소 미정'; const vm = v.match(/^(.*?)\s*(The Base.*|[^\s]*구장.*)$/); const vMain = vm ? vm[2] : v, vSub = [vm ? vm[1] : '', o.cap && s.capacity ? `정원 ${s.capacity}명` : ''].filter(Boolean).join(' · ');
   const ko = isToday && !(st.k === 'live') ? eKick(s, sid) : 0;
   const big = isToday && md ? `<div class="eg-big"><span class="bc tn">${esc(s.time || '--:--')}</span><div><span>오늘</span><span class="bc tn ko">KICK OFF</span></div>${ko ? `<div class="egm-ko"><small>킥오프까지</small><b class="bc tn" data-cd="${ko}">${cdTxt(ko - nowS())}</b></div>` : ''}</div>`
-    : `<div class="eg-big"><span class="bc tn">${+m}.${p2(+d)}</span><div><span>${dow(sid)}요일</span><span class="bc tn">${esc(s.time || '')}</span></div></div>`;
+    : `<div class="eg-big"><span class="bc tn">${+m}.${p2(+d)}</span><div><span>${dow(sid)}요일</span><span class="bc tn">${esc(s.time || '')}</span></div><span class="eg-dday3 bc tn">${dday(sid)}</span></div>`; // D-day는 날짜 오른쪽 빈 곳에
   const lab = o.lab || (isToday ? 'TODAY' : 'NEXT MATCH');
-  return `<section class="gl eg-hero ${inner ? 'eg-mcard' : ''} ${wx ? 'has-wx' : ''}" aria-label="${isToday ? '오늘 경기' : '다음 경기'}">${wxLayer(wx)}${wx ? `<span class="eg-hero-tr">${wxChip(wx)}${isToday ? '' : `<span class="eg-dday2 bc tn">${dday(sid)}</span>`}</span>` : isToday ? '' : `<span class="eg-dday bc tn">${dday(sid)}</span>`}<span class="eg-lab">${lab}${s.no ? ` · ${s.no}회` : ''}</span>${big}<div class="eg-venue">${EG_PIN}<span><b>${esc(vMain)}</b>${vSub ? `<span>${esc(vSub)}</span>` : ''}</span></div>${inner ? `<div class="egm-body">${inner}</div>` : ''}</section>` }
+  return `<section class="gl eg-hero ${inner ? 'eg-mcard' : ''} ${wx ? 'has-wx' : ''}" aria-label="${isToday ? '오늘 경기' : '다음 경기'}">${wxLayer(wx)}${wx ? `<span class="eg-hero-tr">${wxChip(wx)}</span>` : ''}<span class="eg-lab">${lab}${s.no ? ` · ${s.no}회` : ''}</span>${big}<div class="eg-venue">${EG_PIN}<span><b>${esc(vMain)}</b>${vSub ? `<span>${esc(vSub)}</span>` : ''}</span></div>${inner ? `<div class="egm-body">${inner}</div>` : ''}</section>` }
 // 경기 카드 안쪽: 팀 발표 후엔 내 팀(색 이름 크게 · 아래 팀원) · 미션 · 버튼 / 신청 오픈 전엔 신청 일정 · 남은 시간 / 그 밖엔 신청 상태 카드
 function eMatchBody(s, sid, st) { const me = myPid(); const d = s.duty || {};
   if (['teams', 'live'].includes(st.k) || (s.draftStatus === 'done' && st.k !== 'done')) { const mt = myTeamIn(s); const live = sessMatches(s.date).some(m => m.status === 'live'); let h = '';
@@ -50,7 +50,7 @@ function eMatchBody(s, sid, st) { const me = myPid(); const d = s.duty || {};
     return h + (me && stlOn(s) && (d.drink || []).includes(me) ? `<div class="eg-menu">${eRow('dbopen', s.date, `물·음료 구입 ${s.drinkBuy?.[me]?.amt ? `${wn(+s.drinkBuy[me].amt)}원 등록됨` : '영수증 등록'}`)}</div>` : '') }
   if (st.k === 'soon' && s.applyOpen && s.stage === 'apply') { const oT = new Date(s.applyOpen).getTime();
     const steps = [['신청 오픈', fmtDT(s.applyOpen)], ['신청 마감', s.applyClose ? fmtDT(s.applyClose) : '-'], ['팀 발표', '마감 후 드래프트']];
-    return `<div class="egm-apl"><ol class="egm-tl">${steps.map(([k, t], i) => `<li class="${i ? '' : 'now'}"><i aria-hidden="true"></i><b>${k}</b><span class="tn">${t}</span></li>`).join('')}</ol><div class="egm-cd" role="status"><span>신청 오픈까지</span><b class="bc tn" data-cd="${oT}">${cdTxt(oT - nowS())}</b></div></div>` }
+    return `<div class="egm-apl"><ol class="egm-tl">${steps.map(([k, t], i) => `<li class="${i ? '' : 'now'}"><i aria-hidden="true"></i><b>${k}</b><span class="tn">${t}</span></li>`).join('')}</ol></div>` } // 신청 오픈까지 남은 시간은 신청 당일 아래 떠 있는 신청 바에서
   return eState(s, sid, st) }
 // 지난 경기 카드: 가장 최근에 끝난 경기의 팀 순위 · 내 결과 · 득점왕 (누르면 경기 결과)
 function ePrev() { const sid = pastSids().find(id => { const ms = sessMatches(id); return ms.length && ms.every(m => m.status === 'done') }); if (!sid) return '';
@@ -120,4 +120,11 @@ function viewEHome() { const sid = nextSid(); let main = '', side = '';
   if (isDesk() && S.admin) return `<div class="e-home eg eg-2c eg-v3"><div class="eg-cell c-main">${main}</div><div class="eg-cell c-side">${side}</div></div>`;
   return `<div class="e-home eg eg-v3">${main}${side}</div>` }
 // 드래프트 방 상단 바 (E안): ‹ 드래프트 · 42회 · 운영진 상태
+// 신청 당일 · 신청 기간: 아래 메뉴 바로 위에 떠 있는 신청 바 (오픈 전 = 남은 시간, 오픈 후 = 신청 버튼) — 앱을 열자마자 어느 화면에서든 바로 누를 수 있게
+function applyFloat() { if (S.admin || !S.auth || S.tab === 'mm' || S.tab === 'draft' || S.openMatch || S.sheet) return '';
+  const na = nextApplySid(nextSid()); if (!na) return ''; const s = S.sessions[na];
+  const st = sStatus(s); if (!(st.k === 'open' || (s.applyOpen || '').slice(0, 10) === today())) return ''; /* 신청 당일(오픈 전 포함) · 신청 기간 내내 (내가 아직 신청 안 했을 때) */ const a = applyState(s); if (['in', 'wait'].includes(a.k)) return ''; const [, m, d] = na.split('-'); const lab = `${+m}.${+d} (${dow(na)}) ${esc(s.time || '')} 경기 신청`;
+  if (st.k === 'soon') { const oT = new Date(s.applyOpen).getTime(); const hm = new Date(oT); return `<div class="apfloat soon" role="status"><div class="apf-t"><small>${lab}</small><span>오픈까지 <b class="bc tn" data-cd="${oT}">${cdTxt(oT - nowS())}</b></span></div><button class="eg-cta" disabled>${p2(hm.getHours())}:${p2(hm.getMinutes())} 오픈</button></div>` }
+  if (st.k !== 'open') return ''; const c = appCounts(s); const cap = s.capacity || 0; const full = cap && c.sel >= cap; const busy = S.applyBusy === s.date;
+  return `<div class="apfloat open"><div class="apf-t"><small>${lab}</small><span>${full ? `대기 <b class="tn">${c.wait}</b>명` : `남은 자리 <b class="tn">${Math.max(0, cap - c.sel)}</b>${cap ? ` / ${cap}` : ''}`}</span></div><button class="eg-cta applybtn" data-act="apply" data-id="${na}" ${busy ? 'disabled aria-busy="true"' : ''}>${busy ? '저장 중…' : full ? '대기 신청' : '신청하기'}</button></div>` }
 function eDraftBar(s) { if (!s) return ''; const host = !!s.room?.admin?.in; return `<div class="e-dbar"><button class="e-dback" data-act="${S.tab === 'draft' ? 'gohome' : 'sub'}" data-v="" aria-label="나가기">‹</button><b>드래프트${s.no ? ` · ${s.no}회` : ''}</b><span class="e-dhost ${host ? 'on' : ''}">${host ? '운영진 입장' : '운영진 대기'}</span></div>` }

@@ -342,6 +342,7 @@ function viewSheet() {
   else if (sh.type === 'colf') h += colFilterSheet(sh.k);
   else if (sh.type === 'rxpop') h += rxPopSheet(sh);
   else if (sh.type === 'rxall') h += rxAllSheet(sh);
+  else if (sh.type === 'myrec') h += myRecSheet();
   else if (sh.type === 'rosters') { const s = S.sessions[sh.sid]; h += s ? `<h4>팀 명단 · ${fmtDate(s.date)}</h4>${rosterGrid(s)}` : '' }
   else if (sh.type === 'flow') h += flowSheet();
   else if (sh.type === 'parkladder') h += parkLadderSheet(sh.sid);
@@ -378,6 +379,7 @@ function viewSheet() {
   h += `<div class="row" style="margin-top:14px"><button class="btn" data-act="closesheet">닫기</button></div></div></div>`; return h;
 }
 const CHANGELOG = [
+  ['0.6.79','2026.12.08',['신청 당일 · 신청 기간: 아래 메뉴 바로 위에 신청 바가 떠 있음 — 오픈 전엔 남은 시간, 오픈 후엔 신청하기 버튼 (내가 신청하면 사라짐)','다음 경기 카드의 “신청 오픈까지” 칸 삭제, 신청 칸은 떠 있는 신청 바로 대신','아이폰 첫 화면 스크롤 없이 (오늘 · 다음 경기 카드 + 신청 바)','순위 카드: 순위 배지 오른쪽에 팀 · 이름 (경기 결과 스크롤 없이)','MY: 알림 · 화면/소리를 한 줄에, 최근 5경기 카드를 누르면 내 경기별 기록 전체 팝업 (아래 표 삭제)','아이폰 프로 · 아이폰 15 크기에서 모든 회원 화면 세로 스크롤 없음','날씨를 상자 없이 오른쪽 정렬 (오늘 · 다음 경기 카드 오른쪽 끝 맞춤)','D-day를 날짜 오른쪽으로']],
   ['0.6.78','2026.12.08',['오늘 경기 카드: 팀원 이름표를 알맞은 크기로 오른쪽 정렬 (6명 이하 3명씩, 7~8명 4명씩 2줄)','전체 팀 · 경기 현황 버튼을 작게 줄여 구장 줄 오른쪽에 (날씨와 겹치지 않게)']],
   ['0.6.77','2026.12.08',['오늘 경기 카드 다시 배치: 위 시간 · 킥오프까지 · 장소, 오른쪽에 전체 팀 · 경기 현황 정사각 버튼 나란히, 아래 내 팀(왼쪽 팀 이름 · 오른쪽 팀원 3칸씩)']],
   ['0.6.76','2026.12.08',['오늘 경기 카드: 왼쪽 시간 · 장소, 오른쪽 내 팀(이름 작게) · 그 아래 전체 팀 / 경기 현황 버튼 — 카드 높이 줄임','홈에서 지난 경기 카드 삭제 (오늘 · 다음 경기까지만)','기록 4화면을 아이폰 한 화면 안에: 카드 높이 줄이고, 나의 기록의 경기별 기록은 가로 한 줄로 밀어서 보기','앱처럼: 글자 선택 · 화면 확대/축소 막음 (입력칸은 그대로)']],

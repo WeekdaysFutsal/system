@@ -97,7 +97,7 @@ function render() { applyTheme(); scheduleFlip(); if (S.tab === 'mm' && !S.admin
   else if (S.tab === 'results') h += viewResults();
   else if (S.tab === 'mm') h += viewMatchMode();
   else h += viewSettings();
-  h += '</div>' + tabs();
+  h += '</div>' + applyFloat() + tabs();
   if (S.openMatch && S.matches[S.openMatch]) h += viewMatch();
   if (S.sheet) h += viewSheet();
   document.getElementById('app').innerHTML = h + (S.admin ? venueList() : ''); fitPool(); liftBubbles(); placeBall(); presTick(); sheetAutoSync(); { const tb = isDesk() && document.querySelector('.tabs'); document.documentElement.style.setProperty('--tabsb', (tb ? tb.getBoundingClientRect().bottom : (document.querySelector('.appbar')?.offsetHeight || 0)) + 'px') } if (S.flySnap) requestAnimationFrame(draftFly);
@@ -114,6 +114,7 @@ function render() { applyTheme(); scheduleFlip(); if (S.tab === 'mm' && !S.admin
   if (S.swAnim) { const tgt = document.querySelector('.homefit, .schfit, .dmroot') || document.querySelector('.wrap'); if (tgt) { tgt.classList.remove('sw-fromR', 'sw-fromL'); void tgt.offsetWidth; tgt.classList.add('sw-' + S.swAnim) } S.swAnim = '' }
   const dmOn = !!document.querySelector('.dmroot, .homefit, .schfit'); document.body.classList.toggle('dm-on', dmOn); document.body.classList.toggle('e-dm', !!document.querySelector('.dmroot .e-dbar')); document.body.classList.toggle('hasmm', !!document.querySelector('.mmtab')); document.body.classList.toggle('pc1', isDesk() && !S.admin); /* PC 회원 화면: 세로 한 줄 */
   { const ab = document.querySelector('.appbar'); if (ab) document.documentElement.style.setProperty('--abh', ab.offsetHeight + 'px') }
+  { const nv = document.querySelector('.tabs nav'); if (nv) document.documentElement.style.setProperty('--navb', Math.round(innerHeight - nv.getBoundingClientRect().top + 8) + 'px') } // 떠 있는 신청 바 위치 (아래 메뉴 바로 위)
   tick();
 }
 
