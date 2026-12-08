@@ -315,3 +315,9 @@ html body .tcard .tchd>small{opacity:.8}
 .appbar .hd-op .eg-tg>i::after{width:18px;height:18px;top:3px;left:3px}
 .appbar .hd-op .eg-tg.on>i{background:var(--live,#E5483B)}
 .appbar .hd-op .eg-tg.on>i::after{transform:translateX(18px)}
+
+/* 0.6.84 운영모드 아래 메뉴(6칸, 폭 1023px 이하): 아이콘 위 · 이름 아래 두 줄로 */
+@media (max-width:1023px){
+  html.th-xmas.th-np.th-np.th-np.th-np body .tabs nav:has(>button:nth-child(5))>button:not(.mmtab){flex-direction:column!important;gap:3px!important;height:58px!important;min-height:58px!important;padding:6px 2px!important;font-size:12px!important;line-height:1.1!important;letter-spacing:0!important;white-space:nowrap}
+  html.th-xmas.th-np.th-np.th-np.th-np body .tabs nav:has(>button:nth-child(5))>button:not(.mmtab) svg.xi{width:22px!important;height:22px!important;margin:0!important}
+}
