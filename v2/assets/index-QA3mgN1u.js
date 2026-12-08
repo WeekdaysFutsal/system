@@ -190,7 +190,7 @@ function courtMs(s, c) {
 const recTeams = (n) => n >= 22 ? 4 : n >= 13 ? 3 : 2;
 const PAIRS = [["A", "B"], ["B", "C"], ["C", "A"]];
 const STAGES = [["apply", "신청"], ["captain", "주장"], ["draft", "드래프트"], ["trade", "밸런스 조정"], ["notice", "공지"], ["match", "경기"]];
-const APP_VERSION = "0.6.96";
+const APP_VERSION = "0.6.97";
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 };
 const PALETTE = CFG.colors || [{ name: "BLUE", color: "#1E46C8" }, { name: "BLACK", color: "#16181C" }, { name: "RED", color: "#D7263D" }, { name: "WHITE", color: "#F2F3F5" }, { name: "YELLOW", color: "#F5C518" }, { name: "GREEN", color: "#1E9E57" }];
 const NEUTRAL = { A: "#5B6573", B: "#8A939E", C: "#B3BAC4", D: "#4A5260" };
@@ -4699,6 +4699,7 @@ function viewSheet() {
   return h;
 }
 const CHANGELOG = [
+  ["0.6.97", "2026.12.08", ["기록 › 경기 결과: 득점자가 없는 경기도 같은 카드 모양(득점자 칸 포함)으로 표시", "PC: 경기 카드를 화면 끝까지 늘리지 않고 알맞은 고정 크기로, 득점자가 많으면 카드 안에서 스크롤"]],
   ["0.6.96", "2026.12.08", ["기록 › 경기 결과: 경기 카드 높이를 화면에 맞춰 고정하고, 득점자가 많으면 득점자 칸만 터치·휠로 스크롤 (전체 페이지 스크롤 없음)"]],
   ["0.6.95", "2026.12.08", ['[운영진] 설정 › 연습·샘플 → "가상 테스트": 연습 경기를 서버에 만들지 않고, 이 기기 화면 안에서만 신청 · 도우미 · 드래프트 · 팀원조정 · 경기모드 화면을 띄워 눌러 봄. 바꾼 내용은 저장되지 않고 다른 사람에게 보이지 않음. 위쪽 노란 줄의 "끝내기"로 종료']],
   ["0.6.94", "2026.12.08", ['[운영진] 설정 › 운영에서 "서비스 상태(베타테스트 중)"와 "기록실 개인 순위 방식" 항목 삭제 (지금 적용된 상태 그대로 유지: 베타 기능 사용 · 순위는 승점)']],
@@ -7138,7 +7139,7 @@ function vResultDetail(s) {
     const hs = scl(m.home), as = scl(m.away);
     return `<div class="gc"><div class="gc-hd"><b>${m.n}경기</b>${v ? ytBtn(v, "", false, "row") : ""}</div>
       <div class="gc-sb"><div class="gc-t h"><b>${esc(H.name)}</b>${emb(H)}</div><b class="gc-s bc tn ${!pend && a > b ? "w" : ""}">${pend ? "-" : a}</b><span class="gc-st ${live ? "live" : ""}">${pend ? "경기 전" : live ? "LIVE" : "경기종료"}</span><b class="gc-s bc tn ${!pend && b > a ? "w" : ""}">${pend ? "-" : b}</b><div class="gc-t a">${emb(A)}<b>${esc(A.name)}</b></div></div>
-      ${hs || as ? `<div class="gc-sc"><div class="h">${hs}</div><div class="a">${as}</div></div>` : ""}</div>`;
+      <div class="gc-sc"><div class="h">${hs}</div><div class="a">${as}</div></div></div>`;
   };
   const all = [...ms].sort((x, y) => x.n - y.n);
   if (S.rxGd !== sid) {
@@ -7288,9 +7289,13 @@ function fitRx() {
   const hd = el.querySelector(".gc-hd"), sb = el.querySelector(".gc-sb");
   const minH = (hd?.offsetHeight || 0) + (sb?.offsetHeight || 0) + 26;
   if (h < minH) h = minH;
-  el.style.height = h + "px";
+  if (isDesk()) {
+    el.style.height = (hd?.offsetHeight || 0) + (sb?.offsetHeight || 0) + 190 + "px";
+    h = 0;
+  }
+  if (h) el.style.height = h + "px";
   const over = document.scrollingElement.scrollHeight - innerHeight;
-  if (over > 0 && h - over >= minH) el.style.height = h - over + "px";
+  if (h && over > 0 && h - over >= minH) el.style.height = h - over + "px";
   const sc = el.querySelector(".gc-sc");
   if (sc) {
     const f = () => sc.classList.toggle("more", sc.scrollTop + sc.clientHeight < sc.scrollHeight - 4);
