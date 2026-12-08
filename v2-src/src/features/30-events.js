@@ -164,11 +164,11 @@ document.addEventListener('click', async e => {
     case 'adminpinchange': { if (!needAdmin()) break; const cur = document.getElementById('apc-cur')?.value || '', n1 = document.getElementById('apc-new')?.value || '', n2 = document.getElementById('apc-new2')?.value || '';
       if (!(await adminPinOk(cur))) { toast('현재 운영모드 비밀번호가 다름.'); break } if (!/^\d{4,8}$/.test(n1)) { toast('새 비밀번호는 숫자 4~8자리로 정하기.'); break } if (n1 !== n2) { toast('새 비밀번호 두 번이 서로 다름.'); break }
       const nh = await sha('wd-admin:' + n1); if (await w(() => S.store.set('meta/admin', { h: nh, at: Date.now() }), '운영모드 비밀번호를 바꿈. 다른 운영진에게도 알리기.')) ['apc-cur', 'apc-new', 'apc-new2'].forEach(i => { const x = document.getElementById(i); if (x) x.value = '' }); break }
-    case 'mesave': { if (!myPid()) break; const ph = fmtTel(document.getElementById('me-phone')?.value), bRaw = (document.getElementById('me-birth')?.value || '').trim(), b = bRaw.replace(/[^0-9]/g, '');
+    case 'mesave': { if (!myPid()) break; const eP = document.getElementById('me-phone'), eB = document.getElementById('me-birth'); const ph = fmtTel(eP?.value), b = (eB?.value || '').trim().replace(/[^0-9]/g, '');
       if ((document.getElementById('me-phone')?.value || '').trim() && !/^01\d-\d{3,4}-\d{4}$/.test(ph)) { toast('연락처는 010-0000-0000 형식으로 적기.'); break }
       if (b && !/^(\d{6}|\d{8})$/.test(b)) { toast('생년월일은 숫자 6자리(예: 900101)로 적기.'); break }
-      if (await w(() => saveMyContact({ phone: ph, birth: b }), '연락처 · 생년월일을 저장함.')) render(); break }
-    case 'carsave': { const v = (document.getElementById('me-car')?.value || '').replace(/\s+/g, '').slice(0, 12); save('car', v); if (myPid()) { try { await saveMyContact({ car: v }) } catch { } } toast(v ? '차량번호를 저장함.' : '차량번호를 지움.'); break }
+      const patch = { ...(eP ? { phone: ph } : {}), ...(eB ? { birth: b } : {}) }; if (await w(() => saveMyContact(patch), eP && !eB ? '연락처를 저장함.' : !eP && eB ? '생년월일을 저장함.' : '저장함.')) { if (S.sheet?.type === 'myfield') S.sheet = null; render() } break }
+    case 'carsave': { const v = (document.getElementById('me-car')?.value || '').replace(/\s+/g, '').slice(0, 12); save('car', v); if (myPid()) { try { await saveMyContact({ car: v }) } catch { } } toast(v ? '차량번호를 저장함.' : '차량번호를 지움.'); if (S.sheet?.type === 'myfield') S.sheet = null; render(); break }
     case 'appreload': toast('최신 버전을 불러오는 중…'); setTimeout(() => location.reload(), 300); break;
     case 'dutyreq': { const me = myPid(); if (!me) { toast('로그인 후 신청할 수 있음.'); break } const ss = S.sessions[id]; const k = el.dataset.k; const on = !!ss?.dutyReq?.[k]?.[me];
       await w(() => S.store.update(sp(id), { [`dutyReq.${k}.${me}`]: on ? null : Date.now() }), on ? `${k === 'ball' ? '공당' : '물당'} 신청을 취소함.` : `${k === 'ball' ? '공당' : '물당'}을 신청함. 운영진이 확정함.`); break }
@@ -400,6 +400,8 @@ document.addEventListener('click', async e => {
       dutySpin(sid0, 'drink', dk => { const db0 = (S.sessions[sid0].duty?.drink || []).slice(); const tk = drinkAssign(S.sessions[sid0], dk); return w(() => S.store.update(sp(sid0), { 'duty.drink': dk, drinkTask: tk }), `공당: ${b.map(pname).join(', ')} · 물당: ${dk.map(pname).join(', ')}`).then(ok => { if (ok) dutyLog(sid0, 'drink', db0.length ? 'redraw' : 'draw', db0, dk, { task: tk }); return ok }) }) }); break }
     case 'presopen': S.presOpen = !S.presOpen; drawPres(); break;
     case 'attp': S.sheet = { type: 'attp', id }; render(); break;
+    case 'myfield': S.sheet = { type: 'myfield', k: el.dataset.k }; render(); break;
+    case 'mypref': S.sheet = { type: 'mypref', k: el.dataset.k }; render(); break;
     case 'mdetail': S.sheet = { type: 'mdetail', id }; render(); break;
     case 'attimp': if (!needAdmin()) break; S.attImp = {}; S.sheet = { type: 'attimp' }; render(); break;
     case 'attparse': { const text = document.getElementById('att-txt')?.value || '', total = document.getElementById('att-tot')?.value || ''; S.attImp = { text, total, res: attParse(text, total) }; render(); break }

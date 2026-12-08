@@ -341,6 +341,8 @@ function viewSheet() {
       <div class="row" style="margin-top:10px"><button class="btn" data-act="kakaoback">← 다시 하기</button><button class="btn primary" data-act="kakaoapply">반영하기</button></div>` }` }
   else if (sh.type === 'colf') h += colFilterSheet(sh.k);
   else if (sh.type === 'mdetail') h += mDetailSheet(sh.id);
+  else if (sh.type === 'mypref') h += prefSheet(sh.k);
+  else if (sh.type === 'myfield') h += myFieldSheet(sh.k);
   else if (sh.type === 'rxpop') h += rxPopSheet(sh);
   else if (sh.type === 'rxall') h += rxAllSheet(sh);
   else if (sh.type === 'myrec') h += myRecSheet();
@@ -382,6 +384,7 @@ function viewSheet() {
   h += `<div class="row" style="margin-top:14px"><button class="btn" data-act="closesheet">닫기</button></div></div></div>`; return h;
 }
 const CHANGELOG = [
+  ['0.6.102','2026.12.08',['MY: 내 정보의 차량번호 · 연락처 · 생년월일을 한 줄 칸으로 — 누르면 팝업에서 입력','MY: 화면 · 소리를 테마와 소리로 나누고 알림 · 테마 · 소리를 한 줄 칸으로 — 누르면 팝업에서 설정']],
   ['0.6.101','2026.12.08',['MY › 화면 · 소리: 크리스마스 기간에도 나이트 피치 · 화이트 · 크리스마스 테마를 직접 고를 수 있음 (고르기 전에는 크리스마스가 기본)']],
   ['0.6.100','2026.12.08',['팀 구성 카드: 게스트도 주장처럼 이름 칸 오른쪽 끝에 노란 G 띠로 표시, 주장 C · 게스트 G 띠를 가는 대각선으로']],
   ['0.6.99','2026.12.08',['[운영진] 모바일 회원 관리: 표 대신 이름 · 회원 유형 · 상세보기만 보이는 목록으로 — 상세보기를 누르면 생년월일 · 연락처 · 메모 · 로그인 · 출석을 보고 바로 고침','MY › 내 정보: 연락처 · 생년월일을 직접 입력해서 저장 (운영진 회원 관리에 그대로 반영)','차량번호를 저장할 때 운영진이 적어 둔 연락처 · 메모가 지워지던 문제 수정']],

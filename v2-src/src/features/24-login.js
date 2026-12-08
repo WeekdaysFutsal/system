@@ -40,15 +40,21 @@ function myContact() { const pid = myPid(); if (!pid) return {}; if (S.contacts?
 /* 덮어쓰지 않고 기존 연락처(연락처·메모 등)에 합쳐서 저장 */
 async function saveMyContact(patch) { const pid = myPid(); if (!pid) return false; const cur = (await S.store.get('contacts/' + pid)) || {}; delete cur.id; const d = { ...cur, ...patch }; await S.store.set('contacts/' + pid, d); S.myC = { pid, d }; if (S.contacts) S.contacts[pid] = d; return true }
 const fmtTel = v => { const n = String(v || '').replace(/[^0-9]/g, ''); return n.replace(/^(01\d)(\d{3,4})(\d{4})$/, '$1-$2-$3') || '' };
+/* 0.6.102 내 정보: 차량번호 · 연락처 · 생년월일을 한 줄 칸으로, 누르면 팝업에서 입력 */
+function myInfoTiles() { const c = myContact(); const T = [['car', '차량번호', myCar()], ['phone', '연락처', c.phone || ''], ['birth', '생년월일', c.birth || '']];
+  const IC = { car: '<path d="M5 17h14M5 17a2 2 0 1 1-4 0v-5l2-5h18l2 5v5a2 2 0 1 1-4 0"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/>', phone: '<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/>', birth: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>' };
+  return `<div class="qtiles qt-me" style="--n:3">${T.map(([k, l, v]) => `<button class="qtile" data-act="myfield" data-k="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg><b>${l}</b><small class="${v ? 'set' : ''}">${v ? esc(v) : '입력하기'}</small></button>`).join('')}</div>` }
+function myFieldSheet(k) { const c = myContact();
+  if (k === 'car') return `<h4>🚗 내 차량번호</h4><p>주차 신청할 때 자동으로 채워짐.</p><input id="me-car" class="inp" type="text" maxlength="12" placeholder="예: 12가3456" value="${esc(myCar())}" autocomplete="off"><div class="row" style="margin-top:12px"><button class="btn primary" data-act="carsave">저장</button></div>`;
+  if (k === 'phone') return `<h4>📞 연락처</h4><p>운영진만 볼 수 있음. 경기 연락이 필요할 때 씀.</p><input id="me-phone" class="inp" type="tel" inputmode="tel" maxlength="13" placeholder="010-0000-0000" value="${esc(c.phone || '')}" autocomplete="tel"><div class="row" style="margin-top:12px"><button class="btn primary" data-act="mesave">저장</button></div>`;
+  return `<h4>🎂 생년월일</h4><p>숫자 6자리 (예: 900101)</p><input id="me-birth" class="inp" type="text" inputmode="numeric" maxlength="8" placeholder="예: 900101" value="${esc(c.birth || '')}" autocomplete="off"><div class="row" style="margin-top:12px"><button class="btn primary" data-act="mesave">저장</button></div>` }
 function myCar() { const pid = myPid(); return (pid && S.contacts?.[pid]?.car) || load('car', '') || '' }
 async function adminPinOk(pin) { const h = S.meta?.admin?.h; if (h) return (await sha('wd-admin:' + pin)) === h; return pin === String(CFG.adminPin ?? '0000') }
 function loginCard() {
   if (S.auth && S.players[S.auth.pid]) { const auto = !!load('auth', null);
     return `<div class="panel pad logged"><div class="lg-me"><span class="av on">${esc(pname(S.auth.pid).slice(-2))}</span><div><b>${esc(pname(S.auth.pid))}</b><small>${auto ? '자동 로그인 켜짐' : '이번 접속에만 로그인'}</small></div></div>
       <div class="row"><button class="btn" data-act="pinchange">비밀번호 변경</button><button class="btn" data-act="logout">로그아웃</button></div>
-      <div class="field" style="margin:4px 0 0"><label for="me-car">🚗 내 차량번호${ib('주차 신청할 때 자동으로 채워짐')}</label><div style="display:flex;gap:8px"><input id="me-car" class="inp" type="text" maxlength="12" placeholder="예: 12가3456" value="${esc(myCar())}" autocomplete="off"><button class="btn" data-act="carsave">저장</button></div></div>
-      ${(() => { const c = myContact(); return `<div class="field" style="margin:4px 0 0"><label for="me-phone">📞 연락처${ib('운영진만 볼 수 있음. 경기 연락이 필요할 때 씀.')}</label><input id="me-phone" class="inp" type="tel" inputmode="tel" maxlength="13" placeholder="010-0000-0000" value="${esc(c.phone || '')}" autocomplete="tel"></div>
-      <div class="field" style="margin:4px 0 0"><label for="me-birth">🎂 생년월일${ib('숫자 6자리 (예: 900101)')}</label><div style="display:flex;gap:8px"><input id="me-birth" class="inp" type="text" inputmode="numeric" maxlength="8" placeholder="예: 900101" value="${esc(c.birth || '')}" autocomplete="off"><button class="btn" data-act="mesave">저장</button></div></div>` })()}</div>` }
+      ${myInfoTiles()}</div>` }
   return `<div class="panel">${loginFields('lg', S.me)}<div class="pad" style="padding-top:4px"><button class="btn primary block" data-act="login">로그인</button></div></div>`;
 }
 

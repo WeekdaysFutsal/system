@@ -421,3 +421,19 @@ html body .tcard ol.tpl .tp.cap .gbadge{right:2.75em!important}
   html body .tcard ol.tpl .tp.cap:has(.gbadge){padding-right:2.9em!important}
   html body .tcard ol.tpl .tp>b,html body .tcard ol.tpl .tp.cap>b{max-width:100%!important;text-overflow:clip}
 }
+
+/* 0.6.102 MY: 내 정보(차량번호 · 연락처 · 생년월일) · 알림 · 테마 · 소리 = 한 줄 칸, 누르면 팝업 */
+.qtiles{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:8px}
+.qtile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;padding:12px 6px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid var(--line,rgba(255,255,255,.12));color:inherit;font:inherit;cursor:pointer;text-align:center}
+.qtile svg{width:20px;height:20px;opacity:.85}
+.qtile b{font-size:14px;font-weight:800;white-space:nowrap}
+.qtile small{font-size:12px;color:var(--muted);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qtile small.on{color:var(--eg-lime,#5BE39A);font-weight:800}
+.qtile small.set{color:inherit;opacity:.85}
+.qtile:active{transform:scale(.97)}
+.logged .qt-me{margin-top:4px}
+html body .setwrap:not(.tabbed)>.setsec.ss-quick{grid-column:1/-1;margin-top:4px}
+html.th-nw .qtile{background:#fff}
+html body .logged>.qt-me{grid-column:1/-1;width:100%}
+.sheet .qp-theme .e-pref>span{display:none}
+.sheet .qp-theme .opchips{width:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px}
