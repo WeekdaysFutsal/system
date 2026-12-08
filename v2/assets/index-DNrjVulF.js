@@ -190,7 +190,7 @@ function courtMs(s, c) {
 const recTeams = (n) => n >= 22 ? 4 : n >= 13 ? 3 : 2;
 const PAIRS = [["A", "B"], ["B", "C"], ["C", "A"]];
 const STAGES = [["apply", "신청"], ["captain", "주장"], ["draft", "드래프트"], ["trade", "밸런스 조정"], ["notice", "공지"], ["match", "경기"]];
-const APP_VERSION = "0.6.67";
+const APP_VERSION = "0.6.68";
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 };
 const PALETTE = CFG.colors || [{ name: "BLUE", color: "#1E46C8" }, { name: "BLACK", color: "#16181C" }, { name: "RED", color: "#D7263D" }, { name: "WHITE", color: "#F2F3F5" }, { name: "YELLOW", color: "#F5C518" }, { name: "GREEN", color: "#1E9E57" }];
 const NEUTRAL = { A: "#5B6573", B: "#8A939E", C: "#B3BAC4", D: "#4A5260" };
@@ -4595,6 +4595,7 @@ function viewSheet() {
   return h;
 }
 const CHANGELOG = [
+  ["0.6.68", "2026.12.08", ["PC 홈: 다음 신청 카드 아래 빈 공간에 그 경기 정보(날짜 · 구장 · 회차 · 정원 · 신청 오픈까지 남은 시간)와 신청 일정(오픈 → 마감 → 경기) 표시", "하단 메뉴(경기 · 기록 · MY): 아이콘을 함께 보여주고, 지금 메뉴는 테마 강조색으로 채워 또렷하게"]],
   ["0.6.67", "2026.12.07", ["크리스마스 테마 바탕을 초록 대신 짙은 밤 네이비로 (빨강 · 금색 포인트 · 크리스마스 띠 · 눈은 그대로)"]],
   ["0.6.66", "2026.12.07", ["[운영진] 경기 진행 단계 띠: 모든 단계 이름을 항상 표시, 지금 단계만 굵게 강조하고 나머지는 흐리게 · 단계 사이 연결선 (끝난 구간은 포인트 색)"]],
   ["0.6.65", "2026.12.07", ["홈 다음 경기 카드 날씨: 예전 앱처럼 카드 안에서 움직이는 날씨(구름 · 비 · 눈 · 뇌우 · 안개, 밤에는 별 · 달)와 날씨 칩(날씨 · 기온 · 강수확률)으로 되돌림"]],
@@ -6397,6 +6398,22 @@ function eMyCard() {
   if (!r) return "";
   return `<button class="gl np-me" data-act="gorank" aria-label="내 시즌 기록 보기"><span class="np-card"><b>${r.rank}</b><small>위</small></span><span class="np-me-t"><small>${SY} 시즌 · 내 기록</small><b>승점 ${r.pts} · ${r.n}경기${g ? ` · ${g.g}골` : ""}</b></span><i aria-hidden="true">›</i></button>`;
 }
+function eNextInfo(s, sid) {
+  const [, m, d] = sid.split("-");
+  const now = nowS();
+  const t2 = (x) => x ? new Date(x).getTime() : 0;
+  const v = venueTxt(s) || "장소 미정";
+  const vm = v.match(/^(.*?)\s*(The Base.*|[^\s]*구장.*)$/);
+  const vMain = vm ? vm[2] : v, vSub = vm ? vm[1] : "";
+  const oT = t2(s.applyOpen), cT = t2(s.applyClose), kT = s.time ? (/* @__PURE__ */ new Date(`${sid}T${s.time}`)).getTime() : 0;
+  const goal = oT > now ? ["신청 오픈까지", oT] : cT > now ? ["신청 마감까지", cT] : kT > now ? ["킥오프까지", kT] : null;
+  const steps = [["신청 오픈", s.applyOpen ? fmtDT(s.applyOpen) : "-", oT], ["신청 마감", s.applyClose ? fmtDT(s.applyClose) : "-", cT], ["경기", `${+m}.${+d} (${dow(sid)}) ${esc(s.time || "")}`, kT]];
+  const cur2 = steps.findIndex((x) => !x[2] || x[2] > now);
+  return `<section class="gl eg-nxinfo" aria-label="다음 신청 경기 정보"><div class="nxi-top"><div class="nxi-when"><span class="bc tn">${+m}.${p2(+d)}</span><span>${dow(sid)}요일<b class="bc tn">${esc(s.time || "")}</b></span><span class="nxi-dd bc tn">${dday(sid)}</span></div>
+    <div class="nxi-venue">${EG_PIN}<span><b>${esc(vMain)}</b>${vSub ? `<small>${esc(vSub)}</small>` : ""}</span></div></div>
+    <div class="nxi-stats"><div><small>${s.no ? "회차" : "경기"}</small><b class="bc tn">${s.no ? `${s.no}회` : `${+m}.${+d}`}</b></div><div><small>정원</small><b class="bc tn">${s.capacity || "-"}<i>명</i></b></div>${goal ? `<div class="nxi-cd"><small>${goal[0]}</small><b class="bc tn" data-cd="${goal[1]}">${cdTxt(goal[1] - now)}</b></div>` : ""}</div>
+    <ol class="nxi-tl">${steps.map(([k, txt], i) => `<li class="${cur2 < 0 || i < cur2 ? "done" : i === cur2 ? "now" : ""}"><i aria-hidden="true"></i><span>${k}</span><em class="tn">${txt}</em></li>`).join("")}</ol></section>`;
+}
 function viewEHome() {
   const sid = nextSid();
   let hero = "", cur2 = "", nxt = "";
@@ -6416,7 +6433,8 @@ function viewEHome() {
   if (na && na !== sid) {
     const s2 = S.sessions[na];
     const st2 = sStatus(s2);
-    nxt += `<div class="eg-sec">다음 신청 · ${fmtDate(na)}</div>` + eState(s2, na, st2);
+    const box = eState(s2, na, st2);
+    nxt += `<div class="eg-sec">다음 신청 · ${fmtDate(na)}</div>` + box + (isDesk() && box.includes("eg-misc") ? eNextInfo(s2, na) : "");
   }
   [sid, na].forEach((x) => x && closePush(S.sessions[x]));
   const res = sid === today() ? "" : eMyResult();
