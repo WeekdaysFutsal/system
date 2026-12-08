@@ -190,7 +190,7 @@ function courtMs(s, c) {
 const recTeams = (n) => n >= 22 ? 4 : n >= 13 ? 3 : 2;
 const PAIRS = [["A", "B"], ["B", "C"], ["C", "A"]];
 const STAGES = [["apply", "신청"], ["captain", "주장"], ["draft", "드래프트"], ["trade", "밸런스 조정"], ["notice", "공지"], ["match", "경기"]];
-const APP_VERSION = "0.6.108";
+const APP_VERSION = "0.6.109";
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 };
 const PALETTE = CFG.colors || [{ name: "BLUE", color: "#1E46C8" }, { name: "BLACK", color: "#16181C" }, { name: "RED", color: "#D7263D" }, { name: "WHITE", color: "#F2F3F5" }, { name: "YELLOW", color: "#F5C518" }, { name: "GREEN", color: "#1E9E57" }];
 const NEUTRAL = { A: "#5B6573", B: "#8A939E", C: "#B3BAC4", D: "#4A5260" };
@@ -4703,6 +4703,7 @@ function viewSheet() {
   return h;
 }
 const CHANGELOG = [
+  ["0.6.109", "2026.12.08", ["가상 테스트를 끝내면 예약된 휘슬 · 알림을 모두 취소 (끝낸 뒤에도 휘슬이 울리던 문제)", "크게 보기: 팀 칸을 원래 팀 색 배경으로, 스코어는 바깥쪽 · 팀명은 가운데 쪽", "크게 보기: 스코어 칸을 낮추고 시간을 훨씬 크게"]],
   ["0.6.108", "2026.12.08", ["경기모드 점수판 · 크게 보기: 전광판 느낌으로 (검은 판 · 은은하게 빛나는 숫자 · 팀 색 띠)", "크게 보기: + 골 · − 버튼 없애고 아래 줄을 스코어 · 팀명 · 일시정지 · 종료 · 팀명 · 스코어 순으로 — 팀 칸을 누르면 득점자 선택", "크게 보기: 아래에 팀별 득점자 목록 (✕로 골 취소)", "시계: 숫자마다 고정 칸이라 시간이 바뀌어도 숫자 자리와 가운데 : 위치가 그대로"]],
   ["0.6.107", "2026.12.08", ["경기모드 크게 보기: 아래 떠 있는 메뉴 숨김", "경기모드 크게 보기에서도 + 골을 누르면 득점자 선택 창이 점수판 위에 뜸 (선수 · 자책골 선택)"]],
   ["0.6.106", "2026.12.08", ["[운영진] 가상 테스트 › 경기모드: 대진 · 경기 시간을 정해도 다시 대진 고르기로 돌아가던 문제 수정 → 경기 시작 · 골 기록 · 크게 보기까지 그대로 해 볼 수 있음"]],
@@ -8908,10 +8909,34 @@ function vtStart(kind) {
 function vtEnd(quiet) {
   const v = S.vt;
   if (!v) return;
+  Object.keys(v.m).forEach((id) => {
+    try {
+      whOff(id, true);
+    } catch {
+    }
+    try {
+      const m = S.matches[id];
+      if (m && CAP()?.LocalNotifications) nativeSchedule({ ...m, id }, timing(S.sessions[v.sid] || {}), false);
+    } catch {
+    }
+    delete S.schedSig?.[id];
+  });
+  if (S.mmSid === v.sid) S.mmSid = null;
+  if (S.fs) {
+    try {
+      fsExit();
+    } catch {
+    }
+    S.fs = false;
+  }
+  if (S.openMatch && v.m[S.openMatch]) S.openMatch = null;
   S.vt = null;
   delete S.sessions[v.sid];
-  Object.keys(v.m).forEach((id) => delete S.matches[id]);
-  Object.keys(v.e).forEach((id) => delete S.events[id]);
+  const M0 = { ...S.matches }, E0 = { ...S.events };
+  Object.keys(v.m).forEach((id) => delete M0[id]);
+  Object.keys(v.e).forEach((id) => delete E0[id]);
+  S.matches = M0;
+  S.events = E0;
   if (S.sid === v.sid) {
     S.sid = null;
     try {
@@ -11512,7 +11537,7 @@ function fsFit() {
   if (!bw || !bh) return;
   el.style.fontSize = "100px";
   const w2 = el.scrollWidth || 1, h = el.offsetHeight || 1;
-  const k = Math.min(bw * 0.86 / w2, bh * 0.9 / h);
+  const k = Math.min(bw * 0.97 / w2, bh * 0.99 / h);
   el.style.fontSize = Math.max(40, Math.floor(100 * k)) + "px";
 }
 addEventListener("resize", () => requestAnimationFrame(fsFit));
@@ -12010,7 +12035,7 @@ function whOff(key, all) {
   const st = WH[key];
   if (!st) return;
   const now = AC ? AC.currentTime : 0;
-  for (const [k, it] of Object.entries(st.items)) if (it.t0 > now + 0.03) {
+  for (const [k, it] of Object.entries(st.items)) if (all || it.t0 > now + 0.03) {
     whStopIt(it);
     delete st.items[k];
   }
@@ -12060,8 +12085,22 @@ function whSync(key, ctx, e, plan, sig) {
 }
 function scheduleWhistles() {
   const sid = S.mmSid || S.sid;
-  if (!sid || !S.sessions[sid]) return;
+  if (!sid || !S.sessions[sid]) {
+    for (const k of Object.keys(WH)) whOff(k, true);
+    if (KEEP) {
+      try {
+        KEEP.stop();
+      } catch {
+      }
+      KEEP = null;
+    }
+    return;
+  }
   let anyRun = false;
+  {
+    const ids = new Set(sessMatches(sid).map((m) => m.id));
+    for (const k of Object.keys(WH)) if (!ids.has(k) || !S.matches[k]) whOff(k, true);
+  }
   const canBlow = mmIsCtl() || S.admin && !!S.openMatch;
   const T = timing(S.sessions[sid]);
   const tsig = T.h1 + "/" + T.gk + "/" + T.h2;
