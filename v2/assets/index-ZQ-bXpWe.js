@@ -190,7 +190,7 @@ function courtMs(s, c) {
 const recTeams = (n) => n >= 22 ? 4 : n >= 13 ? 3 : 2;
 const PAIRS = [["A", "B"], ["B", "C"], ["C", "A"]];
 const STAGES = [["apply", "신청"], ["captain", "주장"], ["draft", "드래프트"], ["trade", "밸런스 조정"], ["notice", "공지"], ["match", "경기"]];
-const APP_VERSION = "0.6.114";
+const APP_VERSION = "0.6.115";
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 };
 const PALETTE = CFG.colors || [{ name: "BLUE", color: "#1E46C8" }, { name: "BLACK", color: "#16181C" }, { name: "RED", color: "#D7263D" }, { name: "WHITE", color: "#F2F3F5" }, { name: "YELLOW", color: "#F5C518" }, { name: "GREEN", color: "#1E9E57" }];
 const NEUTRAL = { A: "#5B6573", B: "#8A939E", C: "#B3BAC4", D: "#4A5260" };
@@ -4703,6 +4703,7 @@ function viewSheet() {
   return h;
 }
 const CHANGELOG = [
+  ["0.6.115", "2026.12.08", ["물당 영수증 등록 창이 다시 뜸 (2026년 경기 정산을 끄면서 함께 숨겨졌던 문제) · 홈 안내 · 경기 카드에서 등록 가능"]],
   ["0.6.114", "2026.12.08", ["크게 보기 스코어 숫자를 2배로 · 팀명도 조금 크게 (가로 화면)"]],
   ["0.6.113", "2026.12.08", ["크게 보기 스코어 카드 높이를 2배로 (가로 화면)"]],
   ["0.6.112", "2026.12.08", ["시간을 플립 시계 모양으로 (숫자 카드 · 바뀔 때 넘어가는 효과)", "시간 숫자: 흰색 · 각지고 두꺼운 글꼴", "크게 보기 스코어 카드: 점수 · 팀명 세로 가운데 정렬"]],
@@ -6503,7 +6504,7 @@ function eMatchBody(s, sid, st) {
       if (L.length) h += `<div class="egm-mis">${L.map(([k, n, t2]) => `<div class="np-mrow"><i class="eg-ri">${EG_RI[k]}</i><span>${n}</span><b>${esc(t2)}</b></div>`).join("")}</div>`;
     }
     h += `<div class="eg-btns"><button class="gl" data-act="rosters" data-id="${sid}">전체 팀</button><button class="eg-cta" data-act="sub" data-v="match">${live ? '<i class="eg-dot"></i>LIVE' : "경기 현황"}</button></div>`;
-    return h + (me && stlOn(s) && (d.drink || []).includes(me) ? `<div class="eg-menu">${eRow("dbopen", s.date, `물·음료 구입 ${s.drinkBuy?.[me]?.amt ? `${wn(+s.drinkBuy[me].amt)}원 등록됨` : "영수증 등록"}`)}</div>` : "");
+    return h + (me && dbOn(s) && (d.drink || []).includes(me) ? `<div class="eg-menu">${eRow("dbopen", s.date, `물·음료 구입 ${s.drinkBuy?.[me]?.amt ? `${wn(+s.drinkBuy[me].amt)}원 등록됨` : "영수증 등록"}`)}</div>` : "");
   }
   if (st.k === "soon" && s.applyOpen && s.stage === "apply") {
     new Date(s.applyOpen).getTime();
@@ -6546,7 +6547,7 @@ ${canC && !w2 ? '<p class="np-warn">마감 후 취소 시 다음 경기 신청 �
     }
     h += eMatchday(s, sid, mt, live);
     h += `<div class="eg-btns"><button class="gl" data-act="rosters" data-id="${sid}">전체 팀</button><button class="eg-cta" data-act="sub" data-v="match">${live ? '<i class="eg-dot"></i>LIVE' : "경기 현황"}</button></div>`;
-    return h + (me && stlOn(s) && (d.drink || []).includes(me) ? `<section class="gl eg-menu">${eRow("dbopen", s.date, `물·음료 구입 ${s.drinkBuy?.[me]?.amt ? `${wn(+s.drinkBuy[me].amt)}원 등록됨` : "영수증 등록"}`)}</section>` : "");
+    return h + (me && dbOn(s) && (d.drink || []).includes(me) ? `<section class="gl eg-menu">${eRow("dbopen", s.date, `물·음료 구입 ${s.drinkBuy?.[me]?.amt ? `${wn(+s.drinkBuy[me].amt)}원 등록됨` : "영수증 등록"}`)}</section>` : "");
   }
   const ab = applyBox(s, true, true);
   const act = homeAction(s, st, false);
@@ -7365,6 +7366,9 @@ const RUN_STEPS = [["apply", "신청접수"], ["captain", "팀·도우미"], ["d
 const STL_FROM = "2027-01-01";
 function stlOn(s) {
   return !!s && String(s.date || "") >= STL_FROM;
+}
+function dbOn(s) {
+  return !!s;
 }
 function runSteps(s) {
   return RUN_STEPS.filter(([k]) => k !== "settle" || stlOn(s));
@@ -8343,7 +8347,7 @@ function myDrinkDue() {
   const ids = Object.keys(S.sessions).filter((id) => id <= t2 && id >= shiftDate(t2, 14).slice(0, 10)).sort().reverse();
   for (const id of ids) {
     const s = S.sessions[id];
-    if (stlOn(s) && !s.closed && (s.duty?.drink || []).includes(me) && !dbReg(s.drinkBuy?.[me])) return id;
+    if (dbOn(s) && !s.closed && (s.duty?.drink || []).includes(me) && !dbReg(s.drinkBuy?.[me])) return id;
   }
   return null;
 }
