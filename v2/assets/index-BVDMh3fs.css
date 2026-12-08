@@ -5029,3 +5029,26 @@ html.th-np.th-np.th-np.th-np body .mmfs.mmfs{background-color:#08090C!important;
 html body :is(.mmfs .fs-clock,.mm .mm-board .mm-clock){color:#FFCC1A!important}
 html body .mmfs .fs-cl{filter:drop-shadow(0 0 .07em rgba(255,204,26,.38))!important}
 html body .mm .mm-board .mm-mid{filter:drop-shadow(0 0 6px rgba(255,204,26,.3))!important}
+/* 0.6.112 큰 시계 = 플립 시계: 숫자마다 검은 카드 + 가운데 접힌 선 + 바뀔 때 위에서 아래로 넘어감 (크게 보기 · 경기모드 점수판) */
+html body :is(.mmfs .fs-clock,.mm .mm-board .mm-mid .mm-clock) .ck-d{position:relative;display:inline-block;width:.66em;margin:0 .025em;padding:.05em 0;line-height:1.08;text-align:center;border-radius:.09em;
+  background:linear-gradient(180deg,#22252D 0%,#191B21 49.5%,#101216 50.5%,#15171C 100%);
+  box-shadow:inset 0 .012em 0 rgba(255,255,255,.12),inset 0 -.02em .04em rgba(0,0,0,.6),0 .05em .1em rgba(0,0,0,.65)}
+html body :is(.mmfs .fs-clock,.mm .mm-board .mm-mid .mm-clock) .ck-d::after{content:"";position:absolute;left:0;right:0;top:50%;height:max(1px,.014em);background:rgba(0,0,0,.85);box-shadow:0 1px 0 rgba(255,255,255,.06)}
+html body :is(.mmfs .fs-clock,.mm .mm-board .mm-mid .mm-clock) .ck-d::before{content:"";position:absolute;left:0;right:0;top:0;height:50%;border-radius:.09em .09em 0 0;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(0,0,0,.18));pointer-events:none}
+html body :is(.mmfs .fs-clock,.mm .mm-board .mm-mid .mm-clock) .ck-c{width:.3em}
+html body :is(.mmfs .fs-clock,.mm .mm-board .mm-mid .mm-clock) .ck-d.fl{animation:ckflip .42s cubic-bezier(.3,.7,.4,1);transform-origin:50% 50%}
+@keyframes ckflip{0%{transform:perspective(4em) rotateX(70deg);filter:brightness(.55)}60%{transform:perspective(4em) rotateX(-8deg)}100%{transform:perspective(4em) rotateX(0);filter:none}}
+@media (prefers-reduced-motion:reduce){html body .ck-d.fl{animation:none}}
+html body .mmfs .fs-cl{filter:drop-shadow(0 0 .05em rgba(255,204,26,.22))!important}
+/* 시간 숫자는 흰색 (플립 카드 위) */
+html body :is(.mmfs .fs-clock,.mm .mm-board .mm-clock){color:#FFFFFF!important}
+html body .mmfs .fs-cl{filter:drop-shadow(0 0 .05em rgba(255,255,255,.18))!important}
+html body .mm .mm-board .mm-mid{filter:drop-shadow(0 0 6px rgba(255,255,255,.15))!important}
+/* 큰 시계 글꼴: 각지고 두꺼운 Teko 700 */
+html body :is(.mmfs .fs-clock,.mm .mm-board .mm-mid .mm-clock){font-family:"Teko","Barlow Condensed",sans-serif!important;font-weight:700!important}
+html body :is(.mmfs .fs-clock,.mm .mm-board .mm-mid .mm-clock) .ck-d{line-height:1.02;padding:.15em 0 0}
+/* 크게 보기 스코어 카드: 점수 · 팀명 세로 가운데 */
+html.th-np.th-np.th-np.th-np body .mmfs .fs-team.fsv2.fsv2{align-items:stretch!important}
+html body .mmfs .fs-team.fsv2 :is(.fs-sc,.fs-nm){display:flex!important;align-items:center;margin:0!important;padding:0!important}
+html body .mmfs .fs-team.fsv2 .fs-sc>i.led{display:block;line-height:1;transform:translateY(-.02em)}
+html body .mmfs .fs-team.fsv2 .fs-nm{line-height:1!important;padding-top:.06em!important}

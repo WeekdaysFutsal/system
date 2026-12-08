@@ -190,7 +190,7 @@ function courtMs(s, c) {
 const recTeams = (n) => n >= 22 ? 4 : n >= 13 ? 3 : 2;
 const PAIRS = [["A", "B"], ["B", "C"], ["C", "A"]];
 const STAGES = [["apply", "신청"], ["captain", "주장"], ["draft", "드래프트"], ["trade", "밸런스 조정"], ["notice", "공지"], ["match", "경기"]];
-const APP_VERSION = "0.6.111";
+const APP_VERSION = "0.6.112";
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 };
 const PALETTE = CFG.colors || [{ name: "BLUE", color: "#1E46C8" }, { name: "BLACK", color: "#16181C" }, { name: "RED", color: "#D7263D" }, { name: "WHITE", color: "#F2F3F5" }, { name: "YELLOW", color: "#F5C518" }, { name: "GREEN", color: "#1E9E57" }];
 const NEUTRAL = { A: "#5B6573", B: "#8A939E", C: "#B3BAC4", D: "#4A5260" };
@@ -4703,6 +4703,7 @@ function viewSheet() {
   return h;
 }
 const CHANGELOG = [
+  ["0.6.112", "2026.12.08", ["시간을 플립 시계 모양으로 (숫자 카드 · 바뀔 때 넘어가는 효과)", "시간 숫자: 흰색 · 각지고 두꺼운 글꼴", "크게 보기 스코어 카드: 점수 · 팀명 세로 가운데 정렬"]],
   ["0.6.111", "2026.12.08", ["크게 보기 배경: 검은 바탕에 은은한 줄무늬 · 점무늬 · 가운데 빛", "시간 숫자를 개나리색으로"]],
   ["0.6.110", "2026.12.08", ["점수판 팀 칸 꾸밈: 팀 색 그라데이션 · 가는 사선 줄무늬 · 바깥쪽 점무늬 · 광택 · 엠블럼 워터마크 (경기모드 · 크게 보기)"]],
   ["0.6.109", "2026.12.08", ["가상 테스트를 끝내면 예약된 휘슬 · 알림을 모두 취소 (끝낸 뒤에도 휘슬이 울리던 문제)", "크게 보기: 팀 칸을 원래 팀 색 배경으로, 스코어는 바깥쪽 · 팀명은 가운데 쪽", "크게 보기: 스코어 칸을 낮추고 시간을 훨씬 크게"]],
@@ -12676,7 +12677,10 @@ document.addEventListener("compositionend", (e) => {
     if (!S.composing) render();
   }, 0);
 });
-const clkHTML = (t2) => [...String(t2)].map((ch) => `<span class="${/\d/.test(ch) ? "ck-d" : ch === ":" ? "ck-c" : "ck-x"}">${ch}</span>`).join("");
+const clkHTML = (t2, p) => {
+  const P = [...String(p || "")], T = [...String(t2)];
+  return T.map((ch, i) => `<span class="${/\d/.test(ch) ? "ck-d" + (p && P.length === T.length && P[i] !== ch ? " fl" : "") : ch === ":" ? "ck-c" : "ck-x"}">${ch}</span>`).join("");
+};
 function tick() {
   const cache = {};
   const ci = (id) => cache[id] || (cache[id] = S.matches[id] ? clockInfo(M(id)) : null);
@@ -12686,7 +12690,7 @@ function tick() {
     if (!c) return;
     if (el.dataset.bigclock) {
       if (el.dataset.t !== c.time) {
-        el.innerHTML = clkHTML(c.time);
+        el.innerHTML = clkHTML(c.time, el.dataset.t);
         el.dataset.t = c.time;
       }
     } else if (el.textContent !== c.time) el.textContent = c.time;
