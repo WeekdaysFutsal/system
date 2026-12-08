@@ -190,7 +190,7 @@ function courtMs(s, c) {
 const recTeams = (n) => n >= 22 ? 4 : n >= 13 ? 3 : 2;
 const PAIRS = [["A", "B"], ["B", "C"], ["C", "A"]];
 const STAGES = [["apply", "신청"], ["captain", "주장"], ["draft", "드래프트"], ["trade", "밸런스 조정"], ["notice", "공지"], ["match", "경기"]];
-const APP_VERSION = "0.6.79";
+const APP_VERSION = "0.6.80";
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 };
 const PALETTE = CFG.colors || [{ name: "BLUE", color: "#1E46C8" }, { name: "BLACK", color: "#16181C" }, { name: "RED", color: "#D7263D" }, { name: "WHITE", color: "#F2F3F5" }, { name: "YELLOW", color: "#F5C518" }, { name: "GREEN", color: "#1E9E57" }];
 const NEUTRAL = { A: "#5B6573", B: "#8A939E", C: "#B3BAC4", D: "#4A5260" };
@@ -590,6 +590,31 @@ function fmtDate(id) {
 function fmt(s) {
   s = Math.max(0, s);
   return p2(Math.floor(s / 60)) + ":" + p2(Math.floor(s % 60));
+}
+function gBadges(root) {
+  if (!root) return;
+  const re = /([^\s(])\(게\)/;
+  const w2 = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: (n) => re.test(n.nodeValue) && !n.parentElement?.closest("textarea,option,select,script,style,svg,title,.no-gb") ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP });
+  const L = [];
+  while (w2.nextNode()) L.push(w2.currentNode);
+  L.forEach((n) => {
+    const parts = n.nodeValue.split(/\(게\)/);
+    if (parts.length < 2) return;
+    const f = document.createDocumentFragment();
+    parts.forEach((t2, i) => {
+      if (t2) f.appendChild(document.createTextNode(t2));
+      if (i < parts.length - 1) {
+        if (/[^\s(]$/.test(t2)) {
+          const b = document.createElement("i");
+          b.className = "gbadge";
+          b.textContent = "G";
+          b.setAttribute("aria-label", "게스트");
+          f.appendChild(b);
+        } else f.appendChild(document.createTextNode("(게)"));
+      }
+    });
+    n.replaceWith(f);
+  });
 }
 function pname(id) {
   if (!id) return "미지정";
@@ -3439,6 +3464,7 @@ function render() {
   if (S.openMatch && S.matches[S.openMatch]) h += viewMatch();
   if (S.sheet) h += viewSheet();
   document.getElementById("app").innerHTML = h + (S.admin ? venueList() : "");
+  gBadges(document.getElementById("app"));
   fitPool();
   liftBubbles();
   placeBall();
@@ -4603,6 +4629,7 @@ function viewSheet() {
   return h;
 }
 const CHANGELOG = [
+  ["0.6.80", "2026.12.08", ["MY: 운영모드를 쓸 수 있는 계정은 알림 왼쪽에 운영모드 토글 (운영모드 · 알림 · 화면/소리 한 줄) — 내 정보 옆 운영모드 버튼은 토글로 대신", "다음 경기 카드: 신청 단계(오픈 → 마감 → 팀 발표)를 장소 · 정원 오른쪽에 (PC)", "PC: 위 타이틀 · 앱 설치 · 알림을 본문 카드와 같은 가로 폭으로", "오늘 경기 카드 전체 팀 버튼을 배경과 구분되게 (밝은 테두리)", "MY: 알림 · 화면/소리 칸 높이 맞춤", "경기 결과 스코어보드: 날짜 · 시간 빼고, 두 팀 점수 모두 흰색", "게스트: 이름 뒤 (게) 대신 이름 오른쪽에 노란 G 아이콘 (팀 구성 · 명단 등 모든 화면)", "팀 구성 카드: 이름은 모두 가운데 · 주장은 이름 칸 오른쪽에 팀 색 대각선 띠로 C 표시"]],
   ["0.6.79", "2026.12.08", ["신청 당일 · 신청 기간: 아래 메뉴 바로 위에 신청 바가 떠 있음 — 오픈 전엔 남은 시간, 오픈 후엔 신청하기 버튼 (내가 신청하면 사라짐)", "다음 경기 카드의 “신청 오픈까지” 칸 삭제, 신청 칸은 떠 있는 신청 바로 대신", "아이폰 첫 화면 스크롤 없이 (오늘 · 다음 경기 카드 + 신청 바)", "순위 카드: 순위 배지 오른쪽에 팀 · 이름 (경기 결과 스크롤 없이)", "MY: 알림 · 화면/소리를 한 줄에, 최근 5경기 카드를 누르면 내 경기별 기록 전체 팝업 (아래 표 삭제)", "아이폰 프로 · 아이폰 15 크기에서 모든 회원 화면 세로 스크롤 없음", "날씨를 상자 없이 오른쪽 정렬 (오늘 · 다음 경기 카드 오른쪽 끝 맞춤)", "D-day를 날짜 오른쪽으로"]],
   ["0.6.78", "2026.12.08", ["오늘 경기 카드: 팀원 이름표를 알맞은 크기로 오른쪽 정렬 (6명 이하 3명씩, 7~8명 4명씩 2줄)", "전체 팀 · 경기 현황 버튼을 작게 줄여 구장 줄 오른쪽에 (날씨와 겹치지 않게)"]],
   ["0.6.77", "2026.12.08", ["오늘 경기 카드 다시 배치: 위 시간 · 킥오프까지 · 장소, 오른쪽에 전체 팀 · 경기 현황 정사각 버튼 나란히, 아래 내 팀(왼쪽 팀 이름 · 오른쪽 팀원 3칸씩)"]],
@@ -5713,8 +5740,8 @@ function viewSettings() {
   const TABS = [["me", "내 정보"], ["ops", "운영"], ["sync", "기록 시트"], ["design", "꾸미기"], ["practice", "연습·샘플"]];
   const cur2 = TABS.some((x) => x[0] === S.setv) ? S.setv : "me";
   const sx = (k) => S.admin && k !== cur2 ? "hidden" : "";
-  return `${S.admin ? subnav(TABS, cur2, "setv") : ""}<div class="setwrap ${S.admin ? "tabbed" : ""}"><div class="setsec" ${sx("me")}><h2 class="e-h2row">내 정보${ib(`이름 + 비밀번호 4자리로 로그인함`)}${!S.admin && canOp() ? `<button class="gl e-opbtn" data-act="opmode">운영모드</button>` : ""}</h2>${loginCard()}${S.auth ? `<h2>내 시즌 기록</h2>${mySeason()}` : ""}
-  </div><div class="setsec ss-noti" ${sx("me")}>${S.auth && !S.admin ? `<h2>알림</h2>${notiCard()}` : ""}
+  return `${S.admin ? subnav(TABS, cur2, "setv") : ""}<div class="setwrap ${S.admin ? "tabbed" : ""}"><div class="setsec" ${sx("me")}><h2 class="e-h2row">내 정보${ib(`이름 + 비밀번호 4자리로 로그인함`)}</h2>${loginCard()}${S.auth ? `<h2>내 시즌 기록</h2>${mySeason()}` : ""}
+  </div>${!S.admin && S.auth && canOp() ? `<div class="setsec ss-op"><h2>운영모드</h2><div class="panel pad e-prefs"><div class="e-pref"><span>운영</span>${egToggle("opmode", false, "운영모드 켜기")}</div></div></div>` : ""}<div class="setsec ss-noti" ${sx("me")}>${S.auth && !S.admin ? `<h2>알림</h2>${notiCard()}` : ""}
   </div><div class="setsec" ${sx("sync")}>${sheetCard()}${rcptCard()}${ytCard()}
   </div><div class="setsec ss-pref" ${sx("me")}><h2>화면 · 소리</h2><div class="panel pad e-prefs">${themeRow()}<div class="e-pref"><span>휘슬</span>${egToggle("whistle", S.whistle, "휘슬")}</div>${ibm(`웹에서는 휘슬이 울리려면 경기 화면을 켜 두어야 함.`)}</div>
     </div><div class="setsec" ${sx("ops")}>${S.admin ? `<h2>서비스 상태</h2><div class="panel pad"><div class="betarow"><div><b>${betaOn() ? "🧪 베타테스트 중" : "✅ 정식 서비스"}</b>${ib(betaOn() ? "운영진이 신청자 순번을 바꿀 수 있음(카톡 투표 결과 반영용)." : "신청 순번은 서버 도착 시각으로만 정해지고, 바꿀 수 없음.")}</div><button class="btn ${betaOn() ? "primary" : ""}" data-act="betatoggle">${betaOn() ? "정식 오픈하기" : "베타로 되돌리기"}</button></div></div>` : ""}
@@ -7017,7 +7044,7 @@ function vResultDetail(s) {
     const scl = (k) => evs.filter((e) => e.team === k).map((e) => `<span class="${e.og ? "og" : ""}"><i class="gc-ball" aria-hidden="true">${EG_RI.ball}</i>${e.scorer ? esc(pname(e.scorer)) : "미지정"}${e.og ? " (자책)" : ""}${gmin(e) ? ` <em>${gmin(e)}</em>` : ""}</span>`).join("");
     const emb = (T) => `<i class="gc-emb" style="--tc:${T.color};--ti:${inkOn(T.color)}" aria-hidden="true"></i>`;
     const hs = scl(m.home), as = scl(m.away);
-    return `<div class="gc"><div class="gc-hd"><b>${m.n}경기</b><span>${rxMd(sid)} ${dow(sid)}${s.time ? " " + esc(s.time) : ""}</span>${v ? ytBtn(v, "", false, "row") : ""}</div>
+    return `<div class="gc"><div class="gc-hd"><b>${m.n}경기</b>${v ? ytBtn(v, "", false, "row") : ""}</div>
       <div class="gc-sb"><div class="gc-t h"><b>${esc(H.name)}</b>${emb(H)}</div><b class="gc-s bc tn ${!pend && a > b ? "w" : ""}">${pend ? "-" : a}</b><span class="gc-st ${live ? "live" : ""}">${pend ? "경기 전" : live ? "LIVE" : "경기종료"}</span><b class="gc-s bc tn ${!pend && b > a ? "w" : ""}">${pend ? "-" : b}</b><div class="gc-t a">${emb(A)}<b>${esc(A.name)}</b></div></div>
       ${hs || as ? `<div class="gc-sc"><div class="h">${hs}</div><div class="a">${as}</div></div>` : ""}</div>`;
   };
