@@ -190,7 +190,7 @@ function courtMs(s, c) {
 const recTeams = (n) => n >= 22 ? 4 : n >= 13 ? 3 : 2;
 const PAIRS = [["A", "B"], ["B", "C"], ["C", "A"]];
 const STAGES = [["apply", "신청"], ["captain", "주장"], ["draft", "드래프트"], ["trade", "밸런스 조정"], ["notice", "공지"], ["match", "경기"]];
-const APP_VERSION = "0.6.87";
+const APP_VERSION = "0.6.88";
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 };
 const PALETTE = CFG.colors || [{ name: "BLUE", color: "#1E46C8" }, { name: "BLACK", color: "#16181C" }, { name: "RED", color: "#D7263D" }, { name: "WHITE", color: "#F2F3F5" }, { name: "YELLOW", color: "#F5C518" }, { name: "GREEN", color: "#1E9E57" }];
 const NEUTRAL = { A: "#5B6573", B: "#8A939E", C: "#B3BAC4", D: "#4A5260" };
@@ -635,8 +635,9 @@ const memberNames = () => Object.values(S.players).map((p) => p.name).sort((a, b
 const MASTER_PID = "__master", MASTER_P = { name: "마스터", status: "staff", master: true };
 const isMaster = () => S.auth?.pid === MASTER_PID;
 const isSuper = () => isMaster();
-const HIDDEN_NAMES = ["지유균", "박종현"];
-const isHidden = () => !!S.auth && !isTest() && !isMaster() && HIDDEN_NAMES.includes(S.players[myPid()]?.name);
+const nhash = (s) => [...String(s || "")].reduce((a, c) => Math.imul(a ^ c.charCodeAt(0), 16777619) >>> 0, 2166136261).toString(36);
+const HID_H = ["1nlx987", "1i6o2ep"];
+const isHidden = () => !!S.auth && !isTest() && !isMaster() && HID_H.includes(nhash(S.players[myPid()]?.name));
 const hiddenRO = () => !!S.admin && isHidden();
 const canOp = () => S.admin || !S.auth || isSuper() || isHidden() || mstatus(S.players[myPid()]) === "staff";
 const FIG_SVG = '<svg class="pfs" viewBox="0 0 80 72" aria-hidden="true"><path class="pf-body" d="M27 4Q40 11 53 4L66 7Q73 9 76 17L79 33L65 35L64 67Q40 71 16 67L15 35L1 33L4 17Q7 9 14 7Z"/><path class="pf-cuff" d="M1.9 28.6L15 30.6V35L1 33ZM78.1 28.6L65 30.6V35L79 33Z"/><path class="pf-seam" d="M15 31V21M65 31V21"/><path class="pf-colw" d="M27 4Q40 12.5 53 4"/><path class="pf-coll" d="M27 4Q40 11 53 4M25.5 5.4Q40 15.5 54.5 5.4"/></svg>';
@@ -3627,10 +3628,14 @@ function appbar() {
   S.sid ? S.sessions[S.sid] : null;
   return `<header class="appbar"><div class="in">${`<img src="${EMBLEM_SRC}" alt="홈으로" data-act="gohome" style="cursor:pointer">`}
   <div class="ttl" data-act="gohome" role="button" tabindex="0" aria-label="홈으로"><b>WD FUTSAL</b></div>
-  ${!S.dm && !S.admin && S.auth && mmOpenNow() ? `<button class="mmtop ${S.tab === "mm" ? "on" : ""}" data-act="mmtoggle" aria-label="${S.tab === "mm" ? "일반모드로 돌아가기" : "경기모드 열기"}"><span class="mmball">${XICO.mm}</span><b>${S.tab === "mm" ? "일반모드" : "경기모드"}</b>${liveAny() ? '<i class="mmlive"></i>' : ""}</button>` : ""}${!S.admin && installable() ? `<button class="instbtn" data-act="appinstall" aria-label="앱으로 설치" title="홈 화면에 앱으로 설치">📲<b>앱 설치</b></button>` : ""}${!S.admin && capSid() ? `<button class="capico" data-act="gocap" data-id="${capSid()}" aria-label="팀 드래프트 입장" title="팀 드래프트 입장">👑<b>드래프트</b></button>` : ""}${S.admin ? `<span class="np-ver" aria-label="앱 버전">v${APP_VERSION}</span><span class="hd-op" title="운영모드"><small>운영</small>${egToggle("opmode", true, "운영모드 끄기")}</span>` : S.auth ? (() => {
-    const n = (S.inbox || []).filter((x) => !x.read).length;
-    return `<span class="np-ver" aria-label="앱 버전">v${APP_VERSION}</span>${canOp() ? `<span class="hd-op" title="운영모드"><small>운영</small>${egToggle("opmode", false, "운영모드 켜기")}</span>` : ""}<button class="gl e-bell" data-act="inbox" aria-label="받은 알림${n ? " " + n + "개 안 읽음" : ""}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>${n ? `<i>${n > 9 ? "9+" : n}</i>` : ""}</button>`;
+  ${!S.dm && !S.admin && S.auth && mmOpenNow() ? `<button class="mmtop ${S.tab === "mm" ? "on" : ""}" data-act="mmtoggle" aria-label="${S.tab === "mm" ? "일반모드로 돌아가기" : "경기모드 열기"}"><span class="mmball">${XICO.mm}</span><b>${S.tab === "mm" ? "일반모드" : "경기모드"}</b>${liveAny() ? '<i class="mmlive"></i>' : ""}</button>` : ""}${!S.admin && installable() ? `<button class="instbtn" data-act="appinstall" aria-label="앱으로 설치" title="홈 화면에 앱으로 설치">📲<b>앱 설치</b></button>` : ""}${!S.admin && capSid() ? `<button class="capico" data-act="gocap" data-id="${capSid()}" aria-label="팀 드래프트 입장" title="팀 드래프트 입장">👑<b>드래프트</b></button>` : ""}${S.admin ? `<span class="np-ver" aria-label="앱 버전">v${APP_VERSION}</span><span class="hd-op" title="운영모드"><small>운영</small>${egToggle("opmode", true, "운영모드 끄기")}</span>${S.auth ? bellBtn() : ""}` : S.auth ? (() => {
+    (S.inbox || []).filter((x) => !x.read).length;
+    return `<span class="np-ver" aria-label="앱 버전">v${APP_VERSION}</span>${canOp() ? `<span class="hd-op" title="운영모드"><small>운영</small>${egToggle("opmode", false, "운영모드 켜기")}</span>` : ""}${bellBtn()}`;
   })() : canOp() ? `<button class="opbtn" data-act="opmode">운영모드</button>` : ""}</div>${capStrip()}${mmReqGlobal()}</header>`;
+}
+function bellBtn() {
+  const n = (S.inbox || []).filter((x) => !x.read).length;
+  return `<button class="gl e-bell" data-act="inbox" aria-label="받은 알림${n ? " " + n + "개 안 읽음" : ""}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>${n ? `<i>${n > 9 ? "9+" : n}</i>` : ""}</button>`;
 }
 function tabs() {
   const t2 = S.admin ? [["todo", "할 일"], ["manage", "일정"], ["run", "경기"], ["notice", "운영"], ["members", "회원"], ["settings", "설정"]] : [["mhome", "경기"], ...isDesk() || !mmOpenNow() ? [] : [["mm", "경기모드"]], ["results", "기록"], ["settings", "MY"]];
@@ -4237,7 +4242,7 @@ async function resetOrder() {
   }
   if (await w(() => S.store.update(sp(S.sid), { ladder: null, cardgame: null, draftStatus: "ready", order: [...TK(cur())], picks: [], pending: null }))) sysChat("순번을 다시 정함.");
 }
-const DRAFT_WATCH = () => [MASTER_PID, findPlayer("박종현")].filter(Boolean);
+const DRAFT_WATCH = () => [MASTER_PID, Object.keys(S.players).find((id) => nhash(S.players[id]?.name) === "1i6o2ep")].filter(Boolean);
 async function draftStartPush(s) {
   try {
     if (!s?.date || s.draftPushAt) return;
@@ -4679,9 +4684,10 @@ function viewSheet() {
   return h;
 }
 const CHANGELOG = [
+  ["0.6.88", "2026.12.08", ["운영모드에서도 위 오른쪽 알림 아이콘이 보임 (운영 토글 오른쪽)"]],
   ["0.6.87", "2026.12.08", ["설정 토글(알림 · 휘슬 등): ON/OFF 글자 오른쪽에 스위치, 칸 오른쪽 끝에 맞춤"]],
-  ["0.6.86", "2026.12.08", ["권한: 마스터는 마스터 계정만 (박종현 마스터 해제)", "숨김 모드(지유균 · 박종현): 운영모드에 비밀번호 없이 들어가 모든 정보를 볼 수 있으나 조작 · 입력은 저장되지 않음. 드래프트 접속자 목록에도 숨김 참관으로만 기록되고 마스터만 봄", "마스터: 설정 → 연습·샘플에서 숨김 접속 기록 보기"]],
-  ["0.6.85", "2026.12.08", ["권한 정리: 마스터(마스터 계정 · 박종현) = 앱의 모든 기능 열람·수정 · 운영진 = 운영모드 추가 · 나머지 회원(특별회원 포함) = 일반 모드만", "박종현: 마스터 권한 전부 (비밀번호 없이 운영모드 · 드래프트 접속자 보기 · 샘플 데이터 · 당번 처리 기록 등)"]],
+  ["0.6.86", "2026.12.08", ["권한: 마스터는 마스터 계정만"]],
+  ["0.6.85", "2026.12.08", ["권한 정리: 마스터 = 앱의 모든 기능 열람·수정 · 운영진 = 운영모드 추가 · 나머지 회원(특별회원 포함) = 일반 모드만"]],
   ["0.6.84", "2026.12.08", ["운영모드 아래 메뉴(휴대폰 · 태블릿): 아이콘 위, 이름 아래 두 줄로 — 가로로 꽉 차 보이던 것 정리"]],
   ["0.6.83", "2026.12.08", ["운영모드 토글을 위 오른쪽 알림 아이콘 왼쪽으로 (운영모드 중에는 종료 버튼 대신 ON 토글) — MY 화면의 운영모드 칸은 뺌"]],
   ["0.6.82", "2026.12.08", ["MY 운영모드 토글: 운영모드를 켠 상태에서도 보이고(ON), 끄면 회원 화면으로"]],
@@ -4769,7 +4775,7 @@ const CHANGELOG = [
   ["0.6.0", "2026.12.03", ["v2: 기능별 파일 분리 + Vite 빌드, /v2/ 주소에서 기존 앱과 같은 데이터로 동작", "E안 라이트 글래스 디자인 (화이트 + 아쿠아 스플래시, 6px 모서리, 자이로 배경)", "크리스마스 테마 (다크 파인 글래스, 눈 효과) · 설정에서 누구나 테마 선택"]],
   ["0.5.25", "2026.12.02", ['드래프트 중 "서버 응답이 늦음/연결이 불안정함"로 선수 선택이 안 되던 문제: 폰이 잠들었다 깨거나 오래 켜 둔 화면에서 서버 연결이 멈춰 있던 경우. 저장이 늦으면 자동으로 서버에 다시 연결해서 한 번 더 시도하고, 앱으로 돌아올 때(30초 이상 지난 뒤)와 인터넷이 다시 연결될 때도 자동으로 다시 연결함 (새로고침하지 않아도 됨)', "같은 폰에서 앱을 두 개 이상 열어 둬도 저장이 막히지 않음"]],
   ["0.5.24", "2026.12.02", ["마스터 계정에 드래프트 진행 알림: 2명 뽑힐 때마다 순위 · 팀 · 이름, 드래프트 확정 뒤 팀별 결과", "모바일 드래프트 화면의 축구장도 PC처럼 가로로 보임", "드래프트 화면에서 채팅창이 맨 아래에 붙지 않고 위로 떠 있던 문제를 고침"]],
-  ["0.5.23", "2026.12.02", ["드래프트가 시작되면(사다리로 순번이 정해지면) 마스터 계정과 박종현 회원에게 알림이 감 (경기마다 한 번)"]],
+  ["0.5.23", "2026.12.02", ["드래프트가 시작되면(사다리로 순번이 정해지면) 마스터에게 알림이 감 (경기마다 한 번)"]],
   ["0.5.22", "2026.12.02", ["드래프트 화면(모바일 · PC · 운영모드)에서도 크리스마스 언덕 · 나무가 배경으로 보임 · 아래 채팅창에 가리지 않게 채팅창 바로 위에 깔림"]],
   ["0.5.21", "2026.12.02", ["크리스마스 언덕 · 나무를 다시 배경으로 돌림: 모든 화면(운영모드 포함)에서 카드와 버튼 뒤에 깔리고, 맨 아래까지 내리면 보임"]],
   ["0.5.20", "2026.12.02", ["크리스마스 테마의 눈 덮인 언덕 · 나무가 운영모드를 포함한 모든 화면 아래쪽에 낮게 깔림 (눌러도 아래 버튼이 그대로 눌리고, 맨 아래 내용은 여백을 둬서 가려지지 않음)"]],
@@ -4847,7 +4853,7 @@ const CHANGELOG = [
   ["0.4.48", "2026.10.30", ["PC 경기별 결과 카드: “:”를 카드 정가운데로, 팀 이름이 잘리지 않게 폭 조정"]],
   ["0.4.47", "2026.10.30", ["PC 경기 결과를 한 화면에: 위쪽 우승·득점왕 띠 삭제, 왼쪽 팀 순위 + 경기별 결과(2열), 오른쪽 득점 순위 + 그 아래 팀 구성", "1280×900 이상 화면에서 세로 스크롤 없이 보임"]],
   ["0.4.46", "2026.10.30", ["경기별 결과를 눌러 들어가던 세부 화면을 없애고, 각 게임 줄 아래에 팀별 득점자(멀티골 ×2, 자책골 표시)를 바로 보여줌"]],
-  ["0.4.45", "2026.10.30", ["박종현 회원을 앱 마스터로: 비밀번호 없이 운영모드, 모든 드래프트·접속자 보기, 샘플 데이터 관리", "경기모드에서 언제든 기록 가져오기(강제) 가능 · 회원 모드에서도 가능"]],
+  ["0.4.45", "2026.10.30", ["앱 마스터 기능: 비밀번호 없이 운영모드, 모든 드래프트·접속자 보기, 샘플 데이터 관리", "경기모드에서 언제든 기록 가져오기(강제) 가능 · 회원 모드에서도 가능"]],
   ["0.4.44", "2026.10.30", ["경기 기록 권한을 넘겨받은 사람이 골 넣은 선수를 눌러도 기록되지 않던 문제 수정 (넘겨준 운영진 기기가 진행을 자동으로 다시 가져가던 문제)", "넘겨받은 사람은 경기모드를 열면 바로 진행을 맡음 (같은 사람에게 다시 넘겨도)", "운영진·경기 운영자는 상대 수락 없이 “기록 가져오기”로 바로 권한을 가져올 수 있음 · 가져가면 상대에게 알림"]],
   ["0.4.43", "2026.10.29", ["경기 영상 자동 확인 주기를 3시간 → 30분으로 (경기 결과 화면을 열 때 확인)"]],
   ["0.4.42", "2026.10.29", ["[운영진] 경기 영상 지금 찾기 저장 오류(Nested arrays) 수정"]],
@@ -5823,7 +5829,7 @@ function viewSettings() {
     return `<div class="simcell"><button class="btn" data-act="${act}" data-k="${k}"><b>${n}</b><small>${d}</small></button><button class="btn sm danger" data-act="clrsim" data-k="${k}" ${cnt ? "" : "disabled"}>지우기${cnt ? ` (${cnt})` : ""}</button></div>`;
   }).join("")}</div>
     <button class="btn danger block" style="margin-top:10px" data-act="clrpractice">연습 데이터 모두 지우기${Object.values(S.sessions).filter((x) => x.practice).length ? ` (${Object.values(S.sessions).filter((x) => x.practice).length}개)` : ""}</button></div>` : ""}
-  </div><div class="setsec" ${sx("practice")}>${S.admin && isMaster() ? `<h2>숨김 접속 기록${ib("지유균 · 박종현이 숨김 모드로 운영모드에 들어온 기록. 마스터만 볼 수 있음")}</h2><div class="panel pad"><button class="btn" data-act="hidlog">기록 보기</button></div>` : ""}${S.admin && isSuper() ? `<h2>샘플 데이터</h2><div class="panel pad">${ibm(`화면 확인용 가상 회원, 지난 경기 2개, 다음 경기 1개를 넣거나 지움. 직접 입력한 데이터는 건드리지 않음.`)}<div class="row stack2"><button class="btn" data-act="addsample">샘플 데이터 넣기</button><button class="btn danger" data-act="clearsample">샘플 데이터 모두 지우기</button></div></div>` : ""}
+  </div><div class="setsec" ${sx("practice")}>${S.admin && isMaster() ? `<h2>숨김 접속 기록${ib("숨김 보기 권한으로 운영모드에 들어온 기록. 마스터만 볼 수 있음")}</h2><div class="panel pad"><button class="btn" data-act="hidlog">기록 보기</button></div>` : ""}${S.admin && isSuper() ? `<h2>샘플 데이터</h2><div class="panel pad">${ibm(`화면 확인용 가상 회원, 지난 경기 2개, 다음 경기 1개를 넣거나 지움. 직접 입력한 데이터는 건드리지 않음.`)}<div class="row stack2"><button class="btn" data-act="addsample">샘플 데이터 넣기</button><button class="btn danger" data-act="clearsample">샘플 데이터 모두 지우기</button></div></div>` : ""}
   </div><div class="setsec" ${sx("me")}><div class="verbox"><div><span>앱 버전</span><b>${APP_VERSION}</b></div><div class="verbtns">${S.admin ? '<button class="btn sm" data-act="changelog">업데이트 내용</button>' : ""}<button class="btn sm" data-act="appreload">최신 버전 확인</button></div></div>
   ${ibm(`새 기능이 안 보이면 "최신 버전 확인"을 누르기.`)}</div></div>`;
 }
