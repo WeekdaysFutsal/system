@@ -10,7 +10,7 @@ def parse(c):
     n = [x.strip() for x in c[c.index('(')+1:-1].split(',')]
     return int(float(n[0])), int(float(n[1])), int(float(n[2])), (n[3] if len(n) > 3 else None)
 def fmt(r,g,b,a): return f'rgba({r},{g},{b},{a})' if a is not None else '#%02X%02X%02X' % (r,g,b)
-TEAL = {0: (31,102,100), 1: (46,143,141), 2: (63,163,160), 3: (127,202,199)}
+TEAL = {0: (52,38,140), 1: (98,72,230), 2: (124,101,245), 3: (183,170,255)}  # 0.6.105 아쿠아 → 바이올렛
 def remap(c):
     r,g,b,a = parse(c); h,l,s = colorsys.rgb_to_hls(r/255,g/255,b/255)
     if s < .12 or (r == g == b): return c

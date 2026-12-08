@@ -123,7 +123,7 @@ def mapX(c, prop, sel):
     r,g,b,a = parse(c); h,l,s = colorsys.rgb_to_hls(r/255,g/255,b/255); H = h*360
     if l < .3 and 80 <= H <= 175 and s >= .15:                  # 어두운 초록(예전 크리스마스 바탕) → 밤 네이비
         return hls2(228/360, max(.05, l * .9), .5, a)
-    if s >= .25 and 160 <= H <= 200 and .2 < l < .9:              # 아쿠아 포인트 → 빨강(바탕) · 금색(글씨)
+    if s >= .25 and (160 <= H <= 200 or 245 <= H <= 262) and .2 < l < .9:   # 포인트(아쿠아 · 0.6.105부터 바이올렛) → 빨강(바탕) · 금색(글씨)
         t = isText(prop)
         if t: return hls2(43/360, .66 if l > .45 else .55, .75, a)
         return hls2(356/360, .44 if l < .6 else .62, .62, a)
