@@ -190,7 +190,7 @@ function courtMs(s, c) {
 const recTeams = (n) => n >= 22 ? 4 : n >= 13 ? 3 : 2;
 const PAIRS = [["A", "B"], ["B", "C"], ["C", "A"]];
 const STAGES = [["apply", "신청"], ["captain", "주장"], ["draft", "드래프트"], ["trade", "밸런스 조정"], ["notice", "공지"], ["match", "경기"]];
-const APP_VERSION = "0.6.75";
+const APP_VERSION = "0.6.76";
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 };
 const PALETTE = CFG.colors || [{ name: "BLUE", color: "#1E46C8" }, { name: "BLACK", color: "#16181C" }, { name: "RED", color: "#D7263D" }, { name: "WHITE", color: "#F2F3F5" }, { name: "YELLOW", color: "#F5C518" }, { name: "GREEN", color: "#1E9E57" }];
 const NEUTRAL = { A: "#5B6573", B: "#8A939E", C: "#B3BAC4", D: "#4A5260" };
@@ -4598,6 +4598,7 @@ function viewSheet() {
   return h;
 }
 const CHANGELOG = [
+  ["0.6.76", "2026.12.08", ["오늘 경기 카드: 왼쪽 시간 · 장소, 오른쪽 내 팀(이름 작게) · 그 아래 전체 팀 / 경기 현황 버튼 — 카드 높이 줄임", "홈에서 지난 경기 카드 삭제 (오늘 · 다음 경기까지만)", "기록 4화면을 아이폰 한 화면 안에: 카드 높이 줄이고, 나의 기록의 경기별 기록은 가로 한 줄로 밀어서 보기", "앱처럼: 글자 선택 · 화면 확대/축소 막음 (입력칸은 그대로)"]],
   ["0.6.75", "2026.12.08", ["기록 4화면 구성 통일: 맨 위 1 · 2 · 3위 카드 → 나의 기록 → 전체 순위 보기 버튼(누르면 팝업)", "출석 현황 · 개인 승점 · 득점 순위도 1~3위를 금 · 은 · 동 색 카드로", "PC 회원 화면(홈 · 기록 · MY · 경기 현황)을 모두 모바일처럼 세로 한 줄로 (폭 760px 가운데) — 운영모드만 PC 넓은 화면 그대로", "경기 결과 PC: 오른쪽 경기 카드(득점자)가 잘리던 문제 해결"]],
   ["0.6.74", "2026.12.08", ["경기 결과: 맨 위 우승 카드 삭제 (팀 순위부터 바로 보임)", "팀 순위 1 · 2 · 3위를 우승 카드처럼 팀 색 카드로 (순위 · 팀 이름 · 승점 · 전적)"]],
   ["0.6.73", "2026.12.08", ["경기 결과: 팀 순위를 1 · 2 · 3위 가로 한 줄로, 승점은 팀 이름 아래에", "개인 득점 · 팀 구성은 버튼으로 바꾸고 누르면 팝업으로 보기"]],
@@ -6337,28 +6338,6 @@ function eMatchBody(s, sid, st) {
   }
   return eState(s, sid, st);
 }
-function ePrev() {
-  const sid = pastSids().find((id) => {
-    const ms = sessMatches(id);
-    return ms.length && ms.every((m) => m.status === "done");
-  });
-  if (!sid) return "";
-  const s = S.sessions[sid];
-  const rows = standings(sid);
-  if (!rows.length) return "";
-  const me = myPid();
-  const mt = me ? myTeamIn(s) : null;
-  const myG = me ? Object.values(S.events).filter((e) => e.session === sid && e.scorer === me && !e.og).length : 0;
-  const rk = scorerRank(s);
-  const top = rk[0] && rk[0].g > 0 ? rk.filter((r) => r.g === rk[0].g) : [];
-  const mine = mt && rows.find((r) => r.k === mt);
-  return `<button class="gl egp" data-act="result" data-id="${sid}" aria-label="지난 경기 결과 보기"><span class="egp-hd"><span class="eg-lab">LAST MATCH${s.no ? ` · ${s.no}회` : ""}</span><small>${fmtDate(sid)}</small></span>
-    <span class="egp-rows">${rows.map((r) => {
-    const T = team(s, r.k);
-    return `<span class="egp-r ${r.k === mt ? "mine" : ""}" style="--tc:${T.color};--ti:${inkOn(T.color)}"><i class="rk rk${r.rank}">${r.rank}</i><b class="bc">${esc(T.name)}</b><em class="tn">${r.pts}점</em></span>`;
-  }).join("")}</span>
-    <span class="egp-ft">${mine ? `<span>내 팀 <b>${mine.rank}위</b> · 승점 +${dayPts(mine.rank, nT(s))}${myG ? ` · ${myG}골` : ""}</span>` : ""}${top.length ? `<span>득점왕 <b>${top.length <= 2 ? top.map((x) => esc(pname(x.id))).join(" · ") : top.length + "명"}</b> ${top[0].g}골</span>` : ""}<i aria-hidden="true">›</i></span></button>`;
-}
 const EG_RI = { ball: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m12 7.5 4 2.9-1.5 4.7h-5L8 10.4z"/><path d="M12 3v4.5M21 10l-5 .4M17.5 19.5l-3-4.4M6.5 19.5l3-4.4M3 10l5 .4"/></svg>', drink: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 2.5h5M10 2.5v3L7.5 9v11a1.5 1.5 0 0 0 1.5 1.5h6a1.5 1.5 0 0 0 1.5-1.5V9L14 5.5v-3"/><path d="M7.5 13h9"/></svg>', park: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M10 16.5v-9h3a2.75 2.75 0 0 1 0 5.5h-3"/></svg>' };
 function eState(s, sid, st) {
   const a = applyState(s);
@@ -6437,7 +6416,6 @@ function viewEHome() {
     side += eHero(s2, na, st2, eMatchBody(s2, na, st2), { lab: sid === today() ? "NEXT MATCH" : "UPCOMING", cap: true });
   }
   [sid, na].forEach((x) => x && closePush(S.sessions[x]));
-  side += ePrev();
   if (isDesk() && S.admin) return `<div class="e-home eg eg-2c eg-v3"><div class="eg-cell c-main">${main}</div><div class="eg-cell c-side">${side}</div></div>`;
   return `<div class="e-home eg eg-v3">${main}${side}</div>`;
 }
@@ -16070,3 +16048,13 @@ function swipeTab(dir) {
   if (!IS_ARTIFACT && "serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register(WF_BASE + "sw.js", { updateViaCache: "none", scope: WF_BASE }).then((r) => r.update()).catch(() => {
   });
 })();
+document.addEventListener("touchmove", (e) => {
+  if (e.touches.length > 1 || e.scale && e.scale !== 1) e.preventDefault();
+}, { passive: false });
+["gesturestart", "gesturechange", "gestureend"].forEach((t2) => document.addEventListener(t2, (e) => e.preventDefault(), { passive: false }));
+window.addEventListener("wheel", (e) => {
+  if (e.ctrlKey) e.preventDefault();
+}, { passive: false });
+window.addEventListener("keydown", (e) => {
+  if ((e.ctrlKey || e.metaKey) && ["+", "-", "=", "0", "_"].includes(e.key)) e.preventDefault();
+});

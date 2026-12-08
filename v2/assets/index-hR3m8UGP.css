@@ -4589,3 +4589,61 @@ html.th-nx.th-nx.th-xmas.th-np body:not(.e-dm) .appbar{padding-bottom:12px!impor
   html body.pc1 .wrap :is(.dgrid,.rdgrid,.pnwrap,.homegrid,.rx-cols){grid-template-columns:minmax(0,1fr)!important;grid-template-areas:none!important}
   html body.pc1 .wrap :is(.dgrid,.rdgrid,.pnwrap,.homegrid,.rx-cols)>*{grid-column:auto!important;grid-row:auto!important;grid-area:auto!important}
 }
+
+/* 0.6.76 오늘 경기 카드: 왼쪽 = 시간 · 장소, 오른쪽 = 내 팀(이름 작게) · 아래 오른쪽 = 전체 팀 / 경기 현황 버튼 (아이폰 기준) */
+@media all{
+  .eg-hero.eg-mcard:has(>.egm-body>.egm-team){display:grid!important;grid-template-columns:minmax(0,1fr) minmax(220px,44%);column-gap:20px;row-gap:0;align-content:start}
+  .eg-hero.eg-mcard:has(>.egm-body>.egm-team)>:is(.eg-lab,.eg-big,.eg-venue){grid-column:1}
+  .eg-hero.eg-mcard:has(>.egm-body>.egm-team)>.egm-body{display:contents}
+  .eg-hero.eg-mcard:has(>.egm-body>.egm-team) .egm-team{grid-column:2;grid-row:2/span 2;align-self:stretch;margin:6px 0 0;position:relative;z-index:1;gap:6px;padding:12px 14px}
+  .eg-hero.eg-mcard:has(>.egm-body>.egm-team) .egm-tn{font-size:28px;letter-spacing:.5px}
+  .eg-hero.eg-mcard:has(>.egm-body>.egm-team) .egm-tlab{margin-bottom:-2px}
+  .eg-hero.eg-mcard:has(>.egm-body>.egm-team) .egm-team .eg-chips>span{font-size:13px;padding:4px 8px}
+  .eg-hero.eg-mcard:has(>.egm-body>.egm-team) .egm-team>img{width:90px;height:90px;right:-16px;bottom:-20px}
+  .eg-hero.eg-mcard:has(>.egm-body>.egm-team) .egm-mis{grid-column:1;margin-top:12px;position:relative;z-index:1}
+  .eg-hero.eg-mcard:has(>.egm-body>.egm-team) .eg-btns{grid-column:2;margin-top:10px!important;position:relative;z-index:1}
+  .eg-hero.eg-mcard:has(>.egm-body>.egm-team) .eg-btns>*{height:44px;min-height:0;font-size:14px}
+  .eg-hero.eg-mcard:has(>.egm-body>.egm-team) .eg-menu{grid-column:1/-1;margin-top:10px;position:relative;z-index:1}
+  .eg-hero.eg-mcard:has(>.egm-body>.egm-team) .eg-big{flex-wrap:wrap}
+}
+@media (max-width:599px){
+  .eg-hero.eg-mcard:has(>.egm-body>.egm-team){grid-template-columns:minmax(0,1fr) 44%;column-gap:10px}
+  .eg-hero.eg-mcard:has(>.egm-body>.egm-team) .eg-big>.bc{font-size:46px!important}
+  .eg-hero.eg-mcard:has(>.egm-body>.egm-team) .eg-big>div:not(.egm-ko){font-size:12px}
+  .eg-hero.eg-mcard:has(>.egm-body>.egm-team) .eg-big>.egm-ko{margin-top:4px!important;gap:6px!important}
+  .eg-hero.eg-mcard:has(>.egm-body>.egm-team) .eg-big>.egm-ko b{font-size:22px!important}
+  .eg-hero.eg-mcard:has(>.egm-body>.egm-team) .eg-venue b{font-size:14px}
+  .eg-hero.eg-mcard:has(>.egm-body>.egm-team) .egm-team{padding:10px 10px;margin-top:12px}
+  .eg-hero.eg-mcard:has(>.egm-body>.egm-team) .egm-tn{font-size:24px}
+  .eg-hero.eg-mcard:has(>.egm-body>.egm-team) .egm-team .eg-chips{gap:4px}
+  .eg-hero.eg-mcard:has(>.egm-body>.egm-team) .egm-team .eg-chips>span{font-size:12px;padding:3px 6px}
+  .eg-hero.eg-mcard:has(>.egm-body>.egm-team) .eg-btns{gap:6px}
+  .eg-hero.eg-mcard:has(>.egm-body>.egm-team) .eg-btns>*{height:40px;font-size:13px;padding:0 6px}
+}
+/* 0.6.76 기록 4화면: 아이폰(390×844) 한 화면 안에 — 높이 줄이기 · 경기별 기록은 가로 한 줄 스크롤 */
+.rx-me .rx-me-hl{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;overflow-y:hidden;max-height:none!important;scrollbar-width:none;gap:6px!important}
+.rx-me .rx-me-hl::-webkit-scrollbar{display:none}
+.rx-me .rx-me-hl>span{flex:0 0 auto;white-space:nowrap}
+@media (max-width:599px){
+  .rx-dnav{padding-top:8px!important;padding-bottom:8px!important}
+  .rx-sec{margin-top:10px!important;margin-bottom:6px!important}
+  .rx-champ.rx-rh{padding:8px 10px!important}
+  .rx-rh>.rx-pill{margin-bottom:2px;padding:2px 8px;font-size:11px}
+  .rx-rh-pt{margin-top:2px}
+  .rx-rh-pt b{font-size:24px}
+  .rx-pops{margin-top:8px!important;gap:8px}
+  .rx-pop{padding:8px 10px!important}
+  .rx-pop>i{width:26px;height:26px}
+  .rx-gbs{margin-bottom:6px}
+  .gc-sc span{font-size:13px;line-height:1.35}
+  .rx-v1>.rx-me,.rx-allbtn,.rx-top3{margin-top:8px!important}
+  .rx-me{padding:12px 14px!important}
+  .rx-me .rx-me-n b{font-size:34px}
+  .rx-hd{margin-bottom:0!important}
+}
+
+/* 0.6.76 앱처럼: 글자 선택 · 길게 눌러 메뉴 · 두 번 탭 확대 막기 (입력칸은 그대로) */
+html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea,select,[contenteditable],[contenteditable] *{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+img{-webkit-user-drag:none}
