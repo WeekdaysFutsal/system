@@ -106,7 +106,7 @@ function vtKind(p, d) { if (!S.vt) return null; p = String(p || '');
 function vtGet(k, p) { const id = p.split('/').pop(); if (k === 'sess') return S.vt.doc; if (k === 'm' || k === 'e') return S.vt[k][id]; return S.vt.col[p.slice(0, p.lastIndexOf('/'))]?.[id] }
 function vtPut(k, p, d) { const id = p.split('/').pop(); const cl = vtClone(d);
   if (k === 'sess') { if (!cl) { vtEnd(); return } S.vt.doc = cl; S.sessions[S.vt.sid] = cl }
-  else if (k === 'm' || k === 'e') { const live = k === 'm' ? S.matches : S.events; if (cl) { S.vt[k][id] = cl; live[id] = cl } else { delete S.vt[k][id]; delete live[id] } }
+  else if (k === 'm' || k === 'e') { const live = { ...(k === 'm' ? S.matches : S.events) }; if (cl) { S.vt[k][id] = cl; live[id] = cl } else { delete S.vt[k][id]; delete live[id] } if (k === 'm') S.matches = live; else S.events = live } /* 새 객체로 바꿔야 경기 목록 캐시(sessMatches)가 갱신됨 */
   else { const c = p.slice(0, p.lastIndexOf('/')); const o = S.vt.col[c] ||= {}; if (cl) o[id] = cl; else delete o[id]; vtNotify(c) }
   renderSoon() }
 function vtList(c) { return Object.entries(S.vt?.col[c] || {}).map(([id, d]) => ({ id, ...vtClone(d) })) }
