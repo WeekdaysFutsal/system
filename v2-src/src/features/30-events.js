@@ -420,6 +420,7 @@ document.addEventListener('click', async e => {
         await sheetPost({ action: 'saveMembers', members: Object.entries(S.players).map(([pid, p]) => ({ pid, name: p.name, status: MSTAT[mstatus(p)] || '' })) });
         await sheetPost({ action: 'rebuildSummary' }); S.sheetMig = `✅ 옮기기 완료 · 경기 ${ids.length}회 · 지난 출석 ${all.length}건 · 회원 ${Object.keys(S.players).length}명`; loadSheetRec(true) } catch (e) { S.sheetMig = '⚠️ 옮기다가 멈춤: ' + e.message } render(); break }
     case 'myrec': S.sheet = { type: 'myrec' }; render(); break;
+    case 'hidlog': { if (!isMaster()) break; S.sheet = { type: 'hidlog', list: null }; render(); try { const L = await S.store.query('accessLog', []); if (S.sheet?.type === 'hidlog') { S.sheet.list = L.sort((a, b) => (b.at || 0) - (a.at || 0)).slice(0, 200); render() } } catch { toast('기록을 불러오지 못함.') } break }
     case 'hcopen': S.sheet = { type: 'hcard', sid: id || S.sid, n: el.dataset.v }; render(); break;
     case 'rxall': S.sheet = { type: 'rxall', v: el.dataset.v }; render(); break;
     case 'rxpop': S.sheet = { type: 'rxpop', sid: id, v: el.dataset.v }; render(); break;
@@ -516,6 +517,7 @@ document.addEventListener('click', async e => {
       if (ok) { S.openMatch = null; S.tab = 'run'; S.step = 'notice'; render(); window.scrollTo(0, 0) } break }
     case 'opmode': if (!S.admin && !canOp()) { toast('운영모드는 운영진만 쓸 수 있음.'); break } if (S.admin) { if (!confirm('운영모드를 끌까요?')) break; S.adminOn = false; stopAdminWatch(); save('admin', false); S.tab = 'mhome'; S.sid = null; S.step = null; S.openMatch = null; render(); window.scrollTo(0, 0); break }
       if (isSuper()) { S.sheet = null; S.adminOn = true; save('admin', true); S.tab = 'todo'; S.sid = null; S.step = null; S.openMatch = null; toast('운영모드로 전환함.'); render(); window.scrollTo(0, 0); break }
+      if (isHidden()) { S.sheet = null; S.adminOn = true; save('admin', true); S.tab = 'todo'; S.sid = null; S.step = null; S.openMatch = null; S.store?.add('accessLog', { pid: myPid(), name: pname(myPid()), at: Date.now(), dev: /Mobi/i.test(navigator.userAgent) ? '📱' : '💻', kind: 'hidden-op' }).catch(() => { }); toast('숨김 모드: 보기만 할 수 있음.'); render(); window.scrollTo(0, 0); break }
       { S.sheet = { type: 'adminpin' }; render(); setTimeout(() => document.getElementById('ap-pin')?.focus(), 60) } break;
     case 'adminpinok': { const pin = (document.getElementById('ap-pin')?.value || '').trim(); if (!(await adminPinOk(pin))) { toast('비밀번호가 다름.'); const x = document.getElementById('ap-pin'); if (x) { x.value = ''; x.focus() } break }
         document.activeElement?.blur(); S.sheet = null; S.adminOn = true; save('admin', true); S.tab = 'todo'; S.sid = null; S.step = null; S.openMatch = null; toast('운영모드로 전환함.'); render(); window.scrollTo(0, 0) } break;

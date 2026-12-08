@@ -55,7 +55,7 @@ async function loadOld(sid) { if (!S.cut || sid >= S.cut || (S.oldLoaded ??= {})
 // 테스트 계정: 회원 명단에 넣지 않고 이 기기에서만 일반 회원처럼 보여요. 보기 전용이라 데이터는 저장되지 않아요.
 const TEST_PID = '__test', TEST_P = { name: '테스트', status: 'active', test: true };
 function isTest() { return S.auth?.pid === TEST_PID }
-function guardTest() { if (!S.store || S.store.__tg) return; S.store.__tg = 1; const st = S.store; ['set', 'update', 'add', 'del', 'txn', 'patch'].forEach(m => { const f = st[m]; if (typeof f !== 'function') return; st[m] = (...a) => { if (!isTest()) return f.apply(st, a); if (Date.now() - (S.lastTap || 0) < 1500 && Date.now() - (S.testToast || 0) > 1500) { S.testToast = Date.now(); toast('테스트 계정은 보기만 할 수 있음. 저장되지 않음.') } return Promise.reject(new Error('aborted')) } }) }
+function guardTest() { if (!S.store || S.store.__tg) return; S.store.__tg = 1; const st = S.store; ['set', 'update', 'add', 'del', 'txn', 'patch'].forEach(m => { const f = st[m]; if (typeof f !== 'function') return; st[m] = (...a) => { const hid = hiddenRO() && !/^(pres\/|accessLog)/.test(String(a[0] || '')); if (!isTest() && !hid) return f.apply(st, a); if (Date.now() - (S.lastTap || 0) < 1500 && Date.now() - (S.testToast || 0) > 1500) { S.testToast = Date.now(); toast(hid ? '숨김 모드는 보기만 할 수 있음. 저장되지 않음.' : '테스트 계정은 보기만 할 수 있음. 저장되지 않음.') } return Promise.reject(new Error('aborted')) } }) }
 addEventListener('pointerdown', () => { S.lastTap = Date.now() }, true);
 function myPid() { return S.auth?.pid && S.players[S.auth.pid] ? S.auth.pid : null }
 function myTeamIn(s) { const me = myPid(); return me ? KEYS.find(k => teamPlayers(s, k).includes(me)) || null : null }

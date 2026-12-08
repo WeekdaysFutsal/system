@@ -343,6 +343,7 @@ function viewSheet() {
   else if (sh.type === 'rxpop') h += rxPopSheet(sh);
   else if (sh.type === 'rxall') h += rxAllSheet(sh);
   else if (sh.type === 'myrec') h += myRecSheet();
+  else if (sh.type === 'hidlog') { const L = sh.list; h += `<h4>숨김 접속 기록 <small class="muted">마스터만 봄</small></h4>${!L ? '<p class="note">불러오는 중…</p>' : !L.length ? '<p class="note">기록 없음</p>' : `<div class="panel tblwrap"><table><thead><tr><th class="l">시각</th><th class="l">이름</th><th>기기</th></tr></thead><tbody>${L.map(x => { const d = new Date(x.at || 0); return `<tr><td class="l num">${d.getMonth() + 1}.${d.getDate()} ${p2(d.getHours())}:${p2(d.getMinutes())}</td><td class="l">${esc(x.name || '')}</td><td>${x.dev || ''}</td></tr>` }).join('')}</tbody></table></div>`}` }
   else if (sh.type === 'hcard') { const s0 = S.sessions[sh.sid]; h += (s0 ? vCaptain(s0, +sh.n) : '') }
   else if (sh.type === 'rosters') { const s = S.sessions[sh.sid]; h += s ? `<h4>팀 명단 · ${fmtDate(s.date)}</h4>${rosterGrid(s)}` : '' }
   else if (sh.type === 'flow') h += flowSheet();
@@ -380,6 +381,7 @@ function viewSheet() {
   h += `<div class="row" style="margin-top:14px"><button class="btn" data-act="closesheet">닫기</button></div></div></div>`; return h;
 }
 const CHANGELOG = [
+  ['0.6.86','2026.12.08',['권한: 마스터는 마스터 계정만 (박종현 마스터 해제)','숨김 모드(지유균 · 박종현): 운영모드에 비밀번호 없이 들어가 모든 정보를 볼 수 있으나 조작 · 입력은 저장되지 않음. 드래프트 접속자 목록에도 숨김 참관으로만 기록되고 마스터만 봄','마스터: 설정 → 연습·샘플에서 숨김 접속 기록 보기']],
   ['0.6.85','2026.12.08',['권한 정리: 마스터(마스터 계정 · 박종현) = 앱의 모든 기능 열람·수정 · 운영진 = 운영모드 추가 · 나머지 회원(특별회원 포함) = 일반 모드만','박종현: 마스터 권한 전부 (비밀번호 없이 운영모드 · 드래프트 접속자 보기 · 샘플 데이터 · 당번 처리 기록 등)']],
   ['0.6.84','2026.12.08',['운영모드 아래 메뉴(휴대폰 · 태블릿): 아이콘 위, 이름 아래 두 줄로 — 가로로 꽉 차 보이던 것 정리']],
   ['0.6.83','2026.12.08',['운영모드 토글을 위 오른쪽 알림 아이콘 왼쪽으로 (운영모드 중에는 종료 버튼 대신 ON 토글) — MY 화면의 운영모드 칸은 뺌']],
