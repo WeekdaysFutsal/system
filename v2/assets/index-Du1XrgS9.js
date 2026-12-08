@@ -190,7 +190,7 @@ function courtMs(s, c) {
 const recTeams = (n) => n >= 22 ? 4 : n >= 13 ? 3 : 2;
 const PAIRS = [["A", "B"], ["B", "C"], ["C", "A"]];
 const STAGES = [["apply", "신청"], ["captain", "주장"], ["draft", "드래프트"], ["trade", "밸런스 조정"], ["notice", "공지"], ["match", "경기"]];
-const APP_VERSION = "0.6.100";
+const APP_VERSION = "0.6.101";
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 };
 const PALETTE = CFG.colors || [{ name: "BLUE", color: "#1E46C8" }, { name: "BLACK", color: "#16181C" }, { name: "RED", color: "#D7263D" }, { name: "WHITE", color: "#F2F3F5" }, { name: "YELLOW", color: "#F5C518" }, { name: "GREEN", color: "#1E9E57" }];
 const NEUTRAL = { A: "#5B6573", B: "#8A939E", C: "#B3BAC4", D: "#4A5260" };
@@ -4700,6 +4700,7 @@ function viewSheet() {
   return h;
 }
 const CHANGELOG = [
+  ["0.6.101", "2026.12.08", ["MY › 화면 · 소리: 크리스마스 기간에도 나이트 피치 · 화이트 · 크리스마스 테마를 직접 고를 수 있음 (고르기 전에는 크리스마스가 기본)"]],
   ["0.6.100", "2026.12.08", ["팀 구성 카드: 게스트도 주장처럼 이름 칸 오른쪽 끝에 노란 G 띠로 표시, 주장 C · 게스트 G 띠를 가는 대각선으로"]],
   ["0.6.99", "2026.12.08", ["[운영진] 모바일 회원 관리: 표 대신 이름 · 회원 유형 · 상세보기만 보이는 목록으로 — 상세보기를 누르면 생년월일 · 연락처 · 메모 · 로그인 · 출석을 보고 바로 고침", "MY › 내 정보: 연락처 · 생년월일을 직접 입력해서 저장 (운영진 회원 관리에 그대로 반영)", "차량번호를 저장할 때 운영진이 적어 둔 연락처 · 메모가 지워지던 문제 수정"]],
   ["0.6.98", "2026.12.08", ["드래프트 팀 색 고르기 · 팀 색 바꾸기 팝업 · 팀 공지 팀 색 줄 · 드래프트 입장 주장 카드도 팀 카드와 같은 디자인으로 (그라데이션 + 엠블럼 무늬)"]],
@@ -16139,12 +16140,12 @@ ${ids.slice(0, 8).map(pname).join(", ")}${ids.length > 8 ? " …" : ""}
       }
       break;
     case "theme": {
-      if (!canTheme()) break;
       const t2 = THEME_KEYS.includes(id) ? id : "np";
       S.theme = t2;
       saveUI("theme", t2);
       try {
         localStorage.setItem("wf:themeV", "2");
+        localStorage.setItem("wf:themeL", "1");
       } catch {
       }
       applyTheme();
@@ -16173,11 +16174,15 @@ const THEMES_ALL = [["np", "나이트 피치"], ["nw", "화이트"], ["nx", "크
 const THEMES = Date.now() < XMAS_END ? THEMES_ALL : THEMES_ALL.filter((x) => x[0] !== "nx");
 const THEME_KEYS = THEMES.map((x) => x[0]);
 const THEME_LOCK = window.WF_THEME_LOCK || null;
-function themeLocked() {
-  return !!THEME_LOCK && Date.now() < Date.parse(THEME_LOCK.until);
+function themePicked() {
+  try {
+    return localStorage.getItem("wf:themeL") === "1";
+  } catch {
+    return false;
+  }
 }
-function canTheme() {
-  return !themeLocked();
+function themeLocked() {
+  return !!THEME_LOCK && Date.now() < Date.parse(THEME_LOCK.until) && !themePicked();
 }
 function curTheme() {
   if (themeLocked()) return THEME_LOCK.theme;
@@ -16202,7 +16207,6 @@ function applyTheme() {
   if (m) m.content = t2 === "nw" ? "#EEF1F5" : t2 === "nx" ? "#060A18" : "#0A0F1C";
 }
 function themeRow() {
-  if (!canTheme()) return "";
   const t2 = curTheme();
   return `<div class="e-pref"><span>테마</span><div class="opchips">${THEMES.map(([k, l]) => `<button class="chip ${t2 === k ? "on" : ""}" data-act="theme" data-id="${k}" aria-pressed="${t2 === k}">${l}</button>`).join("")}</div></div>`;
 }
