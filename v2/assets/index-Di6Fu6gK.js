@@ -190,7 +190,7 @@ function courtMs(s, c) {
 const recTeams = (n) => n >= 22 ? 4 : n >= 13 ? 3 : 2;
 const PAIRS = [["A", "B"], ["B", "C"], ["C", "A"]];
 const STAGES = [["apply", "신청"], ["captain", "주장"], ["draft", "드래프트"], ["trade", "밸런스 조정"], ["notice", "공지"], ["match", "경기"]];
-const APP_VERSION = "0.6.94";
+const APP_VERSION = "0.6.95";
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 };
 const PALETTE = CFG.colors || [{ name: "BLUE", color: "#1E46C8" }, { name: "BLACK", color: "#16181C" }, { name: "RED", color: "#D7263D" }, { name: "WHITE", color: "#F2F3F5" }, { name: "YELLOW", color: "#F5C518" }, { name: "GREEN", color: "#1E9E57" }];
 const NEUTRAL = { A: "#5B6573", B: "#8A939E", C: "#B3BAC4", D: "#4A5260" };
@@ -3536,6 +3536,7 @@ function render() {
   }
   scheduleBubbles();
   saveNav();
+  vtBar();
   if (S.swAnim) {
     const tgt = document.querySelector(".homefit, .schfit, .dmroot") || document.querySelector(".wrap");
     if (tgt) {
@@ -4697,6 +4698,7 @@ function viewSheet() {
   return h;
 }
 const CHANGELOG = [
+  ["0.6.95", "2026.12.08", ['[운영진] 설정 › 연습·샘플 → "가상 테스트": 연습 경기를 서버에 만들지 않고, 이 기기 화면 안에서만 신청 · 도우미 · 드래프트 · 팀원조정 · 경기모드 화면을 띄워 눌러 봄. 바꾼 내용은 저장되지 않고 다른 사람에게 보이지 않음. 위쪽 노란 줄의 "끝내기"로 종료']],
   ["0.6.94", "2026.12.08", ['[운영진] 설정 › 운영에서 "서비스 상태(베타테스트 중)"와 "기록실 개인 순위 방식" 항목 삭제 (지금 적용된 상태 그대로 유지: 베타 기능 사용 · 순위는 승점)']],
   ["0.6.93", "2026.12.08", ['휴대폰 운영 모드 드래프트: 한 화면에 다 담기 어려워 입장 카드만 먼저 보여 주고, "드래프트 입장"을 누르면 상단·하단 메뉴 없이 드래프트 전용 화면으로 전환 (‹ 로 돌아오기)']],
   ["0.6.92", "2026.12.08", ["휴대폰 드래프트 화면: 화면 세로가 짧을 때 가운데 경기장(카드 뽑기 · 선수 고르기)이 납작하게 눌리던 것 → 팀 칸 빈 공간을 줄여 경기장 높이 확보"]],
@@ -5819,7 +5821,7 @@ function myRecSheet() {
   return `<h4>내 경기별 기록 <small class="muted">${G.length}경기</small></h4>${G.length ? `<div class="panel tblwrap ms-tbl rx-pop-l"><table><thead><tr><th class="l">날짜</th><th class="l">팀</th><th>순위</th><th>골</th></tr></thead><tbody>${G.map((x) => `<tr><td class="l num">${md(x.id)}</td><td class="l"><span class="teamcell">${bib(x.color)}${esc(x.name)}</span></td><td>${x.rk ? x.rk + "위" : "-"}</td><td><b>${x.g || "-"}</b></td></tr>`).join("")}</tbody></table></div>` : '<p class="empty">아직 뛴 경기가 없음.</p>'}`;
 }
 function viewSettings() {
-  const TABS = [["me", "내 정보"], ["ops", "운영"], ["sync", "기록 시트"], ["design", "꾸미기"], ["practice", "연습·샘플"]];
+  const TABS = [["me", "내 정보"], ["ops", "운영"], ["sync", "기록 시트"], ["design", "꾸미기"], ["practice", "가상 테스트"]];
   const cur2 = TABS.some((x) => x[0] === S.setv) ? S.setv : "me";
   const sx = (k) => S.admin && k !== cur2 ? "hidden" : "";
   return `${S.admin ? subnav(TABS, cur2, "setv") : ""}<div class="setwrap ${S.admin ? "tabbed" : ""}"><div class="setsec" ${sx("me")}><h2 class="e-h2row">내 정보${ib(`이름 + 비밀번호 4자리로 로그인함`)}</h2>${loginCard()}${S.auth ? `<h2>내 시즌 기록</h2>${mySeason()}` : ""}
@@ -5840,12 +5842,12 @@ function viewSettings() {
     <p class="note" style="margin:8px 0 0">${L.length}/5장${ibm(`사진 속 주인공이 가운데 엠블럼에 가리지 않게 크기와 위치를 자동으로 맞추고, 전체를 어둡게 처리함. 여러 장을 한 번에 골라도 됨.`)}</p></div>`;
   })() : ""}
   </div><div class="setsec" ${sx("ops")}>${S.admin ? `<h2>운영모드 비밀번호</h2><div class="panel pad"><div class="pinrow"><input id="apc-cur" class="inp pin" type="text" inputmode="numeric" maxlength="8" placeholder="현재"><input id="apc-new" class="inp pin" type="text" inputmode="numeric" maxlength="8" placeholder="새 번호"><input id="apc-new2" class="inp pin" type="text" inputmode="numeric" maxlength="8" placeholder="한 번 더"></div><button class="btn block" style="margin-top:8px" data-act="adminpinchange">비밀번호 변경</button>${ibm(`숫자 4~8자리. 바꾸면 모든 운영진이 새 번호로 들어옴.`)}</div>` : ""}
-  </div><div class="setsec" ${sx("practice")}>${S.admin ? `<h2>시뮬레이션(연습 데이터)${ib(`가상 경기를 만들어 미리 해 보고 지움`)}</h2><div class="panel pad">${ibm(`실제 회원 명단으로 원하는 단계의 가상 경기를 만듦. 만든 뒤 바로 그 단계 화면으로 이동함. 실제 경기와 회원 정보는 건드리지 않음.`)}
-    <div class="simgrid">${[...Object.entries(SIM).map(([k, [n]]) => [k, n, { apply: "신청 중인 경기, 신청자 12명", captain: "신청 마감, 18명 확정", draft: "주장 3명 입장한 드래프트 방", trade: "팀 구성이 끝난 상태" }[k], "mksim"]), ["mm", "경기모드", "팀 구성 완료, 오늘 날짜", "mkpractice"]].map(([k, n, d, act]) => {
-    const cnt = Object.values(S.sessions).filter((x) => x.practice && x.simKind === k).length;
-    return `<div class="simcell"><button class="btn" data-act="${act}" data-k="${k}"><b>${n}</b><small>${d}</small></button><button class="btn sm danger" data-act="clrsim" data-k="${k}" ${cnt ? "" : "disabled"}>지우기${cnt ? ` (${cnt})` : ""}</button></div>`;
-  }).join("")}</div>
-    <button class="btn danger block" style="margin-top:10px" data-act="clrpractice">연습 데이터 모두 지우기${Object.values(S.sessions).filter((x) => x.practice).length ? ` (${Object.values(S.sessions).filter((x) => x.practice).length}개)` : ""}</button></div>` : ""}
+  </div><div class="setsec" ${sx("practice")}>${S.admin ? `<h2>가상 테스트${ib(`서버에 아무것도 만들지 않고 이 화면에서만 해 봄`)}</h2><div class="panel pad">${ibm(`실제 회원 명단으로 원하는 단계의 가상 경기를 이 기기 화면 안에서만 띄움. 누르고 바꾸는 모든 것이 서버에 저장되지 않고, 다른 사람에게도 보이지 않음. 위쪽 "끝내기"나 새로고침하면 사라짐.`)}
+    <div class="simgrid vtgrid">${[...Object.entries(SIM).map(([k, [n]]) => [k, n, { apply: "신청 중인 경기, 신청자 12명", captain: "신청 마감, 18명 확정", draft: "주장 3명 입장한 드래프트 방", trade: "팀 구성이 끝난 상태" }[k]]), ["mm", "경기모드", "팀 구성 완료, 경기 진행"]].map(([k, n, d]) => `<div class="simcell"><button class="btn ${S.vt?.kind === k ? "primary" : ""}" data-act="vtstart" data-k="${k}"><b>${n}</b><small>${d}</small></button></div>`).join("")}</div>
+    ${(() => {
+    const n = Object.values(S.sessions).filter((x) => x.practice && !x.vt).length;
+    return n ? `<button class="btn danger block" style="margin-top:10px" data-act="clrpractice">예전에 만든 연습 데이터 지우기 (${n}개)</button>` : "";
+  })()}</div>` : ""}
   </div><div class="setsec" ${sx("practice")}>${S.admin && isMaster() ? `<h2>숨김 접속 기록${ib("숨김 보기 권한으로 운영모드에 들어온 기록. 마스터만 볼 수 있음")}</h2><div class="panel pad"><button class="btn" data-act="hidlog">기록 보기</button></div>` : ""}${S.admin && isSuper() ? `<h2>샘플 데이터</h2><div class="panel pad">${ibm(`화면 확인용 가상 회원, 지난 경기 2개, 다음 경기 1개를 넣거나 지움. 직접 입력한 데이터는 건드리지 않음.`)}<div class="row stack2"><button class="btn" data-act="addsample">샘플 데이터 넣기</button><button class="btn danger" data-act="clearsample">샘플 데이터 모두 지우기</button></div></div>` : ""}
   </div><div class="setsec" ${sx("me")}><div class="verbox"><div><span>앱 버전</span><b>${APP_VERSION}</b></div><div class="verbtns">${S.admin ? '<button class="btn sm" data-act="changelog">업데이트 내용</button>' : ""}<button class="btn sm" data-act="appreload">최신 버전 확인</button></div></div>
   ${ibm(`새 기능이 안 보이면 "최신 버전 확인"을 누르기.`)}</div></div>`;
@@ -8461,61 +8463,6 @@ async function addSampleManual() {
   });
   if (ok) toast(skipSid.size ? `샘플을 넣음. ${[...skipSid].map(fmtDate).join(", ")}은 이미 경기가 있어서 건너뜀.` : "샘플 데이터를 넣음.");
 }
-async function makePractice() {
-  const pool2 = Object.entries(S.players).filter(([, p]) => !isOut(p)).map(([id]) => id);
-  if (pool2.length < 9) {
-    toast("회원이 9명 이상 있어야 연습 경기를 만들 수 있음.");
-    return;
-  }
-  let d = today();
-  while (S.sessions[d]) {
-    const x = /* @__PURE__ */ new Date(d + "T00:00");
-    x.setDate(x.getDate() + 1);
-    d = `${x.getFullYear()}-${p2(x.getMonth() + 1)}-${p2(x.getDate())}`;
-  }
-  if (!confirm(`${fmtDate(d)}에 경기모드 연습용 경기(팀 구성까지 끝난 상태)를 만들까요?
-회원 중 ${Math.min(18, pool2.length)}명을 무작위로 세 팀에 나눔. 설정 → "연습 경기 지우기"로 언제든 지울 수 있음.`)) return;
-  const pick = [...pool2].sort(() => Math.random() - 0.5).slice(0, Math.min(18, pool2.length - pool2.length % 3));
-  const per = pick.length / 3;
-  const cols = ["RED", "BLUE", "WHITE"];
-  const teams = {}, captains = {};
-  K3.forEach((k, i) => {
-    const ps = pick.slice(i * per, (i + 1) * per);
-    teams[k] = { players: ps, colorName: cols[i] };
-    captains[k] = ps[0];
-  });
-  const ok = await w(() => S.store.set(sp(d), {
-    date: d,
-    time: "21:00",
-    venue: "용산 아이파크몰 The Base 7구장",
-    evpw: "",
-    notice: DEFAULTS.notice || "",
-    capacity: pick.length,
-    applyOpen: shiftDate(d, DEFAULTS.openDays, DEFAULTS.openTime),
-    applyClose: shiftDate(d, DEFAULTS.closeDays, DEFAULTS.closeTime),
-    stage: "trade",
-    draftStatus: "done",
-    applicants: pick,
-    waitlist: [],
-    captains,
-    captainTokens: { A: null, B: null, C: null },
-    order: [...K3],
-    picks: [],
-    pending: null,
-    teams,
-    timing: { ...DEF_TIMING },
-    mom: {},
-    no: 0,
-    practice: true,
-    simKind: "mm",
-    sample: true,
-    createdAt: Date.now()
-  }), `${fmtDate(d)} 연습 경기를 만듦. 하단 ⚽ 경기모드에서 시작해 보기.`);
-  if (ok) {
-    S.mmPick = d;
-    render();
-  }
-}
 function listCol(path) {
   return new Promise((res) => {
     let un = null, done = false;
@@ -8559,17 +8506,15 @@ function freeDate(from) {
   return d;
 }
 const SIM = { apply: ["신청접수", "apply"], captain: ["도우미 지정", "captain"], draft: ["드래프트", "draft"], trade: ["팀원조정", "trade"] };
-async function makeSim(kind) {
+function vtDoc(kind) {
   const pool2 = Object.entries(S.players).filter(([, p]) => !isOut(p)).map(([id]) => id);
   if (pool2.length < 12) {
-    toast("회원이 12명 이상 있어야 연습 데이터를 만들 수 있음.");
-    return;
+    toast("회원이 12명 이상 있어야 가상 테스트를 할 수 있음.");
+    return null;
   }
   const tmr = /* @__PURE__ */ new Date();
   tmr.setDate(tmr.getDate() + 1);
   const d = freeDate(`${tmr.getFullYear()}-${p2(tmr.getMonth() + 1)}-${p2(tmr.getDate())}`);
-  if (!confirm(`${fmtDate(d)}에 "${SIM[kind][0]}" 연습용 가상 경기를 만들까요?
-설정 → "연습 데이터 모두 지우기"로 언제든 지울 수 있음.`)) return;
   const mix2 = [...pool2].sort(() => Math.random() - 0.5);
   const n = Math.min(18, mix2.length - mix2.length % 3);
   const pick = mix2.slice(0, n);
@@ -8590,12 +8535,23 @@ async function makeSim(kind) {
     timing: { ...DEF_TIMING },
     mom: {},
     practice: true,
-    sample: true,
+    vt: true,
     createdAt: now,
     teams: Object.fromEntries(KEYS.map((k) => [k, { players: [], colorName: null }])),
     captains: { A: null, B: null, C: null }
   };
   let doc;
+  if (kind === "mm") {
+    const d0 = freeDate(today());
+    const teams = {}, captains = {};
+    const per = n / 3;
+    ["RED", "BLUE", "WHITE"].forEach((c, i) => {
+      const ps = pick.slice(i * per, (i + 1) * per);
+      teams[K3[i]] = { players: ps, colorName: c };
+      captains[K3[i]] = ps[0];
+    });
+    return [d0, { ...base, date: d0, simKind: "mm", applyOpen: shiftDate(d0, DEFAULTS.openDays, DEFAULTS.openTime), applyClose: shiftDate(d0, DEFAULTS.closeDays, DEFAULTS.closeTime), capacity: n, stage: "trade", draftStatus: "done", applicants: pick, waitlist: [], teams, captains }];
+  }
   if (kind === "apply") {
     const aps = mix2.slice(0, 12);
     doc = {
@@ -8635,18 +8591,10 @@ async function makeSim(kind) {
       doc = { ...base, ...closed, capacity: n, stage: "trade", draftStatus: "done", applicants: pick, waitlist: [], teams, captains };
     }
   }
-  if (await w(() => S.store.set(sp(d), doc), `${fmtDate(d)} ${SIM[kind][0]} 연습 경기를 만듦.`)) {
-    if (!S.sessions[d]) S.sessions[d] = doc;
-    S.sid = d;
-    S.tab = "run";
-    S.step = SIM[kind][1];
-    S.planSel = d;
-    render();
-    window.scrollTo(0, 0);
-  }
+  return [d, doc];
 }
 async function clearPractice(kind) {
-  const sids = Object.entries(S.sessions).filter(([, s]) => s.practice && (!kind || s.simKind === kind)).map(([id]) => id);
+  const sids = Object.entries(S.sessions).filter(([, s]) => s.practice && true).map(([id]) => id);
   if (!sids.length) {
     toast("지울 연습 데이터가 없음.");
     return;
@@ -8678,6 +8626,264 @@ async function clearSample() {
     for (let i = 0; i < targets.length; i += 12) await Promise.all(targets.slice(i, i + 12).map((p) => S.store.del(p)));
   });
   if (ok) toast(`샘플 데이터 ${targets.length}건을 지움.`);
+}
+const vtClone = (d) => d == null ? null : JSON.parse(JSON.stringify(d));
+function vtKind(p, d) {
+  if (!S.vt) return null;
+  p = String(p || "");
+  const ms = /^sessions\/([^/]+)(\/.*)?$/.exec(p);
+  if (ms && ms[1] === S.vt.sid) return ms[2] ? "sub" : "sess";
+  if (/^(pres\/|accessLog)/.test(p)) return "pass";
+  const mm = /^(matches|events)(?:\/(.+))?$/.exec(p);
+  if (mm) {
+    const id = mm[2], box = mm[1] === "matches" ? S.vt.m : S.vt.e;
+    if (d?.session === S.vt.sid || id && (box[id] || id.startsWith(S.vt.sid))) return mm[1][0];
+  }
+  return "drop";
+}
+function vtGet(k, p) {
+  const id = p.split("/").pop();
+  if (k === "sess") return S.vt.doc;
+  if (k === "m" || k === "e") return S.vt[k][id];
+  return S.vt.col[p.slice(0, p.lastIndexOf("/"))]?.[id];
+}
+function vtPut(k, p, d) {
+  var _a;
+  const id = p.split("/").pop();
+  const cl = vtClone(d);
+  if (k === "sess") {
+    if (!cl) {
+      vtEnd();
+      return;
+    }
+    S.vt.doc = cl;
+    S.sessions[S.vt.sid] = cl;
+  } else if (k === "m" || k === "e") {
+    const live = k === "m" ? S.matches : S.events;
+    if (cl) {
+      S.vt[k][id] = cl;
+      live[id] = cl;
+    } else {
+      delete S.vt[k][id];
+      delete live[id];
+    }
+  } else {
+    const c = p.slice(0, p.lastIndexOf("/"));
+    const o = (_a = S.vt.col)[c] || (_a[c] = {});
+    if (cl) o[id] = cl;
+    else delete o[id];
+    vtNotify(c);
+  }
+  renderSoon();
+}
+function vtList(c) {
+  return Object.entries(S.vt?.col[c] || {}).map(([id, d]) => ({ id, ...vtClone(d) }));
+}
+function vtNotify(c) {
+  for (const [cb, opt] of S.vt?.w[c] || []) {
+    let L = vtList(c);
+    if (opt?.order) L = L.sort((a, b) => (a[opt.order] || 0) - (b[opt.order] || 0)).slice(-(opt.limit || 100));
+    try {
+      cb(L);
+    } catch (e) {
+      console.error(e);
+    }
+  }
+}
+function vtDrop() {
+  if (Date.now() - (S.vtToast || 0) > 2500 && Date.now() - (S.lastTap || 0) < 1500) {
+    S.vtToast = Date.now();
+    toast("가상 테스트 중이라 실제 데이터에는 저장하지 않음.");
+  }
+}
+function vtPatch(d, ops) {
+  const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const at = (path) => {
+    const ks = path.split(".");
+    let o = d;
+    for (let i = 0; i < ks.length - 1; i++) {
+      if (o[ks[i]] == null || typeof o[ks[i]] !== "object") o[ks[i]] = {};
+      o = o[ks[i]];
+    }
+    return [o, ks[ks.length - 1]];
+  };
+  Object.entries(ops.set || {}).forEach(([k, v]) => {
+    const [o, key] = at(k);
+    o[key] = v;
+  });
+  Object.entries(ops.union || {}).forEach(([k, v]) => {
+    const [o, key] = at(k);
+    const arr = Array.isArray(o[key]) ? o[key] : [];
+    v.forEach((x) => {
+      if (!arr.some((y) => eq(x, y))) arr.push(x);
+    });
+    o[key] = arr;
+  });
+  Object.entries(ops.remove || {}).forEach(([k, v]) => {
+    const [o, key] = at(k);
+    if (Array.isArray(o[key])) o[key] = o[key].filter((y) => !v.some((x) => eq(x, y)));
+  });
+  return d;
+}
+function vtWrap() {
+  const st = S.store;
+  if (!st || st.__vt) return;
+  st.__vt = 1;
+  const W = (m, fn) => {
+    const f = st[m];
+    if (typeof f !== "function") return;
+    st[m] = (...a) => {
+      const k = vtKind(a[0], m === "set" || m === "add" ? a[1] : null);
+      if (!k || k === "pass" || k === "drop" && (m === "get" || m === "query" || m === "watchCol")) return f.apply(st, a);
+      return fn(k, ...a);
+    };
+  };
+  W("set", async (k, p, d) => {
+    if (k === "drop") return vtDrop();
+    vtPut(k, p, d);
+  });
+  W("update", async (k, p, d) => {
+    if (k === "drop") return vtDrop();
+    const cur2 = vtGet(k, p);
+    if (!cur2) throw Object.assign(new Error("not-found"), { code: "not-found" });
+    const n = vtClone(cur2);
+    for (const [kk, v] of Object.entries(d)) setDotted(n, kk, v);
+    vtPut(k, p, n);
+  });
+  W("add", async (k, p, d) => {
+    const id = "vt" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    if (k === "drop") {
+      vtDrop();
+      return id;
+    }
+    vtPut(k, p + "/" + id, d);
+    return id;
+  });
+  W("del", async (k, p) => {
+    if (k === "drop") return vtDrop();
+    vtPut(k, p, null);
+  });
+  W("txn", async (k, p, fn) => {
+    if (k === "drop") {
+      vtDrop();
+      return;
+    }
+    const nd = fn(vtClone(vtGet(k, p)));
+    if (nd == null) throw new Error("aborted");
+    vtPut(k, p, nd);
+  });
+  W("patch", async (k, p, ops) => {
+    if (k === "drop") return vtDrop();
+    const cur2 = vtGet(k, p);
+    if (!cur2) throw Object.assign(new Error("not-found"), { code: "not-found" });
+    vtPut(k, p, vtPatch(vtClone(cur2), ops));
+  });
+  W("get", async (k, p) => vtClone(vtGet(k, p)));
+  W("query", async (k, p, where) => {
+    const L = k === "m" || k === "e" ? Object.entries(S.vt[k]).map(([id, d]) => ({ id, ...vtClone(d) })) : vtList(p);
+    return L.filter((d) => (where || []).every(([f, op, v]) => op === "==" ? d[f] === v : op === ">=" ? d[f] >= v : true));
+  });
+  W("watchCol", (k, p, cb, opt) => {
+    var _a;
+    if (k !== "sub") return () => {
+    };
+    const ent = [cb, opt];
+    ((_a = S.vt.w)[p] || (_a[p] = [])).push(ent);
+    setTimeout(() => vtNotify(p), 0);
+    const vt = S.vt;
+    return () => {
+      const a = vt.w[p] || [];
+      const i = a.indexOf(ent);
+      if (i >= 0) a.splice(i, 1);
+    };
+  });
+  {
+    const q = st.query;
+    if (typeof q === "function") st.query = (p, where) => {
+      if (S.vt && (p === "matches" || p === "events") && (where || []).some((w2) => w2[0] === "session" && w2[2] === S.vt.sid)) return Promise.resolve(Object.entries(S.vt[p[0]]).map(([id, d]) => ({ id, ...vtClone(d) })));
+      return q.call(st, p, where);
+    };
+  }
+  {
+    const sf = st.stamp;
+    if (typeof sf === "function") st.stamp = () => S.vt ? Date.now() : sf.call(st);
+  }
+}
+function vtStart(kind) {
+  if (S.vt) vtEnd(true);
+  const r = vtDoc(kind);
+  if (!r) return;
+  const [d, doc] = r;
+  S.vt = { sid: d, kind, doc, m: {}, e: {}, col: {}, w: {} };
+  S.sessions[d] = doc;
+  S.sid = d;
+  S.planSel = d;
+  S.dIn = null;
+  S.sheet = null;
+  if (kind === "mm") {
+    S.mmPick = d;
+    S.tab = "mm";
+  } else {
+    S.tab = "run";
+    S.step = SIM[kind][1];
+  }
+  try {
+    S.unsubChat && S.unsubChat();
+  } catch {
+  }
+  S.unsubChat = null;
+  S.chat = [];
+  S.chatSid = null;
+  watchChat();
+  toast(`가상 테스트 시작: ${kind === "mm" ? "경기모드" : SIM[kind][0]}. 저장되지 않음.`);
+  render();
+  window.scrollTo(0, 0);
+}
+function vtEnd(quiet) {
+  const v = S.vt;
+  if (!v) return;
+  S.vt = null;
+  delete S.sessions[v.sid];
+  Object.keys(v.m).forEach((id) => delete S.matches[id]);
+  Object.keys(v.e).forEach((id) => delete S.events[id]);
+  if (S.sid === v.sid) {
+    S.sid = null;
+    try {
+      S.unsubChat && S.unsubChat();
+    } catch {
+    }
+    S.unsubChat = null;
+    S.chat = [];
+    S.chatSid = null;
+  }
+  if (S.mmPick === v.sid) S.mmPick = null;
+  S.step = null;
+  S.dIn = null;
+  S.sheet = null;
+  if (!quiet) {
+    S.tab = S.admin ? "settings" : "mhome";
+    S.setv = "practice";
+    toast("가상 테스트를 끝냄.");
+    render();
+    window.scrollTo(0, 0);
+  }
+}
+function vtBar() {
+  let b = document.getElementById("vtbar");
+  if (!S.vt) {
+    b && b.remove();
+    document.body.classList.remove("vt-on");
+    return;
+  }
+  if (!b) {
+    b = document.createElement("div");
+    b.id = "vtbar";
+    document.body.appendChild(b);
+  }
+  document.body.classList.add("vt-on");
+  const n = S.vt.kind === "mm" ? "경기모드" : SIM[S.vt.kind][0];
+  const html = `<span>🧪<br>가상<br>테스트</span><small>${n} · 저장 안 됨</small><button data-act="vtend" aria-label="가상 테스트 끝내기">끝내기</button>`;
+  if (b.innerHTML !== html) b.innerHTML = html;
 }
 const TIER = ["0순위", "1순위", "2순위", "3순위"];
 const tsMs = (v) => v == null ? null : typeof v === "number" ? v : v.toMillis ? v.toMillis() : v.seconds ? v.seconds * 1e3 + (v.nanoseconds || 0) / 1e6 : +v;
@@ -13460,10 +13666,6 @@ document.addEventListener("click", async (e) => {
       });
       break;
     }
-    case "clrsim":
-      if (!needAdmin()) break;
-      await clearPractice(el.dataset.k);
-      break;
     case "carsave": {
       const v = (document.getElementById("me-car")?.value || "").replace(/\s+/g, "").slice(0, 12);
       save("car", v);
@@ -13572,13 +13774,12 @@ document.addEventListener("click", async (e) => {
       }
       break;
     }
-    case "mksim":
+    case "vtstart":
       if (!needAdmin()) break;
-      await makeSim(el.dataset.k);
+      vtStart(el.dataset.k);
       break;
-    case "mkpractice":
-      if (!needAdmin()) break;
-      await makePractice();
+    case "vtend":
+      vtEnd();
       break;
     case "clrpractice":
       if (!needAdmin()) break;
@@ -16164,6 +16365,7 @@ function swipeTab(dir) {
       });
       if (key === "players" && isTest()) o[TEST_PID] = TEST_P;
       if (key === "players" && isMaster()) o[MASTER_PID] = MASTER_P;
+      if (key === "sessions" && S.vt) o[S.vt.sid] = S.vt.doc;
       S[key] = o;
       if (first) {
         first = false;
@@ -16200,6 +16402,7 @@ function swipeTab(dir) {
     }, null, onErr);
   };
   guardTest();
+  vtWrap();
   sub("players", "players");
   sub("sessions", "sessions");
   const CUT = (() => {
@@ -16216,6 +16419,7 @@ function swipeTab(dir) {
         const { id, ...rest } = d;
         o[id] = rest;
       });
+      if (S.vt) Object.assign(o, S.vt.m);
       S.matches = o;
       if (first) {
         first = false;
@@ -16258,6 +16462,7 @@ function swipeTab(dir) {
       const { id, ...rest } = d;
       o[id] = rest;
     });
+    if (S.vt) Object.assign(o, S.vt.e);
     S.events = o;
     renderSoon();
   }, { where: [["session", ">=", S.cut]] }, onErr);

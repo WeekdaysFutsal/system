@@ -4810,3 +4810,10 @@ html body .tcard ol.tpl .tp.cap>b{max-width:60%!important;overflow:hidden;text-o
 .dentry .de-caps small{font-size:11.5px;color:var(--muted)}
 .dentry .de-go{height:54px!important;font-size:17px!important;font-weight:900!important;width:100%}
 .dentry .de-tip{text-align:center;font-size:12px;color:var(--muted);margin-top:-6px}
+/* 0.6.95 가상 테스트 표시: 화면 가장자리 노란 테두리 + 오른쪽 가운데 탭 */
+body.vt-on::after{content:"";position:fixed;inset:0;border:3px solid #FFD21F;pointer-events:none;z-index:9998}
+#vtbar{position:fixed;right:0;top:42%;z-index:9999;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 5px 6px 7px;border-radius:10px 0 0 10px;background:#FFD21F;color:#1a1300;font-size:11px;font-weight:900;line-height:1.15;text-align:center;box-shadow:-2px 3px 12px rgba(0,0,0,.35)}
+#vtbar span{max-width:44px;white-space:normal;word-break:keep-all}
+#vtbar small{display:none}
+#vtbar button{border:0;border-radius:6px;background:#1a1300;color:#FFD21F;font-size:11px;font-weight:800;padding:5px 5px;cursor:pointer;white-space:nowrap}
+.vtgrid .simcell{grid-template-columns:1fr}
