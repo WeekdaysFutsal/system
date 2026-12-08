@@ -102,7 +102,7 @@ function viewMembers0() {
     <td><input class="cell w-memo" type="text" value="${esc(r.memo)}" title="${esc(r.memo)}" placeholder="메모" data-in="mcell" data-id="${r.id}" data-f="memo"></td>
     <td class="num"><button class="attcell" data-act="attp" data-id="${r.id}"><b>${r.att}</b>회</button></td><td class="num"><div class="att-rate sm"><div class="att-bar"><i style="width:${r.attr}%"></i></div><span>${r.attr}%</span></div></td><td class="num">${r.attLast ? r.attLast.slice(5).replace('-', '.') : '-'}</td>
     <td class="acts"><button class="btn sm danger" data-act="mdel" data-id="${r.id}">삭제</button></td></tr>`).join('')}</tbody></table></div>
-  ${ibm(`칸을 눌러 바로 고치면 저장됨. 회원 유형: 운영진(운영모드) · 특별회원(운영모드) · 정회원 · 장불회원(쉬는 회원, 신청·명단에서 빠짐) · 게스트. 장불회원으로 바꿔도 지난 기록은 그대로 남음. 탈퇴·제명은 위 '탈퇴·제명' 메뉴에서 관리함. 정회원이 ${MISS_N}회 연속 불참하면 줄이 주황색이 되고 이름 옆에 ⚠️가 뜸. ⚠️를 누르거나 마우스를 올리면 몇 회 연속 불참인지 보임. 연락처와 메모는 운영모드에서만 보임.`)}`;
+  ${ibm(`칸을 눌러 바로 고치면 저장됨. 회원 유형: 운영진(운영모드) · 특별회원(일반 모드) · 정회원 · 장불회원(쉬는 회원, 신청·명단에서 빠짐) · 게스트. 장불회원으로 바꿔도 지난 기록은 그대로 남음. 탈퇴·제명은 위 '탈퇴·제명' 메뉴에서 관리함. 정회원이 ${MISS_N}회 연속 불참하면 줄이 주황색이 되고 이름 옆에 ⚠️가 뜸. ⚠️를 누르거나 마우스를 올리면 몇 회 연속 불참인지 보임. 연락처와 메모는 운영모드에서만 보임.`)}`;
   return h;
 }
 function parseMemberLines(txt) {
