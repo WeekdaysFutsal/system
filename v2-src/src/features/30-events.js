@@ -164,7 +164,6 @@ document.addEventListener('click', async e => {
     case 'adminpinchange': { if (!needAdmin()) break; const cur = document.getElementById('apc-cur')?.value || '', n1 = document.getElementById('apc-new')?.value || '', n2 = document.getElementById('apc-new2')?.value || '';
       if (!(await adminPinOk(cur))) { toast('현재 운영모드 비밀번호가 다름.'); break } if (!/^\d{4,8}$/.test(n1)) { toast('새 비밀번호는 숫자 4~8자리로 정하기.'); break } if (n1 !== n2) { toast('새 비밀번호 두 번이 서로 다름.'); break }
       const nh = await sha('wd-admin:' + n1); if (await w(() => S.store.set('meta/admin', { h: nh, at: Date.now() }), '운영모드 비밀번호를 바꿈. 다른 운영진에게도 알리기.')) ['apc-cur', 'apc-new', 'apc-new2'].forEach(i => { const x = document.getElementById(i); if (x) x.value = '' }); break }
-    case 'clrsim': if (!needAdmin()) break; await clearPractice(el.dataset.k); break;
     case 'carsave': { const v = (document.getElementById('me-car')?.value || '').replace(/\s+/g, '').slice(0, 12); save('car', v); const pid = myPid(); if (pid) { try { await S.store.set('contacts/' + pid, { ...(S.contacts?.[pid] || {}), car: v }) } catch { } } toast(v ? '차량번호를 저장함.' : '차량번호를 지움.'); break }
     case 'appreload': toast('최신 버전을 불러오는 중…'); setTimeout(() => location.reload(), 300); break;
     case 'dutyreq': { const me = myPid(); if (!me) { toast('로그인 후 신청할 수 있음.'); break } const ss = S.sessions[id]; const k = el.dataset.k; const on = !!ss?.dutyReq?.[k]?.[me];
@@ -183,8 +182,8 @@ document.addEventListener('click', async e => {
     case 'mmgrab': await mmGrab(S.mmSid); break;
     case 'mmtake': { const s = S.sessions[S.mmSid]; const c = mmCtl(s); if (!c.free && !c.stale && !c.mine) break; if (!c.free && !confirm(`${c.name} 님 대신 경기 진행을 맡을까요?`)) break; if (await mmTake(S.mmSid, !c.free)) toast('이제 내가 경기를 진행함.'); else toast('다른 사람이 먼저 진행을 맡음.'); break }
     case 'mmrelease': { const s = S.sessions[S.mmSid]; if (s && liveAny() && !confirm('경기가 진행 중. 진행을 넘기면 휘슬은 새 진행자 폰에서 울림. 넘길까요?')) break; await mmRelease(S.mmSid); { const s1 = S.sessions[S.mmSid]; (S.mmRel ??= {})[S.mmSid + mmC(s1)] = s1[CK('mmAuth', mmC(s1))] || 'ops' } break }
-    case 'mksim': if (!needAdmin()) break; await makeSim(el.dataset.k); break;
-    case 'mkpractice': if (!needAdmin()) break; await makePractice(); break;
+    case 'vtstart': if (!needAdmin()) break; vtStart(el.dataset.k); break;
+    case 'vtend': vtEnd(); break;
     case 'clrpractice': if (!needAdmin()) break; await clearPractice(); break;
     case 'mmtoggle': audio(); S.tab = S.tab === 'mm' ? 'mhome' : 'mm'; keepAwake(S.tab === 'mm'); S.sub = null; render(); window.scrollTo(0, 0); break;
     case 'mmpp': if (!mmIsCtl() && !S.admin) break; S.sheet = { type: 'mmpair', mid: id }; render(); break;
