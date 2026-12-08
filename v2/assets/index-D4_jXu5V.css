@@ -4776,3 +4776,6 @@ html body .tcard .tchd>small{opacity:.8}
   html.th-xmas.th-np.th-np.th-np.th-np body .tabs nav:has(>button:nth-child(5))>button:not(.mmtab){flex-direction:column!important;gap:3px!important;height:58px!important;min-height:58px!important;padding:6px 2px!important;font-size:12px!important;line-height:1.1!important;letter-spacing:0!important;white-space:nowrap}
   html.th-xmas.th-np.th-np.th-np.th-np body .tabs nav:has(>button:nth-child(5))>button:not(.mmtab) svg.xi{width:22px!important;height:22px!important;margin:0!important}
 }
+
+/* 0.6.87 설정 토글: 'ON/OFF' 글자 오른쪽에 스위치, 칸 오른쪽 끝에 붙임 */
+html body .e-pref>.eg-tg{margin-left:auto!important;flex-direction:row-reverse;gap:8px}
