@@ -190,7 +190,7 @@ function courtMs(s, c) {
 const recTeams = (n) => n >= 22 ? 4 : n >= 13 ? 3 : 2;
 const PAIRS = [["A", "B"], ["B", "C"], ["C", "A"]];
 const STAGES = [["apply", "신청"], ["captain", "주장"], ["draft", "드래프트"], ["trade", "밸런스 조정"], ["notice", "공지"], ["match", "경기"]];
-const APP_VERSION = "0.6.93";
+const APP_VERSION = "0.6.94";
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 };
 const PALETTE = CFG.colors || [{ name: "BLUE", color: "#1E46C8" }, { name: "BLACK", color: "#16181C" }, { name: "RED", color: "#D7263D" }, { name: "WHITE", color: "#F2F3F5" }, { name: "YELLOW", color: "#F5C518" }, { name: "GREEN", color: "#1E9E57" }];
 const NEUTRAL = { A: "#5B6573", B: "#8A939E", C: "#B3BAC4", D: "#4A5260" };
@@ -4697,6 +4697,7 @@ function viewSheet() {
   return h;
 }
 const CHANGELOG = [
+  ["0.6.94", "2026.12.08", ['[운영진] 설정 › 운영에서 "서비스 상태(베타테스트 중)"와 "기록실 개인 순위 방식" 항목 삭제 (지금 적용된 상태 그대로 유지: 베타 기능 사용 · 순위는 승점)']],
   ["0.6.93", "2026.12.08", ['휴대폰 운영 모드 드래프트: 한 화면에 다 담기 어려워 입장 카드만 먼저 보여 주고, "드래프트 입장"을 누르면 상단·하단 메뉴 없이 드래프트 전용 화면으로 전환 (‹ 로 돌아오기)']],
   ["0.6.92", "2026.12.08", ["휴대폰 드래프트 화면: 화면 세로가 짧을 때 가운데 경기장(카드 뽑기 · 선수 고르기)이 납작하게 눌리던 것 → 팀 칸 빈 공간을 줄여 경기장 높이 확보"]],
   ["0.6.91", "2026.12.08", ["팀 구성 카드: 휴대폰에서 주장 C 띠가 이름을 가리던 것 → 띠를 오른쪽 끝에 작게, 이름은 가운데에 다 보이게"]],
@@ -5825,8 +5826,6 @@ function viewSettings() {
   </div><div class="setsec ss-noti" ${sx("me")}>${S.auth && !S.admin ? `<h2>알림</h2>${notiCard()}` : ""}
   </div><div class="setsec" ${sx("sync")}>${sheetCard()}${rcptCard()}${ytCard()}
   </div><div class="setsec ss-pref" ${sx("me")}><h2>화면 · 소리</h2><div class="panel pad e-prefs">${themeRow()}<div class="e-pref"><span>휘슬</span>${egToggle("whistle", S.whistle, "휘슬")}</div>${ibm(`웹에서는 휘슬이 울리려면 경기 화면을 켜 두어야 함.`)}</div>
-    </div><div class="setsec" ${sx("ops")}>${S.admin ? `<h2>서비스 상태</h2><div class="panel pad"><div class="betarow"><div><b>${betaOn() ? "🧪 베타테스트 중" : "✅ 정식 서비스"}</b>${ib(betaOn() ? "운영진이 신청자 순번을 바꿀 수 있음(카톡 투표 결과 반영용)." : "신청 순번은 서버 도착 시각으로만 정해지고, 바꿀 수 없음.")}</div><button class="btn ${betaOn() ? "primary" : ""}" data-act="betatoggle">${betaOn() ? "정식 오픈하기" : "베타로 되돌리기"}</button></div></div>` : ""}
-    </div><div class="setsec" ${sx("ops")}>${S.admin ? `<h2>기록실 개인 순위 방식${ib(`고른 방식으로 기록실 개인 순위 탭과 내 정보 시즌 기록이 바뀜. 모든 회원에게 같이 적용됨.`)}</h2><div class="panel pad"><div class="rk-mode" role="radiogroup" aria-label="개인 순위 방식">${[["pts", "승점", "1위 3점 · 2위 1점 · 3위 0점<br>2팀이면 2위 0점 · 승점 합계로 순위"], ["rate", "승률", "그날 우리 팀 1위 = 1승<br>1위 한 경기 ÷ 참가한 경기 · 3경기 미만 제외"]].map(([k, n, d]) => `<button class="${rankMode() === k ? "on" : ""}" data-act="rankmode" data-v="${k}" role="radio" aria-checked="${rankMode() === k}"><b>${n}</b><small>${d}</small></button>`).join("")}</div></div>` : ""}
     </div><div class="setsec" ${sx("ops")}>${S.admin ? `<h2>운영비 정산 규칙</h2><div class="panel pad stl-cfg">${(() => {
     const cf = stlCfg();
     return STL_CFG.map(([k, l, d]) => `<label class="stl-f"><span><b>${l}</b>${ib(d)}</span><span class="stl-m"><input class="inp" inputmode="numeric" data-in="stlcfg" data-k="${k}" value="${(+cf[k] || 0).toLocaleString("ko-KR")}" aria-label="${l}"><em>원</em></span></label>`).join("") + [["bank", "입금 은행", "예: 카카오뱅크"], ["acct", "계좌번호", "예: 3333-01-1234567"], ["holder", "예금주", "예: 박종현"]].map(([k, l, ph]) => `<label class="stl-f"><span><b>${l}</b>${k === "bank" ? ib("정산 공지 이미지와 안내문에 나옴") : ""}</span><input class="inp stl-t" type="text" data-in="stlcfgt" data-k="${k}" value="${esc(cf[k] || "")}" placeholder="${ph}" aria-label="${l}"></label>`).join("") + `<div class="stl-f"><span><b>벌금 쓰임</b><small>보태면 구장 사용료에서 먼저 빼고 나눔</small></span><span class="stl-seg" role="group">${[[true, "운영비에 보태기"], [false, "회비로 적립"]].map(([v, t2]) => `<button class="${!!cf.penUse === v ? "on" : ""}" data-act="stlpen" data-v="${v ? 1 : 0}" aria-pressed="${!!cf.penUse === v}">${t2}</button>`).join("")}</span></div><p class="note" style="margin-bottom:0">예) ${[13180, 13260].map((x) => `${wn(x)} → ${wn(stlRound(x, +cf.unit || 0, +cf.cut || 0))}`).join(" · ")}</p>`;
