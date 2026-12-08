@@ -4916,3 +4916,8 @@ html.th-nw .wx.night{background-color:transparent!important}
 html.th-nw .wx i{opacity:.35}
 /* 화이트: 경기 결과 스코어보드 점수가 흰 글씨라 안 보이던 것 */
 html.th-nw body .gc .gc-sb>b.gc-s.gc-s.gc-s{color:#111827!important}
+
+/* 0.6.107 크게 보기(전체화면 점수판): 하단 메뉴 숨기고, 득점자 선택 등 팝업은 점수판 위에 */
+body.fs-on .tabs nav{display:none!important}
+body.fs-on .scrim{z-index:1600!important}
+body.fs-on .toast{z-index:1700!important}
