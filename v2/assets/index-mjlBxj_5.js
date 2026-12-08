@@ -190,7 +190,7 @@ function courtMs(s, c) {
 const recTeams = (n) => n >= 22 ? 4 : n >= 13 ? 3 : 2;
 const PAIRS = [["A", "B"], ["B", "C"], ["C", "A"]];
 const STAGES = [["apply", "신청"], ["captain", "주장"], ["draft", "드래프트"], ["trade", "밸런스 조정"], ["notice", "공지"], ["match", "경기"]];
-const APP_VERSION = "0.6.98";
+const APP_VERSION = "0.6.99";
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 };
 const PALETTE = CFG.colors || [{ name: "BLUE", color: "#1E46C8" }, { name: "BLACK", color: "#16181C" }, { name: "RED", color: "#D7263D" }, { name: "WHITE", color: "#F2F3F5" }, { name: "YELLOW", color: "#F5C518" }, { name: "GREEN", color: "#1E9E57" }];
 const NEUTRAL = { A: "#5B6573", B: "#8A939E", C: "#B3BAC4", D: "#4A5260" };
@@ -4624,6 +4624,7 @@ function viewSheet() {
 안준영">${S.sid === "2026-10-29" ? "창민\n양성필\n손준민\nHY\n강휘민\n고광원\n도형\n이도형\nF.M. 한준호\n정광호\nF.M. 이영수\nF.M. 김민준\nF.M. 김바우\nF.M. 이정욱\nF.M. 조덕기\nF.M. 강래형\n태현\njb\nF.M. 권순업\nF.M. 손효석\nF.M. 김희태\nDean\nF.M. 백종성\n동환\n알레" : ""}</textarea><button class="btn block" style="margin-top:8px" data-act="kakaoparse">이름 확인하기</button></details>` : `<p>${L.filter((x) => x.use).length}명을 이 순서대로 맨 앞에 놓음. 이름이 맞는지 확인하고 반영을 누르기.${S.kkFromImg ? " 카톡 화면에 보이는 순서(위→아래)대로 읽음. 투표 순서가 반대라면 <b>순서 뒤집기</b>를 누르기." : ""}</p>${S.kkFromImg ? '<button class="btn sm" data-act="kakaorev" style="margin-bottom:8px">⇅ 순서 뒤집기</button>' : ""}<div class="kk-list">${L.map((x, i) => `<div class="kk-row ${x.pid ? "" : x.guess ? "warn" : "bad"}"><em>${i + 1}</em><span>${esc(x.raw)}</span><select class="inp" data-in="kkpick" data-i="${i}"><option value="">${x.pid || x.guess ? "건너뛰기" : "명단에 없음 · 건너뛰기"}</option>${byName(Object.keys(S.players)).map((id) => `<option value="${id}" ${x.use === id ? "selected" : ""}>${esc(pname(id))}${x.guess === id && !x.pid ? " (혹시?)" : ""}</option>`).join("")}</select></div>`).join("")}</div>
       <div class="row" style="margin-top:10px"><button class="btn" data-act="kakaoback">← 다시 하기</button><button class="btn primary" data-act="kakaoapply">반영하기</button></div>`}`;
   } else if (sh.type === "colf") h += colFilterSheet(sh.k);
+  else if (sh.type === "mdetail") h += mDetailSheet(sh.id);
   else if (sh.type === "rxpop") h += rxPopSheet(sh);
   else if (sh.type === "rxall") h += rxAllSheet(sh);
   else if (sh.type === "myrec") h += myRecSheet();
@@ -4699,6 +4700,7 @@ function viewSheet() {
   return h;
 }
 const CHANGELOG = [
+  ["0.6.99", "2026.12.08", ["[운영진] 모바일 회원 관리: 표 대신 이름 · 회원 유형 · 상세보기만 보이는 목록으로 — 상세보기를 누르면 생년월일 · 연락처 · 메모 · 로그인 · 출석을 보고 바로 고침", "MY › 내 정보: 연락처 · 생년월일을 직접 입력해서 저장 (운영진 회원 관리에 그대로 반영)", "차량번호를 저장할 때 운영진이 적어 둔 연락처 · 메모가 지워지던 문제 수정"]],
   ["0.6.98", "2026.12.08", ["드래프트 팀 색 고르기 · 팀 색 바꾸기 팝업 · 팀 공지 팀 색 줄 · 드래프트 입장 주장 카드도 팀 카드와 같은 디자인으로 (그라데이션 + 엠블럼 무늬)"]],
   ["0.6.97", "2026.12.08", ["기록 › 경기 결과: 득점자가 없는 경기도 같은 카드 모양(득점자 칸 포함)으로 표시", "PC: 경기 카드를 화면 끝까지 늘리지 않고 알맞은 고정 크기로, 득점자가 많으면 카드 안에서 스크롤"]],
   ["0.6.96", "2026.12.08", ["기록 › 경기 결과: 경기 카드 높이를 화면에 맞춰 고정하고, 득점자가 많으면 득점자 칸만 터치·휠로 스크롤 (전체 페이지 스크롤 없음)"]],
@@ -10795,6 +10797,38 @@ addEventListener("appinstalled", () => {
   } catch {
   }
 });
+function myContact() {
+  const pid = myPid();
+  if (!pid) return {};
+  if (S.contacts?.[pid]) return S.contacts[pid];
+  if (S.myC?.pid === pid) return S.myC.d || {};
+  if (S.store && !S.myCLoading) {
+    S.myCLoading = true;
+    S.store.get("contacts/" + pid).then((d) => {
+      S.myC = { pid, d: d || {} };
+      S.myCLoading = false;
+      render();
+    }).catch(() => {
+      S.myCLoading = false;
+    });
+  }
+  return {};
+}
+async function saveMyContact(patch) {
+  const pid = myPid();
+  if (!pid) return false;
+  const cur2 = await S.store.get("contacts/" + pid) || {};
+  delete cur2.id;
+  const d = { ...cur2, ...patch };
+  await S.store.set("contacts/" + pid, d);
+  S.myC = { pid, d };
+  if (S.contacts) S.contacts[pid] = d;
+  return true;
+}
+const fmtTel = (v) => {
+  const n = String(v || "").replace(/[^0-9]/g, "");
+  return n.replace(/^(01\d)(\d{3,4})(\d{4})$/, "$1-$2-$3") || "";
+};
 function myCar() {
   const pid = myPid();
   return pid && S.contacts?.[pid]?.car || load("car", "") || "";
@@ -10809,7 +10843,12 @@ function loginCard() {
     const auto = !!load("auth", null);
     return `<div class="panel pad logged"><div class="lg-me"><span class="av on">${esc(pname(S.auth.pid).slice(-2))}</span><div><b>${esc(pname(S.auth.pid))}</b><small>${auto ? "자동 로그인 켜짐" : "이번 접속에만 로그인"}</small></div></div>
       <div class="row"><button class="btn" data-act="pinchange">비밀번호 변경</button><button class="btn" data-act="logout">로그아웃</button></div>
-      <div class="field" style="margin:4px 0 0"><label for="me-car">🚗 내 차량번호${ib("주차 신청할 때 자동으로 채워짐")}</label><div style="display:flex;gap:8px"><input id="me-car" class="inp" type="text" maxlength="12" placeholder="예: 12가3456" value="${esc(myCar())}" autocomplete="off"><button class="btn" data-act="carsave">저장</button></div></div></div>`;
+      <div class="field" style="margin:4px 0 0"><label for="me-car">🚗 내 차량번호${ib("주차 신청할 때 자동으로 채워짐")}</label><div style="display:flex;gap:8px"><input id="me-car" class="inp" type="text" maxlength="12" placeholder="예: 12가3456" value="${esc(myCar())}" autocomplete="off"><button class="btn" data-act="carsave">저장</button></div></div>
+      ${(() => {
+      const c = myContact();
+      return `<div class="field" style="margin:4px 0 0"><label for="me-phone">📞 연락처${ib("운영진만 볼 수 있음. 경기 연락이 필요할 때 씀.")}</label><input id="me-phone" class="inp" type="tel" inputmode="tel" maxlength="13" placeholder="010-0000-0000" value="${esc(c.phone || "")}" autocomplete="tel"></div>
+      <div class="field" style="margin:4px 0 0"><label for="me-birth">🎂 생년월일${ib("숫자 6자리 (예: 900101)")}</label><div style="display:flex;gap:8px"><input id="me-birth" class="inp" type="text" inputmode="numeric" maxlength="8" placeholder="예: 900101" value="${esc(c.birth || "")}" autocomplete="off"><button class="btn" data-act="mesave">저장</button></div></div>`;
+    })()}</div>`;
   }
   return `<div class="panel">${loginFields("lg", S.me)}<div class="pad" style="padding-top:4px"><button class="btn primary block" data-act="login">로그인</button></div></div>`;
 }
@@ -12312,6 +12351,25 @@ function colFilterSheet(k) {
     <div class="cf-list">${shown.map((v) => `<label class="cf-item"><input type="checkbox" data-in="colfv" value="${esc(v)}" ${tmp.includes(v) ? "checked" : ""}><span>${v === "" ? '<i class="muted">(비어 있음)</i>' : esc(v)}</span><small>${cnt[v]}</small></label>`).join("") || '<p class="muted">맞는 값이 없음.</p>'}</div>
     <div class="row" style="margin-top:12px"><button class="btn" data-act="colclear" data-k="${k}">필터 해제</button><button class="btn primary" data-act="colapply" data-k="${k}" ${tmp.length ? "" : "disabled"}>적용</button></div>`;
 }
+function mDetailSheet(id) {
+  const p = S.players[id];
+  if (!p) return '<p class="empty">회원 정보가 없음.</p>';
+  const r = memberRows().find((x) => x.id === id) || {};
+  const c = S.contacts?.[id] || {};
+  const st = mstatus(p);
+  const ms = missStreaks()[id] || 0;
+  const fd = (l, v) => `<div class="md-f"><span>${l}</span><div>${v}</div></div>`;
+  return `<h4>${esc(p.name)}${ms >= MISS_N ? ` <small class="ml-warn">⚠️ ${ms}회 연속 불참</small>` : ""}</h4><div class="mdet">
+    ${fd("이름", `<input class="inp" type="text" value="${esc(p.name)}" data-in="mcell" data-id="${id}" data-f="name">`)}
+    ${fd("회원 유형", `<select class="inp st-${st}" data-in="mcell" data-id="${id}" data-f="status">${Object.entries(MSTAT).map(([k, n]) => `<option value="${k}" ${st === k ? "selected" : ""}>${n}</option>`).join("")}</select>`)}
+    ${fd("로그인", S.authMap?.[id] ? `<span class="muted">등록됨</span> <button class="btn sm" data-act="pinreset" data-id="${id}">초기화</button>` : '<span class="muted">미등록</span>')}
+    ${fd("생년월일", `<input class="inp" type="text" inputmode="numeric" maxlength="8" value="${esc(c.birth || "")}" placeholder="예: 900101" data-in="mcell" data-id="${id}" data-f="birth">`)}
+    ${fd("연락처", `<div class="md-tel"><input class="inp" type="tel" value="${esc(c.phone || "")}" placeholder="010-0000-0000" data-in="mcell" data-id="${id}" data-f="phone">${c.phone ? `<a class="btn sm" href="tel:${esc(c.phone.replace(/[^0-9+]/g, ""))}">📞 전화</a>` : ""}</div>`)}
+    ${fd("메모", `<input class="inp" type="text" value="${esc(c.memo || "")}" placeholder="메모" data-in="mcell" data-id="${id}" data-f="memo">`)}
+    ${fd("출석", `<button class="btn sm" data-act="attp" data-id="${id}">${r.att || 0}회 · 출석률 ${r.attr || 0}% ›</button>`)}
+    ${fd("최근 출석", r.attLast ? r.attLast.replace(/-/g, ".") : "-")}
+  </div><div class="row" style="margin-top:14px"><button class="btn danger" data-act="mdel" data-id="${id}">회원 삭제</button></div>`;
+}
 function viewMembers() {
   const mv = ["att", "out"].includes(S.memv) ? S.memv : "list";
   const nOut = Object.values(S.players).filter(isGone).length;
@@ -12370,6 +12428,10 @@ function viewMembers0() {
     <td><input class="cell w-memo" type="text" value="${esc(r.memo)}" title="${esc(r.memo)}" placeholder="메모" data-in="mcell" data-id="${r.id}" data-f="memo"></td>
     <td class="num"><button class="attcell" data-act="attp" data-id="${r.id}"><b>${r.att}</b>회</button></td><td class="num"><div class="att-rate sm"><div class="att-bar"><i style="width:${r.attr}%"></i></div><span>${r.attr}%</span></div></td><td class="num">${r.attLast ? r.attLast.slice(5).replace("-", ".") : "-"}</td>
     <td class="acts"><button class="btn sm danger" data-act="mdel" data-id="${r.id}">삭제</button></td></tr>`).join("")}</tbody></table></div>
+  <div class="mlist">${rows.map((r) => {
+    const ms = (MS[r.id] || 0) >= MISS_N;
+    return `<div class="ml-row ${ms ? "miss10" : ""}"><b class="ml-nm">${esc(r.name)}${ms ? `<i class="ml-warn" title="${MS[r.id]}회 연속 불참">⚠️</i>` : ""}</b><span class="ml-st st-${r.status}">${MSTAT[r.status] || r.status}</span><button class="btn sm" data-act="mdetail" data-id="${r.id}">상세보기</button></div>`;
+  }).join("")}</div>
   ${ibm(`칸을 눌러 바로 고치면 저장됨. 회원 유형: 운영진(운영모드) · 특별회원(일반 모드) · 정회원 · 장불회원(쉬는 회원, 신청·명단에서 빠짐) · 게스트. 장불회원으로 바꿔도 지난 기록은 그대로 남음. 탈퇴·제명은 위 '탈퇴·제명' 메뉴에서 관리함. 정회원이 ${MISS_N}회 연속 불참하면 줄이 주황색이 되고 이름 옆에 ⚠️가 뜸. ⚠️를 누르거나 마우스를 올리면 몇 회 연속 불참인지 보임. 연락처와 메모는 운영모드에서만 보임.`)}`;
   return h;
 }
@@ -13699,13 +13761,26 @@ document.addEventListener("click", async (e) => {
       });
       break;
     }
+    case "mesave": {
+      if (!myPid()) break;
+      const ph = fmtTel(document.getElementById("me-phone")?.value), bRaw = (document.getElementById("me-birth")?.value || "").trim(), b = bRaw.replace(/[^0-9]/g, "");
+      if ((document.getElementById("me-phone")?.value || "").trim() && !/^01\d-\d{3,4}-\d{4}$/.test(ph)) {
+        toast("연락처는 010-0000-0000 형식으로 적기.");
+        break;
+      }
+      if (b && !/^(\d{6}|\d{8})$/.test(b)) {
+        toast("생년월일은 숫자 6자리(예: 900101)로 적기.");
+        break;
+      }
+      if (await w(() => saveMyContact({ phone: ph, birth: b }), "연락처 · 생년월일을 저장함.")) render();
+      break;
+    }
     case "carsave": {
       const v = (document.getElementById("me-car")?.value || "").replace(/\s+/g, "").slice(0, 12);
       save("car", v);
-      const pid = myPid();
-      if (pid) {
+      if (myPid()) {
         try {
-          await S.store.set("contacts/" + pid, { ...S.contacts?.[pid] || {}, car: v });
+          await saveMyContact({ car: v });
         } catch {
         }
       }
@@ -15254,6 +15329,10 @@ ${ids.slice(0, 8).map(pname).join(", ")}${ids.length > 8 ? " …" : ""}
       S.sheet = { type: "attp", id };
       render();
       break;
+    case "mdetail":
+      S.sheet = { type: "mdetail", id };
+      render();
+      break;
     case "attimp":
       if (!needAdmin()) break;
       S.attImp = {};
@@ -15600,6 +15679,10 @@ ${ids.slice(0, 8).map(pname).join(", ")}${ids.length > 8 ? " …" : ""}
         } catch {
         }
       }, "삭제함.");
+      if (S.sheet?.type === "mdetail") {
+        S.sheet = null;
+        render();
+      }
       break;
     }
     case "maddgo": {
