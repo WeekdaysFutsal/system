@@ -74,7 +74,7 @@ function feltHTML(s, ph) {
   if (ph === 'color') { const n = joinedCount(s); const can = S.admin ? !!S.adminTeam : (my && s.room?.[my]?.in && !team(s, my).picked);
     return `<div class="fx"><div class="rnd">STEP 1 · 팀 색 선택</div><b>${my && !s.room?.[my]?.in ? '입장하기를 누르면 팀 색을 고를 수 있음' : my && team(s, my).picked ? '다른 주장들이 색을 고르는 중' : my ? '우리 팀 색을 고르기!' : '주장들이 팀 색을 고르는 중'}</b><p>주장 입장 ${n}/3, 먼저 고른 팀이 그 색을 가져감.</p>
       <div class="cswatch sm">${PALETTE.map(p => { const by = KEYS.find(o => s.teams?.[o]?.colorName === p.name);
-        return `<button class="csw" style="background:${p.color};color:${inkOn(p.color)}" data-act="pickcolor" data-c="${p.name}" ${by || !can ? 'disabled' : ''}>${p.name}${by ? `<small>${by}팀</small>` : ''}</button>` }).join('')}</div>
+        return `<button class="csw tgr" style="--tc:${p.color};--ti:${inkOn(p.color)}" data-act="pickcolor" data-c="${p.name}" ${by || !can ? 'disabled' : ''}><img class="tm-emb" src="${EMBLEM_SRC}" alt="" aria-hidden="true"><span>${p.name}</span>${by ? `<small>${by}팀</small>` : ''}</button>` }).join('')}</div>
       ${S.admin ? `<div class="admsel"><small>대신 고르기</small>${TK(s).filter(k => !team(s, k).picked).map(k => `<button class="btn sm${S.adminTeam === k ? ' primary' : ''}" data-act="adminteam" data-k="${k}">${k}팀</button>`).join('')}</div>` : ''}${recolorBtns(s, my)}</div>` }
   if (ph === 'order') { const n = joinedCount(s); const rc = recolorBtns(s, my);
     return `<div class="fx"><div class="rnd">STEP 2 · 순번 정하기</div><b>팀 색이 모두 정해짐!</b><p>${S.admin ? '순번 정하는 방법을 고르기.' : '운영진이 순번 정하기를 시작하면 참여할 수 있음.'}</p>${rc}
@@ -251,7 +251,7 @@ function vNotice(s, inMenu) {
   if (!img) queueMicrotask(refreshPoster);
   const picker = ad ? designPanel('team', S.sid, teamDesign(s)) : '';
   if (ad) queueMicrotask(() => fillThumbs('team', S.sid));
-  const my0 = myTeam(s); const crow = (ad || my0) ? `<h2>팀 색${ib('팀 색을 누르면 바꿀 수 있음. 바꾸면 포스터도 새로 만들어짐.')}</h2><div class="tcolrow" style="--n:${nT(s)}">${TK(s).map(k => { const t = team(s, k); const can = ad || my0 === k; return `<button class="tcol" style="--tc:${t.color};--ti:${inkOn(t.color)}" ${can ? `data-act="colorpick" data-k="${k}"` : 'disabled'}><b>${esc(t.name)}</b>${can ? '<small>색 변경 ▾</small>' : ''}</button>` }).join('')}</div>` : '';
+  const my0 = myTeam(s); const crow = (ad || my0) ? `<h2>팀 색${ib('팀 색을 누르면 바꿀 수 있음. 바꾸면 포스터도 새로 만들어짐.')}</h2><div class="tcolrow" style="--n:${nT(s)}">${TK(s).map(k => { const t = team(s, k); const can = ad || my0 === k; return `<button class="tcol tgr" style="--tc:${t.color};--ti:${inkOn(t.color)}" ${can ? `data-act="colorpick" data-k="${k}"` : 'disabled'}><img class="tm-emb" src="${EMBLEM_SRC}" alt="" aria-hidden="true"><b>${esc(t.name)}</b>${can ? '<small>색 변경 ▾</small>' : ''}</button>` }).join('')}</div>` : '';
   let h = `<div class="dgrid"><section>${crow}${form}${picker}</section><section><h2>포스터 미리보기</h2><img class="poster" alt="매치데이 공지 이미지 미리보기" src="${img || ''}" width="1086" height="1448">
   <div class="row" style="margin-top:10px"><button class="btn primary" data-act="share">공유하기</button><button class="btn" data-act="download">이미지 저장</button></div>
   <button class="btn block" style="margin-top:8px" data-act="copytext">공지 텍스트 복사</button>`;
@@ -358,7 +358,7 @@ function viewSheet() {
     h += `<h4>신청 순번 확보 완료! 🎉${ib(`이름과 비밀번호 4자리로 로그인하면 신청이 확정됨. 팀 명단에 쓰이는 이름 그대로 적기.`)}</h4><div class="panel">${myPid() ? `<div class="field"><span>이름</span><b>${esc(pname(myPid()))}</b></div>` : loginFields('an', S.me)}${parkFields(S.sessions[sh.sid], myPid())}</div><div class="row" style="margin-top:12px"><button class="btn primary" data-act="appnamego">${myPid() ? '신청 확정' : '로그인하고 신청 확정'}</button></div>${ibm(`지금 닫아도 순번은 유지됨. 나중에 홈의 "이름 입력하기"로 입력할 수 있음.`)}` }
   else if (sh.type === 'colorpick') { const s = cur(); const cur0 = s.teams?.[sh.k]?.colorName;
     h += `<h4>${esc(team(s, sh.k).name)} 팀 색 바꾸기</h4><p>다른 팀이 쓰는 색은 고를 수 없음.</p><div class="pick cpick">${PALETTE.map(p => { const by = KEYS.find(o => o !== sh.k && s.teams?.[o]?.colorName === p.name);
-      return `<button class="${cur0 === p.name ? 'cur' : ''}" style="background:${p.color};color:${inkOn(p.color)}" data-act="colorset" data-c="${p.name}" ${by ? 'disabled' : ''}>${p.name}${by ? '<small>사용 중</small>' : cur0 === p.name ? '<small>지금 색</small>' : ''}</button>` }).join('')}</div>` }
+      return `<button class="tgr${cur0 === p.name ? ' cur' : ''}" style="--tc:${p.color};--ti:${inkOn(p.color)}" data-act="colorset" data-c="${p.name}" ${by ? 'disabled' : ''}><img class="tm-emb" src="${EMBLEM_SRC}" alt="" aria-hidden="true"><span>${p.name}</span>${by ? '<small>사용 중</small>' : cur0 === p.name ? '<small>지금 색</small>' : ''}</button>` }).join('')}</div>` }
   else if (sh.type === 'roommenu') { const s = cur(); const ph = roomPhase(s);
     h += `<h4>진행 메뉴</h4><p>드래프트 진행을 조정함.</p><div class="pick" style="grid-template-columns:1fr">${ph === 'draft' && (s.picks || []).length ? '<button data-act="undo">↶ 마지막 지명 되돌리기</button>' : ''}${ph === 'draft' && !(s.picks || []).length ? '<button data-act="ordedit">✎ 순번 직접 바꾸기</button>' : ''}${(ph === 'draft' || ph === 'cards') && !(s.picks || []).length ? '<button data-act="reorder">순번 다시 정하기</button>' : ''}<button class="alt" data-act="resetroom">드래프트 처음부터 다시</button><button class="alt" data-act="stageback" data-v="captain">↺ 주장 지정 단계로 되돌리기</button><button class="alt" data-act="stageback" data-v="apply">↺ 신청 단계로 되돌리기</button></div>` }
   else if (sh.type === 'order') { const s = cur(); const o = S.ordDraft || s.order || TK(s); const can = roomPhase(s) === 'draft' && !(s.picks || []).length;
@@ -381,6 +381,7 @@ function viewSheet() {
   h += `<div class="row" style="margin-top:14px"><button class="btn" data-act="closesheet">닫기</button></div></div></div>`; return h;
 }
 const CHANGELOG = [
+  ['0.6.98','2026.12.08',['드래프트 팀 색 고르기 · 팀 색 바꾸기 팝업 · 팀 공지 팀 색 줄 · 드래프트 입장 주장 카드도 팀 카드와 같은 디자인으로 (그라데이션 + 엠블럼 무늬)']],
   ['0.6.97','2026.12.08',['기록 › 경기 결과: 득점자가 없는 경기도 같은 카드 모양(득점자 칸 포함)으로 표시','PC: 경기 카드를 화면 끝까지 늘리지 않고 알맞은 고정 크기로, 득점자가 많으면 카드 안에서 스크롤']],
   ['0.6.96','2026.12.08',['기록 › 경기 결과: 경기 카드 높이를 화면에 맞춰 고정하고, 득점자가 많으면 득점자 칸만 터치·휠로 스크롤 (전체 페이지 스크롤 없음)']],
   ['0.6.95','2026.12.08',['[운영진] 설정 › 연습·샘플 → "가상 테스트": 연습 경기를 서버에 만들지 않고, 이 기기 화면 안에서만 신청 · 도우미 · 드래프트 · 팀원조정 · 경기모드 화면을 띄워 눌러 봄. 바꾼 내용은 저장되지 않고 다른 사람에게 보이지 않음. 위쪽 노란 줄의 "끝내기"로 종료']],

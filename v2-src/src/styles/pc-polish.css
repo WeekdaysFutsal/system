@@ -377,3 +377,11 @@ body.vt-on::after{content:"";position:fixed;inset:0;border:3px solid #FFD21F;poi
   .rx-one .gc-sc>div{padding-top:7px;padding-bottom:7px;gap:4px}
   .rx-v1 .rx-gb{height:42px}
 }
+
+/* 0.6.98 색 고르기 · 팀 색 변경 · 팀 색 줄 · 드래프트 입장 주장 카드도 같은 팀 카드 디자인 (빛 번짐 그라데이션 + 엠블럼 무늬) */
+html body .tgr{position:relative!important;overflow:hidden!important;color:var(--ti)!important;background:radial-gradient(90% 80% at 100% 0%,rgba(255,255,255,.28),rgba(255,255,255,0) 60%),linear-gradient(150deg,color-mix(in srgb,var(--tc) 78%,#fff),var(--tc) 55%,color-mix(in srgb,var(--tc) 66%,#000))!important;border-color:transparent!important}
+html body .tgr>:not(.tm-emb){position:relative;z-index:1}
+html body .tgr>.tm-emb{width:58px;height:58px;right:-14px;bottom:-18px;opacity:.15}
+html body .dentry .de-caps li.tgr{border-top:0}
+html body .dentry .de-caps li.tgr small{color:var(--ti);opacity:.85}
+html body .tgr:disabled>.tm-emb{opacity:.12}
