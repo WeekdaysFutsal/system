@@ -190,7 +190,7 @@ function courtMs(s, c) {
 const recTeams = (n) => n >= 22 ? 4 : n >= 13 ? 3 : 2;
 const PAIRS = [["A", "B"], ["B", "C"], ["C", "A"]];
 const STAGES = [["apply", "신청"], ["captain", "주장"], ["draft", "드래프트"], ["trade", "밸런스 조정"], ["notice", "공지"], ["match", "경기"]];
-const APP_VERSION = "0.6.91";
+const APP_VERSION = "0.6.92";
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 };
 const PALETTE = CFG.colors || [{ name: "BLUE", color: "#1E46C8" }, { name: "BLACK", color: "#16181C" }, { name: "RED", color: "#D7263D" }, { name: "WHITE", color: "#F2F3F5" }, { name: "YELLOW", color: "#F5C518" }, { name: "GREEN", color: "#1E9E57" }];
 const NEUTRAL = { A: "#5B6573", B: "#8A939E", C: "#B3BAC4", D: "#4A5260" };
@@ -3359,11 +3359,23 @@ window.addEventListener("pagehide", () => {
   }
 });
 function fitPool() {
+  {
+    const dm = document.querySelector(".dmroot"), dk = document.querySelector(".chatdock");
+    if (dm && dk && getComputedStyle(dm).position === "fixed") {
+      const top = dk.getBoundingClientRect().top;
+      if (top > 200) dm.style.setProperty("bottom", Math.round(innerHeight - top + 6) + "px", "important");
+    }
+  }
   const short = innerHeight < 760;
   const sr = document.querySelector(".dmroot .seatrow");
   if (sr) {
     const hd = sr.querySelector(".seat .sv2");
     if (hd) sr.style.setProperty("--seatmin", Math.ceil(hd.offsetHeight + (short ? 52 : 100)) + "px");
+    const fe = document.querySelector(".dmroot .dmbt .felt");
+    if (fe && fe.offsetHeight < 200) {
+      const lack = 200 - fe.offsetHeight;
+      sr.style.setProperty("--seatmin", Math.max(hd.offsetHeight, Math.ceil(hd.offsetHeight + (short ? 52 : 100) - lack)) + "px");
+    }
   }
   const g = document.querySelector(".dmroot .felt .pool .namegrid");
   if (g && g.children.length) {
@@ -4684,6 +4696,7 @@ function viewSheet() {
   return h;
 }
 const CHANGELOG = [
+  ["0.6.92", "2026.12.08", ["휴대폰 드래프트 화면: 화면 세로가 짧을 때 가운데 경기장(카드 뽑기 · 선수 고르기)이 납작하게 눌리던 것 → 팀 칸 빈 공간을 줄여 경기장 높이 확보"]],
   ["0.6.91", "2026.12.08", ["팀 구성 카드: 휴대폰에서 주장 C 띠가 이름을 가리던 것 → 띠를 오른쪽 끝에 작게, 이름은 가운데에 다 보이게"]],
   ["0.6.90", "2026.12.08", ["기록 1~3위 시상대 카드 세로를 줄여 아이폰에서 스크롤 없게"]],
   ["0.6.89", "2026.12.08", ["기록 4탭 위 1~3위: 예전 시상대(육각 카드) 디자인으로 되돌림 · 출석 현황에도 1~3위 (회원 비공개일 때는 ?로)"]],
