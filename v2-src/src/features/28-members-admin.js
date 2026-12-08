@@ -68,6 +68,19 @@ function colFilterSheet(k) { const c = mcol(k); const all = memberRows(); const 
     <div class="cf-all"><button class="linkbtn" data-act="colall">모두 선택</button><button class="linkbtn" data-act="colnone">모두 해제</button><span class="muted">${tmp.length}/${vals.length}개 선택</span></div>
     <div class="cf-list">${shown.map(v => `<label class="cf-item"><input type="checkbox" data-in="colfv" value="${esc(v)}" ${tmp.includes(v) ? 'checked' : ''}><span>${v === '' ? '<i class="muted">(비어 있음)</i>' : esc(v)}</span><small>${cnt[v]}</small></label>`).join('') || '<p class="muted">맞는 값이 없음.</p>'}</div>
     <div class="row" style="margin-top:12px"><button class="btn" data-act="colclear" data-k="${k}">필터 해제</button><button class="btn primary" data-act="colapply" data-k="${k}" ${tmp.length ? '' : 'disabled'}>적용</button></div>` }
+/* 모바일 회원 관리: 목록은 이름 · 회원 유형 · 상세보기만, 나머지는 이 팝업에서 보고 고침 (칸을 고치면 바로 저장) */
+function mDetailSheet(id) { const p = S.players[id]; if (!p) return '<p class="empty">회원 정보가 없음.</p>'; const r = memberRows().find(x => x.id === id) || {}; const c = S.contacts?.[id] || {}; const st = mstatus(p); const ms = missStreaks()[id] || 0;
+  const fd = (l, v) => `<div class="md-f"><span>${l}</span><div>${v}</div></div>`;
+  return `<h4>${esc(p.name)}${ms >= MISS_N ? ` <small class="ml-warn">⚠️ ${ms}회 연속 불참</small>` : ''}</h4><div class="mdet">
+    ${fd('이름', `<input class="inp" type="text" value="${esc(p.name)}" data-in="mcell" data-id="${id}" data-f="name">`)}
+    ${fd('회원 유형', `<select class="inp st-${st}" data-in="mcell" data-id="${id}" data-f="status">${Object.entries(MSTAT).map(([k, n]) => `<option value="${k}" ${st === k ? 'selected' : ''}>${n}</option>`).join('')}</select>`)}
+    ${fd('로그인', S.authMap?.[id] ? `<span class="muted">등록됨</span> <button class="btn sm" data-act="pinreset" data-id="${id}">초기화</button>` : '<span class="muted">미등록</span>')}
+    ${fd('생년월일', `<input class="inp" type="text" inputmode="numeric" maxlength="8" value="${esc(c.birth || '')}" placeholder="예: 900101" data-in="mcell" data-id="${id}" data-f="birth">`)}
+    ${fd('연락처', `<div class="md-tel"><input class="inp" type="tel" value="${esc(c.phone || '')}" placeholder="010-0000-0000" data-in="mcell" data-id="${id}" data-f="phone">${c.phone ? `<a class="btn sm" href="tel:${esc(c.phone.replace(/[^0-9+]/g, ''))}">📞 전화</a>` : ''}</div>`)}
+    ${fd('메모', `<input class="inp" type="text" value="${esc(c.memo || '')}" placeholder="메모" data-in="mcell" data-id="${id}" data-f="memo">`)}
+    ${fd('출석', `<button class="btn sm" data-act="attp" data-id="${id}">${r.att || 0}회 · 출석률 ${r.attr || 0}% ›</button>`)}
+    ${fd('최근 출석', r.attLast ? r.attLast.replace(/-/g, '.') : '-')}
+  </div><div class="row" style="margin-top:14px"><button class="btn danger" data-act="mdel" data-id="${id}">회원 삭제</button></div>` }
 function viewMembers() { const mv = ['att', 'out'].includes(S.memv) ? S.memv : 'list'; const nOut = Object.values(S.players).filter(isGone).length; const tg = subnav([['list', '회원 관리'], ['att', '출석 관리'], ['out', `탈퇴·제명${nOut ? ' ' + nOut : ''}`]], mv, 'memv'); if (mv === 'att') return tg + viewAttendance(); if (mv === 'out') return tg + viewOut(); return tg + viewMembers0() }
 function viewOut() { const ids = Object.keys(S.players).filter(id => isGone(S.players[id])).sort((a, b) => (S.players[b].outAt || '').localeCompare(S.players[a].outAt || '') || pname(a).localeCompare(pname(b), 'ko'));
   const cand = byName(Object.keys(S.players).filter(id => !isGone(S.players[id]))); const AT = {}; attRows('all').rows.forEach(r => AT[r.id] = r); const kd = S.outKind || 'left';
@@ -102,6 +115,7 @@ function viewMembers0() {
     <td><input class="cell w-memo" type="text" value="${esc(r.memo)}" title="${esc(r.memo)}" placeholder="메모" data-in="mcell" data-id="${r.id}" data-f="memo"></td>
     <td class="num"><button class="attcell" data-act="attp" data-id="${r.id}"><b>${r.att}</b>회</button></td><td class="num"><div class="att-rate sm"><div class="att-bar"><i style="width:${r.attr}%"></i></div><span>${r.attr}%</span></div></td><td class="num">${r.attLast ? r.attLast.slice(5).replace('-', '.') : '-'}</td>
     <td class="acts"><button class="btn sm danger" data-act="mdel" data-id="${r.id}">삭제</button></td></tr>`).join('')}</tbody></table></div>
+  <div class="mlist">${rows.map(r => { const ms = (MS[r.id] || 0) >= MISS_N; return `<div class="ml-row ${ms ? 'miss10' : ''}"><b class="ml-nm">${esc(r.name)}${ms ? `<i class="ml-warn" title="${MS[r.id]}회 연속 불참">⚠️</i>` : ''}</b><span class="ml-st st-${r.status}">${MSTAT[r.status] || r.status}</span><button class="btn sm" data-act="mdetail" data-id="${r.id}">상세보기</button></div>` }).join('')}</div>
   ${ibm(`칸을 눌러 바로 고치면 저장됨. 회원 유형: 운영진(운영모드) · 특별회원(일반 모드) · 정회원 · 장불회원(쉬는 회원, 신청·명단에서 빠짐) · 게스트. 장불회원으로 바꿔도 지난 기록은 그대로 남음. 탈퇴·제명은 위 '탈퇴·제명' 메뉴에서 관리함. 정회원이 ${MISS_N}회 연속 불참하면 줄이 주황색이 되고 이름 옆에 ⚠️가 뜸. ⚠️를 누르거나 마우스를 올리면 몇 회 연속 불참인지 보임. 연락처와 메모는 운영모드에서만 보임.`)}`;
   return h;
 }

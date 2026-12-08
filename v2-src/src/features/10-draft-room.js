@@ -340,6 +340,7 @@ function viewSheet() {
       : `<p>${L.filter(x => x.use).length}명을 이 순서대로 맨 앞에 놓음. 이름이 맞는지 확인하고 반영을 누르기.${S.kkFromImg ? ' 카톡 화면에 보이는 순서(위→아래)대로 읽음. 투표 순서가 반대라면 <b>순서 뒤집기</b>를 누르기.' : ''}</p>${S.kkFromImg ? '<button class="btn sm" data-act="kakaorev" style="margin-bottom:8px">⇅ 순서 뒤집기</button>' : ''}<div class="kk-list">${L.map((x, i) => `<div class="kk-row ${x.pid ? '' : x.guess ? 'warn' : 'bad'}"><em>${i + 1}</em><span>${esc(x.raw)}</span><select class="inp" data-in="kkpick" data-i="${i}"><option value="">${x.pid || x.guess ? '건너뛰기' : '명단에 없음 · 건너뛰기'}</option>${byName(Object.keys(S.players)).map(id => `<option value="${id}" ${x.use === id ? 'selected' : ''}>${esc(pname(id))}${x.guess === id && !x.pid ? ' (혹시?)' : ''}</option>`).join('')}</select></div>`).join('')}</div>
       <div class="row" style="margin-top:10px"><button class="btn" data-act="kakaoback">← 다시 하기</button><button class="btn primary" data-act="kakaoapply">반영하기</button></div>` }` }
   else if (sh.type === 'colf') h += colFilterSheet(sh.k);
+  else if (sh.type === 'mdetail') h += mDetailSheet(sh.id);
   else if (sh.type === 'rxpop') h += rxPopSheet(sh);
   else if (sh.type === 'rxall') h += rxAllSheet(sh);
   else if (sh.type === 'myrec') h += myRecSheet();
@@ -381,6 +382,7 @@ function viewSheet() {
   h += `<div class="row" style="margin-top:14px"><button class="btn" data-act="closesheet">닫기</button></div></div></div>`; return h;
 }
 const CHANGELOG = [
+  ['0.6.99','2026.12.08',['[운영진] 모바일 회원 관리: 표 대신 이름 · 회원 유형 · 상세보기만 보이는 목록으로 — 상세보기를 누르면 생년월일 · 연락처 · 메모 · 로그인 · 출석을 보고 바로 고침','MY › 내 정보: 연락처 · 생년월일을 직접 입력해서 저장 (운영진 회원 관리에 그대로 반영)','차량번호를 저장할 때 운영진이 적어 둔 연락처 · 메모가 지워지던 문제 수정']],
   ['0.6.98','2026.12.08',['드래프트 팀 색 고르기 · 팀 색 바꾸기 팝업 · 팀 공지 팀 색 줄 · 드래프트 입장 주장 카드도 팀 카드와 같은 디자인으로 (그라데이션 + 엠블럼 무늬)']],
   ['0.6.97','2026.12.08',['기록 › 경기 결과: 득점자가 없는 경기도 같은 카드 모양(득점자 칸 포함)으로 표시','PC: 경기 카드를 화면 끝까지 늘리지 않고 알맞은 고정 크기로, 득점자가 많으면 카드 안에서 스크롤']],
   ['0.6.96','2026.12.08',['기록 › 경기 결과: 경기 카드 높이를 화면에 맞춰 고정하고, 득점자가 많으면 득점자 칸만 터치·휠로 스크롤 (전체 페이지 스크롤 없음)']],

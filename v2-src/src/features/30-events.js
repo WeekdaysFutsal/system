@@ -164,7 +164,11 @@ document.addEventListener('click', async e => {
     case 'adminpinchange': { if (!needAdmin()) break; const cur = document.getElementById('apc-cur')?.value || '', n1 = document.getElementById('apc-new')?.value || '', n2 = document.getElementById('apc-new2')?.value || '';
       if (!(await adminPinOk(cur))) { toast('현재 운영모드 비밀번호가 다름.'); break } if (!/^\d{4,8}$/.test(n1)) { toast('새 비밀번호는 숫자 4~8자리로 정하기.'); break } if (n1 !== n2) { toast('새 비밀번호 두 번이 서로 다름.'); break }
       const nh = await sha('wd-admin:' + n1); if (await w(() => S.store.set('meta/admin', { h: nh, at: Date.now() }), '운영모드 비밀번호를 바꿈. 다른 운영진에게도 알리기.')) ['apc-cur', 'apc-new', 'apc-new2'].forEach(i => { const x = document.getElementById(i); if (x) x.value = '' }); break }
-    case 'carsave': { const v = (document.getElementById('me-car')?.value || '').replace(/\s+/g, '').slice(0, 12); save('car', v); const pid = myPid(); if (pid) { try { await S.store.set('contacts/' + pid, { ...(S.contacts?.[pid] || {}), car: v }) } catch { } } toast(v ? '차량번호를 저장함.' : '차량번호를 지움.'); break }
+    case 'mesave': { if (!myPid()) break; const ph = fmtTel(document.getElementById('me-phone')?.value), bRaw = (document.getElementById('me-birth')?.value || '').trim(), b = bRaw.replace(/[^0-9]/g, '');
+      if ((document.getElementById('me-phone')?.value || '').trim() && !/^01\d-\d{3,4}-\d{4}$/.test(ph)) { toast('연락처는 010-0000-0000 형식으로 적기.'); break }
+      if (b && !/^(\d{6}|\d{8})$/.test(b)) { toast('생년월일은 숫자 6자리(예: 900101)로 적기.'); break }
+      if (await w(() => saveMyContact({ phone: ph, birth: b }), '연락처 · 생년월일을 저장함.')) render(); break }
+    case 'carsave': { const v = (document.getElementById('me-car')?.value || '').replace(/\s+/g, '').slice(0, 12); save('car', v); if (myPid()) { try { await saveMyContact({ car: v }) } catch { } } toast(v ? '차량번호를 저장함.' : '차량번호를 지움.'); break }
     case 'appreload': toast('최신 버전을 불러오는 중…'); setTimeout(() => location.reload(), 300); break;
     case 'dutyreq': { const me = myPid(); if (!me) { toast('로그인 후 신청할 수 있음.'); break } const ss = S.sessions[id]; const k = el.dataset.k; const on = !!ss?.dutyReq?.[k]?.[me];
       await w(() => S.store.update(sp(id), { [`dutyReq.${k}.${me}`]: on ? null : Date.now() }), on ? `${k === 'ball' ? '공당' : '물당'} 신청을 취소함.` : `${k === 'ball' ? '공당' : '물당'}을 신청함. 운영진이 확정함.`); break }
@@ -396,6 +400,7 @@ document.addEventListener('click', async e => {
       dutySpin(sid0, 'drink', dk => { const db0 = (S.sessions[sid0].duty?.drink || []).slice(); const tk = drinkAssign(S.sessions[sid0], dk); return w(() => S.store.update(sp(sid0), { 'duty.drink': dk, drinkTask: tk }), `공당: ${b.map(pname).join(', ')} · 물당: ${dk.map(pname).join(', ')}`).then(ok => { if (ok) dutyLog(sid0, 'drink', db0.length ? 'redraw' : 'draw', db0, dk, { task: tk }); return ok }) }) }); break }
     case 'presopen': S.presOpen = !S.presOpen; drawPres(); break;
     case 'attp': S.sheet = { type: 'attp', id }; render(); break;
+    case 'mdetail': S.sheet = { type: 'mdetail', id }; render(); break;
     case 'attimp': if (!needAdmin()) break; S.attImp = {}; S.sheet = { type: 'attimp' }; render(); break;
     case 'attparse': { const text = document.getElementById('att-txt')?.value || '', total = document.getElementById('att-tot')?.value || ''; S.attImp = { text, total, res: attParse(text, total) }; render(); break }
     case 'attsave': { if (!needAdmin()) break; const r = S.attImp?.res; if (!r) break; const up = attUp(); const nx = { dates: { ...(up.dates || {}) }, base: { ...(up.base || {}) }, baseTotal: +up.baseTotal || 0, at: Date.now() };
@@ -457,7 +462,7 @@ document.addEventListener('click', async e => {
     case 'mbulk': S.sheet = { type: 'mbulk' }; render(); break;
     case 'mcsv': await exportMembersCSV(); break;
     case 'mdel': { const p = S.players[id]; if (!p || !confirm(`${p.name} 회원을 삭제할까요? 지난 경기 기록에는 "(삭제됨)"으로 남음. 활동을 멈춘 회원은 삭제 대신 장불회원으로 바꾸는 걸 추천함.`)) break;
-      await w(async () => { await S.store.del('players/' + id); await S.store.del('contacts/' + id); try { await S.store.del('auth/' + id) } catch { } }, '삭제함.'); break }
+      await w(async () => { await S.store.del('players/' + id); await S.store.del('contacts/' + id); try { await S.store.del('auth/' + id) } catch { } }, '삭제함.'); if (S.sheet?.type === 'mdetail') { S.sheet = null; render() } break }
     case 'maddgo': { const n = document.getElementById('ma-name').value.trim(); if (!n) { toast('이름을 입력하기.'); break } if (findPlayer(n)) { toast('같은 이름의 회원이 이미 있음.'); break }
       const ph = document.getElementById('ma-phone').value.trim(), memo = document.getElementById('ma-memo').value.trim(), st = document.getElementById('ma-st').value;
       if (await w(async () => { const nid = await S.store.add('players', { name: n.slice(0, 20), guest: st === 'guest', staff: st === 'staff', status: st, createdAt: Date.now() }); if (ph || memo) await S.store.set('contacts/' + nid, { phone: ph, memo }) }, `${n} 회원을 추가함.`)) { S.sheet = null; render() } break }

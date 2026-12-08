@@ -34,13 +34,21 @@ const devOS = () => { const ua = navigator.userAgent; return /SamsungBrowser/i.t
 function installable() { return !isStandalone() && !S.installed && (!!S.bip || !!devOS()) }
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); S.bip = e; try { render() } catch { } });
 addEventListener('appinstalled', () => { S.installed = true; S.bip = null; try { render() } catch { } });
+/* 내 연락처 문서: 회원은 contacts 전체를 구독하지 않으므로 자기 것만 한 번 읽어 둠 */
+function myContact() { const pid = myPid(); if (!pid) return {}; if (S.contacts?.[pid]) return S.contacts[pid]; if (S.myC?.pid === pid) return S.myC.d || {};
+  if (S.store && !S.myCLoading) { S.myCLoading = true; S.store.get('contacts/' + pid).then(d => { S.myC = { pid, d: d || {} }; S.myCLoading = false; render() }).catch(() => { S.myCLoading = false }) } return {} }
+/* 덮어쓰지 않고 기존 연락처(연락처·메모 등)에 합쳐서 저장 */
+async function saveMyContact(patch) { const pid = myPid(); if (!pid) return false; const cur = (await S.store.get('contacts/' + pid)) || {}; delete cur.id; const d = { ...cur, ...patch }; await S.store.set('contacts/' + pid, d); S.myC = { pid, d }; if (S.contacts) S.contacts[pid] = d; return true }
+const fmtTel = v => { const n = String(v || '').replace(/[^0-9]/g, ''); return n.replace(/^(01\d)(\d{3,4})(\d{4})$/, '$1-$2-$3') || '' };
 function myCar() { const pid = myPid(); return (pid && S.contacts?.[pid]?.car) || load('car', '') || '' }
 async function adminPinOk(pin) { const h = S.meta?.admin?.h; if (h) return (await sha('wd-admin:' + pin)) === h; return pin === String(CFG.adminPin ?? '0000') }
 function loginCard() {
   if (S.auth && S.players[S.auth.pid]) { const auto = !!load('auth', null);
     return `<div class="panel pad logged"><div class="lg-me"><span class="av on">${esc(pname(S.auth.pid).slice(-2))}</span><div><b>${esc(pname(S.auth.pid))}</b><small>${auto ? '자동 로그인 켜짐' : '이번 접속에만 로그인'}</small></div></div>
       <div class="row"><button class="btn" data-act="pinchange">비밀번호 변경</button><button class="btn" data-act="logout">로그아웃</button></div>
-      <div class="field" style="margin:4px 0 0"><label for="me-car">🚗 내 차량번호${ib('주차 신청할 때 자동으로 채워짐')}</label><div style="display:flex;gap:8px"><input id="me-car" class="inp" type="text" maxlength="12" placeholder="예: 12가3456" value="${esc(myCar())}" autocomplete="off"><button class="btn" data-act="carsave">저장</button></div></div></div>` }
+      <div class="field" style="margin:4px 0 0"><label for="me-car">🚗 내 차량번호${ib('주차 신청할 때 자동으로 채워짐')}</label><div style="display:flex;gap:8px"><input id="me-car" class="inp" type="text" maxlength="12" placeholder="예: 12가3456" value="${esc(myCar())}" autocomplete="off"><button class="btn" data-act="carsave">저장</button></div></div>
+      ${(() => { const c = myContact(); return `<div class="field" style="margin:4px 0 0"><label for="me-phone">📞 연락처${ib('운영진만 볼 수 있음. 경기 연락이 필요할 때 씀.')}</label><input id="me-phone" class="inp" type="tel" inputmode="tel" maxlength="13" placeholder="010-0000-0000" value="${esc(c.phone || '')}" autocomplete="tel"></div>
+      <div class="field" style="margin:4px 0 0"><label for="me-birth">🎂 생년월일${ib('숫자 6자리 (예: 900101)')}</label><div style="display:flex;gap:8px"><input id="me-birth" class="inp" type="text" inputmode="numeric" maxlength="8" placeholder="예: 900101" value="${esc(c.birth || '')}" autocomplete="off"><button class="btn" data-act="mesave">저장</button></div></div>` })()}</div>` }
   return `<div class="panel">${loginFields('lg', S.me)}<div class="pad" style="padding-top:4px"><button class="btn primary block" data-act="login">로그인</button></div></div>`;
 }
 
