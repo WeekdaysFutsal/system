@@ -50,7 +50,7 @@ function eMatchBody(s, sid, st) { const me = myPid(); const d = s.duty || {};
     return h + (me && stlOn(s) && (d.drink || []).includes(me) ? `<div class="eg-menu">${eRow('dbopen', s.date, `물·음료 구입 ${s.drinkBuy?.[me]?.amt ? `${wn(+s.drinkBuy[me].amt)}원 등록됨` : '영수증 등록'}`)}</div>` : '') }
   if (st.k === 'soon' && s.applyOpen && s.stage === 'apply') { const oT = new Date(s.applyOpen).getTime();
     const steps = [['신청 오픈', fmtDT(s.applyOpen)], ['신청 마감', s.applyClose ? fmtDT(s.applyClose) : '-'], ['팀 발표', '마감 후 드래프트']];
-    return `<ol class="egm-tl">${steps.map(([k, t], i) => `<li class="${i ? '' : 'now'}"><i aria-hidden="true"></i><b>${k}</b><span class="tn">${t}</span></li>`).join('')}</ol><div class="egm-cd" role="status"><span>신청 오픈까지</span><b class="bc tn" data-cd="${oT}">${cdTxt(oT - nowS())}</b></div>` }
+    return `<div class="egm-apl"><ol class="egm-tl">${steps.map(([k, t], i) => `<li class="${i ? '' : 'now'}"><i aria-hidden="true"></i><b>${k}</b><span class="tn">${t}</span></li>`).join('')}</ol><div class="egm-cd" role="status"><span>신청 오픈까지</span><b class="bc tn" data-cd="${oT}">${cdTxt(oT - nowS())}</b></div></div>` }
   return eState(s, sid, st) }
 // 지난 경기 카드: 가장 최근에 끝난 경기의 팀 순위 · 내 결과 · 득점왕 (누르면 경기 결과)
 function ePrev() { const sid = pastSids().find(id => { const ms = sessMatches(id); return ms.length && ms.every(m => m.status === 'done') }); if (!sid) return '';
