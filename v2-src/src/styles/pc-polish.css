@@ -599,3 +599,8 @@ html body .mmfs .fs-team.fsv2 .fs-sc>i.led{display:block;line-height:1;transform
 html body .mmfs .fs-team.fsv2 .fs-nm{line-height:1!important;padding-top:.06em!important}
 /* 크게 보기 스코어 카드 높이 2배 (가로 화면) */
 @media (orientation:landscape){html.th-np.th-np.th-np.th-np body .mmfs .fs-team.fsv2.fsv2{min-height:calc(2 * (clamp(44px,min(10vh,7vw),120px) * .95 + 8px))!important}}
+/* 크게 보기 스코어 숫자도 카드에 맞춰 2배 (가로 화면) · 팀명도 조금 크게 */
+@media (orientation:landscape){
+  html body .mmfs .fs-team.fsv2 .fs-sc{font-size:clamp(88px,min(20vh,14vw),240px)!important;line-height:.95!important}
+  html body .mmfs .fs-team.fsv2 .fs-nm{font-size:clamp(26px,min(6.5vh,4.2vw),70px)!important}
+}
