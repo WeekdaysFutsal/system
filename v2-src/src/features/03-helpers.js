@@ -40,9 +40,10 @@ const memberNames = () => Object.values(S.players).map(p => p.name).sort((a, b) 
 const DEV_NAMES = []; // (예전 개발자 계정은 일반 회원으로 바뀜. 모든 권한은 마스터 계정이 가짐)
 const MASTER_PID = '__master', MASTER_P = { name: '마스터', status: 'staff', master: true }; const isMaster = () => S.auth?.pid === MASTER_PID; // 앱 Master: 모든 기능 + 비밀번호 없이 운영모드 + 드래프트 접속자 보기
 // 앱 마스터 회원: 마스터 계정과 같은 권한(비밀번호 없이 운영모드, 드래프트·접속자 보기, 경기 기록 강제 가져오기)을 가진 실제 회원 — 신청·채팅 등 회원 활동은 그대로
-// 권한: 마스터(마스터 계정) = 앱의 모든 기능 열람·수정 · 운영진 = 운영모드 추가 · 숨김(지유균·박종현) = 운영모드를 보기만(조작·입력 불가, 접속 기록은 마스터만 봄) · 나머지 회원 = 일반 모드만
+// 권한: 마스터(마스터 계정) = 앱의 모든 기능 열람·수정 · 운영진 = 운영모드 추가 · 나머지 회원 = 일반 모드만
 const isSuper = () => isMaster();
-const HIDDEN_NAMES = ['지유균', '박종현']; const isHidden = () => !!S.auth && !isTest() && !isMaster() && HIDDEN_NAMES.includes(S.players[myPid()]?.name);
+const nhash = s => [...String(s || '')].reduce((a, c) => Math.imul(a ^ c.charCodeAt(0), 16777619) >>> 0, 2166136261).toString(36);
+const HID_H = ['1nlx987', '1i6o2ep']; const isHidden = () => !!S.auth && !isTest() && !isMaster() && HID_H.includes(nhash(S.players[myPid()]?.name));
 const hiddenRO = () => !!S.admin && isHidden(); // 숨김 운영모드: 화면은 다 보되 저장은 막음
 const canOp = () => S.admin || !S.auth || isSuper() || isHidden() || mstatus(S.players[myPid()]) === 'staff'; // 운영모드: 마스터 · 운영진 · 숨김 보기 (특별회원도 일반 모드)
 const FIG_SVG = '<svg class="pfs" viewBox="0 0 80 72" aria-hidden="true"><path class="pf-body" d="M27 4Q40 11 53 4L66 7Q73 9 76 17L79 33L65 35L64 67Q40 71 16 67L15 35L1 33L4 17Q7 9 14 7Z"/><path class="pf-cuff" d="M1.9 28.6L15 30.6V35L1 33ZM78.1 28.6L65 30.6V35L79 33Z"/><path class="pf-seam" d="M15 31V21M65 31V21"/><path class="pf-colw" d="M27 4Q40 12.5 53 4"/><path class="pf-coll" d="M27 4Q40 11 53 4M25.5 5.4Q40 15.5 54.5 5.4"/></svg>';
