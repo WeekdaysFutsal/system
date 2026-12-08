@@ -135,35 +135,29 @@ html.th-nx.th-nx.th-xmas.th-np body:not(.e-dm) .appbar{padding-bottom:12px!impor
   html body.pc1 .wrap :is(.dgrid,.rdgrid,.pnwrap,.homegrid,.rx-cols)>*{grid-column:auto!important;grid-row:auto!important;grid-area:auto!important}
 }
 
-/* 0.6.76 오늘 경기 카드: 왼쪽 = 시간 · 장소, 오른쪽 = 내 팀(이름 작게) · 아래 오른쪽 = 전체 팀 / 경기 현황 버튼 (아이폰 기준) */
-@media all{
-  .eg-hero.eg-mcard:has(>.egm-body>.egm-team){display:grid!important;grid-template-columns:minmax(0,1fr) minmax(220px,44%);column-gap:20px;row-gap:0;align-content:start}
-  .eg-hero.eg-mcard:has(>.egm-body>.egm-team)>:is(.eg-lab,.eg-big,.eg-venue){grid-column:1}
-  .eg-hero.eg-mcard:has(>.egm-body>.egm-team)>.egm-body{display:contents}
-  .eg-hero.eg-mcard:has(>.egm-body>.egm-team) .egm-team{grid-column:2;grid-row:2/span 2;align-self:stretch;margin:6px 0 0;position:relative;z-index:1;gap:6px;padding:12px 14px}
-  .eg-hero.eg-mcard:has(>.egm-body>.egm-team) .egm-tn{font-size:28px;letter-spacing:.5px}
-  .eg-hero.eg-mcard:has(>.egm-body>.egm-team) .egm-tlab{margin-bottom:-2px}
-  .eg-hero.eg-mcard:has(>.egm-body>.egm-team) .egm-team .eg-chips>span{font-size:13px;padding:4px 8px}
-  .eg-hero.eg-mcard:has(>.egm-body>.egm-team) .egm-team>img{width:90px;height:90px;right:-16px;bottom:-20px}
-  .eg-hero.eg-mcard:has(>.egm-body>.egm-team) .egm-mis{grid-column:1;margin-top:12px;position:relative;z-index:1}
-  .eg-hero.eg-mcard:has(>.egm-body>.egm-team) .eg-btns{grid-column:2;margin-top:10px!important;position:relative;z-index:1}
-  .eg-hero.eg-mcard:has(>.egm-body>.egm-team) .eg-btns>*{height:44px;min-height:0;font-size:14px}
-  .eg-hero.eg-mcard:has(>.egm-body>.egm-team) .eg-menu{grid-column:1/-1;margin-top:10px;position:relative;z-index:1}
-  .eg-hero.eg-mcard:has(>.egm-body>.egm-team) .eg-big{flex-wrap:wrap}
-}
-@media (max-width:599px){
-  .eg-hero.eg-mcard:has(>.egm-body>.egm-team){grid-template-columns:minmax(0,1fr) 44%;column-gap:10px}
-  .eg-hero.eg-mcard:has(>.egm-body>.egm-team) .eg-big>.bc{font-size:46px!important}
-  .eg-hero.eg-mcard:has(>.egm-body>.egm-team) .eg-big>div:not(.egm-ko){font-size:12px}
-  .eg-hero.eg-mcard:has(>.egm-body>.egm-team) .eg-big>.egm-ko{margin-top:4px!important;gap:6px!important}
-  .eg-hero.eg-mcard:has(>.egm-body>.egm-team) .eg-big>.egm-ko b{font-size:22px!important}
-  .eg-hero.eg-mcard:has(>.egm-body>.egm-team) .eg-venue b{font-size:14px}
-  .eg-hero.eg-mcard:has(>.egm-body>.egm-team) .egm-team{padding:10px 10px;margin-top:12px}
-  .eg-hero.eg-mcard:has(>.egm-body>.egm-team) .egm-tn{font-size:24px}
-  .eg-hero.eg-mcard:has(>.egm-body>.egm-team) .egm-team .eg-chips{gap:4px}
-  .eg-hero.eg-mcard:has(>.egm-body>.egm-team) .egm-team .eg-chips>span{font-size:12px;padding:3px 6px}
+/* 0.6.77 오늘 경기 카드 (아이폰 기준): 위 = 시간 · 킥오프까지 · 장소, 오른쪽 = 전체 팀 / 경기 현황 버튼 세로로, 아래 = 내 팀(왼쪽 팀 이름 · 오른쪽 팀원 3칸씩) */
+.eg-hero.eg-mcard:has(>.egm-body>.egm-team){display:grid!important;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;row-gap:0;align-content:start}
+.eg-hero.eg-mcard:has(>.egm-body>.egm-team)>.eg-lab{grid-column:1/-1}
+.eg-hero.eg-mcard:has(>.egm-body>.egm-team)>.eg-big{grid-column:1/-1;grid-row:2}
+.eg-hero.eg-mcard:has(>.egm-body>.egm-team)>.eg-venue{grid-column:1;grid-row:3}
+.eg-hero.eg-mcard:has(>.egm-body>.egm-team)>.egm-body{display:contents}
+.eg-hero.eg-mcard:has(>.egm-body>.egm-team) .eg-btns{grid-column:2;grid-row:2/span 2;align-self:end;display:flex!important;flex-direction:row;gap:8px;margin:0 0 6px!important;position:relative;z-index:2}
+.eg-hero.eg-mcard:has(>.egm-body>.egm-team) .eg-btns>*{width:84px;min-width:0;height:84px;min-height:0;padding:0 8px;font-size:15px;line-height:1.25;flex:none;white-space:normal;word-break:keep-all;text-align:center;display:flex;align-items:center;justify-content:center}
+.eg-hero.eg-mcard:has(>.egm-body>.egm-team) .egm-team{grid-column:1/-1;display:grid!important;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;align-items:center;column-gap:16px;row-gap:0;margin:10px 0 0;padding:12px 14px;position:relative;z-index:1}
+.eg-hero.eg-mcard:has(>.egm-body>.egm-team) .egm-tlab{grid-column:1;grid-row:1;align-self:end;margin:0!important}
+.eg-hero.eg-mcard:has(>.egm-body>.egm-team) .egm-tn{grid-column:1;grid-row:2;align-self:start;font-size:34px;line-height:1.05}
+.eg-hero.eg-mcard:has(>.egm-body>.egm-team) .egm-team .eg-chips{grid-column:2;grid-row:1/span 2;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;position:relative;z-index:1}
+.eg-hero.eg-mcard:has(>.egm-body>.egm-team) .egm-team .eg-chips>span{justify-content:center;min-width:0;font-size:13px;padding:5px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.eg-hero.eg-mcard:has(>.egm-body>.egm-team) .egm-team>img{width:90px;height:90px;right:-16px;bottom:-22px}
+.eg-hero.eg-mcard:has(>.egm-body>.egm-team) :is(.egm-mis,.eg-menu){grid-column:1/-1;margin-top:10px;position:relative;z-index:1}
+@media (max-width:420px){
+  .eg-hero.eg-mcard:has(>.egm-body>.egm-team) .egm-tn{font-size:28px}
+  .eg-hero.eg-mcard:has(>.egm-body>.egm-team) .egm-team{column-gap:12px;padding:10px 12px}
+  .eg-hero.eg-mcard:has(>.egm-body>.egm-team) .egm-team .eg-chips{gap:5px}
+  .eg-hero.eg-mcard:has(>.egm-body>.egm-team) .egm-team .eg-chips>span{font-size:12px;padding:4px 3px}
+  .eg-hero.eg-mcard:has(>.egm-body>.egm-team) .eg-btns>*{width:76px;height:76px;font-size:14px;padding:0 6px}
   .eg-hero.eg-mcard:has(>.egm-body>.egm-team) .eg-btns{gap:6px}
-  .eg-hero.eg-mcard:has(>.egm-body>.egm-team) .eg-btns>*{height:40px;font-size:13px;padding:0 6px}
+  .eg-hero.eg-mcard:has(>.egm-body>.egm-team) .eg-big>.egm-ko b{font-size:24px!important}
 }
 /* 0.6.76 기록 4화면: 아이폰(390×844) 한 화면 안에 — 높이 줄이기 · 경기별 기록은 가로 한 줄 스크롤 */
 .rx-me .rx-me-hl{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;overflow-y:hidden;max-height:none!important;scrollbar-width:none;gap:6px!important}
