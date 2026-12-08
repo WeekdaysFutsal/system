@@ -341,6 +341,7 @@ function viewSheet() {
       <div class="row" style="margin-top:10px"><button class="btn" data-act="kakaoback">← 다시 하기</button><button class="btn primary" data-act="kakaoapply">반영하기</button></div>` }` }
   else if (sh.type === 'colf') h += colFilterSheet(sh.k);
   else if (sh.type === 'rxpop') h += rxPopSheet(sh);
+  else if (sh.type === 'rxall') h += rxAllSheet(sh);
   else if (sh.type === 'rosters') { const s = S.sessions[sh.sid]; h += s ? `<h4>팀 명단 · ${fmtDate(s.date)}</h4>${rosterGrid(s)}` : '' }
   else if (sh.type === 'flow') h += flowSheet();
   else if (sh.type === 'parkladder') h += parkLadderSheet(sh.sid);
@@ -377,6 +378,7 @@ function viewSheet() {
   h += `<div class="row" style="margin-top:14px"><button class="btn" data-act="closesheet">닫기</button></div></div></div>`; return h;
 }
 const CHANGELOG = [
+  ['0.6.75','2026.12.08',['기록 4화면 구성 통일: 맨 위 1 · 2 · 3위 카드 → 나의 기록 → 전체 순위 보기 버튼(누르면 팝업)','출석 현황 · 개인 승점 · 득점 순위도 1~3위를 금 · 은 · 동 색 카드로','PC 회원 화면(홈 · 기록 · MY · 경기 현황)을 모두 모바일처럼 세로 한 줄로 (폭 760px 가운데) — 운영모드만 PC 넓은 화면 그대로','경기 결과 PC: 오른쪽 경기 카드(득점자)가 잘리던 문제 해결']],
   ['0.6.74','2026.12.08',['경기 결과: 맨 위 우승 카드 삭제 (팀 순위부터 바로 보임)','팀 순위 1 · 2 · 3위를 우승 카드처럼 팀 색 카드로 (순위 · 팀 이름 · 승점 · 전적)']],
   ['0.6.73','2026.12.08',['경기 결과: 팀 순위를 1 · 2 · 3위 가로 한 줄로, 승점은 팀 이름 아래에','개인 득점 · 팀 구성은 버튼으로 바꾸고 누르면 팝업으로 보기']],
   ['0.6.72','2026.12.08',['다음 경기 카드: 신청 일정은 좁게 왼쪽, 신청 버튼(오픈 전엔 남은 시간)은 오른쪽에','내 팀 칸을 더 촘촘하게 줄임','비 · 이슬비 · 눈 효과가 무작위로 떨어지도록']],

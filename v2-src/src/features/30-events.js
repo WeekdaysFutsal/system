@@ -419,6 +419,7 @@ document.addEventListener('click', async e => {
         S.sheetMig = `지난 출석부 ${all.length}건 옮기는 중…`; render(); for (let i = 0; i < all.length; i += 400) await sheetPost({ action: 'importAttendance', rows: all.slice(i, i + 400), replace: i === 0 ? true : false });
         await sheetPost({ action: 'saveMembers', members: Object.entries(S.players).map(([pid, p]) => ({ pid, name: p.name, status: MSTAT[mstatus(p)] || '' })) });
         await sheetPost({ action: 'rebuildSummary' }); S.sheetMig = `✅ 옮기기 완료 · 경기 ${ids.length}회 · 지난 출석 ${all.length}건 · 회원 ${Object.keys(S.players).length}명`; loadSheetRec(true) } catch (e) { S.sheetMig = '⚠️ 옮기다가 멈춤: ' + e.message } render(); break }
+    case 'rxall': S.sheet = { type: 'rxall', v: el.dataset.v }; render(); break;
     case 'rxpop': S.sheet = { type: 'rxpop', sid: id, v: el.dataset.v }; render(); break;
     case 'rosters': S.sheet = { type: 'rosters', sid: id || S.sid }; render(); break;
     case 'finishdraft': await finishDraft(); break;

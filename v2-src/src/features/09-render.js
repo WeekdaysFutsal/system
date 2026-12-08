@@ -112,7 +112,7 @@ function render() { applyTheme(); scheduleFlip(); if (S.tab === 'mm' && !S.admin
   scheduleBubbles();
   saveNav();
   if (S.swAnim) { const tgt = document.querySelector('.homefit, .schfit, .dmroot') || document.querySelector('.wrap'); if (tgt) { tgt.classList.remove('sw-fromR', 'sw-fromL'); void tgt.offsetWidth; tgt.classList.add('sw-' + S.swAnim) } S.swAnim = '' }
-  const dmOn = !!document.querySelector('.dmroot, .homefit, .schfit'); document.body.classList.toggle('dm-on', dmOn); document.body.classList.toggle('e-dm', !!document.querySelector('.dmroot .e-dbar')); document.body.classList.toggle('hasmm', !!document.querySelector('.mmtab'));
+  const dmOn = !!document.querySelector('.dmroot, .homefit, .schfit'); document.body.classList.toggle('dm-on', dmOn); document.body.classList.toggle('e-dm', !!document.querySelector('.dmroot .e-dbar')); document.body.classList.toggle('hasmm', !!document.querySelector('.mmtab')); document.body.classList.toggle('pc1', isDesk() && !S.admin); /* PC 회원 화면: 세로 한 줄 */
   { const ab = document.querySelector('.appbar'); if (ab) document.documentElement.style.setProperty('--abh', ab.offsetHeight + 'px') }
   tick();
 }

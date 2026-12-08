@@ -117,7 +117,7 @@ function viewEHome() { const sid = nextSid(); let main = '', side = '';
   if (na && na !== sid) { const s2 = S.sessions[na]; const st2 = sStatus(s2); side += eHero(s2, na, st2, eMatchBody(s2, na, st2), { lab: sid === today() ? 'NEXT MATCH' : 'UPCOMING', cap: true }) }
   [sid, na].forEach(x => x && closePush(S.sessions[x]));
   side += ePrev();
-  if (isDesk()) return `<div class="e-home eg eg-2c eg-v3"><div class="eg-cell c-main">${main}</div><div class="eg-cell c-side">${side}</div></div>`;
+  if (isDesk() && S.admin) return `<div class="e-home eg eg-2c eg-v3"><div class="eg-cell c-main">${main}</div><div class="eg-cell c-side">${side}</div></div>`;
   return `<div class="e-home eg eg-v3">${main}${side}</div>` }
 // 드래프트 방 상단 바 (E안): ‹ 드래프트 · 42회 · 운영진 상태
 function eDraftBar(s) { if (!s) return ''; const host = !!s.room?.admin?.in; return `<div class="e-dbar"><button class="e-dback" data-act="${S.tab === 'draft' ? 'gohome' : 'sub'}" data-v="" aria-label="나가기">‹</button><b>드래프트${s.no ? ` · ${s.no}회` : ''}</b><span class="e-dhost ${host ? 'on' : ''}">${host ? '운영진 입장' : '운영진 대기'}</span></div>` }
