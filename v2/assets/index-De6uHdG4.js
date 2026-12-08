@@ -190,7 +190,7 @@ function courtMs(s, c) {
 const recTeams = (n) => n >= 22 ? 4 : n >= 13 ? 3 : 2;
 const PAIRS = [["A", "B"], ["B", "C"], ["C", "A"]];
 const STAGES = [["apply", "신청"], ["captain", "주장"], ["draft", "드래프트"], ["trade", "밸런스 조정"], ["notice", "공지"], ["match", "경기"]];
-const APP_VERSION = "0.6.109";
+const APP_VERSION = "0.6.110";
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 };
 const PALETTE = CFG.colors || [{ name: "BLUE", color: "#1E46C8" }, { name: "BLACK", color: "#16181C" }, { name: "RED", color: "#D7263D" }, { name: "WHITE", color: "#F2F3F5" }, { name: "YELLOW", color: "#F5C518" }, { name: "GREEN", color: "#1E9E57" }];
 const NEUTRAL = { A: "#5B6573", B: "#8A939E", C: "#B3BAC4", D: "#4A5260" };
@@ -4703,6 +4703,7 @@ function viewSheet() {
   return h;
 }
 const CHANGELOG = [
+  ["0.6.110", "2026.12.08", ["점수판 팀 칸 꾸밈: 팀 색 그라데이션 · 가는 사선 줄무늬 · 바깥쪽 점무늬 · 광택 · 엠블럼 워터마크 (경기모드 · 크게 보기)"]],
   ["0.6.109", "2026.12.08", ["가상 테스트를 끝내면 예약된 휘슬 · 알림을 모두 취소 (끝낸 뒤에도 휘슬이 울리던 문제)", "크게 보기: 팀 칸을 원래 팀 색 배경으로, 스코어는 바깥쪽 · 팀명은 가운데 쪽", "크게 보기: 스코어 칸을 낮추고 시간을 훨씬 크게"]],
   ["0.6.108", "2026.12.08", ["경기모드 점수판 · 크게 보기: 전광판 느낌으로 (검은 판 · 은은하게 빛나는 숫자 · 팀 색 띠)", "크게 보기: + 골 · − 버튼 없애고 아래 줄을 스코어 · 팀명 · 일시정지 · 종료 · 팀명 · 스코어 순으로 — 팀 칸을 누르면 득점자 선택", "크게 보기: 아래에 팀별 득점자 목록 (✕로 골 취소)", "시계: 숫자마다 고정 칸이라 시간이 바뀌어도 숫자 자리와 가운데 : 위치가 그대로"]],
   ["0.6.107", "2026.12.08", ["경기모드 크게 보기: 아래 떠 있는 메뉴 숨김", "경기모드 크게 보기에서도 + 골을 누르면 득점자 선택 창이 점수판 위에 뜸 (선수 · 자책골 선택)"]],
@@ -11599,7 +11600,7 @@ function fsBoard({ H, A, hs, as, clockAttr, phaseAttr, time, label, phase, ctl, 
   const side = (T, sc, k) => {
     const left = k === "h" !== !!S.fsFlip;
     const scH = `<em class="fs-sc"><i class="led">${sc}</i></em>`, nmH = `<b class="fs-nm">${esc(T.name)}</b>`;
-    return `<div class="fs-team fs-${k} fsv2 ${left ? "l" : "r"}${goals ? " tap" : ""}" style="--tc:${T.color};--ti:${inkOn(T.color)}" ${goals ? `${goal(k)} role="button" aria-label="${esc(T.name)} 골 기록"` : ""}>${left ? scH + nmH : nmH + scH}</div>`;
+    return `<div class="fs-team fs-${k} fsv2 ${left ? "l" : "r"}${goals ? " tap" : ""}" style="--tc:${T.color};--ti:${inkOn(T.color)}" ${goals ? `${goal(k)} role="button" aria-label="${esc(T.name)} 골 기록"` : ""}><img class="tm-emb" src="${EMBLEM_SRC}" alt="" aria-hidden="true">${left ? scH + nmH : nmH + scH}</div>`;
   };
   return `<div class="mmfs" role="dialog" aria-label="전체화면 점수판"><div class="fs-top"><span class="fs-tt">${title}</span><span class="fs-ph" ${phaseAttr}>${label}</span>${fsWhBtn()}<button class="fs-flip ${S.fsFlip ? "on" : ""}" data-act="fsflip" aria-pressed="${!!S.fsFlip}" title="이 기기 화면에서만 두 팀 자리를 바꿈">⇄<span class="fs-lt"> ${S.fsFlip ? "좌우 바뀜" : "좌우 바꾸기"}</span></button><button class="fs-x" data-act="fsoff" aria-label="전체화면 닫기">✕</button></div>
     <div class="fs-main${S.fsFlip ? " flip" : ""}"><div class="fs-cl"><div class="fs-clock mm-clock ${phase}" ${clockAttr} data-t="${time}">${clkHTML(time)}</div></div>${side(H, hs, "h")}<div class="fs-mid">${ctl && ctlBtns ? `<div class="fs-ctl">${ctlBtns}</div>` : ""}</div>${side(A, as, "a")}${glist || ""}</div></div>`;
@@ -11786,7 +11787,7 @@ function mmPlayView(s, ctl) {
   const canGoal = ctl && (m.status === "live" || editing);
   const tbtn = (k, sc, side) => {
     const T2 = team(s, k);
-    return canGoal ? `<button class="mm-team goal" style="--tc:${T2.color};--ti:${inkOn(T2.color)}" data-act="mmgpop" data-id="${m.id}" data-k="${k}" aria-label="${esc(T2.name)} 골 기록"><b>${esc(T2.name)}</b><em><i class="led">${sc}</i></em><small>＋ 골</small></button>` : `<div class="mm-team" style="--tc:${T2.color};--ti:${inkOn(T2.color)}"><b>${esc(T2.name)}</b><em><i class="led">${sc}</i></em></div>`;
+    return canGoal ? `<button class="mm-team goal" style="--tc:${T2.color};--ti:${inkOn(T2.color)}" data-act="mmgpop" data-id="${m.id}" data-k="${k}" aria-label="${esc(T2.name)} 골 기록"><img class="tm-emb" src="${EMBLEM_SRC}" alt="" aria-hidden="true"><b>${esc(T2.name)}</b><em><i class="led">${sc}</i></em><small>＋ 골</small></button>` : `<div class="mm-team" style="--tc:${T2.color};--ti:${inkOn(T2.color)}"><img class="tm-emb" src="${EMBLEM_SRC}" alt="" aria-hidden="true"><b>${esc(T2.name)}</b><em><i class="led">${sc}</i></em></div>`;
   };
   const fresh = ms.every((x) => x.status === "pending");
   const setup = ctl && !editing ? fresh ? `<div class="mm-setup"><div><b>⚙️ 오늘 경기 설정</b><small>${NG(s)}경기 · 전반 ${T.h1 / 60}분 · 하프타임 ${T.gk}초 · 후반 ${T.h2 / 60}분</small></div><div class="mm-setup-b"><button class="btn sm primary" data-act="mmsetup" data-v="setup">바꾸기</button></div></div>` : "" : "";
