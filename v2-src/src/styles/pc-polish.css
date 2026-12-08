@@ -324,3 +324,7 @@ html body .tcard .tchd>small{opacity:.8}
 
 /* 0.6.87 설정 토글: 'ON/OFF' 글자 오른쪽에 스위치, 칸 오른쪽 끝에 붙임 */
 html body .e-pref>.eg-tg{margin-left:auto!important;flex-direction:row-reverse;gap:8px}
+
+/* 0.6.89 기록 위 1~3위 시상대(육각 카드): 비공개 출석은 ? */
+.np-pc.np-q>b,.np-pc.np-q .np-card b{opacity:.75}
+.rx-v1>.np-pod+.rx-me{margin-top:4px}
