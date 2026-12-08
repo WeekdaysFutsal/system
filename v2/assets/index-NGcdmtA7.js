@@ -190,7 +190,7 @@ function courtMs(s, c) {
 const recTeams = (n) => n >= 22 ? 4 : n >= 13 ? 3 : 2;
 const PAIRS = [["A", "B"], ["B", "C"], ["C", "A"]];
 const STAGES = [["apply", "신청"], ["captain", "주장"], ["draft", "드래프트"], ["trade", "밸런스 조정"], ["notice", "공지"], ["match", "경기"]];
-const APP_VERSION = "0.6.101";
+const APP_VERSION = "0.6.102";
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 };
 const PALETTE = CFG.colors || [{ name: "BLUE", color: "#1E46C8" }, { name: "BLACK", color: "#16181C" }, { name: "RED", color: "#D7263D" }, { name: "WHITE", color: "#F2F3F5" }, { name: "YELLOW", color: "#F5C518" }, { name: "GREEN", color: "#1E9E57" }];
 const NEUTRAL = { A: "#5B6573", B: "#8A939E", C: "#B3BAC4", D: "#4A5260" };
@@ -4625,6 +4625,8 @@ function viewSheet() {
       <div class="row" style="margin-top:10px"><button class="btn" data-act="kakaoback">← 다시 하기</button><button class="btn primary" data-act="kakaoapply">반영하기</button></div>`}`;
   } else if (sh.type === "colf") h += colFilterSheet(sh.k);
   else if (sh.type === "mdetail") h += mDetailSheet(sh.id);
+  else if (sh.type === "mypref") h += prefSheet(sh.k);
+  else if (sh.type === "myfield") h += myFieldSheet(sh.k);
   else if (sh.type === "rxpop") h += rxPopSheet(sh);
   else if (sh.type === "rxall") h += rxAllSheet(sh);
   else if (sh.type === "myrec") h += myRecSheet();
@@ -4700,6 +4702,7 @@ function viewSheet() {
   return h;
 }
 const CHANGELOG = [
+  ["0.6.102", "2026.12.08", ["MY: 내 정보의 차량번호 · 연락처 · 생년월일을 한 줄 칸으로 — 누르면 팝업에서 입력", "MY: 화면 · 소리를 테마와 소리로 나누고 알림 · 테마 · 소리를 한 줄 칸으로 — 누르면 팝업에서 설정"]],
   ["0.6.101", "2026.12.08", ["MY › 화면 · 소리: 크리스마스 기간에도 나이트 피치 · 화이트 · 크리스마스 테마를 직접 고를 수 있음 (고르기 전에는 크리스마스가 기본)"]],
   ["0.6.100", "2026.12.08", ["팀 구성 카드: 게스트도 주장처럼 이름 칸 오른쪽 끝에 노란 G 띠로 표시, 주장 C · 게스트 G 띠를 가는 대각선으로"]],
   ["0.6.99", "2026.12.08", ["[운영진] 모바일 회원 관리: 표 대신 이름 · 회원 유형 · 상세보기만 보이는 목록으로 — 상세보기를 누르면 생년월일 · 연락처 · 메모 · 로그인 · 출석을 보고 바로 고침", "MY › 내 정보: 연락처 · 생년월일을 직접 입력해서 저장 (운영진 회원 관리에 그대로 반영)", "차량번호를 저장할 때 운영진이 적어 둔 연락처 · 메모가 지워지던 문제 수정"]],
@@ -5828,14 +5831,32 @@ function myRecSheet() {
   });
   return `<h4>내 경기별 기록 <small class="muted">${G.length}경기</small></h4>${G.length ? `<div class="panel tblwrap ms-tbl rx-pop-l"><table><thead><tr><th class="l">날짜</th><th class="l">팀</th><th>순위</th><th>골</th></tr></thead><tbody>${G.map((x) => `<tr><td class="l num">${md(x.id)}</td><td class="l"><span class="teamcell">${bib(x.color)}${esc(x.name)}</span></td><td>${x.rk ? x.rk + "위" : "-"}</td><td><b>${x.g || "-"}</b></td></tr>`).join("")}</tbody></table></div>` : '<p class="empty">아직 뛴 경기가 없음.</p>'}`;
 }
+function notiState() {
+  const sup = pushSupport();
+  if (sup !== "ok") return "안내";
+  const on = typeof Notification !== "undefined" && Notification.permission === "granted" && !!load("pushToken", null) && S.np?.on !== false;
+  return on ? "ON" : "OFF";
+}
+function prefTiles() {
+  const T = [];
+  if (S.auth && !S.admin) T.push(["noti", "알림", notiState()]);
+  T.push(["theme", "테마", (THEMES.find((x) => x[0] === curTheme()) || THEMES_ALL.find((x) => x[0] === curTheme()) || ["", "-"])[1]]);
+  T.push(["sound", "소리", `휘슬 ${S.whistle ? "ON" : "OFF"}`]);
+  const IC = { noti: '<path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>', theme: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>', sound: '<path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/>' };
+  return `<div class="qtiles" style="--n:${T.length}">${T.map(([k, l, v]) => `<button class="qtile" data-act="mypref" data-k="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg><b>${l}</b><small class="${v === "ON" || /ON$/.test(v) ? "on" : ""}">${esc(v)}</small></button>`).join("")}</div>`;
+}
+function prefSheet(k) {
+  if (k === "noti") return `<h4>알림</h4>${notiCard()}`;
+  if (k === "theme") return `<h4>테마</h4><div class="panel pad e-prefs qp-theme">${themeRow()}</div>${ibm("이 기기에만 적용됨.")}`;
+  return `<h4>소리</h4><div class="panel pad e-prefs"><div class="e-pref"><span>휘슬</span>${egToggle("whistle", S.whistle, "휘슬")}</div></div>${ibm("웹에서는 휘슬이 울리려면 경기 화면을 켜 두어야 함.")}`;
+}
 function viewSettings() {
   const TABS = [["me", "내 정보"], ["ops", "운영"], ["sync", "기록 시트"], ["design", "꾸미기"], ["practice", "가상 테스트"]];
   const cur2 = TABS.some((x) => x[0] === S.setv) ? S.setv : "me";
   const sx = (k) => S.admin && k !== cur2 ? "hidden" : "";
   return `${S.admin ? subnav(TABS, cur2, "setv") : ""}<div class="setwrap ${S.admin ? "tabbed" : ""}"><div class="setsec" ${sx("me")}><h2 class="e-h2row">내 정보${ib(`이름 + 비밀번호 4자리로 로그인함`)}</h2>${loginCard()}${S.auth ? `<h2>내 시즌 기록</h2>${mySeason()}` : ""}
-  </div><div class="setsec ss-noti" ${sx("me")}>${S.auth && !S.admin ? `<h2>알림</h2>${notiCard()}` : ""}
+  </div><div class="setsec ss-quick" ${sx("me")}>${prefTiles()}
   </div><div class="setsec" ${sx("sync")}>${sheetCard()}${rcptCard()}${ytCard()}
-  </div><div class="setsec ss-pref" ${sx("me")}><h2>화면 · 소리</h2><div class="panel pad e-prefs">${themeRow()}<div class="e-pref"><span>휘슬</span>${egToggle("whistle", S.whistle, "휘슬")}</div>${ibm(`웹에서는 휘슬이 울리려면 경기 화면을 켜 두어야 함.`)}</div>
     </div><div class="setsec" ${sx("ops")}>${S.admin ? `<h2>운영비 정산 규칙</h2><div class="panel pad stl-cfg">${(() => {
     const cf = stlCfg();
     return STL_CFG.map(([k, l, d]) => `<label class="stl-f"><span><b>${l}</b>${ib(d)}</span><span class="stl-m"><input class="inp" inputmode="numeric" data-in="stlcfg" data-k="${k}" value="${(+cf[k] || 0).toLocaleString("ko-KR")}" aria-label="${l}"><em>원</em></span></label>`).join("") + [["bank", "입금 은행", "예: 카카오뱅크"], ["acct", "계좌번호", "예: 3333-01-1234567"], ["holder", "예금주", "예: 박종현"]].map(([k, l, ph]) => `<label class="stl-f"><span><b>${l}</b>${k === "bank" ? ib("정산 공지 이미지와 안내문에 나옴") : ""}</span><input class="inp stl-t" type="text" data-in="stlcfgt" data-k="${k}" value="${esc(cf[k] || "")}" placeholder="${ph}" aria-label="${l}"></label>`).join("") + `<div class="stl-f"><span><b>벌금 쓰임</b><small>보태면 구장 사용료에서 먼저 빼고 나눔</small></span><span class="stl-seg" role="group">${[[true, "운영비에 보태기"], [false, "회비로 적립"]].map(([v, t2]) => `<button class="${!!cf.penUse === v ? "on" : ""}" data-act="stlpen" data-v="${v ? 1 : 0}" aria-pressed="${!!cf.penUse === v}">${t2}</button>`).join("")}</span></div><p class="note" style="margin-bottom:0">예) ${[13180, 13260].map((x) => `${wn(x)} → ${wn(stlRound(x, +cf.unit || 0, +cf.cut || 0))}`).join(" · ")}</p>`;
@@ -10831,6 +10852,18 @@ const fmtTel = (v) => {
   const n = String(v || "").replace(/[^0-9]/g, "");
   return n.replace(/^(01\d)(\d{3,4})(\d{4})$/, "$1-$2-$3") || "";
 };
+function myInfoTiles() {
+  const c = myContact();
+  const T = [["car", "차량번호", myCar()], ["phone", "연락처", c.phone || ""], ["birth", "생년월일", c.birth || ""]];
+  const IC = { car: '<path d="M5 17h14M5 17a2 2 0 1 1-4 0v-5l2-5h18l2 5v5a2 2 0 1 1-4 0"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/>', phone: '<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/>', birth: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>' };
+  return `<div class="qtiles qt-me" style="--n:3">${T.map(([k, l, v]) => `<button class="qtile" data-act="myfield" data-k="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg><b>${l}</b><small class="${v ? "set" : ""}">${v ? esc(v) : "입력하기"}</small></button>`).join("")}</div>`;
+}
+function myFieldSheet(k) {
+  const c = myContact();
+  if (k === "car") return `<h4>🚗 내 차량번호</h4><p>주차 신청할 때 자동으로 채워짐.</p><input id="me-car" class="inp" type="text" maxlength="12" placeholder="예: 12가3456" value="${esc(myCar())}" autocomplete="off"><div class="row" style="margin-top:12px"><button class="btn primary" data-act="carsave">저장</button></div>`;
+  if (k === "phone") return `<h4>📞 연락처</h4><p>운영진만 볼 수 있음. 경기 연락이 필요할 때 씀.</p><input id="me-phone" class="inp" type="tel" inputmode="tel" maxlength="13" placeholder="010-0000-0000" value="${esc(c.phone || "")}" autocomplete="tel"><div class="row" style="margin-top:12px"><button class="btn primary" data-act="mesave">저장</button></div>`;
+  return `<h4>🎂 생년월일</h4><p>숫자 6자리 (예: 900101)</p><input id="me-birth" class="inp" type="text" inputmode="numeric" maxlength="8" placeholder="예: 900101" value="${esc(c.birth || "")}" autocomplete="off"><div class="row" style="margin-top:12px"><button class="btn primary" data-act="mesave">저장</button></div>`;
+}
 function myCar() {
   const pid = myPid();
   return pid && S.contacts?.[pid]?.car || load("car", "") || "";
@@ -10845,12 +10878,7 @@ function loginCard() {
     const auto = !!load("auth", null);
     return `<div class="panel pad logged"><div class="lg-me"><span class="av on">${esc(pname(S.auth.pid).slice(-2))}</span><div><b>${esc(pname(S.auth.pid))}</b><small>${auto ? "자동 로그인 켜짐" : "이번 접속에만 로그인"}</small></div></div>
       <div class="row"><button class="btn" data-act="pinchange">비밀번호 변경</button><button class="btn" data-act="logout">로그아웃</button></div>
-      <div class="field" style="margin:4px 0 0"><label for="me-car">🚗 내 차량번호${ib("주차 신청할 때 자동으로 채워짐")}</label><div style="display:flex;gap:8px"><input id="me-car" class="inp" type="text" maxlength="12" placeholder="예: 12가3456" value="${esc(myCar())}" autocomplete="off"><button class="btn" data-act="carsave">저장</button></div></div>
-      ${(() => {
-      const c = myContact();
-      return `<div class="field" style="margin:4px 0 0"><label for="me-phone">📞 연락처${ib("운영진만 볼 수 있음. 경기 연락이 필요할 때 씀.")}</label><input id="me-phone" class="inp" type="tel" inputmode="tel" maxlength="13" placeholder="010-0000-0000" value="${esc(c.phone || "")}" autocomplete="tel"></div>
-      <div class="field" style="margin:4px 0 0"><label for="me-birth">🎂 생년월일${ib("숫자 6자리 (예: 900101)")}</label><div style="display:flex;gap:8px"><input id="me-birth" class="inp" type="text" inputmode="numeric" maxlength="8" placeholder="예: 900101" value="${esc(c.birth || "")}" autocomplete="off"><button class="btn" data-act="mesave">저장</button></div></div>`;
-    })()}</div>`;
+      ${myInfoTiles()}</div>`;
   }
   return `<div class="panel">${loginFields("lg", S.me)}<div class="pad" style="padding-top:4px"><button class="btn primary block" data-act="login">로그인</button></div></div>`;
 }
@@ -13765,7 +13793,8 @@ document.addEventListener("click", async (e) => {
     }
     case "mesave": {
       if (!myPid()) break;
-      const ph = fmtTel(document.getElementById("me-phone")?.value), bRaw = (document.getElementById("me-birth")?.value || "").trim(), b = bRaw.replace(/[^0-9]/g, "");
+      const eP = document.getElementById("me-phone"), eB = document.getElementById("me-birth");
+      const ph = fmtTel(eP?.value), b = (eB?.value || "").trim().replace(/[^0-9]/g, "");
       if ((document.getElementById("me-phone")?.value || "").trim() && !/^01\d-\d{3,4}-\d{4}$/.test(ph)) {
         toast("연락처는 010-0000-0000 형식으로 적기.");
         break;
@@ -13774,7 +13803,11 @@ document.addEventListener("click", async (e) => {
         toast("생년월일은 숫자 6자리(예: 900101)로 적기.");
         break;
       }
-      if (await w(() => saveMyContact({ phone: ph, birth: b }), "연락처 · 생년월일을 저장함.")) render();
+      const patch = { ...eP ? { phone: ph } : {}, ...eB ? { birth: b } : {} };
+      if (await w(() => saveMyContact(patch), eP && !eB ? "연락처를 저장함." : !eP && eB ? "생년월일을 저장함." : "저장함.")) {
+        if (S.sheet?.type === "myfield") S.sheet = null;
+        render();
+      }
       break;
     }
     case "carsave": {
@@ -13787,6 +13820,8 @@ document.addEventListener("click", async (e) => {
         }
       }
       toast(v ? "차량번호를 저장함." : "차량번호를 지움.");
+      if (S.sheet?.type === "myfield") S.sheet = null;
+      render();
       break;
     }
     case "appreload":
@@ -15329,6 +15364,14 @@ ${ids.slice(0, 8).map(pname).join(", ")}${ids.length > 8 ? " …" : ""}
       break;
     case "attp":
       S.sheet = { type: "attp", id };
+      render();
+      break;
+    case "myfield":
+      S.sheet = { type: "myfield", k: el.dataset.k };
+      render();
+      break;
+    case "mypref":
+      S.sheet = { type: "mypref", k: el.dataset.k };
       render();
       break;
     case "mdetail":
