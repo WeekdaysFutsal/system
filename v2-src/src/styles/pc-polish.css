@@ -328,3 +328,12 @@ html body .e-pref>.eg-tg{margin-left:auto!important;flex-direction:row-reverse;g
 /* 0.6.89 기록 위 1~3위 시상대(육각 카드): 비공개 출석은 ? */
 .np-pc.np-q>b,.np-pc.np-q .np-card b{opacity:.75}
 .rx-v1>.np-pod+.rx-me{margin-top:4px}
+/* 0.6.90 기록 1~3위 시상대 세로를 줄여 아이폰에서 스크롤 없게 */
+html body .rx-v1 .np-pod{margin:2px auto 8px!important;gap:6px}
+html body .rx-v1 .np-pc{gap:3px}
+html body .rx-v1 .np-pc.s1{padding-bottom:14px}
+html body .rx-v1 .np-pc.s2{padding-bottom:5px}
+html body .rx-v1 .np-pc .np-card{width:54px;height:66px}
+html body .rx-v1 .np-pc .np-card b{font-size:25px}
+html body .rx-v1 .np-pc>b{font-size:14px;line-height:1.2}
+html body .rx-v1 .np-pc>em{font-size:13px;line-height:1.1}
