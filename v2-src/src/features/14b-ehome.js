@@ -47,7 +47,7 @@ function eMatchBody(s, sid, st) { const me = myPid(); const d = s.duty || {};
     if (me) { const L = [(d.ball || []).includes(me) && ['ball', '공 당번', '공 챙기기'], (d.drink || []).includes(me) && ['drink', '물 당번', drinkTaskOf(s, me) || '물·음료 준비']].filter(Boolean);
       if (L.length) h += `<div class="egm-mis">${L.map(([k, n, t]) => `<div class="np-mrow"><i class="eg-ri">${EG_RI[k]}</i><span>${n}</span><b>${esc(t)}</b></div>`).join('')}</div>` }
     h += `<div class="eg-btns"><button class="gl" data-act="rosters" data-id="${sid}">전체 팀</button><button class="eg-cta" data-act="sub" data-v="match">${live ? '<i class="eg-dot"></i>LIVE' : '경기 현황'}</button></div>`;
-    return h + (me && stlOn(s) && (d.drink || []).includes(me) ? `<div class="eg-menu">${eRow('dbopen', s.date, `물·음료 구입 ${s.drinkBuy?.[me]?.amt ? `${wn(+s.drinkBuy[me].amt)}원 등록됨` : '영수증 등록'}`)}</div>` : '') }
+    return h + (me && dbOn(s) && (d.drink || []).includes(me) ? `<div class="eg-menu">${eRow('dbopen', s.date, `물·음료 구입 ${s.drinkBuy?.[me]?.amt ? `${wn(+s.drinkBuy[me].amt)}원 등록됨` : '영수증 등록'}`)}</div>` : '') }
   if (st.k === 'soon' && s.applyOpen && s.stage === 'apply') { const oT = new Date(s.applyOpen).getTime();
     const steps = [['신청 오픈', fmtDT(s.applyOpen)], ['신청 마감', s.applyClose ? fmtDT(s.applyClose) : '-'], ['팀 발표', '마감 후 드래프트']];
     return `<div class="egm-apl"><ol class="egm-tl">${steps.map(([k, t], i) => `<li class="${i ? '' : 'now'}"><i aria-hidden="true"></i><b>${k}</b><span class="tn">${t}</span></li>`).join('')}</ol></div>` } // 신청 오픈까지 남은 시간은 신청 당일 아래 떠 있는 신청 바에서
@@ -80,7 +80,7 @@ ${canC && !w ? '<p class="np-warn">마감 후 취소 시 다음 경기 신청 �
       h += `<section class="eg-team" aria-label="내 팀" style="--tc:${t.color};--ti:${inkOn(t.color)}"><img src="${EMBLEM_SRC}" alt=""><div class="eg-team-in"><span class="bc eg-tn">${esc(t.name)}</span><div class="eg-chips">${ps.map(id => `<span class="${id === me ? 'me' : ''}">${id === cap0 ? '<i class="cb" aria-label="주장">C</i>' : ''}${esc(pname(id))}${roleIco(id)}</span>`).join('')}</div></div></section>` }
     h += eMatchday(s, sid, mt, live);
     h += `<div class="eg-btns"><button class="gl" data-act="rosters" data-id="${sid}">전체 팀</button><button class="eg-cta" data-act="sub" data-v="match">${live ? '<i class="eg-dot"></i>LIVE' : '경기 현황'}</button></div>`;
-    return h + (me && stlOn(s) && (d.drink || []).includes(me) ? `<section class="gl eg-menu">${eRow('dbopen', s.date, `물·음료 구입 ${s.drinkBuy?.[me]?.amt ? `${wn(+s.drinkBuy[me].amt)}원 등록됨` : '영수증 등록'}`)}</section>` : '') }
+    return h + (me && dbOn(s) && (d.drink || []).includes(me) ? `<section class="gl eg-menu">${eRow('dbopen', s.date, `물·음료 구입 ${s.drinkBuy?.[me]?.amt ? `${wn(+s.drinkBuy[me].amt)}원 등록됨` : '영수증 등록'}`)}</section>` : '') }
   // 4) 그 밖의 단계(신청 전·마감 후·드래프트 중·자동 신청 등): 기존 카드
   const ab = applyBox(s, true, true); const act = homeAction(s, st, false);
   return `${ab ? `<section class="gl eg-misc">${ab}</section>` : ''}${act && !act.includes('apbig') ? `<section class="gl eg-misc">${act}</section>` : ''}` }

@@ -8,6 +8,8 @@ const RUN_STEPS = [['apply', '신청접수'], ['captain', '팀·도우미'], ['d
 // 운영비 정산은 2027년 경기부터 써요. 2026년까지 경기는 정산 단계를 건너뛰고(완료로 봐요) 화면에서도 숨겨요
 const STL_FROM = '2027-01-01';
 function stlOn(s) { return !!s && String(s.date || '') >= STL_FROM }
+/* 0.6.115 물당 영수증 등록은 정산과 별개로 항상 켬 (2026년 경기도 등록 가능) */
+function dbOn(s) { return !!s }
 function runSteps(s) { return RUN_STEPS.filter(([k]) => k !== 'settle' || stlOn(s)) }
 function stepDone(s, k) { if (k === 'settle') return !stlOn(s) || !!s.closed; if (k === 'result' || k === 'match') { const ms = sessMatches(s.date); return ms.length > 0 && ms.every(m => m.status === 'done') } if (k === 'notice') return stageIdx(s.stage) > stageIdx('notice'); return stageIdx(k) < stageIdx(s.stage) }
 function shiftDate(sid, days, time) { const d = new Date(sid + 'T00:00'); d.setDate(d.getDate() - days); return `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}T${time || '12:00'}` }
