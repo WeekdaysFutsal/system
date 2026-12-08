@@ -190,7 +190,7 @@ function courtMs(s, c) {
 const recTeams = (n) => n >= 22 ? 4 : n >= 13 ? 3 : 2;
 const PAIRS = [["A", "B"], ["B", "C"], ["C", "A"]];
 const STAGES = [["apply", "신청"], ["captain", "주장"], ["draft", "드래프트"], ["trade", "밸런스 조정"], ["notice", "공지"], ["match", "경기"]];
-const APP_VERSION = "0.6.74";
+const APP_VERSION = "0.6.75";
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 };
 const PALETTE = CFG.colors || [{ name: "BLUE", color: "#1E46C8" }, { name: "BLACK", color: "#16181C" }, { name: "RED", color: "#D7263D" }, { name: "WHITE", color: "#F2F3F5" }, { name: "YELLOW", color: "#F5C518" }, { name: "GREEN", color: "#1E9E57" }];
 const NEUTRAL = { A: "#5B6573", B: "#8A939E", C: "#B3BAC4", D: "#4A5260" };
@@ -3497,6 +3497,7 @@ function render() {
   document.body.classList.toggle("dm-on", dmOn);
   document.body.classList.toggle("e-dm", !!document.querySelector(".dmroot .e-dbar"));
   document.body.classList.toggle("hasmm", !!document.querySelector(".mmtab"));
+  document.body.classList.toggle("pc1", isDesk() && !S.admin);
   {
     const ab = document.querySelector(".appbar");
     if (ab) document.documentElement.style.setProperty("--abh", ab.offsetHeight + "px");
@@ -4533,6 +4534,7 @@ function viewSheet() {
       <div class="row" style="margin-top:10px"><button class="btn" data-act="kakaoback">← 다시 하기</button><button class="btn primary" data-act="kakaoapply">반영하기</button></div>`}`;
   } else if (sh.type === "colf") h += colFilterSheet(sh.k);
   else if (sh.type === "rxpop") h += rxPopSheet(sh);
+  else if (sh.type === "rxall") h += rxAllSheet(sh);
   else if (sh.type === "rosters") {
     const s = S.sessions[sh.sid];
     h += s ? `<h4>팀 명단 · ${fmtDate(s.date)}</h4>${rosterGrid(s)}` : "";
@@ -4596,6 +4598,7 @@ function viewSheet() {
   return h;
 }
 const CHANGELOG = [
+  ["0.6.75", "2026.12.08", ["기록 4화면 구성 통일: 맨 위 1 · 2 · 3위 카드 → 나의 기록 → 전체 순위 보기 버튼(누르면 팝업)", "출석 현황 · 개인 승점 · 득점 순위도 1~3위를 금 · 은 · 동 색 카드로", "PC 회원 화면(홈 · 기록 · MY · 경기 현황)을 모두 모바일처럼 세로 한 줄로 (폭 760px 가운데) — 운영모드만 PC 넓은 화면 그대로", "경기 결과 PC: 오른쪽 경기 카드(득점자)가 잘리던 문제 해결"]],
   ["0.6.74", "2026.12.08", ["경기 결과: 맨 위 우승 카드 삭제 (팀 순위부터 바로 보임)", "팀 순위 1 · 2 · 3위를 우승 카드처럼 팀 색 카드로 (순위 · 팀 이름 · 승점 · 전적)"]],
   ["0.6.73", "2026.12.08", ["경기 결과: 팀 순위를 1 · 2 · 3위 가로 한 줄로, 승점은 팀 이름 아래에", "개인 득점 · 팀 구성은 버튼으로 바꾸고 누르면 팝업으로 보기"]],
   ["0.6.72", "2026.12.08", ["다음 경기 카드: 신청 일정은 좁게 왼쪽, 신청 버튼(오픈 전엔 남은 시간)은 오른쪽에", "내 팀 칸을 더 촘촘하게 줄임", "비 · 이슬비 · 눈 효과가 무작위로 떨어지도록"]],
@@ -6435,7 +6438,7 @@ function viewEHome() {
   }
   [sid, na].forEach((x) => x && closePush(S.sessions[x]));
   side += ePrev();
-  if (isDesk()) return `<div class="e-home eg eg-2c eg-v3"><div class="eg-cell c-main">${main}</div><div class="eg-cell c-side">${side}</div></div>`;
+  if (isDesk() && S.admin) return `<div class="e-home eg eg-2c eg-v3"><div class="eg-cell c-main">${main}</div><div class="eg-cell c-side">${side}</div></div>`;
   return `<div class="e-home eg eg-v3">${main}${side}</div>`;
 }
 function eDraftBar(s) {
@@ -6943,19 +6946,6 @@ function rxHist(list, title) {
   if (!list.length) return "";
   return `<div class="rx-me-h"><div class="rx-me-ht"><span>${title || "경기별 기록"}</span><small>${list.length}경기</small></div><div class="rx-me-hl ${list.every((x) => !x[1]) ? "dt" : ""}">${list.map(([d, v, hi]) => `<span class="${hi ? "hi" : ""}"><i class="tn">${rxMd(d)}</i>${v ? `<b>${v}</b>` : ""}</span>`).join("")}</div></div>`;
 }
-function rxPod(rows, val, unit) {
-  const t2 = rows.filter((r) => r.rank >= 1 && r.rank <= 3).slice(0, 3);
-  if (t2.length < 3) return "";
-  const me = myPid();
-  const c = (r, cls) => `<div class="np-pc ${cls} ${r.id === me ? "me" : ""}"><span class="np-card ${cls}"><b>${val(r)}</b><small>${unit}</small></span><b>${esc(pname(r.id))}</b><em class="bc tn">${r.rank}위</em></div>`;
-  return `<section class="np-pod" aria-label="1~3위">${c(t2[1], "s2")}${c(t2[0], "s1")}${c(t2[2], "s3")}</section>`;
-}
-function rxCols(h) {
-  const i0 = h.indexOf("<!--L-->"), i1 = h.indexOf('<section class="gl rx-list">');
-  if (i0 < 0 || i1 < 0) return h;
-  const i2 = h.lastIndexOf("</section>") + 10;
-  return h.slice(0, i0) + '<div class="rx-cols"><div class="rx-l">' + h.slice(i0 + 8, i1) + '</div><div class="rx-r">' + h.slice(i1, i2) + "</div></div>" + h.slice(i2);
-}
 function rxChips(list) {
   return list.length ? `<div class="rx-chips">${list.join("")}</div>` : "";
 }
@@ -7024,8 +7014,7 @@ function vResultDetail(s) {
   h += `<div class="rx-sec">경기별 결과${yt ? ytBtn(yt.pl, "전체 영상", true, "h2") : ""}</div>${all.length ? `<div class="rx-gbs" style="--n:${Math.min(all.length, 9)}">${all.map(btn).join("")}</div><section class="gl rx-list rx-games rx-one">${gCard(cur2)}</section>` : '<section class="gl rx-empty">경기 기록이 없음.</section>'}`;
   const gS = h;
   h = "";
-  const [cl, cr] = isDesk() ? [h0, gS] : [h0 + gS, ""];
-  return `<div class="rx-cols rx-cols-res"><div class="rx-l">${cl}</div><div class="rx-r">${cr}</div></div>`;
+  return `<div class="rx-v1">${h0}${gS}</div>`;
 }
 function rxPopSheet(sh) {
   const s = S.sessions[sh.sid];
@@ -7043,18 +7032,66 @@ function rxPopSheet(sh) {
     return `<section class="gl rx-tm" style="--tc:${t2.color};--ti:${inkOn(t2.color)}"><div class="rx-tm-hd"><b class="bc">${esc(t2.name)}</b><small>${rr2 && rr2.p ? rr2.rank + "위" : ""}</small></div><ul>${ps.map((id) => `<li class="${id === me ? "me" : ""}">${esc(pname(id))}${captainOf(s, k) === id ? "<em>C</em>" : ""}</li>`).join("")}</ul></section>`;
   }).join("")}</div>`;
 }
+const RX_MEDAL = ["#D9A92B", "#9AA6B8", "#B8733F"];
+function rxTop3(rows, val, unit, sub) {
+  const t2 = rows.filter((r) => r.rank >= 1 && r.rank <= 3).slice(0, 3);
+  if (!t2.length) return "";
+  const me = myPid();
+  return `<section class="rx-rankh rx-top3 n${t2.length}" aria-label="1~3위">${t2.map((r, i) => {
+    const c = RX_MEDAL[Math.min(2, r.rank - 1)];
+    return `<div class="rx-champ rx-rh ${r.id === me ? "me" : ""}" style="--tc:${c};--ti:${inkOn(c)}"><img src="${EMBLEM_SRC}" alt=""><span class="rx-pill">${r.rank}위</span><b class="rx-rh-nm">${esc(pname(r.id))}</b><span class="rx-rh-pt"><b class="bc tn">${val(r)}</b><small>${unit(r)}</small></span>${sub ? `<small class="rx-rh-sub">${sub(r)}</small>` : ""}</div>`;
+  }).join("")}</section>`;
+}
+function rxAllBtn(v, n, label) {
+  return `<button class="gl rx-pop rx-allbtn" data-act="rxall" data-v="${v}"><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg></i><span><b>${"전체 순위 보기"}</b><small>${n}명</small></span><em aria-hidden="true">›</em></button>`;
+}
+function rxAllList(v) {
+  const me = myPid();
+  if (v === "att") {
+    const per2 = seasonOf(S.attPer);
+    const { rows: rows2 } = attRows(per2, true);
+    const pct = (r) => Math.round(r.rate * 100);
+    return { t: `출석 현황 · ${per2} 시즌`, n: rows2.length, h: `<section class="gl rx-list">${rows2.map((r) => rxRow({ act: "attopen", id: r.id, rank: r.n ? r.rank : 0, name: esc(pname(r.id)), me: r.id === me, cls: r.n ? "" : "zero", tag: r.streak > 2 ? `<i class="rx-stk">${r.streak}연속</i>` : "", sub: rxBar(pct(r)), val: `${pct(r)}%`, unit: `${r.n}회`, open: S.attOpen === r.id, more: r.dates.length ? rxChips(r.dates.slice().reverse().map((id) => `<span>${rxMd(id)}</span>`)) : "<small>출석한 경기가 없음.</small>" })).join("")}</section>${ibm("팀에 들어가 경기를 뛴 날을 출석으로 셈. 이름을 누르면 출석한 날짜가 나옴.")}` };
+  }
+  if (v === "win") {
+    const per2 = seasonOf(S.winPer);
+    const { rows: rows2 } = winRows(per2);
+    return { t: `개인 승점 · ${per2} 시즌`, n: rows2.length, h: `<section class="gl rx-list">${rows2.map((r) => rxRow({ act: "winopen", id: r.id, rank: r.rank, name: esc(pname(r.id)), me: r.id === me, sub: `${r.n}경기 · 평균 ${r.avg.toFixed(1)}`, val: r.pts, unit: "점", open: S.winOpen === r.id, more: rxChips(r.days.slice().reverse().map((d) => `<span class="${d.rk === 1 ? "w1" : ""}">${rxMd(d.sid)} <b>${d.rk ? d.rk + "위" : "-"}</b> +${d.pt}</span>`)) })).join("")}</section>${ibm("경기일마다 내가 뛴 팀의 순위로 승점을 받음. 3팀 이상이면 1위 3점 · 2위 1점, 2팀이면 1위 3점. 승점이 같으면 1위 횟수, 평균 순. 이름을 누르면 날짜별 순위가 나옴.")}` };
+  }
+  if (v === "rate") {
+    const per2 = seasonOf(S.winPer);
+    const { rows: rows2 } = rateRows(per2);
+    const pct = (r) => Math.round(r.rate * 100);
+    const row = (r) => rxRow({ act: "winopen", id: r.id, rank: r.ok ? r.rank : 0, name: esc(pname(r.id)), me: r.id === me, cls: r.ok ? "" : "zero", sub: `${r.w} / ${r.n}경기`, val: `${pct(r)}%`, open: S.winOpen === r.id, more: rxChips(r.days.slice().reverse().map((d) => `<span class="${d.rk === 1 ? "w1" : ""}">${rxMd(d.sid)} <b>${d.rk ? d.rk + "위" : "-"}</b></span>`)) });
+    const A = rows2.filter((r) => r.ok), B = rows2.filter((r) => !r.ok);
+    return { t: `개인 승률 · ${per2} 시즌`, n: rows2.length, h: `<section class="gl rx-list">${A.map(row).join("")}${B.length ? `<div class="rx-sep">${WIN_MIN}경기 미만 · 순위 제외 ${B.length}명</div>${B.map(row).join("")}` : ""}</section>` };
+  }
+  const per = seasonOf(S.goalPer);
+  const { rows } = goalRows(per);
+  return { t: `득점 순위 · ${per} 시즌`, n: rows.length, h: `<section class="gl rx-list">${rows.map((r) => {
+    const ds = Object.entries(r.days).sort((a, b) => b[0].localeCompare(a[0]));
+    return rxRow({ act: "goalopen", id: r.id, rank: r.rank, name: esc(pname(r.id)), me: r.id === me, sub: `${r.n}경기 · 경기당 ${r.gpd.toFixed(2)}`, val: r.g, unit: "골", open: S.goalOpen === r.id, more: rxChips(ds.map(([d, n]) => `<span class="w1">${rxMd(d)} <b>${n}골</b></span>`)) });
+  }).join("")}</section>` };
+}
+function rxAllSheet(sh) {
+  const L = rxAllList(sh.v);
+  return `<h4>${L.t} <small class="muted">${L.n}명</small></h4><div class="rx-pop-l">${L.h}</div>`;
+}
 function viewAttendance() {
   const per = seasonOf(S.attPer);
   const { rows, total } = attRows(per, true);
   const me = myPid();
   const mine = rows.find((r) => r.id === me);
   const pct = (r) => Math.round(r.rate * 100);
-  let h = `<div class="rx">${rxHd("출석 현황", `${per} 시즌 · 끝난 경기 ${total}회`, seasonSel(per, attEntries("all").ids.map((id) => id.slice(0, 4)), "attPer"))}`;
+  let h = `<div class="rx rx-v1">${rxHd("출석 현황", `${per} 시즌 · 끝난 경기 ${total}회`, seasonSel(per, attEntries("all").ids.map((id) => id.slice(0, 4)), "attPer"))}`;
   const admH = `<section class="gl rx-adm"><div class="e-pref"><span>회원에게 공개${ib(attPublic() ? "회원도 모든 사람의 출석 순위를 볼 수 있음." : "회원은 자기 출석 기록만 볼 수 있음.")}</span>${egToggle("attpub", attPublic(), "회원에게 출석 현황 공개")}</div><div class="rx-adm-b"><button class="btn sm" data-act="attimp">지난 출석 기록 올리기</button>${sheetLink()}</div>${sheetUrl() && S.sheetRec && !(S.sheetRec.attendance || []).length ? '<p class="notice warn">기록 시트에 아직 출석 기록이 없음. 설정 → 기록 시트에서 기록을 옮기거나 출석부 엑셀을 다시 올리기.</p>' : ""}</section>`;
   if (!total) return h + (S.admin ? admH : "") + `<section class="gl rx-empty">이 기간에 끝난 경기가 없음.</section></div>`;
   const priv = !S.admin && !attPublic();
   const m2 = mine || (priv && me ? { n: 0, rate: 0, dates: [], last: null, streak: 0 } : null);
-  h += "<!--L-->";
+  if (!priv) h += rxTop3(rows.filter((r) => r.n), (r) => pct(r), () => "%", (r) => `${r.n}회 출석${r.streak > 2 ? ` · ${r.streak}연속` : ""}`);
+  if (m2 && !S.admin) h += rxMe("나의 출석", m2.n, `/ ${total}경기`, `${pct(m2)}%`, pct(m2), `${m2.last ? `최근 ${rxMd(m2.last)}` : "아직 출석 기록이 없음"}${m2.streak > 1 ? ` · ${m2.streak}경기 연속` : ""}`, "", rxHist(m2.dates.slice().reverse().map((id) => [id, ""]), "출석한 날"));
+  if (priv) return h + `<section class="gl rx-empty">다른 회원의 출석 기록은 운영진만 볼 수 있음.</section></div>`;
+  h += rxAllBtn("att", rows.length);
   if (S.admin) {
     const cnt = {};
     rows.forEach((r) => r.dates.forEach((d) => {
@@ -7068,58 +7105,44 @@ function viewAttendance() {
     h += admH + `<section class="gl rx-sum"><div><small>끝난 경기</small><b class="bc tn">${total}<i>회</i></b></div><div><small>평균 출석</small><b class="bc tn">${avg.toFixed(1)}<i>명</i></b></div><div><small>참여 회원</small><b class="bc tn">${act}<i>명</i></b></div><div><small>평균 출석률</small><b class="bc tn">${ar}<i>%</i></b></div></section>`;
     if (ds.length) h += `<div class="rx-sec">경기별 출석 인원</div><section class="gl rx-list rx-attm">${ds.map((d) => `<div class="rx-row"><span class="rx-nm"><b class="tn">${rxMd(d)}</b>${rxBar(cnt[d] / mx * 100)}</span><span class="rx-val"><b class="bc tn">${cnt[d]}</b><small>명</small></span></div>`).join("")}</section>`;
   }
-  if (m2 && !S.admin) h += rxMe("나의 출석", m2.n, `/ ${total}경기`, `${pct(m2)}%`, pct(m2), `${m2.last ? `최근 ${rxMd(m2.last)}` : "아직 출석 기록이 없음"}${m2.streak > 1 ? ` · ${m2.streak}경기 연속` : ""}`, "", rxHist(m2.dates.slice().reverse().map((id) => [id, ""]), "출석한 날"));
-  if (priv) return h + `<section class="gl rx-empty">다른 회원의 출석 기록은 운영진만 볼 수 있음.</section></div>`;
-  h += `<section class="gl rx-list">${rows.map((r) => {
-    const op = S.attOpen === r.id;
-    return rxRow({ act: "attopen", id: r.id, rank: r.n ? r.rank : 0, name: esc(pname(r.id)), me: r.id === me, cls: r.n ? "" : "zero", tag: r.streak > 2 ? `<i class="rx-stk">${r.streak}연속</i>` : "", sub: rxBar(pct(r)), val: `${pct(r)}%`, unit: `${r.n}회`, open: op, more: r.dates.length ? rxChips(r.dates.slice().reverse().map((id) => `<span>${rxMd(id)}</span>`)) : "<small>출석한 경기가 없음.</small>" });
-  }).join("")}</section>${ibm("팀에 들어가 경기를 뛴 날을 출석으로 셈. 이름을 누르면 출석한 날짜가 나옴.")}</div>`;
-  return rxCols(h);
+  return h + "</div>";
 }
 function viewWinRate() {
   if (rankMode() === "rate") return viewRateRank();
   const per = seasonOf(S.winPer);
   const { ids, rows } = winRows(per);
   const me = myPid();
-  let h = `<div class="rx">${rxHd("개인 승점", `${per} 시즌 · 경기 ${ids.length}회 · 1위 3점 · 2위 1점`, seasonSel(per, rankYears(), "winPer"))}`;
+  let h = `<div class="rx rx-v1">${rxHd("개인 승점", `${per} 시즌 · 경기 ${ids.length}회 · 1위 3점 · 2위 1점`, seasonSel(per, rankYears(), "winPer"))}`;
   if (!rows.length) return h + `<section class="gl rx-empty">이 기간에 끝난 경기가 없음.</section></div>`;
   const mine = rows.find((r) => r.id === me);
   const top = Math.max(1, ...rows.map((r) => r.pts));
-  h += "<!--L-->" + rxPod(rows, (r) => r.pts, "승점");
+  h += rxTop3(rows, (r) => r.pts, () => "점", (r) => `${r.n}경기 · 평균 ${r.avg.toFixed(1)}`);
   if (mine) h += rxMe("나의 승점", mine.pts, `점 · ${mine.n}경기`, `${mine.rank}위`, mine.pts / top * 100, `3점 ${mine.c3}회 · 1점 ${mine.c1}회 · 0점 ${mine.c0}회 · 평균 ${mine.avg.toFixed(1)}`, "", rxHist(mine.days.slice().reverse().map((d) => [d.sid, `${d.rk ? d.rk + "위" : "-"} <small>+${d.pt}</small>`, d.rk === 1])));
-  h += `<section class="gl rx-list">${rows.map((r) => rxRow({ act: "winopen", id: r.id, rank: r.rank, name: esc(pname(r.id)), me: r.id === me, sub: `${r.n}경기 · 평균 ${r.avg.toFixed(1)}`, val: r.pts, unit: "점", open: S.winOpen === r.id, more: rxChips(r.days.slice().reverse().map((d) => `<span class="${d.rk === 1 ? "w1" : ""}">${rxMd(d.sid)} <b>${d.rk ? d.rk + "위" : "-"}</b> +${d.pt}</span>`)) })).join("")}</section>${ibm("경기일마다 내가 뛴 팀의 순위로 승점을 받음. 3팀 이상이면 1위 3점 · 2위 1점, 2팀이면 1위 3점. 승점이 같으면 1위 횟수, 평균 순. 이름을 누르면 날짜별 순위가 나옴.")}</div>`;
-  return rxCols(h);
+  return h + rxAllBtn("win", rows.length) + "</div>";
 }
 function viewRateRank() {
   const per = seasonOf(S.winPer);
   const { ids, rows } = rateRows(per);
   const me = myPid();
   const pct = (r) => Math.round(r.rate * 100);
-  let h = `<div class="rx">${rxHd("개인 승률", `${per} 시즌 · 경기 ${ids.length}회 · 그날 1위 = 승`, seasonSel(per, rankYears(), "winPer"))}`;
+  let h = `<div class="rx rx-v1">${rxHd("개인 승률", `${per} 시즌 · 경기 ${ids.length}회 · 그날 1위 = 승`, seasonSel(per, rankYears(), "winPer"))}`;
   if (!rows.length) return h + `<section class="gl rx-empty">이 기간에 끝난 경기가 없음.</section></div>`;
   const mine = rows.find((r) => r.id === me);
-  h += "<!--L-->";
+  h += rxTop3(rows.filter((r) => r.ok), (r) => pct(r), () => "%", (r) => `${r.w} / ${r.n}경기`);
   if (mine) h += rxMe("나의 승률", mine.w, `/ ${mine.n}경기`, `${pct(mine)}%`, pct(mine), mine.ok ? `${rows.filter((r) => r.ok).length}명 중 ${mine.rank}위` : `${WIN_MIN}경기 이상 뛰면 순위에 들어감`, "", rxHist(mine.days.slice().reverse().map((d) => [d.sid, d.rk === 1 ? "승" : d.rk ? d.rk + "위" : "-", d.rk === 1])));
-  const row = (r) => rxRow({ act: "winopen", id: r.id, rank: r.ok ? r.rank : 0, name: esc(pname(r.id)), me: r.id === me, cls: r.ok ? "" : "zero", sub: `${r.w} / ${r.n}경기`, val: `${pct(r)}%`, open: S.winOpen === r.id, more: rxChips(r.days.slice().reverse().map((d) => `<span class="${d.rk === 1 ? "w1" : ""}">${rxMd(d.sid)} <b>${d.rk ? d.rk + "위" : "-"}</b></span>`)) });
-  const A = rows.filter((r) => r.ok), B = rows.filter((r) => !r.ok);
-  h += `<section class="gl rx-list">${A.map(row).join("")}${B.length ? `<div class="rx-sep">${WIN_MIN}경기 미만 · 순위 제외 ${B.length}명</div>${B.map(row).join("")}` : ""}</section></div>`;
-  return rxCols(h);
+  return h + rxAllBtn("rate", rows.length) + "</div>";
 }
 function viewGoalRank() {
   const per = seasonOf(S.goalPer);
   const { sids, rows } = goalRows(per);
   const me = myPid();
-  let h = `<div class="rx">${rxHd("득점 순위", `${per} 시즌 · 경기 ${sids.length}회 · 자책골 제외`, seasonSel(per, rankYears(), "goalPer"))}`;
+  let h = `<div class="rx rx-v1">${rxHd("득점 순위", `${per} 시즌 · 경기 ${sids.length}회 · 자책골 제외`, seasonSel(per, rankYears(), "goalPer"))}`;
   if (!rows.length) return h + `<section class="gl rx-empty">이 기간에 기록된 골이 없음.</section></div>`;
   const top = Math.max(1, ...rows.map((r) => r.g));
   const mine = rows.find((r) => r.id === me);
-  h += "<!--L-->" + rxPod(rows, (r) => r.g, "골");
+  h += rxTop3(rows, (r) => r.g, () => "골", (r) => `${r.n}경기 · 경기당 ${r.gpd.toFixed(2)}`);
   if (mine) h += rxMe("나의 득점", mine.g, `골 · ${mine.n}경기`, `${mine.rank}위`, mine.g / top * 100, `경기당 ${mine.gpd.toFixed(2)}골`, "", rxHist(Object.entries(mine.days).sort((a, b) => b[0].localeCompare(a[0])).map(([d, n]) => [d, `${n}골`, n >= 3]), "득점한 날"));
-  h += `<section class="gl rx-list">${rows.map((r) => {
-    const ds = Object.entries(r.days).sort((a, b) => b[0].localeCompare(a[0]));
-    return rxRow({ act: "goalopen", id: r.id, rank: r.rank, name: esc(pname(r.id)), me: r.id === me, sub: `${r.n}경기 · 경기당 ${r.gpd.toFixed(2)}`, val: r.g, unit: "골", open: S.goalOpen === r.id, more: rxChips(ds.map(([d, n]) => `<span class="w1">${rxMd(d)} <b>${n}골</b></span>`)) });
-  }).join("")}</section></div>`;
-  return rxCols(h);
+  return h + rxAllBtn("goal", rows.length) + "</div>";
 }
 async function deleteSessionBy(sid) {
   if (!confirm(fmtDate(sid) + " 경기를 통째로 지울까요? 신청자, 경기 기록도 함께 지워지고 되돌릴 수 없음.")) return;
@@ -9752,7 +9775,8 @@ function pcFit() {
   document.querySelectorAll(".board-table").forEach((b) => {
     b.style.zoom = "";
   });
-  if (!isDesk() || S.fs || S.dm || S.tab === "mm" || document.querySelector(".dmroot,.mmfs")) return;
+  if (!isDesk() || !S.admin || S.fs || S.dm || S.tab === "mm" || /* 회원 화면은 PC도 모바일처럼 세로 한 줄 (운영모드만 PC 넓게) */
+  document.querySelector(".dmroot,.mmfs")) return;
   {
     const bt = document.querySelector(".wrap .board-table");
     if (bt) {
@@ -9799,19 +9823,20 @@ function pcFit() {
   document.querySelectorAll(".rx-cols").forEach((c) => {
     const cols = [...c.children];
     const top = c.getBoundingClientRect().top + scrollY;
-    const lb = c.classList.contains("rx-cols-res") || !!c.querySelector(":scope>.rx-l>.rx-me");
+    const lb = !!c.querySelector(":scope>.rx-l>.rx-me");
     const hx = () => lb ? [...cols[0].querySelectorAll(".rx-me-hl")].reduce((a, e) => a + e.scrollHeight - e.clientHeight, 0) : 0;
     const nat = lb ? cols[0].scrollHeight + hx() : Math.max(...cols.map((x) => x.scrollHeight));
     const avail = bottom + scrollY - top;
-    const h = Math.max(260, Math.min(avail, Math.ceil(nat) + 2));
+    const res = c.classList.contains("rx-cols-res");
+    const h = Math.max(260, res ? Math.ceil(nat) + 2 : Math.min(avail, Math.ceil(nat) + 2));
     c.style.height = h + "px";
     c.classList.add("pcf");
     {
       const d = Math.max(...cols.map((x) => lb && x !== cols[0] ? 0 : x.scrollHeight - x.clientHeight + (x === cols[0] ? hx() : 0)));
-      if (d > 0 && h + d <= avail) c.style.height = h + d + "px";
+      if (d > 0 && (res || h + d <= avail)) c.style.height = h + d + "px";
     }
     const over = document.documentElement.scrollHeight - innerHeight;
-    if (over > 0) c.style.height = Math.max(260, h - over) + "px";
+    if (over > 0 && !res) c.style.height = Math.max(260, h - over) + "px";
   });
   const docH = () => document.documentElement.scrollHeight;
   for (let k = 0; k < 6; k++) {
@@ -14986,6 +15011,10 @@ ${ids.slice(0, 8).map(pname).join(", ")}${ids.length > 8 ? " …" : ""}
       render();
       break;
     }
+    case "rxall":
+      S.sheet = { type: "rxall", v: el.dataset.v };
+      render();
+      break;
     case "rxpop":
       S.sheet = { type: "rxpop", sid: id, v: el.dataset.v };
       render();

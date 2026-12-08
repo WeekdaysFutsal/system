@@ -4572,3 +4572,20 @@ html.th-nx.th-nx.th-xmas.th-np body:not(.e-dm) .appbar{padding-bottom:12px!impor
 .rx-pop-l{max-height:60vh;overflow:auto}
 .rx-pop-t{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
 @media (max-width:420px){.rx-rankh{gap:6px}.rx-champ.rx-rh{padding:10px 10px 10px}.rx-champ>b.rx-rh-nm{font-size:18px}.rx-rh-pt b{font-size:26px}.rx-champ>small.rx-rh-sub{font-size:10px;white-space:normal}.rx-champ.rx-rh>img{width:64px;height:64px}.rx-pop{padding:10px!important;gap:8px}.rx-pop>i{width:28px;height:28px}}
+
+/* 0.6.75 기록 4화면 통일: 위 1~3위 카드 → 나의 기록 → 전체 순위 보기(팝업) · PC도 모바일처럼 세로 한 줄 */
+.rx-top3{margin-top:12px}
+.rx-top3 .rx-champ>b.rx-rh-nm{font-size:20px;font-weight:900}
+.rx-v1>.rx-me{margin-top:12px}
+.rx-allbtn{width:100%;margin-top:12px}
+.rx-v1 .rx-pops{margin-top:12px}
+
+/* 0.6.75 PC 회원 화면은 모바일처럼 세로 한 줄 (운영모드만 PC 넓게) — body.pc1 = PC && 회원 */
+@media (min-width:1024px){
+  body.pc1 .wrap{max-width:760px!important;margin-left:auto!important;margin-right:auto!important}
+  html.th-xmas body.pc1 .e-home.eg.eg-v3{display:flex!important;flex-direction:column;align-items:stretch!important;gap:12px;max-width:none!important}
+  html.th-xmas body.pc1 .e-home.eg.eg-v3>*{margin:0!important}
+  html body.pc1 .wrap .setwrap{display:block!important;column-count:auto!important}
+  html body.pc1 .wrap :is(.dgrid,.rdgrid,.pnwrap,.homegrid,.rx-cols){grid-template-columns:minmax(0,1fr)!important;grid-template-areas:none!important}
+  html body.pc1 .wrap :is(.dgrid,.rdgrid,.pnwrap,.homegrid,.rx-cols)>*{grid-column:auto!important;grid-row:auto!important;grid-area:auto!important}
+}
