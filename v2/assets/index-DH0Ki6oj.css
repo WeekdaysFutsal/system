@@ -5018,3 +5018,14 @@ html body :is(.mmfs .fs-team,.mm .mm-board .mm-team)>.tm-emb{position:absolute!i
 html body .mmfs .fs-team.fsv2.l>.tm-emb{right:18%;left:auto}
 html body .mmfs .fs-team.fsv2.r>.tm-emb{left:18%;right:auto}
 html body .mm .mm-board .mm-team>.tm-emb{right:-10%;left:auto;height:120%;opacity:.11}
+/* 0.6.111 크게 보기 배경: 검은 바탕 + 위쪽 은은한 빛 + 가는 사선 줄무늬 + 점무늬 + 가장자리 어둡게 (엠블럼 없음) · 시간은 개나리색 */
+html.th-np.th-np.th-np.th-np body .mmfs.mmfs{background-color:#08090C!important;background-image:
+  radial-gradient(120% 90% at 50% 45%,transparent 55%,rgba(0,0,0,.5)),
+  radial-gradient(70% 55% at 50% 30%,rgba(255,200,30,.07),transparent 70%),
+  radial-gradient(rgba(255,255,255,.06) 1px,transparent 1.6px),
+  repeating-linear-gradient(-60deg,rgba(255,255,255,.025) 0 2px,transparent 2px 14px),
+  linear-gradient(180deg,#0C0E13,#06070A)!important;
+  background-size:auto,auto,10px 10px,auto,auto!important;background-repeat:no-repeat,no-repeat,repeat,repeat,no-repeat!important}
+html body :is(.mmfs .fs-clock,.mm .mm-board .mm-clock){color:#FFCC1A!important}
+html body .mmfs .fs-cl{filter:drop-shadow(0 0 .07em rgba(255,204,26,.38))!important}
+html body .mm .mm-board .mm-mid{filter:drop-shadow(0 0 6px rgba(255,204,26,.3))!important}
