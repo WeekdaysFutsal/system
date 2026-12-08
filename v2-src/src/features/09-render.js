@@ -64,7 +64,8 @@ window.addEventListener('pagehide', () => { if (S.presId) try { S.store.del('pre
 function fitPool() { const short = innerHeight < 760; const sr = document.querySelector('.dmroot .seatrow'); if (sr) { const hd = sr.querySelector('.seat .sv2'); if (hd) sr.style.setProperty('--seatmin', Math.ceil(hd.offsetHeight + (short ? 52 : 100)) + 'px') }
   const g = document.querySelector('.dmroot .felt .pool .namegrid'); if (g && g.children.length) { let fw = 52; g.style.setProperty('--pfw', fw + 'px'); while (fw > 34 && g.scrollHeight > g.clientHeight + 1) { fw -= 3; g.style.setProperty('--pfw', fw + 'px') } }
 }
-function render() { applyTheme(); scheduleFlip(); if (S.tab === 'mm' && !S.admin && S.ready >= 3 && !mmOpenNow()) { S.tab = 'mhome'; keepAwake(false) } setTimeout(fitAp, 0); setTimeout(mmMiniWire, 0); if (S.auth && !S.admin && S.players[S.auth.pid] && isGone(S.players[S.auth.pid])) { S.auth = null; saveAuth(null); setTimeout(() => toast('탈퇴·제명 처리되어 로그아웃됨.'), 0) }
+function render() { { const t = S.sheet?.type; if (t === 'hcard') S.hcRet = null; else if (t && S.lastSheet?.type === 'hcard') S.hcRet = { ...S.lastSheet, tab: S.tab }; else if (!t && S.hcRet) { if (S.hcRet.tab === S.tab && S.sessions[S.hcRet.sid]) S.sheet = S.hcRet; S.hcRet = null } S.lastSheet = S.sheet } // 팀·도우미 카드 팝업에서 연 작은 팝업을 닫으면 카드 팝업으로 돌아감
+  applyTheme(); scheduleFlip(); if (S.tab === 'mm' && !S.admin && S.ready >= 3 && !mmOpenNow()) { S.tab = 'mhome'; keepAwake(false) } setTimeout(fitAp, 0); setTimeout(mmMiniWire, 0); if (S.auth && !S.admin && S.players[S.auth.pid] && isGone(S.players[S.auth.pid])) { S.auth = null; saveAuth(null); setTimeout(() => toast('탈퇴·제명 처리되어 로그아웃됨.'), 0) }
   if (isTyping()) { S.pending = true; return } S.pending = false; draftSnap();
   S.dm = !isDesk();
   if (S.ready >= 3 || S.err) hideBoot();
@@ -207,28 +208,37 @@ function courtSec(s) { const ad = S.admin; const ap = new Set(s.applicants || []
   const row = c => { const op = (s.ops || [])[c - 1] || '', rs = (s.p0 || [])[c - 1] || '';
     return `<div class="ct-row"><b class="ct-n">${c}구장</b><label class="ct-v"><small>구장</small><input class="inp" data-in="ctvenue" data-c="${c}" value="${esc(c === 1 ? s.venue || '' : s.venue2 || '')}" placeholder="${c === 2 ? '예: The Base 8구장' : ''}" ${ad ? '' : 'disabled'}></label><label><small>경기 운영자</small><select class="inp ${op ? '' : 'need'}" data-in="ctset" data-c="${c}" data-f="ops" ${ad ? '' : 'disabled'}>${opt(op)}</select></label><label><small>구장 예약자</small><select class="inp ${rs ? '' : 'need'}" data-in="ctset" data-c="${c}" data-f="p0" ${ad ? '' : 'disabled'}>${opt(rs)}</select></label></div>` };
   return `<section class="hp-sec hp-courts"><div class="hp-hd"><b>🏟 구장 2면 운영${ib(`4팀은 두 구장에서 동시에 경기함. 구장마다 경기 운영자(정산 0원)와 구장 예약자(사례금)를 1명씩 정함`)}</b></div>${row(1)}${row(2)}</section>` }
-function vCaptain(s) {
+function vCaptain(s, only) {
   const ad = S.admin && (s.draftStatus || 'ready') === 'ready' && !s.ladder; const sid = s.date; const closed = applyClosed(s);
   // 팀·도우미: 여섯 영역을 같은 모양의 카드로 나눠요 (번호 · 제목 · 상태 · 내용 · 버튼)
-  const card = (n, cls, title, tip, ok, stTxt, body) => `<section class="hc ${cls}"><header><span class="hc-n">${n}</span><b>${title}</b>${tip ? ib(tip) : ''}<span class="hc-st ${ok ? 'ok' : ''}">${ok ? '✓ ' : ''}${stTxt}</span></header><div class="hc-b">${body}</div></section>`;
+  // 0.6.81 화면에는 카드마다 정한 결과만 (같은 크기), 카드를 누르면 팝업에서 세부 설정
+  const C = {}; const card = (n, cls, title, tip, ok, stTxt, body, sum) => { C[n] = { cls, title, tip, ok, stTxt, body, sum }; return '' };
+  const hd = (n, c, tip) => `<header><span class="hc-n">${n}</span><b>${c.title}</b>${tip ? ib(c.tip) : ''}<span class="hc-st ${c.ok ? 'ok' : ''}">${c.ok ? '✓ ' : ''}${c.stTxt}</span></header>`;
+  const full = n => { const c = C[n]; return c ? `<section class="hc hc-full ${c.cls}">${hd(n, c, c.tip)}<div class="hc-b">${c.body}</div></section>` : '' };
+  const sumCard = n => { const c = C[n]; return `<button class="hc hc-sum ${c.cls}" data-act="hcopen" data-v="${n}" data-id="${sid}">${hd(n, c, '')}<div class="hc-b hs-b">${c.sum || ''}</div><em class="hs-go" aria-hidden="true">›</em></button>` };
+  const chips = L => `<div class="hs-chips">${L.join('')}</div>`;
   const nA = (s.applicants || []).length || appCounts(s).sel; const cur = nT(s); const rec = recTeams(nA); const split = n => Array.from({ length: n }, (_, i) => Math.floor(nA / n) + (i < nA % n ? 1 : 0)).join('·');
   const OPT = [[2, '2팀 맞대결', `${split(2)}명</small><small>경기 수 직접`], [3, '3팀 풀리그', `${split(3)}명</small><small>9경기`], [4, '4팀 풀리그', `${split(4)}명</small><small>구장 2면`]];
   const teamCard = card(1, 'hc-nt', '팀 구성', `팀 수는 드래프트 방을 열기 전까지 바꿀 수 있음. 신청 ${nA}명 기준 ${rec}팀을 추천함.`, true, `${cur}팀${cur !== rec ? ` · 추천 ${rec}팀` : ''}`,
-    `<div class="nt-opts">${OPT.map(([v, tt, d]) => `<button class="nt-opt ${cur === v ? 'on' : ''}" data-act="nteams" data-v="${v}" aria-pressed="${cur === v}" ${ad ? '' : 'disabled'}><span class="ntc">${['#2F5BEA', '#E5483B', '#F2F4F7', '#F5C400'].slice(0, v).map(c => `<i style="background:${c}"></i>`).join('')}</span><b>${tt}${v === rec ? '<i>추천</i>' : ''}</b><small>${d}</small></button>`).join('')}</div>`);
+    `<div class="nt-opts">${OPT.map(([v, tt, d]) => `<button class="nt-opt ${cur === v ? 'on' : ''}" data-act="nteams" data-v="${v}" aria-pressed="${cur === v}" ${ad ? '' : 'disabled'}><span class="ntc">${['#2F5BEA', '#E5483B', '#F2F4F7', '#F5C400'].slice(0, v).map(c => `<i style="background:${c}"></i>`).join('')}</span><b>${tt}${v === rec ? '<i>추천</i>' : ''}</b><small>${d}</small></button>`).join('')}</div>`,
+    `<b class="hs-big">${(OPT.find(o => o[0] === cur) || [0, cur + '팀'])[1]}</b><small class="hs-sub">${split(cur)}명${cur === 3 ? ' · 9경기' : cur === 4 ? ' · 구장 2면' : ''}</small>`);
   const nOp = (s.ops || []).filter(p => p && S.players[p]).length;
-  const opsCard = nC(s) === 2 ? card(2, 'hc-ops', '구장 2면 운영', '4팀은 두 구장에서 동시에 경기함. 구장마다 경기 운영자(정산 0원)와 구장 예약자(사례금)를 1명씩 정함', nOp >= 2, `운영자 ${Math.min(nOp, 2)}/2`, courtSec(s).replace(/<div class="hp-hd">.*?<\/div>/, ''))
+  const opsCard = nC(s) === 2 ? card(2, 'hc-ops', '구장 2면 운영', '4팀은 두 구장에서 동시에 경기함. 구장마다 경기 운영자(정산 0원)와 구장 예약자(사례금)를 1명씩 정함', nOp >= 2, `운영자 ${Math.min(nOp, 2)}/2`, courtSec(s).replace(/<div class="hp-hd">.*?<\/div>/, ''), chips([1, 2].map(c => `<span><i>${c}구장</i>${(s.ops || [])[c - 1] && S.players[(s.ops || [])[c - 1]] ? esc(pname(s.ops[c - 1])) : '미정'}</span>`)))
     : card(2, 'hc-ops', '경기 운영자', '신청을 다 받은 뒤 참가자 중에서 정함. 운영비 정산에서 0원', nOp > 0, nOp ? `${nOp}명` : '미지정',
-      `<div class="hc-row"><span class="hc-names ${nOp ? '' : 'muted'}">${idsToNames(s.ops) || '아직 지정하지 않음'}</span>${S.admin ? `<button class="btn sm" data-act="staffedit" data-id="${sid}" data-v="ops">${nOp ? '변경' : '지정'}</button>` : ''}</div>`);
+      `<div class="hc-row"><span class="hc-names ${nOp ? '' : 'muted'}">${idsToNames(s.ops) || '아직 지정하지 않음'}</span>${S.admin ? `<button class="btn sm" data-act="staffedit" data-id="${sid}" data-v="ops">${nOp ? '변경' : '지정'}</button>` : ''}</div>`,
+      `<b class="hs-big ${nOp ? '' : 'muted'}">${idsToNames(s.ops) || '미지정'}</b>`);
   const nCap = TK(s).filter(k => s.captains?.[k]).length;
   const capCard = card(3, 'hc-cap', '주장', '카드를 눌러 팀마다 주장을 정함. 주장은 드래프트에서 팀 색과 선수를 고름', nCap === nT(s), `${nCap}/${nT(s)}`,
-    `<div class="capgrid${' n' + nT(s)}">${TK(s).map(k => { const c = s.captains?.[k]; return `<button class="capcard ${c ? 'on' : ''}" data-act="capslot" data-k="${k}" ${ad ? '' : 'disabled'}><span class="cc-tag" style="background:${NEUTRAL[k]};color:${inkOn(NEUTRAL[k])}">${k}팀</span><b class="cc-name">${c ? esc(pname(c)) : '＋ 주장 선택'}</b></button>` }).join('')}</div>`);
-  let h = `<div class="hgrid">${teamCard}${opsCard}${capCard}`;
+    `<div class="capgrid${' n' + nT(s)}">${TK(s).map(k => { const c = s.captains?.[k]; return `<button class="capcard ${c ? 'on' : ''}" data-act="capslot" data-k="${k}" ${ad ? '' : 'disabled'}><span class="cc-tag" style="background:${NEUTRAL[k]};color:${inkOn(NEUTRAL[k])}">${k}팀</span><b class="cc-name">${c ? esc(pname(c)) : '＋ 주장 선택'}</b></button>` }).join('')}</div>`,
+    chips(TK(s).map(k => `<span><i>${k}팀</i>${s.captains?.[k] ? esc(pname(s.captains[k])) : '미정'}</span>`)));
+  let h = teamCard + opsCard + capCard;
   if (S.admin) {
     const pa = parkApps(s), win = s.parkWin || []; const pN = parkN(s); const need = Math.min(pa.length, pN);
     const pStep = `<div class="hc-row"><span class="hc-lab">자리</span><div class="stepper sm"><button class="btn sm" data-act="parkn" data-d="-1" data-id="${sid}" ${pN <= 0 ? 'disabled' : ''} aria-label="줄이기">−</button><b>${pN ? pN + '대' : '없음'}</b><button class="btn sm" data-act="parkn" data-d="1" data-id="${sid}" aria-label="늘리기">＋</button></div></div>`;
     h += card(4, 'hc-park', '주차', pN ? `신청자 중 ${pN}명을 사다리로 뽑음. 신청자가 자리보다 많으면 지난 경기 당첨자는 빠짐. 0으로 줄이면 이번 경기는 주차 신청을 받지 않음.` : '이번 경기는 주차 자리가 없음. 회원 화면에서 주차 신청이 숨겨짐.', !pN || !pa.length || win.length >= need, !pN ? '주차 없음' : pa.length ? `${win.length}/${need} · 신청 ${pa.length}` : '신청 없음', pStep +
       `<div class="hp-list">${win.length ? win.map(id => { const a = (s.park || {})[id] || {}; return `<span class="hp-pill win"><b>${esc(pname(id))}</b>${a.car ? `<small>${esc(a.car)}</small>` : ''}</span>` }).join('') : `<span class="hp-empty">${!pN ? '이번 경기는 주차 없음' : pa.length ? (closed ? '사다리를 타서 정함' : '신청이 마감되면 사다리를 탐') : '주차 신청자가 없음'}</span>`}</div>
-      <div class="hc-acts">${closed && pa.length ? `<button class="btn sm hc-go" data-act="parkdraw" data-id="${sid}">${win.length ? '사다리 다시 타기' : '사다리 타기'}</button>` : ''}${s.parkLadder ? `<button class="btn sm" data-act="parkview" data-id="${sid}">결과 · 이미지</button>` : ''}<button class="btn sm" data-act="parkedit" data-id="${sid}">명단 · 직접 지정</button></div>`);
+      <div class="hc-acts">${closed && pa.length ? `<button class="btn sm hc-go" data-act="parkdraw" data-id="${sid}">${win.length ? '사다리 다시 타기' : '사다리 타기'}</button>` : ''}${s.parkLadder ? `<button class="btn sm" data-act="parkview" data-id="${sid}">결과 · 이미지</button>` : ''}<button class="btn sm" data-act="parkedit" data-id="${sid}">명단 · 직접 지정</button></div>`,
+      (win.length ? chips(win.map(id => `<span>${esc(pname(id))}</span>`)) : `<span class="hs-none">${!pN ? '이번 경기는 주차 없음' : pa.length ? (closed ? '사다리를 타서 정함' : '신청 마감 후 사다리') : '주차 신청자 없음'}</span>`) + `<small class="hs-sub">자리 ${pN ? pN + '대' : '없음'}${pa.length ? ` · 신청 ${pa.length}명` : ''}</small>`);
     const d = s.duty || {}; const ps0 = participants(s); const spin = S.dspin && S.dspin.sid === sid ? S.dspin : null;
     const duty = (n0, kind, nm) => { const sel = d[kind] || [], other = kind === 'drink' ? (d.ball || []) : (d.drink || []); const n = dutyN(s, kind); const req = dutyReqs(s, kind).filter(id => ps0.includes(id) && !other.includes(id));
       const sp0 = spin && spin.kind === kind; const show = sp0 ? (spin.show || dutyPool(s, kind)) : [...new Set([...sel, ...req])];
@@ -236,10 +246,12 @@ function vCaptain(s) {
         `${kind === 'drink' ? drinkEditor(s, sid) : ''}${kind === 'drink' && drinkItems(s).length ? `<div class="hc-row"><span class="hc-lab">인원</span><b class="di-n">${n}명 <small>구입 목록 수만큼</small></b></div>` : `<div class="hc-row"><span class="hc-lab">인원</span><div class="stepper sm"><button class="btn sm" data-act="dutyn" data-kind="${kind}" data-d="-1" data-id="${sid}" ${n <= 1 ? 'disabled' : ''} aria-label="줄이기">−</button><b>${n}명</b><button class="btn sm" data-act="dutyn" data-kind="${kind}" data-d="1" data-id="${sid}" aria-label="늘리기">＋</button></div></div>`}
         <div class="hp-list">${show.length ? show.map(id => sp0 ? `<span class="hp-pill ${spin.hl.includes(id) ? 'win' : ''} ${(spin.fixed || []).includes(id) ? 'fixed' : spin.hl.includes(id) ? 'spin' : ''}"><b>${esc(pname(id))}</b>${req.includes(id) ? '<small>신청</small>' : ''}</span>`
           : closed ? `<button class="hp-pill tog ${sel.includes(id) ? 'win' : ''}" data-act="dutytog" data-kind="${kind}" data-id="${id}" data-sid="${sid}">${sel.includes(id) ? '✓ ' : ''}<b>${esc(pname(id))}</b>${kind === 'drink' && sel.includes(id) && drinkTaskOf(s, id) ? `<small class="di-task">${esc(drinkTaskOf(s, id))}</small>` : req.includes(id) ? '<small>신청</small>' : ''}</button>` : `<span class="hp-pill"><b>${esc(pname(id))}</b><small>신청</small></span>`).join('') : '<span class="hp-empty">아직 신청자가 없음</span>'}</div>
-        <div class="hc-acts"><button class="btn sm hc-go" data-act="dutydraw" data-kind="${kind}" data-id="${sid}" ${closed && !spin && dutyPool(s, kind).length ? '' : 'disabled'}>${sel.length ? '다시 뽑기' : `${n}명 뽑기`}</button><button class="btn sm" data-act="dutyedit" data-id="${sid}">직접 고르기</button>${isMaster() ? `<button class="btn sm" data-act="dutylogopen" data-id="${sid}">🔒 처리 기록</button>` : ''}${kind === 'drink' && sel.length && drinkItems(s).length ? `<button class="btn sm" data-act="drinkshuffle" data-id="${sid}">🎲 물품 다시 배정</button>` : ''}</div>`) };
+        <div class="hc-acts"><button class="btn sm hc-go" data-act="dutydraw" data-kind="${kind}" data-id="${sid}" ${closed && !spin && dutyPool(s, kind).length ? '' : 'disabled'}>${sel.length ? '다시 뽑기' : `${n}명 뽑기`}</button><button class="btn sm" data-act="dutyedit" data-id="${sid}">직접 고르기</button>${isMaster() ? `<button class="btn sm" data-act="dutylogopen" data-id="${sid}">🔒 처리 기록</button>` : ''}${kind === 'drink' && sel.length && drinkItems(s).length ? `<button class="btn sm" data-act="drinkshuffle" data-id="${sid}">🎲 물품 다시 배정</button>` : ''}</div>`,
+        sel.length ? chips(sel.filter(id => S.players[id]).map(id => `<span>${esc(pname(id))}${kind === 'drink' && drinkTaskOf(s, id) ? `<small>${esc(drinkTaskOf(s, id))}</small>` : ''}</span>`)) : `<span class="hs-none">아직 정하지 않음${req.length ? ` · 신청 ${req.length}명` : ''}</span>`) };
     h += duty(5, 'ball', '공당') + duty(6, 'drink', '물당');
   }
-  h += `</div>`;
+  if (only) return full(only);
+  h = `<div class="hgrid hsum">${Object.keys(C).map(sumCard).join('')}</div>`;
   if (S.admin) {
     h += resetBar(s) }
   return h;

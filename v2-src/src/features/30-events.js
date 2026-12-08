@@ -420,6 +420,7 @@ document.addEventListener('click', async e => {
         await sheetPost({ action: 'saveMembers', members: Object.entries(S.players).map(([pid, p]) => ({ pid, name: p.name, status: MSTAT[mstatus(p)] || '' })) });
         await sheetPost({ action: 'rebuildSummary' }); S.sheetMig = `✅ 옮기기 완료 · 경기 ${ids.length}회 · 지난 출석 ${all.length}건 · 회원 ${Object.keys(S.players).length}명`; loadSheetRec(true) } catch (e) { S.sheetMig = '⚠️ 옮기다가 멈춤: ' + e.message } render(); break }
     case 'myrec': S.sheet = { type: 'myrec' }; render(); break;
+    case 'hcopen': S.sheet = { type: 'hcard', sid: id || S.sid, n: el.dataset.v }; render(); break;
     case 'rxall': S.sheet = { type: 'rxall', v: el.dataset.v }; render(); break;
     case 'rxpop': S.sheet = { type: 'rxpop', sid: id, v: el.dataset.v }; render(); break;
     case 'rosters': S.sheet = { type: 'rosters', sid: id || S.sid }; render(); break;

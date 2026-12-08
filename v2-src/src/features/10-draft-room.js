@@ -47,7 +47,7 @@ function seatHTML(s, k, ph) {
   const ps = pickOrder(s, k);
   return `<div class="seat ${t.picked ? 'picked' : ''} ${turn || cturn ? 'onturn' : ''} ${turn ? 'balltgt' : ''} ${me ? 'me' : ''} ${inkOn(t.color) === '#131C2B' ? 'light' : ''}" data-k="${k}" style="--tc:${t.color};--ti:${inkOn(t.color)}">
     ${bubbleFor(m => m.team === k)}
-    <div class="sv2 shd"><div class="snm">${orderDecided(s) && o >= 0 && ph !== 'ladder' && ph !== 'cards' ? `<em class="ord2">${o + 1}</em>` : ''}<b>${esc(pname(cap) || '미정')}</b><i class="dot ${inRoom ? 'on' : ''}" title="${inRoom ? '입장' : '대기'}"></i>${me ? '<span class="meb">나</span>' : ''}</div>
+    <div class="sv2 shd">${t.picked ? `<img class="tm-emb" src="${EMBLEM_SRC}" alt="" aria-hidden="true">` : ''}<div class="snm">${orderDecided(s) && o >= 0 && ph !== 'ladder' && ph !== 'cards' ? `<em class="ord2">${o + 1}</em>` : ''}<b>${esc(pname(cap) || '미정')}</b><i class="dot ${inRoom ? 'on' : ''}" title="${inRoom ? '입장' : '대기'}"></i>${me ? '<span class="meb">나</span>' : ''}</div>
       <div class="sinfo">${s.draftStatus === 'done' && t.picked && (S.admin || me) ? `<button class="tok tok-c" data-act="colorpick" data-k="${k}" title="팀 색 바꾸기">${esc(t.name)} ▾</button>` : `<span class="tok">${esc(t.name)}</span>`}<b class="cnt2">${cap ? ps.length + 1 : 0}<small>명</small></b></div></div>
     ${(() => { const mine = me || S.admin; const adm = S.admin; const pend = s.pending && s.pending.t === k ? s.pending.p : null; const last = (s.picks || []).slice(-1)[0]; const seen = (S.seenStk ??= new Set());
       const items = ps.map(id => { const key = s.date + ':' + id; const nw = !seen.has(key); seen.add(key); const can = adm && last && last.p === id && last.t === k;
@@ -234,7 +234,7 @@ function vTrade(s) {
   const selK = S.sel ? TK(s).find(k => teamPlayers(s, k).includes(S.sel)) : null; if (ad) h += `<p class="tswap-hint ${S.sel ? 'on' : ''}">${S.sel ? `<b>${esc(pname(S.sel))}</b> 선택 · 바꿀 선수를 누르기` : '선수를 누르고, 다른 팀 선수를 누르면 서로 맞바꿈'}</p>`;
   h += `<div class="tcards${' n' + nT(s)}">${TK(s).map(k => { const t = team(s, k); const ps = teamPlayers(s, k).slice(0, 1).concat(pickOrder(s, k)); const canC = S.admin || my === k;
     return `<div class="tcard ${my === k ? 'me' : ''}" style="--tc:${t.color};--ti:${inkOn(t.color)}">${bubbleFor(m => m.team === k)}
-      <button class="tchd" data-act="${canC ? 'colorpick' : 'noop'}" data-k="${k}" ${canC ? '' : 'tabindex="-1"'}><span>${esc(t.name)}</span>${canC ? '<i>색 변경 ▾</i>' : ''}<small>${ps.length}명</small></button>
+      <button class="tchd" data-act="${canC ? 'colorpick' : 'noop'}" data-k="${k}" ${canC ? '' : 'tabindex="-1"'}><img class="tm-emb" src="${EMBLEM_SRC}" alt="" aria-hidden="true"><span>${esc(t.name)}</span>${canC ? '<i>색 변경 ▾</i>' : ''}<small>${ps.length}명</small></button>
       <ol class="tpl">${ps.map((id, j) => { if (j === 0) return `<li><span class="tp cap"><b>${esc(pname(id))}</b><em>C</em></span></li>`;
         const on = S.sel === id, tgt = ad && selK && selK !== k; return `<li>${ad ? `<button class="tp ${on ? 'on' : ''} ${tgt ? 'tgt' : ''} ${ad && selK === k && !on ? 'dim' : ''}" data-act="selswap" data-id="${id}" aria-pressed="${on}"><b>${esc(pname(id))}</b></button>` : `<span class="tp"><b>${esc(pname(id))}</b></span>`}</li>` }).join('')}</ol></div>` }).join('')}</div>`;
   if (ad) h += `<div class="trd-btns"><button class="btn" data-act="substopen">🔁 불참 교체</button><button class="btn" data-act="goposter" data-id="${s.date}" ${allPicked(s) ? '' : 'disabled'}>👥 팀 공지 이미지</button><button class="btn" data-act="teamnoti" ${allPicked(s) ? '' : 'disabled'}>🔔 팀 발표 알림${s.teamNoticeAt ? ' ✓' : ''}</button><button class="btn trd-redo" data-act="redodraft">↺ 드래프트 다시하기</button></div>${(s.subs || []).length ? `<p class="subs-log">교체 기록 · ${(s.subs || []).map(x => `${esc(pname(x.out))} → <b>${esc(pname(x.in))}</b>`).join(' · ')}</p>` : ''}`;
@@ -343,6 +343,7 @@ function viewSheet() {
   else if (sh.type === 'rxpop') h += rxPopSheet(sh);
   else if (sh.type === 'rxall') h += rxAllSheet(sh);
   else if (sh.type === 'myrec') h += myRecSheet();
+  else if (sh.type === 'hcard') { const s0 = S.sessions[sh.sid]; h += (s0 ? vCaptain(s0, +sh.n) : '') }
   else if (sh.type === 'rosters') { const s = S.sessions[sh.sid]; h += s ? `<h4>팀 명단 · ${fmtDate(s.date)}</h4>${rosterGrid(s)}` : '' }
   else if (sh.type === 'flow') h += flowSheet();
   else if (sh.type === 'parkladder') h += parkLadderSheet(sh.sid);
@@ -379,6 +380,7 @@ function viewSheet() {
   h += `<div class="row" style="margin-top:14px"><button class="btn" data-act="closesheet">닫기</button></div></div></div>`; return h;
 }
 const CHANGELOG = [
+  ['0.6.81','2026.12.08',['팀 구성 카드 · 드래프트 자리 카드 위쪽 팀 색 부분을 홈 내 팀 카드와 같은 디자인으로 (그라데이션 + 엠블럼 무늬)','팀·도우미: 화면에는 1~6 카드마다 정한 결과만 같은 크기로 보이고, 카드를 누르면 팝업에서 세부 설정 (팀 구성 → 3팀 풀리그처럼 결과만)','드래프트 자리 카드(BLACK 등 어두운 팀): 팀 이름 칸 흰 선과 카드 테두리가 겹치던 것 정리 → 둥근 테두리 하나만']],
   ['0.6.80','2026.12.08',['MY: 운영모드를 쓸 수 있는 계정은 알림 왼쪽에 운영모드 토글 (운영모드 · 알림 · 화면/소리 한 줄) — 내 정보 옆 운영모드 버튼은 토글로 대신','다음 경기 카드: 신청 단계(오픈 → 마감 → 팀 발표)를 장소 · 정원 오른쪽에 (PC)','PC: 위 타이틀 · 앱 설치 · 알림을 본문 카드와 같은 가로 폭으로','오늘 경기 카드 전체 팀 버튼을 배경과 구분되게 (밝은 테두리)','MY: 알림 · 화면/소리 칸 높이 맞춤','경기 결과 스코어보드: 날짜 · 시간 빼고, 두 팀 점수 모두 흰색','게스트: 이름 뒤 (게) 대신 이름 오른쪽에 노란 G 아이콘 (팀 구성 · 명단 등 모든 화면)','팀 구성 카드: 이름은 모두 가운데 · 주장은 이름 칸 오른쪽에 팀 색 대각선 띠로 C 표시']],
   ['0.6.79','2026.12.08',['신청 당일 · 신청 기간: 아래 메뉴 바로 위에 신청 바가 떠 있음 — 오픈 전엔 남은 시간, 오픈 후엔 신청하기 버튼 (내가 신청하면 사라짐)','다음 경기 카드의 “신청 오픈까지” 칸 삭제, 신청 칸은 떠 있는 신청 바로 대신','아이폰 첫 화면 스크롤 없이 (오늘 · 다음 경기 카드 + 신청 바)','순위 카드: 순위 배지 오른쪽에 팀 · 이름 (경기 결과 스크롤 없이)','MY: 알림 · 화면/소리를 한 줄에, 최근 5경기 카드를 누르면 내 경기별 기록 전체 팝업 (아래 표 삭제)','아이폰 프로 · 아이폰 15 크기에서 모든 회원 화면 세로 스크롤 없음','날씨를 상자 없이 오른쪽 정렬 (오늘 · 다음 경기 카드 오른쪽 끝 맞춤)','D-day를 날짜 오른쪽으로']],
   ['0.6.78','2026.12.08',['오늘 경기 카드: 팀원 이름표를 알맞은 크기로 오른쪽 정렬 (6명 이하 3명씩, 7~8명 4명씩 2줄)','전체 팀 · 경기 현황 버튼을 작게 줄여 구장 줄 오른쪽에 (날씨와 겹치지 않게)']],
