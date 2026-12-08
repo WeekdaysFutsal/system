@@ -4519,3 +4519,6 @@ html.th-nw.th-xmas.th-np.th-np.th-np.th-np body .tabs nav>button:not(.mmtab):not
 html.th-nw.th-xmas.th-np.th-np.th-np.th-np body .tabs nav>button[aria-current=page]:not(.mmtab) svg.xi{color:#fff}
 @media (max-width:420px){html.th-xmas.th-np.th-np.th-np.th-np body .tabs nav>button:not(.mmtab){gap:6px!important;font-size:14px!important}}
 @media (max-width:1023px){html.th-xmas.th-np.th-np.th-np.th-np body .tabs nav>button:not(.mmtab){height:48px!important;min-height:48px!important}}
+
+/* 3) 크리스마스 테마 상단 띠: 위 버튼(앱 설치 · 알림)과 겹치지 않게 띠 자리만큼 아래 여백 (0.6.71) */
+html.th-nx.th-nx.th-xmas.th-np body:not(.e-dm) .appbar{padding-bottom:12px!important}
