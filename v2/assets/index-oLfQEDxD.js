@@ -190,7 +190,7 @@ function courtMs(s, c) {
 const recTeams = (n) => n >= 22 ? 4 : n >= 13 ? 3 : 2;
 const PAIRS = [["A", "B"], ["B", "C"], ["C", "A"]];
 const STAGES = [["apply", "신청"], ["captain", "주장"], ["draft", "드래프트"], ["trade", "밸런스 조정"], ["notice", "공지"], ["match", "경기"]];
-const APP_VERSION = "0.6.72";
+const APP_VERSION = "0.6.73";
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 };
 const PALETTE = CFG.colors || [{ name: "BLUE", color: "#1E46C8" }, { name: "BLACK", color: "#16181C" }, { name: "RED", color: "#D7263D" }, { name: "WHITE", color: "#F2F3F5" }, { name: "YELLOW", color: "#F5C518" }, { name: "GREEN", color: "#1E9E57" }];
 const NEUTRAL = { A: "#5B6573", B: "#8A939E", C: "#B3BAC4", D: "#4A5260" };
@@ -4532,6 +4532,7 @@ function viewSheet() {
 안준영">${S.sid === "2026-10-29" ? "창민\n양성필\n손준민\nHY\n강휘민\n고광원\n도형\n이도형\nF.M. 한준호\n정광호\nF.M. 이영수\nF.M. 김민준\nF.M. 김바우\nF.M. 이정욱\nF.M. 조덕기\nF.M. 강래형\n태현\njb\nF.M. 권순업\nF.M. 손효석\nF.M. 김희태\nDean\nF.M. 백종성\n동환\n알레" : ""}</textarea><button class="btn block" style="margin-top:8px" data-act="kakaoparse">이름 확인하기</button></details>` : `<p>${L.filter((x) => x.use).length}명을 이 순서대로 맨 앞에 놓음. 이름이 맞는지 확인하고 반영을 누르기.${S.kkFromImg ? " 카톡 화면에 보이는 순서(위→아래)대로 읽음. 투표 순서가 반대라면 <b>순서 뒤집기</b>를 누르기." : ""}</p>${S.kkFromImg ? '<button class="btn sm" data-act="kakaorev" style="margin-bottom:8px">⇅ 순서 뒤집기</button>' : ""}<div class="kk-list">${L.map((x, i) => `<div class="kk-row ${x.pid ? "" : x.guess ? "warn" : "bad"}"><em>${i + 1}</em><span>${esc(x.raw)}</span><select class="inp" data-in="kkpick" data-i="${i}"><option value="">${x.pid || x.guess ? "건너뛰기" : "명단에 없음 · 건너뛰기"}</option>${byName(Object.keys(S.players)).map((id) => `<option value="${id}" ${x.use === id ? "selected" : ""}>${esc(pname(id))}${x.guess === id && !x.pid ? " (혹시?)" : ""}</option>`).join("")}</select></div>`).join("")}</div>
       <div class="row" style="margin-top:10px"><button class="btn" data-act="kakaoback">← 다시 하기</button><button class="btn primary" data-act="kakaoapply">반영하기</button></div>`}`;
   } else if (sh.type === "colf") h += colFilterSheet(sh.k);
+  else if (sh.type === "rxpop") h += rxPopSheet(sh);
   else if (sh.type === "rosters") {
     const s = S.sessions[sh.sid];
     h += s ? `<h4>팀 명단 · ${fmtDate(s.date)}</h4>${rosterGrid(s)}` : "";
@@ -4595,6 +4596,7 @@ function viewSheet() {
   return h;
 }
 const CHANGELOG = [
+  ["0.6.73", "2026.12.08", ["경기 결과: 팀 순위를 1 · 2 · 3위 가로 한 줄로, 승점은 팀 이름 아래에", "개인 득점 · 팀 구성은 버튼으로 바꾸고 누르면 팝업으로 보기"]],
   ["0.6.72", "2026.12.08", ["다음 경기 카드: 신청 일정은 좁게 왼쪽, 신청 버튼(오픈 전엔 남은 시간)은 오른쪽에", "내 팀 칸을 더 촘촘하게 줄임", "비 · 이슬비 · 눈 효과가 무작위로 떨어지도록"]],
   ["0.6.71", "2026.12.08", ["크리스마스 테마: 맨 위 장식 띠가 앱 설치 · 알림 버튼 아래쪽과 겹치던 것 수정"]],
   ["0.6.70", "2026.12.08", ["홈: 내 시즌 기록 카드 삭제", "오늘 경기의 내 팀 칸 여백 축소 (내용 높이만큼만)"]],
@@ -6988,11 +6990,12 @@ function vResultDetail(s) {
     const r = ch[0];
     h += `<section class="rx-champ" style="--tc:${t2.color};--ti:${inkOn(t2.color)}"><img src="${EMBLEM_SRC}" alt=""><div class="rx-champ-t"><span class="rx-pill">우승</span>${tops.length ? `<span class="rx-king">득점왕 <b>${tops.length <= 2 ? tops.map((x) => esc(pname(x.id))).join(" · ") : `${tops.length}명`}</b> <em class="bc tn">${top.g}</em></span>` : ""}</div><b class="bc">${ch.map((x) => esc(team(s, x.k).name)).join(" · ")}</b><small>${ch.length === 1 ? `${r.w}승 ${r.d}무 ${r.l}패 · 승점 ${r.pts} · 득실 ${r.gf - r.ga > 0 ? "+" : ""}${r.gf - r.ga}` : "공동 1위"}</small></section>`;
   }
-  h += `<div class="rx-sec">팀 순위${fin ? " · 최종" : ""}</div><section class="gl rx-list">${rows.map((r) => {
+  h += `<div class="rx-sec">팀 순위${fin ? " · 최종" : ""}</div><section class="gl rx-rankh n${rows.length}">${rows.map((r) => {
     const t2 = team(s, r.k);
     const gd = r.gf - r.ga;
-    return `<div class="rx-row rx-team ${r.k === myK ? "me" : ""}">${rxRank(r.p ? r.rank : 0)}<span class="rx-nm"><b><i class="rx-dot" style="--tc:${t2.color};--ti:${inkOn(t2.color)}"></i>${esc(t2.name)}</b><small>${r.w}승 ${r.d}무 ${r.l}패 · 득실 ${gd > 0 ? "+" : ""}${gd}</small></span><span class="rx-val"><b class="bc tn">${r.pts}</b><small>점</small></span></div>`;
+    return `<div class="rx-rh ${r.k === myK ? "me" : ""}" style="--tc:${t2.color};--ti:${inkOn(t2.color)}">${rxRank(r.p ? r.rank : 0)}<b class="rx-rh-nm"><i class="rx-dot"></i>${esc(t2.name)}</b><span class="rx-rh-pt"><b class="bc tn">${r.pts}</b><small>점</small></span><small class="rx-rh-sub">${r.w}승 ${r.d}무 ${r.l}패 · 득실 ${gd > 0 ? "+" : ""}${gd}</small></div>`;
   }).join("")}</section>`;
+  h += `<div class="rx-pops"><button class="gl rx-pop" data-act="rxpop" data-id="${sid}" data-v="score"><i aria-hidden="true">${EG_RI.ball}</i><span><b>개인 득점</b><small>${rk.length ? `${rk.length}명${rk.ogN ? ` · 자책 ${rk.ogN}` : ""}${tops.length ? ` · 최다 ${esc(pname(tops[0].id))}${tops.length > 1 ? ` 외 ${tops.length - 1}명` : ""} ${top.g}골` : ""}` : "기록 없음"}</small></span><em aria-hidden="true">›</em></button><button class="gl rx-pop" data-act="rxpop" data-id="${sid}" data-v="teams"><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14.2c2.7.2 4.5 2.6 4.5 5.8"/></svg></i><span><b>팀 구성</b><small>${nT(s)}팀 · ${TK(s).reduce((n, k) => n + teamPlayers(s, k).length, 0)}명</small></span><em aria-hidden="true">›</em></button></div>`;
   const yt = ytFor(s);
   ytAuto();
   const gmin = (e) => e.sec != null ? `${Math.floor(e.sec / 60) + 1}'` : "";
@@ -7026,17 +7029,24 @@ function vResultDetail(s) {
   h += `<div class="rx-sec">경기별 결과${yt ? ytBtn(yt.pl, "전체 영상", true, "h2") : ""}</div>${all.length ? `<div class="rx-gbs" style="--n:${Math.min(all.length, 9)}">${all.map(btn).join("")}</div><section class="gl rx-list rx-games rx-one">${gCard(cur2)}</section>` : '<section class="gl rx-empty">경기 기록이 없음.</section>'}`;
   const gS = h;
   h = "";
-  h += `<div class="rx-sec">득점${rk.ogN ? ` · 자책 ${rk.ogN}` : ""}</div>${rk.length ? `<section class="gl rx-list">${rk.map((r) => rxRow({ rank: r.rank, name: esc(pname(r.id)), me: r.id === me, tag: r.tname ? `<i class="rx-dot" style="--tc:${r.color};--ti:${inkOn(r.color)}" title="${esc(r.tname)}"></i>` : "", val: r.g, unit: "골" })).join("")}</section>` : '<section class="gl rx-empty">이름으로 기록된 골이 없음.</section>'}`;
-  const sS = h;
-  h = "";
-  h += `<div class="rx-sec">팀 구성</div><div class="rx-teams n${nT(s)}">${TK(s).map((k) => {
+  const [cl, cr] = isDesk() ? [h0, gS] : [h0 + gS, ""];
+  return `<div class="rx-cols rx-cols-res"><div class="rx-l">${cl}</div><div class="rx-r">${cr}</div></div>`;
+}
+function rxPopSheet(sh) {
+  const s = S.sessions[sh.sid];
+  if (!s) return "";
+  const me = myPid();
+  const rows = standings(s.date);
+  if (sh.v === "score") {
+    const rk = scorerRank(s);
+    return `<h4>개인 득점 · ${fmtDate(s.date)}${rk.ogN ? ` <small class="muted">자책 ${rk.ogN}</small>` : ""}</h4>${rk.length ? `<section class="gl rx-list rx-pop-l">${rk.map((r) => rxRow({ rank: r.rank, name: esc(pname(r.id)), me: r.id === me, tag: r.tname ? `<i class="rx-dot" style="--tc:${r.color};--ti:${inkOn(r.color)}" title="${esc(r.tname)}"></i>` : "", val: r.g, unit: "골" })).join("")}</section>` : '<section class="gl rx-empty">이름으로 기록된 골이 없음.</section>'}`;
+  }
+  return `<h4>팀 구성 · ${fmtDate(s.date)}</h4><div class="rx-teams rx-pop-t n${nT(s)}">${TK(s).map((k) => {
     const t2 = team(s, k);
     const ps = teamPlayers(s, k);
     const rr2 = rows.find((r) => r.k === k);
     return `<section class="gl rx-tm" style="--tc:${t2.color};--ti:${inkOn(t2.color)}"><div class="rx-tm-hd"><b class="bc">${esc(t2.name)}</b><small>${rr2 && rr2.p ? rr2.rank + "위" : ""}</small></div><ul>${ps.map((id) => `<li class="${id === me ? "me" : ""}">${esc(pname(id))}${captainOf(s, k) === id ? "<em>C</em>" : ""}</li>`).join("")}</ul></section>`;
   }).join("")}</div>`;
-  const [cl, cr] = isDesk() ? [h0 + h, gS + sS] : [h0 + gS, sS + h];
-  return `<div class="rx-cols rx-cols-res"><div class="rx-l">${cl}</div><div class="rx-r">${cr}</div></div>`;
 }
 function viewAttendance() {
   const per = seasonOf(S.attPer);
@@ -14981,6 +14991,10 @@ ${ids.slice(0, 8).map(pname).join(", ")}${ids.length > 8 ? " …" : ""}
       render();
       break;
     }
+    case "rxpop":
+      S.sheet = { type: "rxpop", sid: id, v: el.dataset.v };
+      render();
+      break;
     case "rosters":
       S.sheet = { type: "rosters", sid: id || S.sid };
       render();

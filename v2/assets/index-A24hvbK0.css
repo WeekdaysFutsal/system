@@ -4547,3 +4547,31 @@ html.th-nw.th-xmas.th-np.th-np.th-np.th-np body .tabs nav>button[aria-current=pa
 
 /* 3) 크리스마스 테마 상단 띠: 위 버튼(앱 설치 · 알림)과 겹치지 않게 띠 자리만큼 아래 여백 (0.6.71) */
 html.th-nx.th-nx.th-xmas.th-np body:not(.e-dm) .appbar{padding-bottom:12px!important}
+
+/* 0.6.73 경기 결과: 팀 순위 가로 한 줄 · 개인 득점 / 팀 구성은 버튼 → 팝업 */
+.rx-rankh{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:0;padding:0!important;overflow:hidden}
+.rx-rankh.n2{--n:2}.rx-rankh.n3{--n:3}.rx-rankh.n4{--n:4}
+.rx-rh{position:relative;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 8px;padding:14px 8px 12px;text-align:center;min-width:0}
+.rx-rh+.rx-rh{border-left:1px solid var(--eg-line)}
+.rx-rh::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--tc)}
+.rx-rh.me{background:color-mix(in srgb,var(--tc) 12%,transparent)}
+.rx-rh .rx-rk{margin:0;flex:none}
+.rx-rh-pt,.rx-rh-sub{flex:0 0 100%;justify-content:center}
+.rx-rh-nm{display:flex;min-width:0;align-items:center;gap:6px;font-size:15px;color:var(--eg-ink);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rx-rh-nm .rx-dot{flex:none}
+.rx-rh-pt{display:flex;align-items:baseline;gap:2px;color:var(--eg-ink)}
+.rx-rh-pt b{font-size:30px;line-height:1}
+.rx-rh-pt small{font-size:12px;color:var(--eg-sub)}
+.rx-rh-sub{font-size:11px;color:var(--eg-sub);white-space:nowrap}
+.rx-pops{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.rx-pop{display:flex;align-items:center;gap:10px;padding:12px 14px!important;text-align:left;color:var(--eg-ink);cursor:pointer;min-width:0}
+.rx-pop>i{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--eg-acc) 16%,transparent);color:var(--eg-acc)}
+.rx-pop>i svg{width:18px;height:18px}
+.rx-pop>span{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.rx-pop b{font-size:15px}
+.rx-pop small{font-size:12px;color:var(--eg-sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rx-pop>em{font-style:normal;font-size:20px;color:var(--eg-sub)}
+.rx-pop:hover{border-color:var(--eg-acc)}
+.rx-pop-l{max-height:60vh;overflow:auto}
+.rx-pop-t{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+@media (max-width:420px){.rx-rh{padding:12px 4px 10px}.rx-rh-pt b{font-size:26px}.rx-rh-sub{font-size:10px;white-space:normal}.rx-rh-nm{font-size:14px}.rx-pop{padding:10px!important;gap:8px}.rx-pop>i{width:28px;height:28px}}
