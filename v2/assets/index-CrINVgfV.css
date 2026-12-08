@@ -4792,3 +4792,7 @@ html body .rx-v1 .np-pc .np-card{width:54px;height:66px}
 html body .rx-v1 .np-pc .np-card b{font-size:25px}
 html body .rx-v1 .np-pc>b{font-size:14px;line-height:1.2}
 html body .rx-v1 .np-pc>em{font-size:13px;line-height:1.1}
+/* 0.6.91 팀 구성 카드 주장 C 띠: 좁은 카드(휴대폰)에서 이름이 가려지지 않게 — 띠는 칸 폭의 20%로 오른쪽 끝에, 이름은 가운데 60% 안에 */
+html body .tcard ol.tpl .tp.cap>em{right:0!important;width:20%!important;font-size:1em!important}
+html body .tcard ol.tpl .tp.cap>em::before{left:18%;right:-30%}
+html body .tcard ol.tpl .tp.cap>b{max-width:60%!important;overflow:hidden;text-overflow:clip}
