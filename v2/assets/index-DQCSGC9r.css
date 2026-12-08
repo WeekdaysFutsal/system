@@ -4760,3 +4760,13 @@ html body .tcard .tchd>*,html body .seat .shd>:not(.tm-emb){position:relative;z-
 .tm-emb{position:absolute!important;right:-18px;bottom:-26px;width:110px;height:110px;opacity:.16;pointer-events:none;z-index:0!important}
 html body .tcard .tchd>span{font-family:var(--latin);font-weight:400;letter-spacing:1px;font-size:34px;line-height:1}
 html body .tcard .tchd>small{opacity:.8}
+
+/* 0.6.83 위 오른쪽: 알림 아이콘 왼쪽에 운영모드 토글 (운영모드 중에는 ON · 끄면 회원 화면) */
+.appbar .hd-op{display:inline-flex;align-items:center;gap:6px;flex:none}
+.appbar .hd-op>small{font-size:12px;font-weight:800;color:rgba(255,255,255,.75);white-space:nowrap}
+.appbar .hd-op .eg-tg{height:28px;gap:0;padding:0}
+.appbar .hd-op .eg-tg>span{display:none}
+.appbar .hd-op .eg-tg>i{width:42px;height:24px;border-radius:12px;background:rgba(255,255,255,.18)}
+.appbar .hd-op .eg-tg>i::after{width:18px;height:18px;top:3px;left:3px}
+.appbar .hd-op .eg-tg.on>i{background:var(--live,#E5483B)}
+.appbar .hd-op .eg-tg.on>i::after{transform:translateX(18px)}

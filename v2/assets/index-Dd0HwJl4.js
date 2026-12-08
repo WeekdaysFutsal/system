@@ -190,7 +190,7 @@ function courtMs(s, c) {
 const recTeams = (n) => n >= 22 ? 4 : n >= 13 ? 3 : 2;
 const PAIRS = [["A", "B"], ["B", "C"], ["C", "A"]];
 const STAGES = [["apply", "신청"], ["captain", "주장"], ["draft", "드래프트"], ["trade", "밸런스 조정"], ["notice", "공지"], ["match", "경기"]];
-const APP_VERSION = "0.6.82";
+const APP_VERSION = "0.6.83";
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 };
 const PALETTE = CFG.colors || [{ name: "BLUE", color: "#1E46C8" }, { name: "BLACK", color: "#16181C" }, { name: "RED", color: "#D7263D" }, { name: "WHITE", color: "#F2F3F5" }, { name: "YELLOW", color: "#F5C518" }, { name: "GREEN", color: "#1E9E57" }];
 const NEUTRAL = { A: "#5B6573", B: "#8A939E", C: "#B3BAC4", D: "#4A5260" };
@@ -3624,9 +3624,9 @@ function appbar() {
   S.sid ? S.sessions[S.sid] : null;
   return `<header class="appbar"><div class="in">${`<img src="${EMBLEM_SRC}" alt="홈으로" data-act="gohome" style="cursor:pointer">`}
   <div class="ttl" data-act="gohome" role="button" tabindex="0" aria-label="홈으로"><b>WD FUTSAL</b></div>
-  ${!S.dm && !S.admin && S.auth && mmOpenNow() ? `<button class="mmtop ${S.tab === "mm" ? "on" : ""}" data-act="mmtoggle" aria-label="${S.tab === "mm" ? "일반모드로 돌아가기" : "경기모드 열기"}"><span class="mmball">${XICO.mm}</span><b>${S.tab === "mm" ? "일반모드" : "경기모드"}</b>${liveAny() ? '<i class="mmlive"></i>' : ""}</button>` : ""}${!S.admin && installable() ? `<button class="instbtn" data-act="appinstall" aria-label="앱으로 설치" title="홈 화면에 앱으로 설치">📲<b>앱 설치</b></button>` : ""}${!S.admin && capSid() ? `<button class="capico" data-act="gocap" data-id="${capSid()}" aria-label="팀 드래프트 입장" title="팀 드래프트 입장">👑<b>드래프트</b></button>` : ""}${S.admin ? `<span class="np-ver" aria-label="앱 버전">v${APP_VERSION}</span><button class="opbtn on e-exit" data-act="opmode">종료</button>` : S.auth ? (() => {
+  ${!S.dm && !S.admin && S.auth && mmOpenNow() ? `<button class="mmtop ${S.tab === "mm" ? "on" : ""}" data-act="mmtoggle" aria-label="${S.tab === "mm" ? "일반모드로 돌아가기" : "경기모드 열기"}"><span class="mmball">${XICO.mm}</span><b>${S.tab === "mm" ? "일반모드" : "경기모드"}</b>${liveAny() ? '<i class="mmlive"></i>' : ""}</button>` : ""}${!S.admin && installable() ? `<button class="instbtn" data-act="appinstall" aria-label="앱으로 설치" title="홈 화면에 앱으로 설치">📲<b>앱 설치</b></button>` : ""}${!S.admin && capSid() ? `<button class="capico" data-act="gocap" data-id="${capSid()}" aria-label="팀 드래프트 입장" title="팀 드래프트 입장">👑<b>드래프트</b></button>` : ""}${S.admin ? `<span class="np-ver" aria-label="앱 버전">v${APP_VERSION}</span><span class="hd-op" title="운영모드"><small>운영</small>${egToggle("opmode", true, "운영모드 끄기")}</span>` : S.auth ? (() => {
     const n = (S.inbox || []).filter((x) => !x.read).length;
-    return `<span class="np-ver" aria-label="앱 버전">v${APP_VERSION}</span><button class="gl e-bell" data-act="inbox" aria-label="받은 알림${n ? " " + n + "개 안 읽음" : ""}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>${n ? `<i>${n > 9 ? "9+" : n}</i>` : ""}</button>`;
+    return `<span class="np-ver" aria-label="앱 버전">v${APP_VERSION}</span>${canOp() ? `<span class="hd-op" title="운영모드"><small>운영</small>${egToggle("opmode", false, "운영모드 켜기")}</span>` : ""}<button class="gl e-bell" data-act="inbox" aria-label="받은 알림${n ? " " + n + "개 안 읽음" : ""}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>${n ? `<i>${n > 9 ? "9+" : n}</i>` : ""}</button>`;
   })() : canOp() ? `<button class="opbtn" data-act="opmode">운영모드</button>` : ""}</div>${capStrip()}${mmReqGlobal()}</header>`;
 }
 function tabs() {
@@ -4670,6 +4670,7 @@ function viewSheet() {
   return h;
 }
 const CHANGELOG = [
+  ["0.6.83", "2026.12.08", ["운영모드 토글을 위 오른쪽 알림 아이콘 왼쪽으로 (운영모드 중에는 종료 버튼 대신 ON 토글) — MY 화면의 운영모드 칸은 뺌"]],
   ["0.6.82", "2026.12.08", ["MY 운영모드 토글: 운영모드를 켠 상태에서도 보이고(ON), 끄면 회원 화면으로"]],
   ["0.6.81", "2026.12.08", ["팀 구성 카드 · 드래프트 자리 카드 위쪽 팀 색 부분을 홈 내 팀 카드와 같은 디자인으로 (그라데이션 + 엠블럼 무늬)", "팀·도우미: 화면에는 1~6 카드마다 정한 결과만 같은 크기로 보이고, 카드를 누르면 팝업에서 세부 설정 (팀 구성 → 3팀 풀리그처럼 결과만)", "드래프트 자리 카드(BLACK 등 어두운 팀): 팀 이름 칸 흰 선과 카드 테두리가 겹치던 것 정리 → 둥근 테두리 하나만"]],
   ["0.6.80", "2026.12.08", ["MY: 운영모드를 쓸 수 있는 계정은 알림 왼쪽에 운영모드 토글 (운영모드 · 알림 · 화면/소리 한 줄) — 내 정보 옆 운영모드 버튼은 토글로 대신", "다음 경기 카드: 신청 단계(오픈 → 마감 → 팀 발표)를 장소 · 정원 오른쪽에 (PC)", "PC: 위 타이틀 · 앱 설치 · 알림을 본문 카드와 같은 가로 폭으로", "오늘 경기 카드 전체 팀 버튼을 배경과 구분되게 (밝은 테두리)", "MY: 알림 · 화면/소리 칸 높이 맞춤", "경기 결과 스코어보드: 날짜 · 시간 빼고, 두 팀 점수 모두 흰색", "게스트: 이름 뒤 (게) 대신 이름 오른쪽에 노란 G 아이콘 (팀 구성 · 명단 등 모든 화면)", "팀 구성 카드: 이름은 모두 가운데 · 주장은 이름 칸 오른쪽에 팀 색 대각선 띠로 C 표시"]],
@@ -5784,7 +5785,7 @@ function viewSettings() {
   const cur2 = TABS.some((x) => x[0] === S.setv) ? S.setv : "me";
   const sx = (k) => S.admin && k !== cur2 ? "hidden" : "";
   return `${S.admin ? subnav(TABS, cur2, "setv") : ""}<div class="setwrap ${S.admin ? "tabbed" : ""}"><div class="setsec" ${sx("me")}><h2 class="e-h2row">내 정보${ib(`이름 + 비밀번호 4자리로 로그인함`)}</h2>${loginCard()}${S.auth ? `<h2>내 시즌 기록</h2>${mySeason()}` : ""}
-  </div>${S.admin || S.auth && canOp() ? `<div class="setsec ss-op" ${sx("me")}><h2>운영모드</h2><div class="panel pad e-prefs"><div class="e-pref"><span>운영</span>${egToggle("opmode", !!S.admin, S.admin ? "운영모드 끄기" : "운영모드 켜기")}</div></div></div>` : ""}<div class="setsec ss-noti" ${sx("me")}>${S.auth && !S.admin ? `<h2>알림</h2>${notiCard()}` : ""}
+  </div><div class="setsec ss-noti" ${sx("me")}>${S.auth && !S.admin ? `<h2>알림</h2>${notiCard()}` : ""}
   </div><div class="setsec" ${sx("sync")}>${sheetCard()}${rcptCard()}${ytCard()}
   </div><div class="setsec ss-pref" ${sx("me")}><h2>화면 · 소리</h2><div class="panel pad e-prefs">${themeRow()}<div class="e-pref"><span>휘슬</span>${egToggle("whistle", S.whistle, "휘슬")}</div>${ibm(`웹에서는 휘슬이 울리려면 경기 화면을 켜 두어야 함.`)}</div>
     </div><div class="setsec" ${sx("ops")}>${S.admin ? `<h2>서비스 상태</h2><div class="panel pad"><div class="betarow"><div><b>${betaOn() ? "🧪 베타테스트 중" : "✅ 정식 서비스"}</b>${ib(betaOn() ? "운영진이 신청자 순번을 바꿀 수 있음(카톡 투표 결과 반영용)." : "신청 순번은 서버 도착 시각으로만 정해지고, 바꿀 수 없음.")}</div><button class="btn ${betaOn() ? "primary" : ""}" data-act="betatoggle">${betaOn() ? "정식 오픈하기" : "베타로 되돌리기"}</button></div></div>` : ""}
