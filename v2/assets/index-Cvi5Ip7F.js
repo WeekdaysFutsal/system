@@ -190,7 +190,7 @@ function courtMs(s, c) {
 const recTeams = (n) => n >= 22 ? 4 : n >= 13 ? 3 : 2;
 const PAIRS = [["A", "B"], ["B", "C"], ["C", "A"]];
 const STAGES = [["apply", "신청"], ["captain", "주장"], ["draft", "드래프트"], ["trade", "밸런스 조정"], ["notice", "공지"], ["match", "경기"]];
-const APP_VERSION = "0.6.95";
+const APP_VERSION = "0.6.96";
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 };
 const PALETTE = CFG.colors || [{ name: "BLUE", color: "#1E46C8" }, { name: "BLACK", color: "#16181C" }, { name: "RED", color: "#D7263D" }, { name: "WHITE", color: "#F2F3F5" }, { name: "YELLOW", color: "#F5C518" }, { name: "GREEN", color: "#1E9E57" }];
 const NEUTRAL = { A: "#5B6573", B: "#8A939E", C: "#B3BAC4", D: "#4A5260" };
@@ -3537,6 +3537,7 @@ function render() {
   scheduleBubbles();
   saveNav();
   vtBar();
+  fitRx();
   if (S.swAnim) {
     const tgt = document.querySelector(".homefit, .schfit, .dmroot") || document.querySelector(".wrap");
     if (tgt) {
@@ -4698,6 +4699,7 @@ function viewSheet() {
   return h;
 }
 const CHANGELOG = [
+  ["0.6.96", "2026.12.08", ["기록 › 경기 결과: 경기 카드 높이를 화면에 맞춰 고정하고, 득점자가 많으면 득점자 칸만 터치·휠로 스크롤 (전체 페이지 스크롤 없음)"]],
   ["0.6.95", "2026.12.08", ['[운영진] 설정 › 연습·샘플 → "가상 테스트": 연습 경기를 서버에 만들지 않고, 이 기기 화면 안에서만 신청 · 도우미 · 드래프트 · 팀원조정 · 경기모드 화면을 띄워 눌러 봄. 바꾼 내용은 저장되지 않고 다른 사람에게 보이지 않음. 위쪽 노란 줄의 "끝내기"로 종료']],
   ["0.6.94", "2026.12.08", ['[운영진] 설정 › 운영에서 "서비스 상태(베타테스트 중)"와 "기록실 개인 순위 방식" 항목 삭제 (지금 적용된 상태 그대로 유지: 베타 기능 사용 · 순위는 승점)']],
   ["0.6.93", "2026.12.08", ['휴대폰 운영 모드 드래프트: 한 화면에 다 담기 어려워 입장 카드만 먼저 보여 주고, "드래프트 입장"을 누르면 상단·하단 메뉴 없이 드래프트 전용 화면으로 전환 (‹ 로 돌아오기)']],
@@ -7275,6 +7277,31 @@ function viewGoalRank() {
   if (mine) h += rxMe("나의 득점", mine.g, `골 · ${mine.n}경기`, `${mine.rank}위`, mine.g / top * 100, `경기당 ${mine.gpd.toFixed(2)}골`, "", rxHist(Object.entries(mine.days).sort((a, b) => b[0].localeCompare(a[0])).map(([d, n]) => [d, `${n}골`, n >= 3]), "득점한 날"));
   return h + rxAllBtn("goal", rows.length) + "</div>";
 }
+function fitRx() {
+  const el = document.querySelector(".rx-one");
+  if (!el) return;
+  el.style.removeProperty("height");
+  const nv = document.querySelector(".tabs nav");
+  const nb = nv && nv.offsetParent !== null ? nv.getBoundingClientRect().top : innerHeight;
+  const top = el.getBoundingClientRect().top + window.scrollY;
+  let h = Math.floor(nb + window.scrollY - top - 10);
+  const hd = el.querySelector(".gc-hd"), sb = el.querySelector(".gc-sb");
+  const minH = (hd?.offsetHeight || 0) + (sb?.offsetHeight || 0) + 26;
+  if (h < minH) h = minH;
+  el.style.height = h + "px";
+  const over = document.scrollingElement.scrollHeight - innerHeight;
+  if (over > 0 && h - over >= minH) el.style.height = h - over + "px";
+  const sc = el.querySelector(".gc-sc");
+  if (sc) {
+    const f = () => sc.classList.toggle("more", sc.scrollTop + sc.clientHeight < sc.scrollHeight - 4);
+    f();
+    if (!sc.__f) {
+      sc.__f = 1;
+      sc.addEventListener("scroll", f, { passive: true });
+    }
+  }
+}
+addEventListener("resize", () => fitRx());
 async function deleteSessionBy(sid) {
   if (!confirm(fmtDate(sid) + " 경기를 통째로 지울까요? 신청자, 경기 기록도 함께 지워지고 되돌릴 수 없음.")) return;
   const ok = await w(async () => {
