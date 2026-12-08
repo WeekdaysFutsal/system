@@ -133,3 +133,11 @@ function viewGoalRank() { const per = seasonOf(S.goalPer); const { sids, rows } 
   h += rxPod(rows, r => r.g, '골');
   if (mine) h += rxMe('나의 득점', mine.g, `골 · ${mine.n}경기`, `${mine.rank}위`, mine.g / top * 100, `경기당 ${mine.gpd.toFixed(2)}골`, '', rxHist(Object.entries(mine.days).sort((a, b) => b[0].localeCompare(a[0])).map(([d, n]) => [d, `${n}골`, n >= 3]), '득점한 날'));
   return h + rxAllBtn('goal', rows.length) + '</div>' }
+// 0.6.96 경기별 결과 카드: 화면 남은 높이에 맞춘 고정 높이 → 득점자가 많아도 페이지는 스크롤되지 않고, 득점자 칸만 터치·휠로 스크롤
+function fitRx() { const el = document.querySelector('.rx-one'); if (!el) return; el.style.removeProperty('height');
+  const nv = document.querySelector('.tabs nav'); const nb = nv && nv.offsetParent !== null ? nv.getBoundingClientRect().top : innerHeight;
+  const top = el.getBoundingClientRect().top + window.scrollY; let h = Math.floor(nb + window.scrollY - top - 10);
+  const hd = el.querySelector('.gc-hd'), sb = el.querySelector('.gc-sb'); const minH = (hd?.offsetHeight || 0) + (sb?.offsetHeight || 0) + 26; if (h < minH) h = minH;
+  el.style.height = h + 'px'; const over = document.scrollingElement.scrollHeight - innerHeight; if (over > 0 && h - over >= minH) el.style.height = (h - over) + 'px';
+  const sc = el.querySelector('.gc-sc'); if (sc) { const f = () => sc.classList.toggle('more', sc.scrollTop + sc.clientHeight < sc.scrollHeight - 4); f(); if (!sc.__f) { sc.__f = 1; sc.addEventListener('scroll', f, { passive: true }) } } }
+addEventListener('resize', () => fitRx());
