@@ -190,7 +190,7 @@ function courtMs(s, c) {
 const recTeams = (n) => n >= 22 ? 4 : n >= 13 ? 3 : 2;
 const PAIRS = [["A", "B"], ["B", "C"], ["C", "A"]];
 const STAGES = [["apply", "신청"], ["captain", "주장"], ["draft", "드래프트"], ["trade", "밸런스 조정"], ["notice", "공지"], ["match", "경기"]];
-const APP_VERSION = "0.6.105";
+const APP_VERSION = "0.6.106";
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 };
 const PALETTE = CFG.colors || [{ name: "BLUE", color: "#1E46C8" }, { name: "BLACK", color: "#16181C" }, { name: "RED", color: "#D7263D" }, { name: "WHITE", color: "#F2F3F5" }, { name: "YELLOW", color: "#F5C518" }, { name: "GREEN", color: "#1E9E57" }];
 const NEUTRAL = { A: "#5B6573", B: "#8A939E", C: "#B3BAC4", D: "#4A5260" };
@@ -4702,6 +4702,7 @@ function viewSheet() {
   return h;
 }
 const CHANGELOG = [
+  ["0.6.106", "2026.12.08", ["[운영진] 가상 테스트 › 경기모드: 대진 · 경기 시간을 정해도 다시 대진 고르기로 돌아가던 문제 수정 → 경기 시작 · 골 기록 · 크게 보기까지 그대로 해 볼 수 있음"]],
   ["0.6.105", "2026.12.08", ["나이트 피치 · 화이트: 포인트 색을 아쿠아에서 바이올렛으로 (버튼 · 강조 글씨 · 선택 표시 · 하단 메뉴 등) — 크리스마스는 그대로"]],
   ["0.6.104", "2026.12.08", ["나이트 피치: 배경을 한 톤 어둡게 하고 카드마다 얇은 밝은 선 + 그림자로 경계를 또렷하게", "화이트: 배경을 조금 진하게, 흰 카드에 선명한 테두리 + 부드러운 그림자", "날씨 효과(안개 · 구름)가 카드를 뿌옇게 덮지 않게 은은하게", '화이트: 오늘 경기 "전체 팀" 버튼과 경기 결과 점수가 흰 글씨라 안 보이던 것 수정']],
   ["0.6.103", "2026.12.08", ["MY: 맨 아래 안내(i)를 앱 버전 오른쪽으로 옮겨서 페이지 스크롤이 생기지 않게"]],
@@ -8719,7 +8720,7 @@ function vtPut(k, p, d) {
     S.vt.doc = cl;
     S.sessions[S.vt.sid] = cl;
   } else if (k === "m" || k === "e") {
-    const live = k === "m" ? S.matches : S.events;
+    const live = { ...k === "m" ? S.matches : S.events };
     if (cl) {
       S.vt[k][id] = cl;
       live[id] = cl;
@@ -8727,6 +8728,8 @@ function vtPut(k, p, d) {
       delete S.vt[k][id];
       delete live[id];
     }
+    if (k === "m") S.matches = live;
+    else S.events = live;
   } else {
     const c = p.slice(0, p.lastIndexOf("/"));
     const o = (_a = S.vt.col)[c] || (_a[c] = {});
