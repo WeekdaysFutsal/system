@@ -190,7 +190,7 @@ function courtMs(s, c) {
 const recTeams = (n) => n >= 22 ? 4 : n >= 13 ? 3 : 2;
 const PAIRS = [["A", "B"], ["B", "C"], ["C", "A"]];
 const STAGES = [["apply", "신청"], ["captain", "주장"], ["draft", "드래프트"], ["trade", "밸런스 조정"], ["notice", "공지"], ["match", "경기"]];
-const APP_VERSION = "0.6.89";
+const APP_VERSION = "0.6.90";
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 };
 const PALETTE = CFG.colors || [{ name: "BLUE", color: "#1E46C8" }, { name: "BLACK", color: "#16181C" }, { name: "RED", color: "#D7263D" }, { name: "WHITE", color: "#F2F3F5" }, { name: "YELLOW", color: "#F5C518" }, { name: "GREEN", color: "#1E9E57" }];
 const NEUTRAL = { A: "#5B6573", B: "#8A939E", C: "#B3BAC4", D: "#4A5260" };
@@ -4684,6 +4684,7 @@ function viewSheet() {
   return h;
 }
 const CHANGELOG = [
+  ["0.6.90", "2026.12.08", ["기록 1~3위 시상대 카드 세로를 줄여 아이폰에서 스크롤 없게"]],
   ["0.6.89", "2026.12.08", ["기록 4탭 위 1~3위: 예전 시상대(육각 카드) 디자인으로 되돌림 · 출석 현황에도 1~3위 (회원 비공개일 때는 ?로)"]],
   ["0.6.88", "2026.12.08", ["운영모드에서도 위 오른쪽 알림 아이콘이 보임 (운영 토글 오른쪽)"]],
   ["0.6.87", "2026.12.08", ["설정 토글(알림 · 휘슬 등): ON/OFF 글자 오른쪽에 스위치, 칸 오른쪽 끝에 맞춤"]],
