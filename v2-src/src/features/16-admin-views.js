@@ -112,11 +112,15 @@ async function moveSession() {
     await S.store.set(sp(to), d); await S.store.del(sp(from)) });
   if (ok) { if (S.sid === from) S.sid = to; S.sheet = null; S.cal = null; toast(`${fmtDate(to)}로 옮김.`); render() }
 }
+function aDraftBar(s) { const host = !!s.room?.admin?.in; return `<div class="e-dbar"><button class="e-dback" data-act="dexit" aria-label="나가기">‹</button><b>드래프트${s.no ? ` · ${s.no}회` : ''}</b><span class="e-dhost ${host ? 'on' : ''}">${host ? '운영진 입장' : '운영진 대기'}</span></div>` }
+function dEntry(s) { const ks = KEYS.filter(k => s.captains?.[k]); const np = (s.picks || []).length; const st = s.draftStatus === 'done' ? '드래프트 완료' : s.draftStatus === 'live' ? `진행 중 · ${np}픽` : s.cardgame && !s.cardgame.doneAt ? '카드 뽑는 중' : '시작 전';
+  const caps = ks.map(k => { const t = team(s, k); const on = !!s.room?.[k]?.in; return `<li style="--tc:${t.color || '#888'}"><i></i><b>${esc(pname(s.captains[k]))}</b><small>${t.picked ? esc(t.name) : k + '팀'}${on ? ' · 입장' : ''}</small></li>` }).join('');
+  return `<div class="dentry"><div class="de-hd"><b>드래프트</b><span class="de-st ${s.draftStatus || ''}">${st}</span></div>${caps ? `<ul class="de-caps">${caps}</ul>` : ''}<button class="btn primary de-go" data-act="denter">드래프트 입장 ›</button><small class="de-tip">드래프트 전용 화면으로 들어갑니다</small></div>` }
 function viewRun() {
   const sid = adminSid(); if (!sid) return `<div class="panel" style="margin-top:14px"><p class="empty">경기가 없음. 일정 메뉴에서 먼저 추가하기.</p></div>`;
   S.sid = sid; const s = S.sessions[sid]; const ms = sessMatches(sid);
   let step = S.step || (s.stage === 'match' && ms.length && ms.every(m => m.status === 'done') ? 'result' : s.stage);
-  if (step === 'draft' && S.dm) return `<div class="dmroot">${adminBar()}${vDraft(s)}</div>${s.draftStatus === 'done' ? nextBar(s, 'draft') : ''}`;
+  if (step === 'draft' && S.dm) return S.dIn === sid ? `<div class="dmroot">${aDraftBar(s)}${vDraft(s)}</div>${s.draftStatus === 'done' ? nextBar(s, 'draft') : ''}` : adminBar() + dEntry(s) + (s.draftStatus === 'done' ? nextBar(s, 'draft') : ''); // 0.6.93 휴대폰: 입장 버튼 → 드래프트 전용 화면
   let h = adminBar();
   if (step === 'notice') step = 'trade';
   // 지금 할 일 안내 카드는 0.6.27부터 숨김 (단계 표시줄 · 아래 버튼으로 충분)

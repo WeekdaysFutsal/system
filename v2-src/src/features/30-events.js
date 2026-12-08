@@ -77,7 +77,7 @@ document.addEventListener('click', async e => {
   if (act && act.startsWith('mm') && !['mmtoggle', 'mmtake', 'mmgrab', 'mmsetpair', 'mmrelease', 'mmmode', 'mmrecask', 'mmrecok', 'mmrecno', 'mmreclaim', 'mmpick'].includes(act) && S.tab === 'mm' && !mmIsCtl()) { toast('보기 전용. 진행자만 조작할 수 있음.'); return }
   switch (act) {
     case 'gorank': S.tab = 'results'; S.resv = 'win'; S.detail = null; render(); window.scrollTo(0, 0); break;
-    case 'tab': if (S.fs) fsExit(); S.tab = el.dataset.v; if (S.admin && S.tab === 'run') { const r = runSid(); if (r) { S.sid = r; S.step = null; watchChat() } } S.openMatch = null; S.sheet = null; S.sel = null; S.sub = null; S.detail = null; render(); window.scrollTo(0, 0); break;
+    case 'tab': S.dIn = null; if (S.fs) fsExit(); S.tab = el.dataset.v; if (S.admin && S.tab === 'run') { const r = runSid(); if (r) { S.sid = r; S.step = null; watchChat() } } S.openMatch = null; S.sheet = null; S.sel = null; S.sub = null; S.detail = null; render(); window.scrollTo(0, 0); break;
     case 'home': S.sid = null; S.step = null; watchChat(); render(); break;
     case 'gostage': if (!needAdmin() && el.dataset.v !== 'trade') break; if (el.dataset.v === 'captain' && !(await freezeApps(s))) break; await setStage(el.dataset.v); break;
     case 'substopen': if (!needAdmin()) break; S.subst = { mode: 'member' }; S.sheet = { type: 'subst' }; render(); break;
@@ -275,7 +275,7 @@ document.addEventListener('click', async e => {
         await S.store.update(sp(id), { [`drinkBuy.${me}`]: { amt, memo: memo || null, at: Date.now(), by: me, img: n > 0, n, drives: drives.length ? drives : null, drive: null } }) }, amt ? '구입 금액을 등록함. 정산 때 낼 금액에서 뺌.' : '0원(산 것 없음)으로 등록함.');
       if (ok) { S.dbDraft = null; S.sheet = null; render() } break }
     case 'rcptview': { const pid = el.dataset.p; const v = S.sessions[id]?.drinkBuy?.[pid] || {}; const ids = rcptIds(v); if (ids.length) { S.sheet = { type: 'rcpt', sid: id, pid, imgs: ids.map(rcptThumb), drives: ids }; render(); break } S.sheet = { type: 'rcpt', sid: id, pid, imgs: null }; render(); try { const d = await S.store.get(`receipts/${id}_${pid}`); if (S.sheet?.type === 'rcpt') { S.sheet.imgs = d?.imgs || (d?.img ? [d.img] : []); render() } } catch { toast('영수증을 불러오지 못함.') } break }
-    case 'flowgo': S.tab = 'run'; S.step = el.dataset.v; S.sel = null; render(); window.scrollTo(0, 0); break;
+    case 'flowgo': S.dIn = null; S.tab = 'run'; S.step = el.dataset.v; S.sel = null; render(); window.scrollTo(0, 0); break;
     case 'vwtog': S.vwOpen = !S.vwOpen; setTimeout(render, 0); break;
     case 'flowsheet': S.sheet = { type: 'flow' }; render(); break;
     case 'atttog': S.attOpen = !S.attOpen; break;
@@ -299,6 +299,8 @@ document.addEventListener('click', async e => {
     case 'schday': { const mk = !S.sessions[id] && applyMarks()[id]; S.schSel = mk ? mk[0].sid : id; if (mk) S.schM = mk[0].sid.slice(0, 7); render(); if (mk) toast(`${fmtDate(mk[0].sid)} 경기 신청 ${mk[0].k === 'open' ? '개시' : '마감'}일.`); break }
     case 'schm': { const [yy, mm] = (S.schM || S.schSel.slice(0, 7)).split('-').map(Number); const d = new Date(yy, mm - 1 + (+el.dataset.d), 1); S.schM = `${d.getFullYear()}-${p2(d.getMonth() + 1)}`; render(); break }
     case 'rdgo': if (!id) break; goResult(id); break;
+    case 'denter': S.dIn = S.sid; render(); window.scrollTo(0, 0); break;
+    case 'dexit': S.dIn = null; render(); window.scrollTo(0, 0); break;
     case 'gohome': S.tab = S.admin ? 'todo' : 'mhome'; S.sub = null; S.detail = null; S.openMatch = null; S.sheet = null; S.step = null; render(); window.scrollTo(0, 0); break;
     case 'ntab': S.noticeTab = el.dataset.k; render(); window.scrollTo(0, 0); break;
     case 'parkadd': { if (!needAdmin()) break; const sid = id; const nm = document.getElementById('pk-nm').value.trim(), car = document.getElementById('pk-cr').value.replace(/\s+/g, ''); if (!nm || !car) { toast('이름과 차량번호를 입력하기.'); break }

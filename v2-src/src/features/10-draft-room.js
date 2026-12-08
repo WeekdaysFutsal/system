@@ -144,7 +144,7 @@ async function leaveRoom() {
   const s = cur(); const k = myTeam(s);
   if (k && s.room?.[k]?.in) { await w(() => S.store.update(sp(S.sid), { [`room.${k}`]: { in: false, at: Date.now() } })); sysChat(`${pname(s.captains[k])} 주장이 나감`) }
   if (S.admin && s.room?.admin?.in) { await w(() => S.store.update(sp(S.sid), { 'room.admin': { in: false, at: Date.now() } })); if (S.adminJoin) delete S.adminJoin[S.sid] }
-  if (S.admin) { S.step = 'captain' } else { S.tab = 'mhome'; S.sub = null } render(); window.scrollTo(0, 0);
+  S.dIn = null; if (S.admin) { S.step = 'captain' } else { S.tab = 'mhome'; S.sub = null } render(); window.scrollTo(0, 0);
 }
 async function startCards() {
   const s = cur(); if (!allPicked(s)) { toast('팀 색을 먼저 모두 정하기.'); return }
@@ -381,6 +381,7 @@ function viewSheet() {
   h += `<div class="row" style="margin-top:14px"><button class="btn" data-act="closesheet">닫기</button></div></div></div>`; return h;
 }
 const CHANGELOG = [
+  ['0.6.93','2026.12.08',['휴대폰 운영 모드 드래프트: 한 화면에 다 담기 어려워 입장 카드만 먼저 보여 주고, "드래프트 입장"을 누르면 상단·하단 메뉴 없이 드래프트 전용 화면으로 전환 (‹ 로 돌아오기)']],
   ['0.6.92','2026.12.08',['휴대폰 드래프트 화면: 화면 세로가 짧을 때 가운데 경기장(카드 뽑기 · 선수 고르기)이 납작하게 눌리던 것 → 팀 칸 빈 공간을 줄여 경기장 높이 확보']],
   ['0.6.91','2026.12.08',['팀 구성 카드: 휴대폰에서 주장 C 띠가 이름을 가리던 것 → 띠를 오른쪽 끝에 작게, 이름은 가운데에 다 보이게']],
   ['0.6.90','2026.12.08',['기록 1~3위 시상대 카드 세로를 줄여 아이폰에서 스크롤 없게']],
