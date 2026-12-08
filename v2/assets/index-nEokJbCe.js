@@ -190,7 +190,7 @@ function courtMs(s, c) {
 const recTeams = (n) => n >= 22 ? 4 : n >= 13 ? 3 : 2;
 const PAIRS = [["A", "B"], ["B", "C"], ["C", "A"]];
 const STAGES = [["apply", "신청"], ["captain", "주장"], ["draft", "드래프트"], ["trade", "밸런스 조정"], ["notice", "공지"], ["match", "경기"]];
-const APP_VERSION = "0.6.112";
+const APP_VERSION = "0.6.113";
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 };
 const PALETTE = CFG.colors || [{ name: "BLUE", color: "#1E46C8" }, { name: "BLACK", color: "#16181C" }, { name: "RED", color: "#D7263D" }, { name: "WHITE", color: "#F2F3F5" }, { name: "YELLOW", color: "#F5C518" }, { name: "GREEN", color: "#1E9E57" }];
 const NEUTRAL = { A: "#5B6573", B: "#8A939E", C: "#B3BAC4", D: "#4A5260" };
@@ -4703,6 +4703,7 @@ function viewSheet() {
   return h;
 }
 const CHANGELOG = [
+  ["0.6.113", "2026.12.08", ["크게 보기 스코어 카드 높이를 2배로 (가로 화면)"]],
   ["0.6.112", "2026.12.08", ["시간을 플립 시계 모양으로 (숫자 카드 · 바뀔 때 넘어가는 효과)", "시간 숫자: 흰색 · 각지고 두꺼운 글꼴", "크게 보기 스코어 카드: 점수 · 팀명 세로 가운데 정렬"]],
   ["0.6.111", "2026.12.08", ["크게 보기 배경: 검은 바탕에 은은한 줄무늬 · 점무늬 · 가운데 빛", "시간 숫자를 개나리색으로"]],
   ["0.6.110", "2026.12.08", ["점수판 팀 칸 꾸밈: 팀 색 그라데이션 · 가는 사선 줄무늬 · 바깥쪽 점무늬 · 광택 · 엠블럼 워터마크 (경기모드 · 크게 보기)"]],

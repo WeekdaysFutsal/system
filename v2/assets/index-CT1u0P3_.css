@@ -5052,3 +5052,5 @@ html.th-np.th-np.th-np.th-np body .mmfs .fs-team.fsv2.fsv2{align-items:stretch!i
 html body .mmfs .fs-team.fsv2 :is(.fs-sc,.fs-nm){display:flex!important;align-items:center;margin:0!important;padding:0!important}
 html body .mmfs .fs-team.fsv2 .fs-sc>i.led{display:block;line-height:1;transform:translateY(-.02em)}
 html body .mmfs .fs-team.fsv2 .fs-nm{line-height:1!important;padding-top:.06em!important}
+/* 크게 보기 스코어 카드 높이 2배 (가로 화면) */
+@media (orientation:landscape){html.th-np.th-np.th-np.th-np body .mmfs .fs-team.fsv2.fsv2{min-height:calc(2 * (clamp(44px,min(10vh,7vw),120px) * .95 + 8px))!important}}
