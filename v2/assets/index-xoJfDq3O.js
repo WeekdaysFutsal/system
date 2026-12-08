@@ -190,7 +190,7 @@ function courtMs(s, c) {
 const recTeams = (n) => n >= 22 ? 4 : n >= 13 ? 3 : 2;
 const PAIRS = [["A", "B"], ["B", "C"], ["C", "A"]];
 const STAGES = [["apply", "신청"], ["captain", "주장"], ["draft", "드래프트"], ["trade", "밸런스 조정"], ["notice", "공지"], ["match", "경기"]];
-const APP_VERSION = "0.6.83";
+const APP_VERSION = "0.6.84";
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 };
 const PALETTE = CFG.colors || [{ name: "BLUE", color: "#1E46C8" }, { name: "BLACK", color: "#16181C" }, { name: "RED", color: "#D7263D" }, { name: "WHITE", color: "#F2F3F5" }, { name: "YELLOW", color: "#F5C518" }, { name: "GREEN", color: "#1E9E57" }];
 const NEUTRAL = { A: "#5B6573", B: "#8A939E", C: "#B3BAC4", D: "#4A5260" };
@@ -4670,6 +4670,7 @@ function viewSheet() {
   return h;
 }
 const CHANGELOG = [
+  ["0.6.84", "2026.12.08", ["운영모드 아래 메뉴(휴대폰 · 태블릿): 아이콘 위, 이름 아래 두 줄로 — 가로로 꽉 차 보이던 것 정리"]],
   ["0.6.83", "2026.12.08", ["운영모드 토글을 위 오른쪽 알림 아이콘 왼쪽으로 (운영모드 중에는 종료 버튼 대신 ON 토글) — MY 화면의 운영모드 칸은 뺌"]],
   ["0.6.82", "2026.12.08", ["MY 운영모드 토글: 운영모드를 켠 상태에서도 보이고(ON), 끄면 회원 화면으로"]],
   ["0.6.81", "2026.12.08", ["팀 구성 카드 · 드래프트 자리 카드 위쪽 팀 색 부분을 홈 내 팀 카드와 같은 디자인으로 (그라데이션 + 엠블럼 무늬)", "팀·도우미: 화면에는 1~6 카드마다 정한 결과만 같은 크기로 보이고, 카드를 누르면 팝업에서 세부 설정 (팀 구성 → 3팀 풀리그처럼 결과만)", "드래프트 자리 카드(BLACK 등 어두운 팀): 팀 이름 칸 흰 선과 카드 테두리가 겹치던 것 정리 → 둥근 테두리 하나만"]],
