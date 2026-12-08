@@ -136,7 +136,7 @@ function fsScale() { const el = document.querySelector('.mmfs'); if (!el) return
   const k = Math.max(1, Math.min(W / rw, H / rh)); const vw = W / k, vh = H / k;
   Object.assign(el.style, { inset: 'auto', top: '0', left: '0', width: vw + 'px', height: vh + 'px', transform: k > 1 ? `scale(${k})` : '', transformOrigin: '0 0' }); el.style.setProperty('--fvw', vw / 100 + 'px'); el.style.setProperty('--fvh', vh / 100 + 'px') }
 function fsFit() { fsScale(); const box = document.querySelector('.fs-cl'), el = box?.querySelector('.fs-clock'); if (!box || !el) return; const bw = box.clientWidth, bh = box.clientHeight; if (!bw || !bh) return;
-  el.style.fontSize = '100px'; const w = el.scrollWidth || 1, h = el.offsetHeight || 1; const k = Math.min(bw * 0.86 / w, bh * 0.9 / h); /* 글자가 넘쳐 위쪽 버튼과 겹치지 않게 상자 안에만 맞춤 */ el.style.fontSize = Math.max(40, Math.floor(100 * k)) + 'px' }
+  el.style.fontSize = '100px'; const w = el.scrollWidth || 1, h = el.offsetHeight || 1; const k = Math.min(bw * 0.97 / w, bh * 0.99 / h); /* 글자가 넘쳐 위쪽 버튼과 겹치지 않게 상자 안에만 맞춤 */ el.style.fontSize = Math.max(40, Math.floor(100 * k)) + 'px' }
 addEventListener('resize', () => requestAnimationFrame(fsFit)); addEventListener('orientationchange', () => setTimeout(fsFit, 250)); document.fonts?.ready?.then(() => fsFit());
 async function fsEnter() { S.fs = true; if (S.whistle) { try { const c = audio(); if (c && c.state !== 'running') c.resume().then(() => render()).catch(() => { }) } catch { } } render(); try { const el = document.documentElement; if (!document.fullscreenElement && el.requestFullscreen) await el.requestFullscreen({ navigationUI: 'hide' }) } catch { } try { await screen.orientation?.lock?.('landscape') } catch { } }
 async function fsExit() { S.fs = false; try { screen.orientation?.unlock?.() } catch { } try { if (document.fullscreenElement) await document.exitFullscreen() } catch { } render() }
@@ -309,7 +309,8 @@ function whSync(key, ctx, e, plan, sig) { const st = WH[key] ??= { on: false, an
   for (const [k, it] of Object.entries(st.items)) if (!keep.has(k) && it.t0 > now + .03) { whStopIt(it); delete st.items[k] }
   return true }
 function scheduleWhistles() {
-  const sid = S.mmSid || S.sid; if (!sid || !S.sessions[sid]) return; let anyRun = false;
+  const sid = S.mmSid || S.sid; if (!sid || !S.sessions[sid]) { for (const k of Object.keys(WH)) whOff(k, true); if (KEEP) { try { KEEP.stop() } catch { } KEEP = null } return } let anyRun = false;
+  { const ids = new Set(sessMatches(sid).map(m => m.id)); for (const k of Object.keys(WH)) if (!ids.has(k) || !S.matches[k]) whOff(k, true) } /* 지금 화면 경기가 아닌(삭제 · 가상 테스트 종료 등) 경기의 휘슬은 정리 */
   const canBlow = mmIsCtl() || (S.admin && !!S.openMatch); const T = timing(S.sessions[sid]); const tsig = T.h1 + '/' + T.gk + '/' + T.h2;
   const s0w = S.sessions[sid]; for (const m of sessMatches(sid)) { const run = (S.admin && !!S.openMatch || (nC(s0w) === 2 ? mmCtl(s0w, mcourt(m)).mine : canBlow) || (S.fs && S.tab === 'mm' && (nC(s0w) !== 2 || mcourt(m) === mmC(s0w)))) && m.status === 'live' && m.timer?.running; if (run) anyRun = true;
     if (CAP()?.LocalNotifications) { const sig = run ? m.timer.startedAt + ':' + (m.timer.acc || 0) + ':' + (S.whistle ? 1 : 0) + ':' + (S.skew || 0) + ':' + tsig : ''; if ((S.schedSig[m.id] || '') !== sig) { S.schedSig[m.id] = sig; nativeSchedule(m, T, run) } continue }

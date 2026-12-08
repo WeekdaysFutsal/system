@@ -134,7 +134,11 @@ function vtStart(kind) { if (S.vt) vtEnd(true); const r = vtDoc(kind); if (!r) r
   if (kind === 'mm') { S.mmPick = d; S.tab = 'mm' } else { S.tab = 'run'; S.step = SIM[kind][1] }
   try { S.unsubChat && S.unsubChat() } catch { } S.unsubChat = null; S.chat = []; S.chatSid = null; watchChat();
   toast(`가상 테스트 시작: ${kind === 'mm' ? '경기모드' : SIM[kind][0]}. 저장되지 않음.`); render(); window.scrollTo(0, 0) }
-function vtEnd(quiet) { const v = S.vt; if (!v) return; S.vt = null; delete S.sessions[v.sid]; Object.keys(v.m).forEach(id => delete S.matches[id]); Object.keys(v.e).forEach(id => delete S.events[id]);
+function vtEnd(quiet) { const v = S.vt; if (!v) return;
+  /* 0.6.109 가상 경기에 예약해 둔 휘슬 · 알림을 모두 취소 (끝낸 뒤에도 하프타임 · 종료 휘슬이 울리던 문제) */
+  Object.keys(v.m).forEach(id => { try { whOff(id, true) } catch { } try { const m = S.matches[id]; if (m && CAP()?.LocalNotifications) nativeSchedule({ ...m, id }, timing(S.sessions[v.sid] || {}), false) } catch { } delete S.schedSig?.[id] });
+  if (S.mmSid === v.sid) S.mmSid = null; if (S.fs) { try { fsExit() } catch { } S.fs = false } if (S.openMatch && v.m[S.openMatch]) S.openMatch = null;
+  S.vt = null; delete S.sessions[v.sid]; const M0 = { ...S.matches }, E0 = { ...S.events }; Object.keys(v.m).forEach(id => delete M0[id]); Object.keys(v.e).forEach(id => delete E0[id]); S.matches = M0; S.events = E0;
   if (S.sid === v.sid) { S.sid = null; try { S.unsubChat && S.unsubChat() } catch { } S.unsubChat = null; S.chat = []; S.chatSid = null } if (S.mmPick === v.sid) S.mmPick = null; S.step = null; S.dIn = null; S.sheet = null;
   if (!quiet) { S.tab = S.admin ? 'settings' : 'mhome'; S.setv = 'practice'; toast('가상 테스트를 끝냄.'); render(); window.scrollTo(0, 0) } }
 function vtBar() { let b = document.getElementById('vtbar'); if (!S.vt) { b && b.remove(); document.body.classList.remove('vt-on'); return }

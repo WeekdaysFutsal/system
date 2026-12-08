@@ -535,3 +535,16 @@ html body :is(.mmfs .fs-clock,.mm .mm-board .mm-clock){color:#FFD27A!important}
 html body .mmfs .fs-cl{filter:drop-shadow(0 0 .08em rgba(255,190,80,.35))!important}
 html body .mm .mm-board .mm-mid{filter:drop-shadow(0 0 6px rgba(255,190,80,.3))!important}
 html body :is(.mmfs .fs-sc,.mm .mm-board .mm-team em){color:#FFFFFF!important;filter:drop-shadow(0 0 .08em rgba(255,255,255,.3))!important}
+/* 0.6.109 크게 보기: 팀 칸은 원래 팀 색 배경, 스코어는 바깥쪽 · 팀명은 가운데 쪽, 스코어 칸은 낮게, 시간은 훨씬 크게 */
+html.th-np.th-np.th-np.th-np body :is(.mmfs .fs-team,.mm .mm-board .mm-team):is(.fs-team,.mm-team){background:var(--tc)!important;color:var(--ti)!important;border:0!important;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)!important}
+html body :is(.mmfs .fs-team,.mm .mm-board .mm-team) :is(.fs-nm,.fs-sc,b,em){color:var(--ti)!important;text-shadow:none!important;filter:none!important}
+html body .mm .mm-board .mm-team small{color:var(--ti)!important;background:rgba(0,0,0,.15)!important;border-color:transparent!important}
+html.th-np.th-np.th-np.th-np body .mmfs .fs-team.fsv2.fsv2{justify-content:space-between!important;padding:2px clamp(14px,2.4vw,32px)!important;border-radius:14px!important}
+html body .mmfs .fs-team.fsv2 .fs-sc{font-size:clamp(44px,min(10vh,7vw),120px)!important;line-height:.95!important}
+html body .mmfs .fs-team.fsv2.l .fs-nm{text-align:right}
+html body .mmfs .fs-team.fsv2.r .fs-nm{text-align:left}
+html body .mmfs .fs-clock{line-height:.9!important}
+@media (orientation:portrait){
+  html.th-np.th-np.th-np.th-np body .mmfs .fs-team.fsv2.fsv2{justify-content:center!important;padding:6px 10px!important}
+  html body .mmfs .fs-team.fsv2 .fs-sc{font-size:clamp(44px,12vw,96px)!important}
+}
