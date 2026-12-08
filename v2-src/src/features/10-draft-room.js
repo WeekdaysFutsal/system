@@ -340,6 +340,7 @@ function viewSheet() {
       : `<p>${L.filter(x => x.use).length}명을 이 순서대로 맨 앞에 놓음. 이름이 맞는지 확인하고 반영을 누르기.${S.kkFromImg ? ' 카톡 화면에 보이는 순서(위→아래)대로 읽음. 투표 순서가 반대라면 <b>순서 뒤집기</b>를 누르기.' : ''}</p>${S.kkFromImg ? '<button class="btn sm" data-act="kakaorev" style="margin-bottom:8px">⇅ 순서 뒤집기</button>' : ''}<div class="kk-list">${L.map((x, i) => `<div class="kk-row ${x.pid ? '' : x.guess ? 'warn' : 'bad'}"><em>${i + 1}</em><span>${esc(x.raw)}</span><select class="inp" data-in="kkpick" data-i="${i}"><option value="">${x.pid || x.guess ? '건너뛰기' : '명단에 없음 · 건너뛰기'}</option>${byName(Object.keys(S.players)).map(id => `<option value="${id}" ${x.use === id ? 'selected' : ''}>${esc(pname(id))}${x.guess === id && !x.pid ? ' (혹시?)' : ''}</option>`).join('')}</select></div>`).join('')}</div>
       <div class="row" style="margin-top:10px"><button class="btn" data-act="kakaoback">← 다시 하기</button><button class="btn primary" data-act="kakaoapply">반영하기</button></div>` }` }
   else if (sh.type === 'colf') h += colFilterSheet(sh.k);
+  else if (sh.type === 'rxpop') h += rxPopSheet(sh);
   else if (sh.type === 'rosters') { const s = S.sessions[sh.sid]; h += s ? `<h4>팀 명단 · ${fmtDate(s.date)}</h4>${rosterGrid(s)}` : '' }
   else if (sh.type === 'flow') h += flowSheet();
   else if (sh.type === 'parkladder') h += parkLadderSheet(sh.sid);
@@ -376,6 +377,7 @@ function viewSheet() {
   h += `<div class="row" style="margin-top:14px"><button class="btn" data-act="closesheet">닫기</button></div></div></div>`; return h;
 }
 const CHANGELOG = [
+  ['0.6.73','2026.12.08',['경기 결과: 팀 순위를 1 · 2 · 3위 가로 한 줄로, 승점은 팀 이름 아래에','개인 득점 · 팀 구성은 버튼으로 바꾸고 누르면 팝업으로 보기']],
   ['0.6.72','2026.12.08',['다음 경기 카드: 신청 일정은 좁게 왼쪽, 신청 버튼(오픈 전엔 남은 시간)은 오른쪽에','내 팀 칸을 더 촘촘하게 줄임','비 · 이슬비 · 눈 효과가 무작위로 떨어지도록']],
   ['0.6.71','2026.12.08',['크리스마스 테마: 맨 위 장식 띠가 앱 설치 · 알림 버튼 아래쪽과 겹치던 것 수정']],
   ['0.6.70','2026.12.08',['홈: 내 시즌 기록 카드 삭제','오늘 경기의 내 팀 칸 여백 축소 (내용 높이만큼만)']],

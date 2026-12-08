@@ -34,9 +34,11 @@ function vResultDetail(s) {
   const ch = fin ? rows.filter(r => r.rank === 1) : [];
   if (ch.length) { const t = team(s, ch[0].k); const r = ch[0];
     h += `<section class="rx-champ" style="--tc:${t.color};--ti:${inkOn(t.color)}"><img src="${EMBLEM_SRC}" alt=""><div class="rx-champ-t"><span class="rx-pill">우승</span>${tops.length ? `<span class="rx-king">득점왕 <b>${tops.length <= 2 ? tops.map(x => esc(pname(x.id))).join(' · ') : `${tops.length}명`}</b> <em class="bc tn">${top.g}</em></span>` : ''}</div><b class="bc">${ch.map(x => esc(team(s, x.k).name)).join(' · ')}</b><small>${ch.length === 1 ? `${r.w}승 ${r.d}무 ${r.l}패 · 승점 ${r.pts} · 득실 ${r.gf - r.ga > 0 ? '+' : ''}${r.gf - r.ga}` : '공동 1위'}</small></section>` }
-  // 팀 순위
-  h += `<div class="rx-sec">팀 순위${fin ? ' · 최종' : ''}</div><section class="gl rx-list">${rows.map(r => { const t = team(s, r.k); const gd = r.gf - r.ga;
-    return `<div class="rx-row rx-team ${r.k === myK ? 'me' : ''}">${rxRank(r.p ? r.rank : 0)}<span class="rx-nm"><b><i class="rx-dot" style="--tc:${t.color};--ti:${inkOn(t.color)}"></i>${esc(t.name)}</b><small>${r.w}승 ${r.d}무 ${r.l}패 · 득실 ${gd > 0 ? '+' : ''}${gd}</small></span><span class="rx-val"><b class="bc tn">${r.pts}</b><small>점</small></span></div>` }).join('')}</section>`;
+  // 팀 순위: 1 · 2 · 3위를 가로 한 칸씩, 승점은 아래에
+  h += `<div class="rx-sec">팀 순위${fin ? ' · 최종' : ''}</div><section class="gl rx-rankh n${rows.length}">${rows.map(r => { const t = team(s, r.k); const gd = r.gf - r.ga;
+    return `<div class="rx-rh ${r.k === myK ? 'me' : ''}" style="--tc:${t.color};--ti:${inkOn(t.color)}">${rxRank(r.p ? r.rank : 0)}<b class="rx-rh-nm"><i class="rx-dot"></i>${esc(t.name)}</b><span class="rx-rh-pt"><b class="bc tn">${r.pts}</b><small>점</small></span><small class="rx-rh-sub">${r.w}승 ${r.d}무 ${r.l}패 · 득실 ${gd > 0 ? '+' : ''}${gd}</small></div>` }).join('')}</section>`;
+  // 개인 득점 · 팀 구성은 버튼 → 팝업
+  h += `<div class="rx-pops"><button class="gl rx-pop" data-act="rxpop" data-id="${sid}" data-v="score"><i aria-hidden="true">${EG_RI.ball}</i><span><b>개인 득점</b><small>${rk.length ? `${rk.length}명${rk.ogN ? ` · 자책 ${rk.ogN}` : ''}${tops.length ? ` · 최다 ${esc(pname(tops[0].id))}${tops.length > 1 ? ` 외 ${tops.length - 1}명` : ''} ${top.g}골` : ''}` : '기록 없음'}</small></span><em aria-hidden="true">›</em></button><button class="gl rx-pop" data-act="rxpop" data-id="${sid}" data-v="teams"><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14.2c2.7.2 4.5 2.6 4.5 5.8"/></svg></i><span><b>팀 구성</b><small>${nT(s)}팀 · ${TK(s).reduce((n, k) => n + teamPlayers(s, k).length, 0)}명</small></span><em aria-hidden="true">›</em></button></div>`;
   // 경기별 결과
   const yt = ytFor(s); ytAuto();
   const gmin = e => e.sec != null ? `${Math.floor(e.sec / 60) + 1}'` : '';
@@ -63,15 +65,15 @@ function vResultDetail(s) {
   const h0 = h; h = '';
   h += `<div class="rx-sec">경기별 결과${yt ? ytBtn(yt.pl, '전체 영상', true, 'h2') : ''}</div>${all.length ? `<div class="rx-gbs" style="--n:${Math.min(all.length, 9)}">${all.map(btn).join('')}</div><section class="gl rx-list rx-games rx-one">${gCard(cur)}</section>` : '<section class="gl rx-empty">경기 기록이 없음.</section>'}`;
   const gS = h; h = '';
-  // 득점
-  h += `<div class="rx-sec">득점${rk.ogN ? ` · 자책 ${rk.ogN}` : ''}</div>${rk.length ? `<section class="gl rx-list">${rk.map(r => rxRow({ rank: r.rank, name: esc(pname(r.id)), me: r.id === me, tag: r.tname ? `<i class="rx-dot" style="--tc:${r.color};--ti:${inkOn(r.color)}" title="${esc(r.tname)}"></i>` : '', val: r.g, unit: '골' })).join('')}</section>` : '<section class="gl rx-empty">이름으로 기록된 골이 없음.</section>'}`;
-  const sS = h; h = '';
-  // 팀 구성
-  h += `<div class="rx-sec">팀 구성</div><div class="rx-teams n${nT(s)}">${TK(s).map(k => { const t = team(s, k); const ps = teamPlayers(s, k); const rr = rows.find(r => r.k === k);
-    return `<section class="gl rx-tm" style="--tc:${t.color};--ti:${inkOn(t.color)}"><div class="rx-tm-hd"><b class="bc">${esc(t.name)}</b><small>${rr && rr.p ? rr.rank + '위' : ''}</small></div><ul>${ps.map(id => `<li class="${id === me ? 'me' : ''}">${esc(pname(id))}${captainOf(s, k) === id ? '<em>C</em>' : ''}</li>`).join('')}</ul></section>` }).join('')}</div>`;
   // PC: 왼쪽 = 우승·팀 순위·팀 구성, 오른쪽 = 경기별 결과·득점 / 모바일: 우승 → 팀 순위 → 경기별 결과 → 득점 → 팀 구성
-  const [cl, cr] = isDesk() ? [h0 + h, gS + sS] : [h0 + gS, sS + h];
+  const [cl, cr] = isDesk() ? [h0, gS] : [h0 + gS, ''];
   return `<div class="rx-cols rx-cols-res"><div class="rx-l">${cl}</div><div class="rx-r">${cr}</div></div>` }
+// 경기 결과 팝업: 개인 득점 / 팀 구성
+function rxPopSheet(sh) { const s = S.sessions[sh.sid]; if (!s) return ''; const me = myPid(); const rows = standings(s.date);
+  if (sh.v === 'score') { const rk = scorerRank(s);
+    return `<h4>개인 득점 · ${fmtDate(s.date)}${rk.ogN ? ` <small class="muted">자책 ${rk.ogN}</small>` : ''}</h4>${rk.length ? `<section class="gl rx-list rx-pop-l">${rk.map(r => rxRow({ rank: r.rank, name: esc(pname(r.id)), me: r.id === me, tag: r.tname ? `<i class="rx-dot" style="--tc:${r.color};--ti:${inkOn(r.color)}" title="${esc(r.tname)}"></i>` : '', val: r.g, unit: '골' })).join('')}</section>` : '<section class="gl rx-empty">이름으로 기록된 골이 없음.</section>'}` }
+  return `<h4>팀 구성 · ${fmtDate(s.date)}</h4><div class="rx-teams rx-pop-t n${nT(s)}">${TK(s).map(k => { const t = team(s, k); const ps = teamPlayers(s, k); const rr = rows.find(r => r.k === k);
+    return `<section class="gl rx-tm" style="--tc:${t.color};--ti:${inkOn(t.color)}"><div class="rx-tm-hd"><b class="bc">${esc(t.name)}</b><small>${rr && rr.p ? rr.rank + '위' : ''}</small></div><ul>${ps.map(id => `<li class="${id === me ? 'me' : ''}">${esc(pname(id))}${captainOf(s, k) === id ? '<em>C</em>' : ''}</li>`).join('')}</ul></section>` }).join('')}</div>` }
 
 /* 출석 현황 */
 function viewAttendance() { const per = seasonOf(S.attPer); const { ids, rows, total } = attRows(per, true); const me = myPid(); const mine = rows.find(r => r.id === me);
