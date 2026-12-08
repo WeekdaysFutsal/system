@@ -368,7 +368,6 @@ body.vt-on::after{content:"";position:fixed;inset:0;border:3px solid #FFD21F;poi
 .rx-one .gc-hd,.rx-one .gc-sb{flex:none}
 .rx-one .gc-sc{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;align-items:start;scrollbar-width:thin}
 .rx-one .gc-sc>div{min-height:100%;box-sizing:border-box}
-.rx-one .gc:not(:has(.gc-sc)) .gc-sb{flex:1 1 auto}
 .rx-one .gc-sc.more{-webkit-mask-image:linear-gradient(#000 calc(100% - 22px),transparent);mask-image:linear-gradient(#000 calc(100% - 22px),transparent)}
 @media (max-height:780px){
   .rx-one .gc-hd{padding-top:7px}

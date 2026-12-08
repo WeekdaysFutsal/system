@@ -52,7 +52,7 @@ function vResultDetail(s) {
     const hs = scl(m.home), as = scl(m.away);
     return `<div class="gc"><div class="gc-hd"><b>${m.n}경기</b>${v ? ytBtn(v, '', false, 'row') : ''}</div>
       <div class="gc-sb"><div class="gc-t h"><b>${esc(H.name)}</b>${emb(H)}</div><b class="gc-s bc tn ${!pend && a > b ? 'w' : ''}">${pend ? '-' : a}</b><span class="gc-st ${live ? 'live' : ''}">${pend ? '경기 전' : live ? 'LIVE' : '경기종료'}</span><b class="gc-s bc tn ${!pend && b > a ? 'w' : ''}">${pend ? '-' : b}</b><div class="gc-t a">${emb(A)}<b>${esc(A.name)}</b></div></div>
-      ${hs || as ? `<div class="gc-sc"><div class="h">${hs}</div><div class="a">${as}</div></div>` : ''}</div>` };
+      <div class="gc-sc"><div class="h">${hs}</div><div class="a">${as}</div></div></div>` }; // 0.6.97 득점자 없어도 같은 모양
   // 경기별 결과: 위에 경기 번호 버튼(1~N), 누른 경기 하나만 아래에 크게
   const all = [...ms].sort((x, y) => x.n - y.n);
   if (S.rxGd !== sid) { S.rxGd = sid; S.rxG = (all.find(m => m.status === 'live') || all[0] || {}).n }
@@ -137,7 +137,7 @@ function viewGoalRank() { const per = seasonOf(S.goalPer); const { sids, rows } 
 function fitRx() { const el = document.querySelector('.rx-one'); if (!el) return; el.style.removeProperty('height');
   const nv = document.querySelector('.tabs nav'); const nb = nv && nv.offsetParent !== null ? nv.getBoundingClientRect().top : innerHeight;
   const top = el.getBoundingClientRect().top + window.scrollY; let h = Math.floor(nb + window.scrollY - top - 10);
-  const hd = el.querySelector('.gc-hd'), sb = el.querySelector('.gc-sb'); const minH = (hd?.offsetHeight || 0) + (sb?.offsetHeight || 0) + 26; if (h < minH) h = minH;
-  el.style.height = h + 'px'; const over = document.scrollingElement.scrollHeight - innerHeight; if (over > 0 && h - over >= minH) el.style.height = (h - over) + 'px';
+  const hd = el.querySelector('.gc-hd'), sb = el.querySelector('.gc-sb'); const minH = (hd?.offsetHeight || 0) + (sb?.offsetHeight || 0) + 26; if (h < minH) h = minH; if (isDesk()) { el.style.height = ((hd?.offsetHeight || 0) + (sb?.offsetHeight || 0) + 190) + 'px'; h = 0 } // 0.6.97 PC: 화면 끝까지 늘리지 않고 적당한 고정 크기
+  if (h) el.style.height = h + 'px'; const over = document.scrollingElement.scrollHeight - innerHeight; if (h && over > 0 && h - over >= minH) el.style.height = (h - over) + 'px';
   const sc = el.querySelector('.gc-sc'); if (sc) { const f = () => sc.classList.toggle('more', sc.scrollTop + sc.clientHeight < sc.scrollHeight - 4); f(); if (!sc.__f) { sc.__f = 1; sc.addEventListener('scroll', f, { passive: true }) } } }
 addEventListener('resize', () => fitRx());
