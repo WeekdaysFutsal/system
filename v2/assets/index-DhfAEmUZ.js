@@ -190,7 +190,7 @@ function courtMs(s, c) {
 const recTeams = (n) => n >= 22 ? 4 : n >= 13 ? 3 : 2;
 const PAIRS = [["A", "B"], ["B", "C"], ["C", "A"]];
 const STAGES = [["apply", "신청"], ["captain", "주장"], ["draft", "드래프트"], ["trade", "밸런스 조정"], ["notice", "공지"], ["match", "경기"]];
-const APP_VERSION = "0.6.71";
+const APP_VERSION = "0.6.72";
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 };
 const PALETTE = CFG.colors || [{ name: "BLUE", color: "#1E46C8" }, { name: "BLACK", color: "#16181C" }, { name: "RED", color: "#D7263D" }, { name: "WHITE", color: "#F2F3F5" }, { name: "YELLOW", color: "#F5C518" }, { name: "GREEN", color: "#1E9E57" }];
 const NEUTRAL = { A: "#5B6573", B: "#8A939E", C: "#B3BAC4", D: "#4A5260" };
@@ -4595,6 +4595,7 @@ function viewSheet() {
   return h;
 }
 const CHANGELOG = [
+  ["0.6.72", "2026.12.08", ["다음 경기 카드: 신청 일정은 좁게 왼쪽, 신청 버튼(오픈 전엔 남은 시간)은 오른쪽에", "내 팀 칸을 더 촘촘하게 줄임", "비 · 이슬비 · 눈 효과가 무작위로 떨어지도록"]],
   ["0.6.71", "2026.12.08", ["크리스마스 테마: 맨 위 장식 띠가 앱 설치 · 알림 버튼 아래쪽과 겹치던 것 수정"]],
   ["0.6.70", "2026.12.08", ["홈: 내 시즌 기록 카드 삭제", "오늘 경기의 내 팀 칸 여백 축소 (내용 높이만큼만)"]],
   ["0.6.69", "2026.12.08", ["홈을 경기 하나 = 카드 하나로 정리: 오늘 경기 카드 안에 시간 · 킥오프까지 남은 시간 · 구장 · 내 팀 · 버튼을 한 번에", "내 팀: 팀 색 이름을 크게, 그 아래에 팀원 이름", "다음 경기 카드: 날짜 · 구장 · 정원 먼저, 그 아래 신청 일정(오픈 → 마감 → 팀 발표)과 남은 시간 또는 신청 버튼", "다가오는 경기 목록 대신 지난 경기 카드(팀 순위 · 내 팀 결과 · 득점왕, 누르면 경기 결과)"]],
@@ -5769,11 +5770,19 @@ function wxGet(s) {
   const L = WX_LAB[k];
   return { k, night: !c.day, ico: !c.day && L[2] ? L[2] : L[0], lab: L[1], temp: c.temp, pop: c.pop };
 }
+const WX_RND = [];
+function wxR(i, j) {
+  const a = WX_RND[i] ?? (WX_RND[i] = Array.from({ length: 6 }, Math.random));
+  return a[j];
+}
 function wxLayer(w2) {
   if (!w2) return "";
   const n = (k, f) => Array.from({ length: k }, (_, i) => f(i)).join("");
-  const r = (i) => i * 37 % 100;
-  const fx = w2.k === "rain" || w2.k === "storm" ? n(w2.k === "storm" ? 46 : 38, (i) => `<i class="wx-d" style="left:${r(i)}%;animation-delay:${-(i * 0.13 % 1.1).toFixed(2)}s;animation-duration:${(0.55 + i % 5 * 0.07).toFixed(2)}s"></i>`) : w2.k === "drizzle" ? n(22, (i) => `<i class="wx-d sm" style="left:${r(i)}%;animation-delay:${-(i * 0.17 % 1.4).toFixed(2)}s"></i>`) : w2.k === "snow" ? n(30, (i) => `<i class="wx-s" style="left:${r(i)}%;animation-delay:${-(i * 0.47 % 7).toFixed(2)}s;animation-duration:${(5 + i % 4).toFixed(1)}s;--sz:${3 + i % 3 * 2}px"></i>`) : w2.k === "clear" || w2.k === "partly" ? w2.night ? n(26, (i) => `<i class="wx-st" style="left:${i * 53 % 100}%;top:${i * 29 % 70}%;animation-delay:${-(i * 0.37 % 3).toFixed(2)}s"></i>`) + '<i class="wx-moon"></i>' : '<i class="wx-sun"></i>' : "";
+  const drop = (i, d0, d1, h0, h1, o0, o1, cls = "") => {
+    const dur = d0 + wxR(i, 2) * (d1 - d0);
+    return `<i class="wx-d${cls}" style="left:${(wxR(i, 0) * 104 - 2).toFixed(1)}%;top:${(-35 + wxR(i, 1) * 25).toFixed(1)}%;animation-delay:${(-wxR(i, 3) * dur * 1.6).toFixed(2)}s;animation-duration:${dur.toFixed(2)}s;height:${Math.round(h0 + wxR(i, 4) * (h1 - h0))}px;opacity:${(o0 + wxR(i, 5) * (o1 - o0)).toFixed(2)}"></i>`;
+  };
+  const fx = w2.k === "rain" || w2.k === "storm" ? n(w2.k === "storm" ? 52 : 42, (i) => drop(i, 0.5, 0.9, 14, 30, 0.45, 0.95)) : w2.k === "drizzle" ? n(24, (i) => drop(i, 1, 1.7, 8, 15, 0.35, 0.7, " sm")) : w2.k === "snow" ? n(30, (i) => `<i class="wx-s" style="left:${(wxR(i, 0) * 100).toFixed(1)}%;animation-delay:${-(wxR(i, 3) * 8).toFixed(2)}s;animation-duration:${(4.5 + wxR(i, 2) * 4).toFixed(1)}s;--sz:${(3 + wxR(i, 4) * 5).toFixed(1)}px"></i>`) : w2.k === "clear" || w2.k === "partly" ? w2.night ? n(26, (i) => `<i class="wx-st" style="left:${i * 53 % 100}%;top:${i * 29 % 70}%;animation-delay:${-(i * 0.37 % 3).toFixed(2)}s"></i>`) + '<i class="wx-moon"></i>' : '<i class="wx-sun"></i>' : "";
   const clouds = ["partly", "cloud", "drizzle", "rain", "storm", "snow", "fog"].includes(w2.k) ? n(w2.k === "partly" ? 2 : 4, (i) => `<i class="wx-c c${i}"></i>`) : "";
   return `<div class="wx wx-${w2.k} ${w2.night ? "night" : "day"}" aria-hidden="true">${clouds}${fx}${w2.k === "storm" ? '<i class="wx-fl"></i>' : ""}${w2.k === "fog" ? '<i class="wx-fog"></i><i class="wx-fog f2"></i>' : ""}</div>`;
 }
@@ -6318,7 +6327,7 @@ function eMatchBody(s, sid, st) {
   if (st.k === "soon" && s.applyOpen && s.stage === "apply") {
     const oT = new Date(s.applyOpen).getTime();
     const steps = [["신청 오픈", fmtDT(s.applyOpen)], ["신청 마감", s.applyClose ? fmtDT(s.applyClose) : "-"], ["팀 발표", "마감 후 드래프트"]];
-    return `<ol class="egm-tl">${steps.map(([k, t2], i) => `<li class="${i ? "" : "now"}"><i aria-hidden="true"></i><b>${k}</b><span class="tn">${t2}</span></li>`).join("")}</ol><div class="egm-cd" role="status"><span>신청 오픈까지</span><b class="bc tn" data-cd="${oT}">${cdTxt(oT - nowS())}</b></div>`;
+    return `<div class="egm-apl"><ol class="egm-tl">${steps.map(([k, t2], i) => `<li class="${i ? "" : "now"}"><i aria-hidden="true"></i><b>${k}</b><span class="tn">${t2}</span></li>`).join("")}</ol><div class="egm-cd" role="status"><span>신청 오픈까지</span><b class="bc tn" data-cd="${oT}">${cdTxt(oT - nowS())}</b></div></div>`;
   }
   return eState(s, sid, st);
 }
