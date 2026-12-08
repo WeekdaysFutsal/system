@@ -190,7 +190,7 @@ function courtMs(s, c) {
 const recTeams = (n) => n >= 22 ? 4 : n >= 13 ? 3 : 2;
 const PAIRS = [["A", "B"], ["B", "C"], ["C", "A"]];
 const STAGES = [["apply", "신청"], ["captain", "주장"], ["draft", "드래프트"], ["trade", "밸런스 조정"], ["notice", "공지"], ["match", "경기"]];
-const APP_VERSION = "0.6.78";
+const APP_VERSION = "0.6.79";
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 };
 const PALETTE = CFG.colors || [{ name: "BLUE", color: "#1E46C8" }, { name: "BLACK", color: "#16181C" }, { name: "RED", color: "#D7263D" }, { name: "WHITE", color: "#F2F3F5" }, { name: "YELLOW", color: "#F5C518" }, { name: "GREEN", color: "#1E9E57" }];
 const NEUTRAL = { A: "#5B6573", B: "#8A939E", C: "#B3BAC4", D: "#4A5260" };
@@ -3435,7 +3435,7 @@ function render() {
   else if (S.tab === "results") h += viewResults();
   else if (S.tab === "mm") h += viewMatchMode();
   else h += viewSettings();
-  h += "</div>" + tabs();
+  h += "</div>" + applyFloat() + tabs();
   if (S.openMatch && S.matches[S.openMatch]) h += viewMatch();
   if (S.sheet) h += viewSheet();
   document.getElementById("app").innerHTML = h + (S.admin ? venueList() : "");
@@ -3501,6 +3501,10 @@ function render() {
   {
     const ab = document.querySelector(".appbar");
     if (ab) document.documentElement.style.setProperty("--abh", ab.offsetHeight + "px");
+  }
+  {
+    const nv = document.querySelector(".tabs nav");
+    if (nv) document.documentElement.style.setProperty("--navb", Math.round(innerHeight - nv.getBoundingClientRect().top + 8) + "px");
   }
   tick();
 }
@@ -4535,6 +4539,7 @@ function viewSheet() {
   } else if (sh.type === "colf") h += colFilterSheet(sh.k);
   else if (sh.type === "rxpop") h += rxPopSheet(sh);
   else if (sh.type === "rxall") h += rxAllSheet(sh);
+  else if (sh.type === "myrec") h += myRecSheet();
   else if (sh.type === "rosters") {
     const s = S.sessions[sh.sid];
     h += s ? `<h4>팀 명단 · ${fmtDate(s.date)}</h4>${rosterGrid(s)}` : "";
@@ -4598,6 +4603,7 @@ function viewSheet() {
   return h;
 }
 const CHANGELOG = [
+  ["0.6.79", "2026.12.08", ["신청 당일 · 신청 기간: 아래 메뉴 바로 위에 신청 바가 떠 있음 — 오픈 전엔 남은 시간, 오픈 후엔 신청하기 버튼 (내가 신청하면 사라짐)", "다음 경기 카드의 “신청 오픈까지” 칸 삭제, 신청 칸은 떠 있는 신청 바로 대신", "아이폰 첫 화면 스크롤 없이 (오늘 · 다음 경기 카드 + 신청 바)", "순위 카드: 순위 배지 오른쪽에 팀 · 이름 (경기 결과 스크롤 없이)", "MY: 알림 · 화면/소리를 한 줄에, 최근 5경기 카드를 누르면 내 경기별 기록 전체 팝업 (아래 표 삭제)", "아이폰 프로 · 아이폰 15 크기에서 모든 회원 화면 세로 스크롤 없음", "날씨를 상자 없이 오른쪽 정렬 (오늘 · 다음 경기 카드 오른쪽 끝 맞춤)", "D-day를 날짜 오른쪽으로"]],
   ["0.6.78", "2026.12.08", ["오늘 경기 카드: 팀원 이름표를 알맞은 크기로 오른쪽 정렬 (6명 이하 3명씩, 7~8명 4명씩 2줄)", "전체 팀 · 경기 현황 버튼을 작게 줄여 구장 줄 오른쪽에 (날씨와 겹치지 않게)"]],
   ["0.6.77", "2026.12.08", ["오늘 경기 카드 다시 배치: 위 시간 · 킥오프까지 · 장소, 오른쪽에 전체 팀 · 경기 현황 정사각 버튼 나란히, 아래 내 팀(왼쪽 팀 이름 · 오른쪽 팀원 3칸씩)"]],
   ["0.6.76", "2026.12.08", ["오늘 경기 카드: 왼쪽 시간 · 장소, 오른쪽 내 팀(이름 작게) · 그 아래 전체 팀 / 경기 현황 버튼 — 카드 높이 줄임", "홈에서 지난 경기 카드 삭제 (오늘 · 다음 경기까지만)", "기록 4화면을 아이폰 한 화면 안에: 카드 높이 줄이고, 나의 기록의 경기별 기록은 가로 한 줄로 밀어서 보기", "앱처럼: 글자 선택 · 화면 확대/축소 막음 (입력칸은 그대로)"]],
@@ -5685,17 +5691,32 @@ function mySeason() {
   const num = (v, l, hl) => `<div><b class="${hl ? "hl" : ""}">${v}</b><small>${l}</small></div>`;
   const form = G.slice(0, 5).reverse();
   return `<div class="panel ms-card">${ring}<div class="ms-nums">${num(GR ? GR.g : 0, "골")}${num(WR ? WR.r1 : 0, "팀 우승", true)}${rankMode() === "rate" ? num(WR3 ? Math.round(WR3.rate * 100) + "<i>%</i>" : "-", "승률") : num(WR ? WR.pts : "-", "승점")}</div></div>
-  ${form.length ? `<div class="panel ms-form"><span>최근 ${form.length}경기 팀 순위</span><div>${form.map((x) => `<i class="r${x.rk || 0}" title="${fmtDate(x.id)} ${x.rk || "-"}위">${x.rk || "-"}</i>`).join("")}</div></div>` : ""}
-  ${G.length ? `<div class="panel tblwrap ms-tbl"><table><thead><tr><th class="l">날짜</th><th class="l">팀</th><th>순위</th><th>골</th></tr></thead><tbody>${G.slice(0, 12).map((x) => `<tr><td class="l num">${md(x.id)}</td><td class="l"><span class="teamcell">${bib(x.color)}${esc(x.name)}</span></td><td>${x.rk ? x.rk + "위" : "-"}</td><td><b>${x.g || "-"}</b></td></tr>`).join("")}</tbody></table></div>` : ""}`;
+  ${form.length ? `<button class="panel ms-form ms-formbtn" data-act="myrec" aria-label="내 경기별 기록 전체 보기"><span>최근 ${form.length}경기 팀 순위</span><div>${form.map((x) => `<i class="r${x.rk || 0}" title="${fmtDate(x.id)} ${x.rk || "-"}위">${x.rk || "-"}</i>`).join("")}</div><em aria-hidden="true">›</em></button>` : ""}`;
+}
+function myRecSheet() {
+  const me = myPid();
+  if (!me) return "";
+  const G = pastSids().filter((id) => myTeamIn(S.sessions[id])).sort().reverse().map((id) => {
+    const s = S.sessions[id];
+    const k = myTeamIn(s);
+    const rk = (standings(id).find((r) => r.k === k) || {}).rank;
+    let g = 0;
+    sessEvents(s).forEach((e) => {
+      if (!e.og && e.scorer === me) g++;
+    });
+    const tm = team(s, k);
+    return { id, rk, g, name: tm.name, color: tm.color };
+  });
+  return `<h4>내 경기별 기록 <small class="muted">${G.length}경기</small></h4>${G.length ? `<div class="panel tblwrap ms-tbl rx-pop-l"><table><thead><tr><th class="l">날짜</th><th class="l">팀</th><th>순위</th><th>골</th></tr></thead><tbody>${G.map((x) => `<tr><td class="l num">${md(x.id)}</td><td class="l"><span class="teamcell">${bib(x.color)}${esc(x.name)}</span></td><td>${x.rk ? x.rk + "위" : "-"}</td><td><b>${x.g || "-"}</b></td></tr>`).join("")}</tbody></table></div>` : '<p class="empty">아직 뛴 경기가 없음.</p>'}`;
 }
 function viewSettings() {
   const TABS = [["me", "내 정보"], ["ops", "운영"], ["sync", "기록 시트"], ["design", "꾸미기"], ["practice", "연습·샘플"]];
   const cur2 = TABS.some((x) => x[0] === S.setv) ? S.setv : "me";
   const sx = (k) => S.admin && k !== cur2 ? "hidden" : "";
   return `${S.admin ? subnav(TABS, cur2, "setv") : ""}<div class="setwrap ${S.admin ? "tabbed" : ""}"><div class="setsec" ${sx("me")}><h2 class="e-h2row">내 정보${ib(`이름 + 비밀번호 4자리로 로그인함`)}${!S.admin && canOp() ? `<button class="gl e-opbtn" data-act="opmode">운영모드</button>` : ""}</h2>${loginCard()}${S.auth ? `<h2>내 시즌 기록</h2>${mySeason()}` : ""}
-  </div><div class="setsec" ${sx("me")}>${S.auth && !S.admin ? `<h2>알림</h2>${notiCard()}` : ""}
+  </div><div class="setsec ss-noti" ${sx("me")}>${S.auth && !S.admin ? `<h2>알림</h2>${notiCard()}` : ""}
   </div><div class="setsec" ${sx("sync")}>${sheetCard()}${rcptCard()}${ytCard()}
-  </div><div class="setsec" ${sx("me")}><h2>화면 · 소리</h2><div class="panel pad e-prefs">${themeRow()}<div class="e-pref"><span>휘슬</span>${egToggle("whistle", S.whistle, "휘슬")}</div>${ibm(`웹에서는 휘슬이 울리려면 경기 화면을 켜 두어야 함.`)}</div>
+  </div><div class="setsec ss-pref" ${sx("me")}><h2>화면 · 소리</h2><div class="panel pad e-prefs">${themeRow()}<div class="e-pref"><span>휘슬</span>${egToggle("whistle", S.whistle, "휘슬")}</div>${ibm(`웹에서는 휘슬이 울리려면 경기 화면을 켜 두어야 함.`)}</div>
     </div><div class="setsec" ${sx("ops")}>${S.admin ? `<h2>서비스 상태</h2><div class="panel pad"><div class="betarow"><div><b>${betaOn() ? "🧪 베타테스트 중" : "✅ 정식 서비스"}</b>${ib(betaOn() ? "운영진이 신청자 순번을 바꿀 수 있음(카톡 투표 결과 반영용)." : "신청 순번은 서버 도착 시각으로만 정해지고, 바꿀 수 없음.")}</div><button class="btn ${betaOn() ? "primary" : ""}" data-act="betatoggle">${betaOn() ? "정식 오픈하기" : "베타로 되돌리기"}</button></div></div>` : ""}
     </div><div class="setsec" ${sx("ops")}>${S.admin ? `<h2>기록실 개인 순위 방식${ib(`고른 방식으로 기록실 개인 순위 탭과 내 정보 시즌 기록이 바뀜. 모든 회원에게 같이 적용됨.`)}</h2><div class="panel pad"><div class="rk-mode" role="radiogroup" aria-label="개인 순위 방식">${[["pts", "승점", "1위 3점 · 2위 1점 · 3위 0점<br>2팀이면 2위 0점 · 승점 합계로 순위"], ["rate", "승률", "그날 우리 팀 1위 = 1승<br>1위 한 경기 ÷ 참가한 경기 · 3경기 미만 제외"]].map(([k, n, d]) => `<button class="${rankMode() === k ? "on" : ""}" data-act="rankmode" data-v="${k}" role="radio" aria-checked="${rankMode() === k}"><b>${n}</b><small>${d}</small></button>`).join("")}</div></div>` : ""}
     </div><div class="setsec" ${sx("ops")}>${S.admin ? `<h2>운영비 정산 규칙</h2><div class="panel pad stl-cfg">${(() => {
@@ -6308,9 +6329,9 @@ function eHero(s, sid, st, inner = "", o = {}) {
   const vm = v.match(/^(.*?)\s*(The Base.*|[^\s]*구장.*)$/);
   const vMain = vm ? vm[2] : v, vSub = [vm ? vm[1] : "", o.cap && s.capacity ? `정원 ${s.capacity}명` : ""].filter(Boolean).join(" · ");
   const ko = isToday && !(st.k === "live") ? eKick(s, sid) : 0;
-  const big = isToday && md2 ? `<div class="eg-big"><span class="bc tn">${esc(s.time || "--:--")}</span><div><span>오늘</span><span class="bc tn ko">KICK OFF</span></div>${ko ? `<div class="egm-ko"><small>킥오프까지</small><b class="bc tn" data-cd="${ko}">${cdTxt(ko - nowS())}</b></div>` : ""}</div>` : `<div class="eg-big"><span class="bc tn">${+m}.${p2(+d)}</span><div><span>${dow(sid)}요일</span><span class="bc tn">${esc(s.time || "")}</span></div></div>`;
+  const big = isToday && md2 ? `<div class="eg-big"><span class="bc tn">${esc(s.time || "--:--")}</span><div><span>오늘</span><span class="bc tn ko">KICK OFF</span></div>${ko ? `<div class="egm-ko"><small>킥오프까지</small><b class="bc tn" data-cd="${ko}">${cdTxt(ko - nowS())}</b></div>` : ""}</div>` : `<div class="eg-big"><span class="bc tn">${+m}.${p2(+d)}</span><div><span>${dow(sid)}요일</span><span class="bc tn">${esc(s.time || "")}</span></div><span class="eg-dday3 bc tn">${dday(sid)}</span></div>`;
   const lab = o.lab || (isToday ? "TODAY" : "NEXT MATCH");
-  return `<section class="gl eg-hero ${inner ? "eg-mcard" : ""} ${wx ? "has-wx" : ""}" aria-label="${isToday ? "오늘 경기" : "다음 경기"}">${wxLayer(wx)}${wx ? `<span class="eg-hero-tr">${wxChip(wx)}${isToday ? "" : `<span class="eg-dday2 bc tn">${dday(sid)}</span>`}</span>` : isToday ? "" : `<span class="eg-dday bc tn">${dday(sid)}</span>`}<span class="eg-lab">${lab}${s.no ? ` · ${s.no}회` : ""}</span>${big}<div class="eg-venue">${EG_PIN}<span><b>${esc(vMain)}</b>${vSub ? `<span>${esc(vSub)}</span>` : ""}</span></div>${inner ? `<div class="egm-body">${inner}</div>` : ""}</section>`;
+  return `<section class="gl eg-hero ${inner ? "eg-mcard" : ""} ${wx ? "has-wx" : ""}" aria-label="${isToday ? "오늘 경기" : "다음 경기"}">${wxLayer(wx)}${wx ? `<span class="eg-hero-tr">${wxChip(wx)}</span>` : ""}<span class="eg-lab">${lab}${s.no ? ` · ${s.no}회` : ""}</span>${big}<div class="eg-venue">${EG_PIN}<span><b>${esc(vMain)}</b>${vSub ? `<span>${esc(vSub)}</span>` : ""}</span></div>${inner ? `<div class="egm-body">${inner}</div>` : ""}</section>`;
 }
 function eMatchBody(s, sid, st) {
   const me = myPid();
@@ -6334,9 +6355,9 @@ function eMatchBody(s, sid, st) {
     return h + (me && stlOn(s) && (d.drink || []).includes(me) ? `<div class="eg-menu">${eRow("dbopen", s.date, `물·음료 구입 ${s.drinkBuy?.[me]?.amt ? `${wn(+s.drinkBuy[me].amt)}원 등록됨` : "영수증 등록"}`)}</div>` : "");
   }
   if (st.k === "soon" && s.applyOpen && s.stage === "apply") {
-    const oT = new Date(s.applyOpen).getTime();
+    new Date(s.applyOpen).getTime();
     const steps = [["신청 오픈", fmtDT(s.applyOpen)], ["신청 마감", s.applyClose ? fmtDT(s.applyClose) : "-"], ["팀 발표", "마감 후 드래프트"]];
-    return `<div class="egm-apl"><ol class="egm-tl">${steps.map(([k, t2], i) => `<li class="${i ? "" : "now"}"><i aria-hidden="true"></i><b>${k}</b><span class="tn">${t2}</span></li>`).join("")}</ol><div class="egm-cd" role="status"><span>신청 오픈까지</span><b class="bc tn" data-cd="${oT}">${cdTxt(oT - nowS())}</b></div></div>`;
+    return `<div class="egm-apl"><ol class="egm-tl">${steps.map(([k, t2], i) => `<li class="${i ? "" : "now"}"><i aria-hidden="true"></i><b>${k}</b><span class="tn">${t2}</span></li>`).join("")}</ol></div>`;
   }
   return eState(s, sid, st);
 }
@@ -6420,6 +6441,29 @@ function viewEHome() {
   [sid, na].forEach((x) => x && closePush(S.sessions[x]));
   if (isDesk() && S.admin) return `<div class="e-home eg eg-2c eg-v3"><div class="eg-cell c-main">${main}</div><div class="eg-cell c-side">${side}</div></div>`;
   return `<div class="e-home eg eg-v3">${main}${side}</div>`;
+}
+function applyFloat() {
+  if (S.admin || !S.auth || S.tab === "mm" || S.tab === "draft" || S.openMatch || S.sheet) return "";
+  const na = nextApplySid(nextSid());
+  if (!na) return "";
+  const s = S.sessions[na];
+  const st = sStatus(s);
+  if (!(st.k === "open" || (s.applyOpen || "").slice(0, 10) === today())) return "";
+  const a = applyState(s);
+  if (["in", "wait"].includes(a.k)) return "";
+  const [, m, d] = na.split("-");
+  const lab = `${+m}.${+d} (${dow(na)}) ${esc(s.time || "")} 경기 신청`;
+  if (st.k === "soon") {
+    const oT = new Date(s.applyOpen).getTime();
+    const hm = new Date(oT);
+    return `<div class="apfloat soon" role="status"><div class="apf-t"><small>${lab}</small><span>오픈까지 <b class="bc tn" data-cd="${oT}">${cdTxt(oT - nowS())}</b></span></div><button class="eg-cta" disabled>${p2(hm.getHours())}:${p2(hm.getMinutes())} 오픈</button></div>`;
+  }
+  if (st.k !== "open") return "";
+  const c = appCounts(s);
+  const cap = s.capacity || 0;
+  const full = cap && c.sel >= cap;
+  const busy = S.applyBusy === s.date;
+  return `<div class="apfloat open"><div class="apf-t"><small>${lab}</small><span>${full ? `대기 <b class="tn">${c.wait}</b>명` : `남은 자리 <b class="tn">${Math.max(0, cap - c.sel)}</b>${cap ? ` / ${cap}` : ""}`}</span></div><button class="eg-cta applybtn" data-act="apply" data-id="${na}" ${busy ? 'disabled aria-busy="true"' : ""}>${busy ? "저장 중…" : full ? "대기 신청" : "신청하기"}</button></div>`;
 }
 function eDraftBar(s) {
   if (!s) return "";
@@ -12149,7 +12193,7 @@ function tick() {
       const left = +el.dataset.cd - nowS();
       const v = cdTxt(left);
       if (el.textContent !== v) el.textContent = v;
-      if (left <= 0 && el.closest(".apbig.soon")) due = true;
+      if (left <= 0 && el.closest(".apbig.soon, .apfloat.soon")) due = true;
     });
     if (due && Date.now() - (S.cdFlip || 0) > 400) {
       S.cdFlip = Date.now();
@@ -14991,6 +15035,10 @@ ${ids.slice(0, 8).map(pname).join(", ")}${ids.length > 8 ? " …" : ""}
       render();
       break;
     }
+    case "myrec":
+      S.sheet = { type: "myrec" };
+      render();
+      break;
     case "rxall":
       S.sheet = { type: "rxall", v: el.dataset.v };
       render();
