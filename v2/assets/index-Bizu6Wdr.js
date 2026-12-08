@@ -190,7 +190,7 @@ function courtMs(s, c) {
 const recTeams = (n) => n >= 22 ? 4 : n >= 13 ? 3 : 2;
 const PAIRS = [["A", "B"], ["B", "C"], ["C", "A"]];
 const STAGES = [["apply", "신청"], ["captain", "주장"], ["draft", "드래프트"], ["trade", "밸런스 조정"], ["notice", "공지"], ["match", "경기"]];
-const APP_VERSION = "0.6.69";
+const APP_VERSION = "0.6.70";
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 };
 const PALETTE = CFG.colors || [{ name: "BLUE", color: "#1E46C8" }, { name: "BLACK", color: "#16181C" }, { name: "RED", color: "#D7263D" }, { name: "WHITE", color: "#F2F3F5" }, { name: "YELLOW", color: "#F5C518" }, { name: "GREEN", color: "#1E9E57" }];
 const NEUTRAL = { A: "#5B6573", B: "#8A939E", C: "#B3BAC4", D: "#4A5260" };
@@ -4595,6 +4595,7 @@ function viewSheet() {
   return h;
 }
 const CHANGELOG = [
+  ["0.6.70", "2026.12.08", ["홈: 내 시즌 기록 카드 삭제", "오늘 경기의 내 팀 칸 여백 축소 (내용 높이만큼만)"]],
   ["0.6.69", "2026.12.08", ["홈을 경기 하나 = 카드 하나로 정리: 오늘 경기 카드 안에 시간 · 킥오프까지 남은 시간 · 구장 · 내 팀 · 버튼을 한 번에", "내 팀: 팀 색 이름을 크게, 그 아래에 팀원 이름", "다음 경기 카드: 날짜 · 구장 · 정원 먼저, 그 아래 신청 일정(오픈 → 마감 → 팀 발표)과 남은 시간 또는 신청 버튼", "다가오는 경기 목록 대신 지난 경기 카드(팀 순위 · 내 팀 결과 · 득점왕, 누르면 경기 결과)"]],
   ["0.6.68", "2026.12.08", ["PC 홈: 다음 신청 카드 아래 빈 공간에 그 경기 정보(날짜 · 구장 · 회차 · 정원 · 신청 오픈까지 남은 시간)와 신청 일정(오픈 → 마감 → 경기) 표시", "하단 메뉴(경기 · 기록 · MY): 아이콘을 함께 보여주고, 지금 메뉴는 테마 강조색으로 채워 또렷하게"]],
   ["0.6.67", "2026.12.07", ["크리스마스 테마 바탕을 초록 대신 짙은 밤 네이비로 (빨강 · 금색 포인트 · 크리스마스 띠 · 눈은 그대로)"]],
@@ -6399,15 +6400,6 @@ function eMatchday(s, sid, mt, live) {
   }
   return h;
 }
-function eMyCard() {
-  const me = myPid();
-  if (!me || !S.players[me] || isGuest(me)) return "";
-  const SY = curSeason();
-  const r = winRows(SY).rows.find((x) => x.id === me);
-  const g = goalRows(SY).rows.find((x) => x.id === me);
-  if (!r) return "";
-  return `<button class="gl np-me" data-act="gorank" aria-label="내 시즌 기록 보기"><span class="np-card"><b>${r.rank}</b><small>위</small></span><span class="np-me-t"><small>${SY} 시즌 · 내 기록</small><b>승점 ${r.pts} · ${r.n}경기${g ? ` · ${g.g}골` : ""}</b></span><i aria-hidden="true">›</i></button>`;
-}
 function viewEHome() {
   const sid = nextSid();
   let main = "", side = "";
@@ -6429,7 +6421,7 @@ function viewEHome() {
     side += eHero(s2, na, st2, eMatchBody(s2, na, st2), { lab: sid === today() ? "NEXT MATCH" : "UPCOMING", cap: true });
   }
   [sid, na].forEach((x) => x && closePush(S.sessions[x]));
-  side += eMyCard() + ePrev();
+  side += ePrev();
   if (isDesk()) return `<div class="e-home eg eg-2c eg-v3"><div class="eg-cell c-main">${main}</div><div class="eg-cell c-side">${side}</div></div>`;
   return `<div class="e-home eg eg-v3">${main}${side}</div>`;
 }
