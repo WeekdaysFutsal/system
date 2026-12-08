@@ -404,3 +404,20 @@ html body .tgr:disabled>.tm-emb{opacity:.12}
 .mdet .md-f>span{font-size:13px;font-weight:800;color:var(--muted)}
 .mdet .md-f .inp{width:100%;min-height:40px}
 .mdet .md-tel{display:flex;gap:8px;align-items:center}.mdet .md-tel .inp{flex:1;min-width:0}
+
+/* 0.6.100 팀 구성 카드: 주장 C · 게스트 G 모두 이름 칸 오른쪽 끝에 가는 대각선 띠 (칸 끝에서 살짝 떨어진 평행사변형) */
+html body .tcard ol.tpl .tp>b{position:static!important;max-width:calc(100% - 5.2em)!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body .tcard ol.tpl .tp.cap>em,html body .tcard ol.tpl .tp .gbadge{position:absolute!important;top:0!important;bottom:0!important;right:1.1em!important;left:auto!important;width:1.25em!important;height:auto!important;margin:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;outline:none!important;display:flex!important;align-items:center;justify-content:center;font:400 .95em/1 'Anton','Barlow Condensed',sans-serif!important;font-style:normal;letter-spacing:0;z-index:0;vertical-align:0}
+html body .tcard ol.tpl .tp.cap>em::before,html body .tcard ol.tpl .tp .gbadge::before{content:"";position:absolute;top:0;bottom:0;left:0;right:0;transform:skewX(-24deg);z-index:-1}
+html body .tcard ol.tpl .tp.cap>em::before{background:var(--tc)}
+html body .tcard ol.tpl .tp .gbadge{color:#2A1A00!important}
+html body .tcard ol.tpl .tp .gbadge::before{background:#FFC83D}
+/* 주장이 게스트면 G를 C 왼쪽에 */
+html body .tcard ol.tpl .tp.cap .gbadge{right:2.75em!important}
+@media (max-width:599px){
+  html body .tcard ol.tpl .tp.cap>em,html body .tcard ol.tpl .tp .gbadge{right:.45em!important;width:1.05em!important;font-size:.85em!important}
+  html body .tcard ol.tpl .tp.cap .gbadge{right:1.75em!important}
+  html body .tcard ol.tpl .tp.cap,html body .tcard ol.tpl .tp:has(.gbadge){padding-right:1.7em!important}
+  html body .tcard ol.tpl .tp.cap:has(.gbadge){padding-right:2.9em!important}
+  html body .tcard ol.tpl .tp>b,html body .tcard ol.tpl .tp.cap>b{max-width:100%!important;text-overflow:clip}
+}
