@@ -190,7 +190,7 @@ function courtMs(s, c) {
 const recTeams = (n) => n >= 22 ? 4 : n >= 13 ? 3 : 2;
 const PAIRS = [["A", "B"], ["B", "C"], ["C", "A"]];
 const STAGES = [["apply", "신청"], ["captain", "주장"], ["draft", "드래프트"], ["trade", "밸런스 조정"], ["notice", "공지"], ["match", "경기"]];
-const APP_VERSION = "0.6.102";
+const APP_VERSION = "0.6.103";
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 };
 const PALETTE = CFG.colors || [{ name: "BLUE", color: "#1E46C8" }, { name: "BLACK", color: "#16181C" }, { name: "RED", color: "#D7263D" }, { name: "WHITE", color: "#F2F3F5" }, { name: "YELLOW", color: "#F5C518" }, { name: "GREEN", color: "#1E9E57" }];
 const NEUTRAL = { A: "#5B6573", B: "#8A939E", C: "#B3BAC4", D: "#4A5260" };
@@ -4702,6 +4702,7 @@ function viewSheet() {
   return h;
 }
 const CHANGELOG = [
+  ["0.6.103", "2026.12.08", ["MY: 맨 아래 안내(i)를 앱 버전 오른쪽으로 옮겨서 페이지 스크롤이 생기지 않게"]],
   ["0.6.102", "2026.12.08", ["MY: 내 정보의 차량번호 · 연락처 · 생년월일을 한 줄 칸으로 — 누르면 팝업에서 입력", "MY: 화면 · 소리를 테마와 소리로 나누고 알림 · 테마 · 소리를 한 줄 칸으로 — 누르면 팝업에서 설정"]],
   ["0.6.101", "2026.12.08", ["MY › 화면 · 소리: 크리스마스 기간에도 나이트 피치 · 화이트 · 크리스마스 테마를 직접 고를 수 있음 (고르기 전에는 크리스마스가 기본)"]],
   ["0.6.100", "2026.12.08", ["팀 구성 카드: 게스트도 주장처럼 이름 칸 오른쪽 끝에 노란 G 띠로 표시, 주장 C · 게스트 G 띠를 가는 대각선으로"]],
@@ -5878,8 +5879,7 @@ function viewSettings() {
     return n ? `<button class="btn danger block" style="margin-top:10px" data-act="clrpractice">예전에 만든 연습 데이터 지우기 (${n}개)</button>` : "";
   })()}</div>` : ""}
   </div><div class="setsec" ${sx("practice")}>${S.admin && isMaster() ? `<h2>숨김 접속 기록${ib("숨김 보기 권한으로 운영모드에 들어온 기록. 마스터만 볼 수 있음")}</h2><div class="panel pad"><button class="btn" data-act="hidlog">기록 보기</button></div>` : ""}${S.admin && isSuper() ? `<h2>샘플 데이터</h2><div class="panel pad">${ibm(`화면 확인용 가상 회원, 지난 경기 2개, 다음 경기 1개를 넣거나 지움. 직접 입력한 데이터는 건드리지 않음.`)}<div class="row stack2"><button class="btn" data-act="addsample">샘플 데이터 넣기</button><button class="btn danger" data-act="clearsample">샘플 데이터 모두 지우기</button></div></div>` : ""}
-  </div><div class="setsec" ${sx("me")}><div class="verbox"><div><span>앱 버전</span><b>${APP_VERSION}</b></div><div class="verbtns">${S.admin ? '<button class="btn sm" data-act="changelog">업데이트 내용</button>' : ""}<button class="btn sm" data-act="appreload">최신 버전 확인</button></div></div>
-  ${ibm(`새 기능이 안 보이면 "최신 버전 확인"을 누르기.`)}</div></div>`;
+  </div><div class="setsec" ${sx("me")}><div class="verbox"><div><span>앱 버전</span><b>${APP_VERSION}</b>${ib(`새 기능이 안 보이면 "최신 버전 확인"을 누르기.`)}</div><div class="verbtns">${S.admin ? '<button class="btn sm" data-act="changelog">업데이트 내용</button>' : ""}<button class="btn sm" data-act="appreload">최신 버전 확인</button></div></div></div></div>`;
 }
 function dt(str) {
   return str ? new Date(str) : null;

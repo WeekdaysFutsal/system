@@ -4892,3 +4892,4 @@ html.th-nw .qtile{background:#fff}
 html body .logged>.qt-me{grid-column:1/-1;width:100%}
 .sheet .qp-theme .e-pref>span{display:none}
 .sheet .qp-theme .opchips{width:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px}
+html body .setwrap .verbox{margin-top:8px}
