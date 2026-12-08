@@ -190,7 +190,7 @@ function courtMs(s, c) {
 const recTeams = (n) => n >= 22 ? 4 : n >= 13 ? 3 : 2;
 const PAIRS = [["A", "B"], ["B", "C"], ["C", "A"]];
 const STAGES = [["apply", "신청"], ["captain", "주장"], ["draft", "드래프트"], ["trade", "밸런스 조정"], ["notice", "공지"], ["match", "경기"]];
-const APP_VERSION = "0.6.97";
+const APP_VERSION = "0.6.98";
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 };
 const PALETTE = CFG.colors || [{ name: "BLUE", color: "#1E46C8" }, { name: "BLACK", color: "#16181C" }, { name: "RED", color: "#D7263D" }, { name: "WHITE", color: "#F2F3F5" }, { name: "YELLOW", color: "#F5C518" }, { name: "GREEN", color: "#1E9E57" }];
 const NEUTRAL = { A: "#5B6573", B: "#8A939E", C: "#B3BAC4", D: "#4A5260" };
@@ -4002,7 +4002,7 @@ function feltHTML(s, ph) {
     return `<div class="fx"><div class="rnd">STEP 1 · 팀 색 선택</div><b>${my && !s.room?.[my]?.in ? "입장하기를 누르면 팀 색을 고를 수 있음" : my && team(s, my).picked ? "다른 주장들이 색을 고르는 중" : my ? "우리 팀 색을 고르기!" : "주장들이 팀 색을 고르는 중"}</b><p>주장 입장 ${n}/3, 먼저 고른 팀이 그 색을 가져감.</p>
       <div class="cswatch sm">${PALETTE.map((p) => {
       const by = KEYS.find((o) => s.teams?.[o]?.colorName === p.name);
-      return `<button class="csw" style="background:${p.color};color:${inkOn(p.color)}" data-act="pickcolor" data-c="${p.name}" ${by || !can ? "disabled" : ""}>${p.name}${by ? `<small>${by}팀</small>` : ""}</button>`;
+      return `<button class="csw tgr" style="--tc:${p.color};--ti:${inkOn(p.color)}" data-act="pickcolor" data-c="${p.name}" ${by || !can ? "disabled" : ""}><img class="tm-emb" src="${EMBLEM_SRC}" alt="" aria-hidden="true"><span>${p.name}</span>${by ? `<small>${by}팀</small>` : ""}</button>`;
     }).join("")}</div>
       ${S.admin ? `<div class="admsel"><small>대신 고르기</small>${TK(s).filter((k) => !team(s, k).picked).map((k) => `<button class="btn sm${S.adminTeam === k ? " primary" : ""}" data-act="adminteam" data-k="${k}">${k}팀</button>`).join("")}</div>` : ""}${recolorBtns(s, my)}</div>`;
   }
@@ -4436,7 +4436,7 @@ function vNotice(s, inMenu) {
   const crow = ad || my0 ? `<h2>팀 색${ib("팀 색을 누르면 바꿀 수 있음. 바꾸면 포스터도 새로 만들어짐.")}</h2><div class="tcolrow" style="--n:${nT(s)}">${TK(s).map((k) => {
     const t2 = team(s, k);
     const can = ad || my0 === k;
-    return `<button class="tcol" style="--tc:${t2.color};--ti:${inkOn(t2.color)}" ${can ? `data-act="colorpick" data-k="${k}"` : "disabled"}><b>${esc(t2.name)}</b>${can ? "<small>색 변경 ▾</small>" : ""}</button>`;
+    return `<button class="tcol tgr" style="--tc:${t2.color};--ti:${inkOn(t2.color)}" ${can ? `data-act="colorpick" data-k="${k}"` : "disabled"}><img class="tm-emb" src="${EMBLEM_SRC}" alt="" aria-hidden="true"><b>${esc(t2.name)}</b>${can ? "<small>색 변경 ▾</small>" : ""}</button>`;
   }).join("")}</div>` : "";
   let h = `<div class="dgrid"><section>${crow}${form}${picker}</section><section><h2>포스터 미리보기</h2><img class="poster" alt="매치데이 공지 이미지 미리보기" src="${img || ""}" width="1086" height="1448">
   <div class="row" style="margin-top:10px"><button class="btn primary" data-act="share">공유하기</button><button class="btn" data-act="download">이미지 저장</button></div>
@@ -4656,7 +4656,7 @@ function viewSheet() {
     const cur0 = s.teams?.[sh.k]?.colorName;
     h += `<h4>${esc(team(s, sh.k).name)} 팀 색 바꾸기</h4><p>다른 팀이 쓰는 색은 고를 수 없음.</p><div class="pick cpick">${PALETTE.map((p) => {
       const by = KEYS.find((o) => o !== sh.k && s.teams?.[o]?.colorName === p.name);
-      return `<button class="${cur0 === p.name ? "cur" : ""}" style="background:${p.color};color:${inkOn(p.color)}" data-act="colorset" data-c="${p.name}" ${by ? "disabled" : ""}>${p.name}${by ? "<small>사용 중</small>" : cur0 === p.name ? "<small>지금 색</small>" : ""}</button>`;
+      return `<button class="tgr${cur0 === p.name ? " cur" : ""}" style="--tc:${p.color};--ti:${inkOn(p.color)}" data-act="colorset" data-c="${p.name}" ${by ? "disabled" : ""}><img class="tm-emb" src="${EMBLEM_SRC}" alt="" aria-hidden="true"><span>${p.name}</span>${by ? "<small>사용 중</small>" : cur0 === p.name ? "<small>지금 색</small>" : ""}</button>`;
     }).join("")}</div>`;
   } else if (sh.type === "roommenu") {
     const s = cur();
@@ -4699,6 +4699,7 @@ function viewSheet() {
   return h;
 }
 const CHANGELOG = [
+  ["0.6.98", "2026.12.08", ["드래프트 팀 색 고르기 · 팀 색 바꾸기 팝업 · 팀 공지 팀 색 줄 · 드래프트 입장 주장 카드도 팀 카드와 같은 디자인으로 (그라데이션 + 엠블럼 무늬)"]],
   ["0.6.97", "2026.12.08", ["기록 › 경기 결과: 득점자가 없는 경기도 같은 카드 모양(득점자 칸 포함)으로 표시", "PC: 경기 카드를 화면 끝까지 늘리지 않고 알맞은 고정 크기로, 득점자가 많으면 카드 안에서 스크롤"]],
   ["0.6.96", "2026.12.08", ["기록 › 경기 결과: 경기 카드 높이를 화면에 맞춰 고정하고, 득점자가 많으면 득점자 칸만 터치·휠로 스크롤 (전체 페이지 스크롤 없음)"]],
   ["0.6.95", "2026.12.08", ['[운영진] 설정 › 연습·샘플 → "가상 테스트": 연습 경기를 서버에 만들지 않고, 이 기기 화면 안에서만 신청 · 도우미 · 드래프트 · 팀원조정 · 경기모드 화면을 띄워 눌러 봄. 바꾼 내용은 저장되지 않고 다른 사람에게 보이지 않음. 위쪽 노란 줄의 "끝내기"로 종료']],
@@ -7595,7 +7596,7 @@ function dEntry(s) {
   const caps = ks.map((k) => {
     const t2 = team(s, k);
     const on = !!s.room?.[k]?.in;
-    return `<li style="--tc:${t2.color || "#888"}"><i></i><b>${esc(pname(s.captains[k]))}</b><small>${t2.picked ? esc(t2.name) : k + "팀"}${on ? " · 입장" : ""}</small></li>`;
+    return `<li class="${t2.picked ? "tgr" : ""}" style="--tc:${t2.color || "#888"};--ti:${inkOn(t2.color || "#888")}">${t2.picked ? `<img class="tm-emb" src="${EMBLEM_SRC}" alt="" aria-hidden="true">` : ""}<i></i><b>${esc(pname(s.captains[k]))}</b><small>${t2.picked ? esc(t2.name) : k + "팀"}${on ? " · 입장" : ""}</small></li>`;
   }).join("");
   return `<div class="dentry"><div class="de-hd"><b>드래프트</b><span class="de-st ${s.draftStatus || ""}">${st}</span></div>${caps ? `<ul class="de-caps">${caps}</ul>` : ""}<button class="btn primary de-go" data-act="denter">드래프트 입장 ›</button><small class="de-tip">드래프트 전용 화면으로 들어갑니다</small></div>`;
 }
