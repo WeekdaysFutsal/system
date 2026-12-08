@@ -190,7 +190,7 @@ function courtMs(s, c) {
 const recTeams = (n) => n >= 22 ? 4 : n >= 13 ? 3 : 2;
 const PAIRS = [["A", "B"], ["B", "C"], ["C", "A"]];
 const STAGES = [["apply", "신청"], ["captain", "주장"], ["draft", "드래프트"], ["trade", "밸런스 조정"], ["notice", "공지"], ["match", "경기"]];
-const APP_VERSION = "0.6.73";
+const APP_VERSION = "0.6.74";
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 };
 const PALETTE = CFG.colors || [{ name: "BLUE", color: "#1E46C8" }, { name: "BLACK", color: "#16181C" }, { name: "RED", color: "#D7263D" }, { name: "WHITE", color: "#F2F3F5" }, { name: "YELLOW", color: "#F5C518" }, { name: "GREEN", color: "#1E9E57" }];
 const NEUTRAL = { A: "#5B6573", B: "#8A939E", C: "#B3BAC4", D: "#4A5260" };
@@ -4596,6 +4596,7 @@ function viewSheet() {
   return h;
 }
 const CHANGELOG = [
+  ["0.6.74", "2026.12.08", ["경기 결과: 맨 위 우승 카드 삭제 (팀 순위부터 바로 보임)", "팀 순위 1 · 2 · 3위를 우승 카드처럼 팀 색 카드로 (순위 · 팀 이름 · 승점 · 전적)"]],
   ["0.6.73", "2026.12.08", ["경기 결과: 팀 순위를 1 · 2 · 3위 가로 한 줄로, 승점은 팀 이름 아래에", "개인 득점 · 팀 구성은 버튼으로 바꾸고 누르면 팝업으로 보기"]],
   ["0.6.72", "2026.12.08", ["다음 경기 카드: 신청 일정은 좁게 왼쪽, 신청 버튼(오픈 전엔 남은 시간)은 오른쪽에", "내 팀 칸을 더 촘촘하게 줄임", "비 · 이슬비 · 눈 효과가 무작위로 떨어지도록"]],
   ["0.6.71", "2026.12.08", ["크리스마스 테마: 맨 위 장식 띠가 앱 설치 · 알림 버튼 아래쪽과 겹치던 것 수정"]],
@@ -6984,16 +6985,10 @@ function vResultDetail(s) {
   const top = rk[0];
   const tops = top && top.g > 0 ? rk.filter((r) => r.g === top.g) : [];
   let h = "";
-  const ch = fin ? rows.filter((r) => r.rank === 1) : [];
-  if (ch.length) {
-    const t2 = team(s, ch[0].k);
-    const r = ch[0];
-    h += `<section class="rx-champ" style="--tc:${t2.color};--ti:${inkOn(t2.color)}"><img src="${EMBLEM_SRC}" alt=""><div class="rx-champ-t"><span class="rx-pill">우승</span>${tops.length ? `<span class="rx-king">득점왕 <b>${tops.length <= 2 ? tops.map((x) => esc(pname(x.id))).join(" · ") : `${tops.length}명`}</b> <em class="bc tn">${top.g}</em></span>` : ""}</div><b class="bc">${ch.map((x) => esc(team(s, x.k).name)).join(" · ")}</b><small>${ch.length === 1 ? `${r.w}승 ${r.d}무 ${r.l}패 · 승점 ${r.pts} · 득실 ${r.gf - r.ga > 0 ? "+" : ""}${r.gf - r.ga}` : "공동 1위"}</small></section>`;
-  }
-  h += `<div class="rx-sec">팀 순위${fin ? " · 최종" : ""}</div><section class="gl rx-rankh n${rows.length}">${rows.map((r) => {
+  h += `<div class="rx-sec">팀 순위${fin ? " · 최종" : ""}</div><section class="rx-rankh n${rows.length}">${rows.map((r) => {
     const t2 = team(s, r.k);
     const gd = r.gf - r.ga;
-    return `<div class="rx-rh ${r.k === myK ? "me" : ""}" style="--tc:${t2.color};--ti:${inkOn(t2.color)}">${rxRank(r.p ? r.rank : 0)}<b class="rx-rh-nm"><i class="rx-dot"></i>${esc(t2.name)}</b><span class="rx-rh-pt"><b class="bc tn">${r.pts}</b><small>점</small></span><small class="rx-rh-sub">${r.w}승 ${r.d}무 ${r.l}패 · 득실 ${gd > 0 ? "+" : ""}${gd}</small></div>`;
+    return `<div class="rx-champ rx-rh ${r.k === myK ? "me" : ""}" style="--tc:${t2.color};--ti:${inkOn(t2.color)}"><img src="${EMBLEM_SRC}" alt=""><span class="rx-pill">${r.p ? r.rank + "위" : "-"}</span><b class="bc rx-rh-nm">${esc(t2.name)}</b><span class="rx-rh-pt"><b class="bc tn">${r.pts}</b><small>점</small></span><small class="rx-rh-sub">${r.w}승 ${r.d}무 ${r.l}패 · 득실 ${gd > 0 ? "+" : ""}${gd}</small></div>`;
   }).join("")}</section>`;
   h += `<div class="rx-pops"><button class="gl rx-pop" data-act="rxpop" data-id="${sid}" data-v="score"><i aria-hidden="true">${EG_RI.ball}</i><span><b>개인 득점</b><small>${rk.length ? `${rk.length}명${rk.ogN ? ` · 자책 ${rk.ogN}` : ""}${tops.length ? ` · 최다 ${esc(pname(tops[0].id))}${tops.length > 1 ? ` 외 ${tops.length - 1}명` : ""} ${top.g}골` : ""}` : "기록 없음"}</small></span><em aria-hidden="true">›</em></button><button class="gl rx-pop" data-act="rxpop" data-id="${sid}" data-v="teams"><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14.2c2.7.2 4.5 2.6 4.5 5.8"/></svg></i><span><b>팀 구성</b><small>${nT(s)}팀 · ${TK(s).reduce((n, k) => n + teamPlayers(s, k).length, 0)}명</small></span><em aria-hidden="true">›</em></button></div>`;
   const yt = ytFor(s);

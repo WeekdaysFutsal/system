@@ -4549,20 +4549,17 @@ html.th-nw.th-xmas.th-np.th-np.th-np.th-np body .tabs nav>button[aria-current=pa
 html.th-nx.th-nx.th-xmas.th-np body:not(.e-dm) .appbar{padding-bottom:12px!important}
 
 /* 0.6.73 경기 결과: 팀 순위 가로 한 줄 · 개인 득점 / 팀 구성은 버튼 → 팝업 */
-.rx-rankh{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:0;padding:0!important;overflow:hidden}
+.rx-rankh{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:10px}
 .rx-rankh.n2{--n:2}.rx-rankh.n3{--n:3}.rx-rankh.n4{--n:4}
-.rx-rh{position:relative;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 8px;padding:14px 8px 12px;text-align:center;min-width:0}
-.rx-rh+.rx-rh{border-left:1px solid var(--eg-line)}
-.rx-rh::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--tc)}
-.rx-rh.me{background:color-mix(in srgb,var(--tc) 12%,transparent)}
-.rx-rh .rx-rk{margin:0;flex:none}
-.rx-rh-pt,.rx-rh-sub{flex:0 0 100%;justify-content:center}
-.rx-rh-nm{display:flex;min-width:0;align-items:center;gap:6px;font-size:15px;color:var(--eg-ink);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.rx-rh-nm .rx-dot{flex:none}
-.rx-rh-pt{display:flex;align-items:baseline;gap:2px;color:var(--eg-ink)}
-.rx-rh-pt b{font-size:30px;line-height:1}
-.rx-rh-pt small{font-size:12px;color:var(--eg-sub)}
-.rx-rh-sub{font-size:11px;color:var(--eg-sub);white-space:nowrap}
+.rx-champ.rx-rh{padding:14px 14px 12px;gap:2px;min-width:0;align-items:flex-start}
+.rx-champ.rx-rh>img{width:90px;height:90px;right:-16px;bottom:-20px}
+.rx-champ.rx-rh.me{outline:2px solid var(--ti);outline-offset:-4px}
+.rx-rh>.rx-pill{align-self:flex-start;margin-bottom:4px}
+.rx-champ>b.rx-rh-nm{font-size:24px;line-height:1.05;margin:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rx-rh-pt{display:flex;align-items:baseline;gap:2px;margin-top:6px}
+.rx-rh-pt b{font-size:32px;line-height:1}
+.rx-rh-pt small{font-size:13px;opacity:.85}
+.rx-champ>small.rx-rh-sub{font-size:11px;opacity:.85;white-space:nowrap}
 .rx-pops{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
 .rx-pop{display:flex;align-items:center;gap:10px;padding:12px 14px!important;text-align:left;color:var(--eg-ink);cursor:pointer;min-width:0}
 .rx-pop>i{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--eg-acc) 16%,transparent);color:var(--eg-acc)}
@@ -4574,4 +4571,4 @@ html.th-nx.th-nx.th-xmas.th-np body:not(.e-dm) .appbar{padding-bottom:12px!impor
 .rx-pop:hover{border-color:var(--eg-acc)}
 .rx-pop-l{max-height:60vh;overflow:auto}
 .rx-pop-t{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
-@media (max-width:420px){.rx-rh{padding:12px 4px 10px}.rx-rh-pt b{font-size:26px}.rx-rh-sub{font-size:10px;white-space:normal}.rx-rh-nm{font-size:14px}.rx-pop{padding:10px!important;gap:8px}.rx-pop>i{width:28px;height:28px}}
+@media (max-width:420px){.rx-rankh{gap:6px}.rx-champ.rx-rh{padding:10px 10px 10px}.rx-champ>b.rx-rh-nm{font-size:18px}.rx-rh-pt b{font-size:26px}.rx-champ>small.rx-rh-sub{font-size:10px;white-space:normal}.rx-champ.rx-rh>img{width:64px;height:64px}.rx-pop{padding:10px!important;gap:8px}.rx-pop>i{width:28px;height:28px}}
