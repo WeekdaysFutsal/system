@@ -190,7 +190,7 @@ function courtMs(s, c) {
 const recTeams = (n) => n >= 22 ? 4 : n >= 13 ? 3 : 2;
 const PAIRS = [["A", "B"], ["B", "C"], ["C", "A"]];
 const STAGES = [["apply", "신청"], ["captain", "주장"], ["draft", "드래프트"], ["trade", "밸런스 조정"], ["notice", "공지"], ["match", "경기"]];
-const APP_VERSION = "0.6.85";
+const APP_VERSION = "0.6.86";
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 };
 const PALETTE = CFG.colors || [{ name: "BLUE", color: "#1E46C8" }, { name: "BLACK", color: "#16181C" }, { name: "RED", color: "#D7263D" }, { name: "WHITE", color: "#F2F3F5" }, { name: "YELLOW", color: "#F5C518" }, { name: "GREEN", color: "#1E9E57" }];
 const NEUTRAL = { A: "#5B6573", B: "#8A939E", C: "#B3BAC4", D: "#4A5260" };
@@ -634,9 +634,11 @@ function allPicked(s) {
 const memberNames = () => Object.values(S.players).map((p) => p.name).sort((a, b) => a.localeCompare(b, "ko"));
 const MASTER_PID = "__master", MASTER_P = { name: "마스터", status: "staff", master: true };
 const isMaster = () => S.auth?.pid === MASTER_PID;
-const SUPER_NAMES = ["박종현"];
-const isSuper = () => isMaster() || !!S.auth && !isTest() && SUPER_NAMES.includes(S.players[myPid()]?.name);
-const canOp = () => S.admin || !S.auth || isSuper() || mstatus(S.players[myPid()]) === "staff";
+const isSuper = () => isMaster();
+const HIDDEN_NAMES = ["지유균", "박종현"];
+const isHidden = () => !!S.auth && !isTest() && !isMaster() && HIDDEN_NAMES.includes(S.players[myPid()]?.name);
+const hiddenRO = () => !!S.admin && isHidden();
+const canOp = () => S.admin || !S.auth || isSuper() || isHidden() || mstatus(S.players[myPid()]) === "staff";
 const FIG_SVG = '<svg class="pfs" viewBox="0 0 80 72" aria-hidden="true"><path class="pf-body" d="M27 4Q40 11 53 4L66 7Q73 9 76 17L79 33L65 35L64 67Q40 71 16 67L15 35L1 33L4 17Q7 9 14 7Z"/><path class="pf-cuff" d="M1.9 28.6L15 30.6V35L1 33ZM78.1 28.6L65 30.6V35L79 33Z"/><path class="pf-seam" d="M15 31V21M65 31V21"/><path class="pf-colw" d="M27 4Q40 12.5 53 4"/><path class="pf-coll" d="M27 4Q40 11 53 4M25.5 5.4Q40 15.5 54.5 5.4"/></svg>';
 const figHTML = (n) => {
   let t2 = String(n);
@@ -3276,6 +3278,7 @@ function placeBall() {
 }
 function presRole() {
   const s = cur();
+  if (hiddenRO()) return "숨김 참관";
   if (S.admin) return "운영진";
   const k = s && myTeam(s);
   if (k) return `${team(s, k).name} 주장`;
@@ -4604,7 +4607,13 @@ function viewSheet() {
   else if (sh.type === "rxpop") h += rxPopSheet(sh);
   else if (sh.type === "rxall") h += rxAllSheet(sh);
   else if (sh.type === "myrec") h += myRecSheet();
-  else if (sh.type === "hcard") {
+  else if (sh.type === "hidlog") {
+    const L = sh.list;
+    h += `<h4>숨김 접속 기록 <small class="muted">마스터만 봄</small></h4>${!L ? '<p class="note">불러오는 중…</p>' : !L.length ? '<p class="note">기록 없음</p>' : `<div class="panel tblwrap"><table><thead><tr><th class="l">시각</th><th class="l">이름</th><th>기기</th></tr></thead><tbody>${L.map((x) => {
+      const d = new Date(x.at || 0);
+      return `<tr><td class="l num">${d.getMonth() + 1}.${d.getDate()} ${p2(d.getHours())}:${p2(d.getMinutes())}</td><td class="l">${esc(x.name || "")}</td><td>${x.dev || ""}</td></tr>`;
+    }).join("")}</tbody></table></div>`}`;
+  } else if (sh.type === "hcard") {
     const s0 = S.sessions[sh.sid];
     h += s0 ? vCaptain(s0, +sh.n) : "";
   } else if (sh.type === "rosters") {
@@ -4670,6 +4679,7 @@ function viewSheet() {
   return h;
 }
 const CHANGELOG = [
+  ["0.6.86", "2026.12.08", ["권한: 마스터는 마스터 계정만 (박종현 마스터 해제)", "숨김 모드(지유균 · 박종현): 운영모드에 비밀번호 없이 들어가 모든 정보를 볼 수 있으나 조작 · 입력은 저장되지 않음. 드래프트 접속자 목록에도 숨김 참관으로만 기록되고 마스터만 봄", "마스터: 설정 → 연습·샘플에서 숨김 접속 기록 보기"]],
   ["0.6.85", "2026.12.08", ["권한 정리: 마스터(마스터 계정 · 박종현) = 앱의 모든 기능 열람·수정 · 운영진 = 운영모드 추가 · 나머지 회원(특별회원 포함) = 일반 모드만", "박종현: 마스터 권한 전부 (비밀번호 없이 운영모드 · 드래프트 접속자 보기 · 샘플 데이터 · 당번 처리 기록 등)"]],
   ["0.6.84", "2026.12.08", ["운영모드 아래 메뉴(휴대폰 · 태블릿): 아이콘 위, 이름 아래 두 줄로 — 가로로 꽉 차 보이던 것 정리"]],
   ["0.6.83", "2026.12.08", ["운영모드 토글을 위 오른쪽 알림 아이콘 왼쪽으로 (운영모드 중에는 종료 버튼 대신 ON 토글) — MY 화면의 운영모드 칸은 뺌"]],
@@ -5812,7 +5822,7 @@ function viewSettings() {
     return `<div class="simcell"><button class="btn" data-act="${act}" data-k="${k}"><b>${n}</b><small>${d}</small></button><button class="btn sm danger" data-act="clrsim" data-k="${k}" ${cnt ? "" : "disabled"}>지우기${cnt ? ` (${cnt})` : ""}</button></div>`;
   }).join("")}</div>
     <button class="btn danger block" style="margin-top:10px" data-act="clrpractice">연습 데이터 모두 지우기${Object.values(S.sessions).filter((x) => x.practice).length ? ` (${Object.values(S.sessions).filter((x) => x.practice).length}개)` : ""}</button></div>` : ""}
-  </div><div class="setsec" ${sx("practice")}>${S.admin && isSuper() ? `<h2>샘플 데이터</h2><div class="panel pad">${ibm(`화면 확인용 가상 회원, 지난 경기 2개, 다음 경기 1개를 넣거나 지움. 직접 입력한 데이터는 건드리지 않음.`)}<div class="row stack2"><button class="btn" data-act="addsample">샘플 데이터 넣기</button><button class="btn danger" data-act="clearsample">샘플 데이터 모두 지우기</button></div></div>` : ""}
+  </div><div class="setsec" ${sx("practice")}>${S.admin && isMaster() ? `<h2>숨김 접속 기록${ib("지유균 · 박종현이 숨김 모드로 운영모드에 들어온 기록. 마스터만 볼 수 있음")}</h2><div class="panel pad"><button class="btn" data-act="hidlog">기록 보기</button></div>` : ""}${S.admin && isSuper() ? `<h2>샘플 데이터</h2><div class="panel pad">${ibm(`화면 확인용 가상 회원, 지난 경기 2개, 다음 경기 1개를 넣거나 지움. 직접 입력한 데이터는 건드리지 않음.`)}<div class="row stack2"><button class="btn" data-act="addsample">샘플 데이터 넣기</button><button class="btn danger" data-act="clearsample">샘플 데이터 모두 지우기</button></div></div>` : ""}
   </div><div class="setsec" ${sx("me")}><div class="verbox"><div><span>앱 버전</span><b>${APP_VERSION}</b></div><div class="verbtns">${S.admin ? '<button class="btn sm" data-act="changelog">업데이트 내용</button>' : ""}<button class="btn sm" data-act="appreload">최신 버전 확인</button></div></div>
   ${ibm(`새 기능이 안 보이면 "최신 버전 확인"을 누르기.`)}</div></div>`;
 }
@@ -6008,10 +6018,11 @@ function guardTest() {
     const f = st[m];
     if (typeof f !== "function") return;
     st[m] = (...a) => {
-      if (!isTest()) return f.apply(st, a);
+      const hid = hiddenRO() && !/^(pres\/|accessLog)/.test(String(a[0] || ""));
+      if (!isTest() && !hid) return f.apply(st, a);
       if (Date.now() - (S.lastTap || 0) < 1500 && Date.now() - (S.testToast || 0) > 1500) {
         S.testToast = Date.now();
-        toast("테스트 계정은 보기만 할 수 있음. 저장되지 않음.");
+        toast(hid ? "숨김 모드는 보기만 할 수 있음. 저장되지 않음." : "테스트 계정은 보기만 할 수 있음. 저장되지 않음.");
       }
       return Promise.reject(new Error("aborted"));
     };
@@ -15112,6 +15123,21 @@ ${ids.slice(0, 8).map(pname).join(", ")}${ids.length > 8 ? " …" : ""}
       S.sheet = { type: "myrec" };
       render();
       break;
+    case "hidlog": {
+      if (!isMaster()) break;
+      S.sheet = { type: "hidlog", list: null };
+      render();
+      try {
+        const L = await S.store.query("accessLog", []);
+        if (S.sheet?.type === "hidlog") {
+          S.sheet.list = L.sort((a, b) => (b.at || 0) - (a.at || 0)).slice(0, 200);
+          render();
+        }
+      } catch {
+        toast("기록을 불러오지 못함.");
+      }
+      break;
+    }
     case "hcopen":
       S.sheet = { type: "hcard", sid: id || S.sid, n: el.dataset.v };
       render();
@@ -15696,6 +15722,21 @@ ${ids.slice(0, 8).map(pname).join(", ")}${ids.length > 8 ? " …" : ""}
         S.step = null;
         S.openMatch = null;
         toast("운영모드로 전환함.");
+        render();
+        window.scrollTo(0, 0);
+        break;
+      }
+      if (isHidden()) {
+        S.sheet = null;
+        S.adminOn = true;
+        save("admin", true);
+        S.tab = "todo";
+        S.sid = null;
+        S.step = null;
+        S.openMatch = null;
+        S.store?.add("accessLog", { pid: myPid(), name: pname(myPid()), at: Date.now(), dev: /Mobi/i.test(navigator.userAgent) ? "📱" : "💻", kind: "hidden-op" }).catch(() => {
+        });
+        toast("숨김 모드: 보기만 할 수 있음.");
         render();
         window.scrollTo(0, 0);
         break;
