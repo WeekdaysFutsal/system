@@ -84,13 +84,24 @@ function eMyResult() { const me = myPid(); if (!me) return ''; const sid = pastS
 function eMyCard() { const me = myPid(); if (!me || !S.players[me] || isGuest(me)) return ''; const SY = curSeason(); const r = winRows(SY).rows.find(x => x.id === me); const g = goalRows(SY).rows.find(x => x.id === me);
   if (!r) return '';
   return `<button class="gl np-me" data-act="gorank" aria-label="내 시즌 기록 보기"><span class="np-card"><b>${r.rank}</b><small>위</small></span><span class="np-me-t"><small>${SY} 시즌 · 내 기록</small><b>승점 ${r.pts} · ${r.n}경기${g ? ` · ${g.g}골` : ''}</b></span><i aria-hidden="true">›</i></button>` }
+// PC 다음 신청: 신청 카드가 짧을 때(오픈 전·마감 후 등) 아래 빈 공간에 그 경기 정보 · 신청 일정을 채워요
+function eNextInfo(s, sid) { const [, m, d] = sid.split('-'); const now = nowS(); const t = x => x ? new Date(x).getTime() : 0;
+  const v = venueTxt(s) || '장소 미정'; const vm = v.match(/^(.*?)\s*(The Base.*|[^\s]*구장.*)$/); const vMain = vm ? vm[2] : v, vSub = vm ? vm[1] : '';
+  const oT = t(s.applyOpen), cT = t(s.applyClose), kT = s.time ? new Date(`${sid}T${s.time}`).getTime() : 0;
+  const goal = oT > now ? ['신청 오픈까지', oT] : cT > now ? ['신청 마감까지', cT] : kT > now ? ['킥오프까지', kT] : null;
+  const steps = [['신청 오픈', s.applyOpen ? fmtDT(s.applyOpen) : '-', oT], ['신청 마감', s.applyClose ? fmtDT(s.applyClose) : '-', cT], ['경기', `${+m}.${+d} (${dow(sid)}) ${esc(s.time || '')}`, kT]];
+  const cur = steps.findIndex(x => !x[2] || x[2] > now);
+  return `<section class="gl eg-nxinfo" aria-label="다음 신청 경기 정보"><div class="nxi-top"><div class="nxi-when"><span class="bc tn">${+m}.${p2(+d)}</span><span>${dow(sid)}요일<b class="bc tn">${esc(s.time || '')}</b></span><span class="nxi-dd bc tn">${dday(sid)}</span></div>
+    <div class="nxi-venue">${EG_PIN}<span><b>${esc(vMain)}</b>${vSub ? `<small>${esc(vSub)}</small>` : ''}</span></div></div>
+    <div class="nxi-stats"><div><small>${s.no ? '회차' : '경기'}</small><b class="bc tn">${s.no ? `${s.no}회` : `${+m}.${+d}`}</b></div><div><small>정원</small><b class="bc tn">${s.capacity || '-'}<i>명</i></b></div>${goal ? `<div class="nxi-cd"><small>${goal[0]}</small><b class="bc tn" data-cd="${goal[1]}">${cdTxt(goal[1] - now)}</b></div>` : ''}</div>
+    <ol class="nxi-tl">${steps.map(([k, txt], i) => `<li class="${cur < 0 || i < cur ? 'done' : i === cur ? 'now' : ''}"><i aria-hidden="true"></i><span>${k}</span><em class="tn">${txt}</em></li>`).join('')}</ol></section>` }
 // PC(넓은 화면): 왼쪽 열 = 다음 경기(경기 카드 → 내 팀·경기 현황), 오른쪽 열 = 지난 경기·시즌 기록 → 다음 신청. 같은 줄은 높이 같게
 function viewEHome() { const sid = nextSid(); let hero = '', cur = '', nxt = '';
   const dd = myDrinkDue(); if (dd) cur += `<button class="dbnudge" data-act="dbopen" data-id="${dd}">🥤 <span><b>${fmtDate(dd)} 물당 구입 금액 등록</b></span><em>등록 ›</em></button>`;
   const na = nextApplySid(sid);
   if (!sid) hero += `<section class="gl eg-hero"><span class="eg-lab">NEXT MATCH</span><div class="eg-empty">예정된 경기 없음</div></section>`;
   else { S.sid = sid; S.naTopSid = null; S.heroEx = ''; const s = S.sessions[sid]; const st = sStatus(s); hero += eHero(s, sid, st); cur += eState(s, sid, st) }
-  if (na && na !== sid) { const s2 = S.sessions[na]; const st2 = sStatus(s2); nxt += `<div class="eg-sec">다음 신청 · ${fmtDate(na)}</div>` + eState(s2, na, st2) }
+  if (na && na !== sid) { const s2 = S.sessions[na]; const st2 = sStatus(s2); const box = eState(s2, na, st2); nxt += `<div class="eg-sec">다음 신청 · ${fmtDate(na)}</div>` + box + (isDesk() && box.includes('eg-misc') ? eNextInfo(s2, na) : '') }
   [sid, na].forEach(x => x && closePush(S.sessions[x]));
   const res = sid === today() ? '' : eMyResult();
   const more = eMyCard() + eUpcoming(na && na > sid ? na : (sid || today())); const info = res + more;
