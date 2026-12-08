@@ -73,6 +73,7 @@ function render() { { const t = S.sheet?.type; if (t === 'hcard') S.hcRet = null
   if (S.ready >= 3) ensureQueues();
   if (S.admin && S.ready >= 3 && !S.fixP0 && S.store && S.meta && !S.meta.fixes?.p0_1021) { S.fixP0 = true; S.store.set('meta/fixes', { ...(S.meta.fixes || {}), p0_1021: true }).catch(() => { }); const ss = S.sessions['2026-10-21'], pid = findPlayer('도현우'); // 10/21 경기 예약자 바로잡기 (딱 한 번만 · 이후에는 운영진이 바꾼 값을 그대로 둠)
     if (ss && pid && !((ss.p0 || []).length === 1 && ss.p0[0] === pid)) S.store.update(sp('2026-10-21'), { p0: [pid] }).then(() => toast('10월 21일 경기 예약자를 도현우 님으로 바로잡음.')).catch(() => { S.fixP0 = false }) }
+  document.body.classList.toggle('fs-on', !!S.fs); /* 0.6.107 크게 보기: 하단 메뉴 숨김 · 팝업은 점수판 위로 */
   if (S.fs) requestAnimationFrame(() => { fsFit(); setTimeout(fsFit, 120) });
   if (S.ready >= 3 && S.auth && !S.admin) { loadPrefs(); pushListen(); watchInbox() }
   else if (S.ready >= 3 && S.auth && S.admin && !PUSH_SYNCED) { loadPrefs() }
