@@ -190,7 +190,7 @@ function courtMs(s, c) {
 const recTeams = (n) => n >= 22 ? 4 : n >= 13 ? 3 : 2;
 const PAIRS = [["A", "B"], ["B", "C"], ["C", "A"]];
 const STAGES = [["apply", "신청"], ["captain", "주장"], ["draft", "드래프트"], ["trade", "밸런스 조정"], ["notice", "공지"], ["match", "경기"]];
-const APP_VERSION = "0.6.92";
+const APP_VERSION = "0.6.93";
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 };
 const PALETTE = CFG.colors || [{ name: "BLUE", color: "#1E46C8" }, { name: "BLACK", color: "#16181C" }, { name: "RED", color: "#D7263D" }, { name: "WHITE", color: "#F2F3F5" }, { name: "YELLOW", color: "#F5C518" }, { name: "GREEN", color: "#1E9E57" }];
 const NEUTRAL = { A: "#5B6573", B: "#8A939E", C: "#B3BAC4", D: "#4A5260" };
@@ -4184,6 +4184,7 @@ async function leaveRoom() {
     await w(() => S.store.update(sp(S.sid), { "room.admin": { in: false, at: Date.now() } }));
     if (S.adminJoin) delete S.adminJoin[S.sid];
   }
+  S.dIn = null;
   if (S.admin) {
     S.step = "captain";
   } else {
@@ -4696,6 +4697,7 @@ function viewSheet() {
   return h;
 }
 const CHANGELOG = [
+  ["0.6.93", "2026.12.08", ['휴대폰 운영 모드 드래프트: 한 화면에 다 담기 어려워 입장 카드만 먼저 보여 주고, "드래프트 입장"을 누르면 상단·하단 메뉴 없이 드래프트 전용 화면으로 전환 (‹ 로 돌아오기)']],
   ["0.6.92", "2026.12.08", ["휴대폰 드래프트 화면: 화면 세로가 짧을 때 가운데 경기장(카드 뽑기 · 선수 고르기)이 납작하게 눌리던 것 → 팀 칸 빈 공간을 줄여 경기장 높이 확보"]],
   ["0.6.91", "2026.12.08", ["팀 구성 카드: 휴대폰에서 주장 C 띠가 이름을 가리던 것 → 띠를 오른쪽 끝에 작게, 이름은 가운데에 다 보이게"]],
   ["0.6.90", "2026.12.08", ["기록 1~3위 시상대 카드 세로를 줄여 아이폰에서 스크롤 없게"]],
@@ -7549,6 +7551,21 @@ async function moveSession() {
     render();
   }
 }
+function aDraftBar(s) {
+  const host = !!s.room?.admin?.in;
+  return `<div class="e-dbar"><button class="e-dback" data-act="dexit" aria-label="나가기">‹</button><b>드래프트${s.no ? ` · ${s.no}회` : ""}</b><span class="e-dhost ${host ? "on" : ""}">${host ? "운영진 입장" : "운영진 대기"}</span></div>`;
+}
+function dEntry(s) {
+  const ks = KEYS.filter((k) => s.captains?.[k]);
+  const np = (s.picks || []).length;
+  const st = s.draftStatus === "done" ? "드래프트 완료" : s.draftStatus === "live" ? `진행 중 · ${np}픽` : s.cardgame && !s.cardgame.doneAt ? "카드 뽑는 중" : "시작 전";
+  const caps = ks.map((k) => {
+    const t2 = team(s, k);
+    const on = !!s.room?.[k]?.in;
+    return `<li style="--tc:${t2.color || "#888"}"><i></i><b>${esc(pname(s.captains[k]))}</b><small>${t2.picked ? esc(t2.name) : k + "팀"}${on ? " · 입장" : ""}</small></li>`;
+  }).join("");
+  return `<div class="dentry"><div class="de-hd"><b>드래프트</b><span class="de-st ${s.draftStatus || ""}">${st}</span></div>${caps ? `<ul class="de-caps">${caps}</ul>` : ""}<button class="btn primary de-go" data-act="denter">드래프트 입장 ›</button><small class="de-tip">드래프트 전용 화면으로 들어갑니다</small></div>`;
+}
 function viewRun() {
   const sid = adminSid();
   if (!sid) return `<div class="panel" style="margin-top:14px"><p class="empty">경기가 없음. 일정 메뉴에서 먼저 추가하기.</p></div>`;
@@ -7556,7 +7573,7 @@ function viewRun() {
   const s = S.sessions[sid];
   const ms = sessMatches(sid);
   let step = S.step || (s.stage === "match" && ms.length && ms.every((m) => m.status === "done") ? "result" : s.stage);
-  if (step === "draft" && S.dm) return `<div class="dmroot">${adminBar()}${vDraft(s)}</div>${s.draftStatus === "done" ? nextBar(s, "draft") : ""}`;
+  if (step === "draft" && S.dm) return S.dIn === sid ? `<div class="dmroot">${aDraftBar(s)}${vDraft(s)}</div>${s.draftStatus === "done" ? nextBar(s, "draft") : ""}` : adminBar() + dEntry(s) + (s.draftStatus === "done" ? nextBar(s, "draft") : "");
   let h = adminBar();
   if (step === "notice") step = "trade";
   if (step === "settle") h += stlOn(s) ? vSettle(s) : '<div class="panel pad"><p class="note" style="margin:0">운영비 정산은 2027년 경기부터 사용함.</p></div>';
@@ -12836,6 +12853,7 @@ document.addEventListener("click", async (e) => {
       window.scrollTo(0, 0);
       break;
     case "tab":
+      S.dIn = null;
       if (S.fs) fsExit();
       S.tab = el.dataset.v;
       if (S.admin && S.tab === "run") {
@@ -14230,6 +14248,7 @@ ${ids.slice(0, 8).map(pname).join(", ")}${ids.length > 8 ? " …" : ""}
       break;
     }
     case "flowgo":
+      S.dIn = null;
       S.tab = "run";
       S.step = el.dataset.v;
       S.sel = null;
@@ -14380,6 +14399,16 @@ ${ids.slice(0, 8).map(pname).join(", ")}${ids.length > 8 ? " …" : ""}
     case "rdgo":
       if (!id) break;
       goResult(id);
+      break;
+    case "denter":
+      S.dIn = S.sid;
+      render();
+      window.scrollTo(0, 0);
+      break;
+    case "dexit":
+      S.dIn = null;
+      render();
+      window.scrollTo(0, 0);
       break;
     case "gohome":
       S.tab = S.admin ? "todo" : "mhome";
