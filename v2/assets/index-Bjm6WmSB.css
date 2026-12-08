@@ -4921,3 +4921,72 @@ html.th-nw body .gc .gc-sb>b.gc-s.gc-s.gc-s{color:#111827!important}
 body.fs-on .tabs nav{display:none!important}
 body.fs-on .scrim{z-index:1600!important}
 body.fs-on .toast{z-index:1700!important}
+
+/* ═════ 0.6.108 경기모드 점수판 · 크게 보기 = 전광판 디자인 (검은 LED 판 + 점 글씨 + 빛 번짐) — 모든 테마 공통 ═════ */
+:root{--led-amber:#FFB22E;--led-red:#FF4D3A;--led-green:#4BFF7A;--led-panel:#07080A;--led-dot:radial-gradient(circle at 50% 50%,#000 52%,transparent 57%)}
+/* LED 판 바탕: 아주 옅은 점 격자 */
+html.th-np.th-np.th-np.th-np body .mmfs.mmfs,html.th-np.th-np.th-np.th-np body .mm .mm-board.mm-board{background-color:var(--led-panel)!important;background-image:radial-gradient(rgba(255,255,255,.05) 1px,transparent 1.6px)!important;background-size:7px 7px!important;color:#EDEDED!important}
+html.th-np.th-np.th-np.th-np body .mm .mm-board.mm-board{border-radius:16px!important;border:2px solid #1D2026!important;box-shadow:inset 0 0 0 4px #0F1114,inset 0 0 40px rgba(0,0,0,.9),0 10px 24px -12px rgba(0,0,0,.7)!important;padding:12px!important}
+/* 시간: 주황 LED 점 글씨 */
+html body :is(.mmfs .fs-clock,.mm .mm-board .mm-clock){color:var(--led-amber)!important;-webkit-mask-image:var(--led-dot);mask-image:var(--led-dot);-webkit-mask-size:.075em .075em;mask-size:.075em .075em;text-shadow:none!important;font-variant-numeric:tabular-nums}
+html body .mmfs .fs-cl,html body .mm .mm-board .mm-mid{filter:drop-shadow(0 0 .12em rgba(255,170,40,.55)) drop-shadow(0 0 .02em rgba(255,200,90,.9))}
+html body .mm .mm-board .mm-mid{filter:drop-shadow(0 0 6px rgba(255,170,40,.5))}
+/* 하프타임 · 종료 때 시간 색 */
+html body :is(.mmfs .fs-clock,.mm .mm-board .mm-clock):is(.gk,.half,.ht){color:var(--led-green)!important}
+/* 전반 · 후반 표시: 초록 LED 글씨 */
+html body :is(.mmfs .fs-ph,.mm .mm-board .mm-ph){color:var(--led-green)!important;background:#0D1410!important;border:1px solid #1E3A26!important;text-shadow:0 0 8px rgba(75,255,122,.6)!important;letter-spacing:1px}
+/* 팀 칸: 검은 판 + 위쪽 팀 색 띠, 팀 이름은 흰 LED, 점수는 빨간 LED 점 글씨 */
+html.th-np.th-np.th-np.th-np body :is(.mmfs .fs-team,.mm .mm-board .mm-team):is(.fs-team,.mm-team){background:#0B0C0F!important;color:#F4F4F4!important;border:2px solid #1F232A!important;border-top:8px solid var(--tc)!important;box-shadow:inset 0 0 24px rgba(0,0,0,.85)!important;outline:none!important}
+html body :is(.mmfs .fs-team,.mm .mm-board .mm-team).tdk{border-top-color:#5A6170!important}
+html body :is(.mmfs .fs-nm,.mm .mm-board .mm-team b){color:#F4F4F4!important;text-shadow:0 0 8px rgba(255,255,255,.35)!important;letter-spacing:2px}
+html body :is(.mmfs .fs-sc,.mm .mm-board .mm-team em){color:var(--led-red)!important;filter:drop-shadow(0 0 .1em rgba(255,77,58,.6))}
+html body :is(.mmfs .fs-sc,.mm .mm-board .mm-team em)>i.led{font-style:normal;display:inline-block;-webkit-mask-image:var(--led-dot);mask-image:var(--led-dot);-webkit-mask-size:.08em .08em;mask-size:.08em .08em;font-variant-numeric:tabular-nums}
+html body .mm .mm-board .mm-team small{color:#BFC4CC!important;background:#16181D!important;border:1px solid #2A2E35!important;border-radius:999px;padding:2px 10px}
+/* 진행 막대 · 버튼: 전광판 하드웨어 느낌 */
+html body .mm .mm-board .mm-bar i{background:#16181D!important}
+html body .mm .mm-board .mm-bar b{background:var(--led-amber)!important;box-shadow:0 0 6px rgba(255,170,40,.7)}
+html body .mmfs :is(.fs-b,.fs-flip,.fs-x,.fs-wh,.fsw,.fs-top button){background:#121418!important;color:#E6E6E6!important;border:1.5px solid #2A2E35!important;box-shadow:none!important}
+html body .mmfs .fs-b.go{background:#1A140A!important;color:var(--led-amber)!important;border-color:#5A4214!important}
+html body .mmfs .fs-g{background:#15171C!important;color:#fff!important;border:1.5px solid var(--tc)!important;box-shadow:0 0 12px -2px var(--tc)!important}
+html body .mmfs .fs-ug{background:#121418!important;color:#9AA0A8!important;border:1.5px solid #2A2E35!important}
+html body .mmfs .fs-tt{color:#9AA0A8!important}
+html body .mm .mm-board :is(.mm-pptag,.mm-side,.mm-gtip){background:#121418!important;color:#D5D8DD!important;border:1px solid #2A2E35!important}
+/* 큰 시계: 글자 칸 고정 (숫자 · 콜론) */
+html body [data-bigclock] .ck-d{display:inline-block;width:.5em;text-align:center}
+html body [data-bigclock] .ck-c{display:inline-block;width:.26em;text-align:center}
+html body [data-bigclock] .ck-x{display:inline-block;width:.4em;text-align:center}
+html body .mmfs .fs-clock,html body .mm .mm-clock{letter-spacing:0!important;font-variant-numeric:normal}
+/* 크게 보기 아래 줄: 스코어 · 팀명 · 일시정지 · 종료 · 팀명 · 스코어, 그 아래 득점자 */
+html body .mmfs .fs-main.fs-main{grid-template-rows:minmax(0,1fr) auto auto!important;grid-template-areas:"cl cl cl" "h mid a" "gl gl gl"!important}
+html body .mmfs .fs-main.flip.fs-main{grid-template-areas:"cl cl cl" "h mid a" "gl gl gl"!important}
+html.th-np.th-np.th-np.th-np body .mmfs .fs-team.fsv2.fsv2{display:flex!important;flex-direction:row!important;align-items:center!important;gap:clamp(10px,2vw,28px)!important;padding:8px clamp(12px,2vw,28px)!important}
+html body .mmfs .fs-team.fsv2.l{justify-content:flex-start!important}
+html body .mmfs .fs-team.fsv2.r{justify-content:flex-end!important}
+html body .mmfs .fs-team.fsv2.tap{cursor:pointer}
+html body .mmfs .fs-team.fsv2.tap:active{transform:scale(.98)}
+html body .mmfs .fs-team.fsv2 .fs-sc{font-size:clamp(56px,min(14vh,9vw),170px)!important;line-height:1!important;font-family:var(--latin);font-style:normal}
+html body .mmfs .fs-team.fsv2 .fs-nm{font-size:clamp(22px,min(5vh,3.4vw),56px)!important;line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+html body .mmfs .fs-mid{align-self:center}
+html body .mmfs .fs-gl{grid-area:gl;display:grid;grid-template-columns:1fr 1fr;gap:clamp(8px,2vw,24px);min-height:0;max-height:22vh;overflow:auto}
+html body .mmfs .fs-gl ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px 14px;align-content:flex-start}
+html body .mmfs .fs-gl ul.r{justify-content:flex-end}
+html body .mmfs .fs-gl li{display:inline-flex;align-items:center;gap:6px;padding:4px 6px 4px 12px;border-radius:8px;background:#0E1013;border:1px solid #23272E;font-size:clamp(14px,2.2vh,20px);color:#E8E8E8}
+html body .mmfs .fs-gl li b{font-weight:800}
+html body .mmfs .fs-gl li em{font-style:normal;color:var(--led-amber);font-family:var(--latin);letter-spacing:.5px}
+html body .mmfs .fs-gl li small{font-size:.75em;color:#FF8A7A}
+html body .mmfs .fs-gl .fs-gx{width:24px;height:24px;border-radius:6px;border:0;background:#1A1D22;color:#9AA0A8;font-size:12px;cursor:pointer}
+@media (orientation:portrait){
+  html body .mmfs .fs-main.fs-main,html body .mmfs .fs-main.flip.fs-main{grid-template-columns:1fr 1fr!important;grid-template-rows:minmax(0,1fr) auto auto auto!important;grid-template-areas:"cl cl" "mid mid" "h a" "gl gl"!important}
+  html.th-np.th-np.th-np.th-np body .mmfs .fs-team.fsv2.fsv2{flex-direction:column!important;gap:2px!important}
+  html body .mmfs .fs-team.fsv2 .fs-nm{order:2}
+  html body .mmfs .fs-team.fsv2 .fs-sc{font-size:clamp(56px,16vw,120px)!important}
+  html body .mmfs .fs-gl ul.r{justify-content:flex-start}
+}
+html body .mmfs .fs-clock{-webkit-mask-size:.042em .042em!important;mask-size:.042em .042em!important}
+/* 전광판 '느낌'만: 점 글씨 · 점 격자 없이 깔끔한 숫자 + 은은한 빛 */
+html.th-np.th-np.th-np.th-np body .mmfs.mmfs,html.th-np.th-np.th-np.th-np body .mm .mm-board.mm-board{background-image:none!important;background-color:#08090C!important}
+html body :is(.mmfs .fs-clock,.mm .mm-board .mm-clock),html body :is(.mmfs .fs-sc,.mm .mm-board .mm-team em)>i.led{-webkit-mask-image:none!important;mask-image:none!important}
+html body :is(.mmfs .fs-clock,.mm .mm-board .mm-clock){color:#FFD27A!important}
+html body .mmfs .fs-cl{filter:drop-shadow(0 0 .08em rgba(255,190,80,.35))!important}
+html body .mm .mm-board .mm-mid{filter:drop-shadow(0 0 6px rgba(255,190,80,.3))!important}
+html body :is(.mmfs .fs-sc,.mm .mm-board .mm-team em){color:#FFFFFF!important;filter:drop-shadow(0 0 .08em rgba(255,255,255,.3))!important}

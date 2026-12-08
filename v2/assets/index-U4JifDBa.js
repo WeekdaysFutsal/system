@@ -190,7 +190,7 @@ function courtMs(s, c) {
 const recTeams = (n) => n >= 22 ? 4 : n >= 13 ? 3 : 2;
 const PAIRS = [["A", "B"], ["B", "C"], ["C", "A"]];
 const STAGES = [["apply", "신청"], ["captain", "주장"], ["draft", "드래프트"], ["trade", "밸런스 조정"], ["notice", "공지"], ["match", "경기"]];
-const APP_VERSION = "0.6.107";
+const APP_VERSION = "0.6.108";
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 };
 const PALETTE = CFG.colors || [{ name: "BLUE", color: "#1E46C8" }, { name: "BLACK", color: "#16181C" }, { name: "RED", color: "#D7263D" }, { name: "WHITE", color: "#F2F3F5" }, { name: "YELLOW", color: "#F5C518" }, { name: "GREEN", color: "#1E9E57" }];
 const NEUTRAL = { A: "#5B6573", B: "#8A939E", C: "#B3BAC4", D: "#4A5260" };
@@ -4703,6 +4703,7 @@ function viewSheet() {
   return h;
 }
 const CHANGELOG = [
+  ["0.6.108", "2026.12.08", ["경기모드 점수판 · 크게 보기: 전광판 느낌으로 (검은 판 · 은은하게 빛나는 숫자 · 팀 색 띠)", "크게 보기: + 골 · − 버튼 없애고 아래 줄을 스코어 · 팀명 · 일시정지 · 종료 · 팀명 · 스코어 순으로 — 팀 칸을 누르면 득점자 선택", "크게 보기: 아래에 팀별 득점자 목록 (✕로 골 취소)", "시계: 숫자마다 고정 칸이라 시간이 바뀌어도 숫자 자리와 가운데 : 위치가 그대로"]],
   ["0.6.107", "2026.12.08", ["경기모드 크게 보기: 아래 떠 있는 메뉴 숨김", "경기모드 크게 보기에서도 + 골을 누르면 득점자 선택 창이 점수판 위에 뜸 (선수 · 자책골 선택)"]],
   ["0.6.106", "2026.12.08", ["[운영진] 가상 테스트 › 경기모드: 대진 · 경기 시간을 정해도 다시 대진 고르기로 돌아가던 문제 수정 → 경기 시작 · 골 기록 · 크게 보기까지 그대로 해 볼 수 있음"]],
   ["0.6.105", "2026.12.08", ["나이트 피치 · 화이트: 포인트 색을 아쿠아에서 바이올렛으로 (버튼 · 강조 글씨 · 선택 표시 · 하단 메뉴 등) — 크리스마스는 그대로"]],
@@ -11511,7 +11512,7 @@ function fsFit() {
   if (!bw || !bh) return;
   el.style.fontSize = "100px";
   const w2 = el.scrollWidth || 1, h = el.offsetHeight || 1;
-  const k = Math.min(bw * 0.96 / w2, bh * 0.94 / h);
+  const k = Math.min(bw * 0.86 / w2, bh * 0.9 / h);
   el.style.fontSize = Math.max(40, Math.floor(100 * k)) + "px";
 }
 addEventListener("resize", () => requestAnimationFrame(fsFit));
@@ -11569,10 +11570,14 @@ function fsWhBtn() {
   const on = fsWhOn();
   return `<button class="fs-flip fs-wh ${on ? "on" : "off"}" data-act="fswh" aria-pressed="${on}" title="이 기기에서 휘슬 소리">${on ? '🔊<span class="fs-lt"> 휘슬 켜짐</span>' : '🔇<span class="fs-lt"> 휘슬 꺼짐 ·</span> 켜기'}</button>`;
 }
-function fsBoard({ H, A, hs, as, clockAttr, phaseAttr, time, label, phase, ctl, goals, goal, ungoal, ctlBtns, title }) {
-  const side = (T, sc, k) => `<div class="fs-team fs-${k}" style="--tc:${T.color};--ti:${inkOn(T.color)}"><div class="fs-tx"><b class="fs-nm">${esc(T.name)}</b><em class="fs-sc">${sc}</em></div>${goals ? `<div class="fs-gb"><button class="fs-g" ${goal(k)}>+ 골</button><button class="fs-ug" ${ungoal(k)} ${sc ? "" : "disabled"} aria-label="${esc(T.name)} 골 취소">−</button></div>` : ""}</div>`;
+function fsBoard({ H, A, hs, as, clockAttr, phaseAttr, time, label, phase, ctl, goals, goal, ungoal, ctlBtns, title, glist }) {
+  const side = (T, sc, k) => {
+    const left = k === "h" !== !!S.fsFlip;
+    const scH = `<em class="fs-sc"><i class="led">${sc}</i></em>`, nmH = `<b class="fs-nm">${esc(T.name)}</b>`;
+    return `<div class="fs-team fs-${k} fsv2 ${left ? "l" : "r"}${goals ? " tap" : ""}" style="--tc:${T.color};--ti:${inkOn(T.color)}" ${goals ? `${goal(k)} role="button" aria-label="${esc(T.name)} 골 기록"` : ""}>${left ? scH + nmH : nmH + scH}</div>`;
+  };
   return `<div class="mmfs" role="dialog" aria-label="전체화면 점수판"><div class="fs-top"><span class="fs-tt">${title}</span><span class="fs-ph" ${phaseAttr}>${label}</span>${fsWhBtn()}<button class="fs-flip ${S.fsFlip ? "on" : ""}" data-act="fsflip" aria-pressed="${!!S.fsFlip}" title="이 기기 화면에서만 두 팀 자리를 바꿈">⇄<span class="fs-lt"> ${S.fsFlip ? "좌우 바뀜" : "좌우 바꾸기"}</span></button><button class="fs-x" data-act="fsoff" aria-label="전체화면 닫기">✕</button></div>
-    <div class="fs-main${S.fsFlip ? " flip" : ""}"><div class="fs-cl"><div class="fs-clock mm-clock ${phase}" ${clockAttr}>${time}</div></div>${side(H, hs, "h")}<div class="fs-mid">${ctl && ctlBtns ? `<div class="fs-ctl">${ctlBtns}</div>` : ""}</div>${side(A, as, "a")}</div></div>`;
+    <div class="fs-main${S.fsFlip ? " flip" : ""}"><div class="fs-cl"><div class="fs-clock mm-clock ${phase}" ${clockAttr} data-t="${time}">${clkHTML(time)}</div></div>${side(H, hs, "h")}<div class="fs-mid">${ctl && ctlBtns ? `<div class="fs-ctl">${ctlBtns}</div>` : ""}</div>${side(A, as, "a")}${glist || ""}</div></div>`;
 }
 function fsSched(s, ctl) {
   const ms = sessMatches(s.date);
@@ -11585,7 +11590,13 @@ function fsSched(s, ctl) {
   const run = !!m.timer?.running;
   const key = (k) => k === "h" ? m.home : m.away;
   const ctlBtns = m.status === "pending" ? `<button class="fs-b go" data-act="mmstart" data-id="${m.id}">▶ 시작</button>` : m.status === "live" ? `${run ? `<button class="fs-b" data-act="mmpause" data-id="${m.id}">일시정지</button>` : `<button class="fs-b go" data-act="mmresume" data-id="${m.id}">▶ 재개</button>`}<button class="fs-b" data-act="mmend" data-id="${m.id}">종료</button>` : "";
-  return fsBoard({ H, A, hs, as, clockAttr: `data-bigclock="${m.id}"`, phaseAttr: `data-phase="${m.id}"`, time: ci.time, label: ci.label, phase: ci.phase, ctl, goals: ctl && (m.status === "live" || m.status === "done" && S.mmSel === m.id), goal: (k) => `data-act="mmgpop" data-id="${m.id}" data-k="${key(k)}"`, ungoal: (k) => `data-act="mmungoal" data-id="${m.id}" data-k="${key(k)}"`, ctlBtns, title: `${m.round}라운드 · ${m.n}경기 / 9` });
+  return fsBoard({ H, A, hs, as, clockAttr: `data-bigclock="${m.id}"`, phaseAttr: `data-phase="${m.id}"`, time: ci.time, label: ci.label, phase: ci.phase, ctl, goals: ctl && (m.status === "live" || m.status === "done" && S.mmSel === m.id), goal: (k) => `data-act="mmgpop" data-id="${m.id}" data-k="${key(k)}"`, ungoal: (k) => `data-act="mmungoal" data-id="${m.id}" data-k="${key(k)}"`, ctlBtns, title: `${m.round}라운드 · ${m.n}경기 / 9`, glist: fsGoals(s, m, ctl) });
+}
+function fsGoals(s, m, ctl) {
+  const evs = Object.entries(S.events).filter(([, e]) => e.match === m.id).sort((a, b) => (a[1].sec || 0) - (b[1].sec || 0) || (a[1].at || 0) - (b[1].at || 0));
+  const lk = S.fsFlip ? m.away : m.home, rk = S.fsFlip ? m.home : m.away;
+  const col = (k) => evs.filter(([, e]) => e.team === k).map(([id, e]) => `<li><b>${e.scorer ? esc(pname(e.scorer)) : "선수 미지정"}</b>${e.og ? "<small>자책</small>" : ""}<em>${e.sec != null ? `${Math.floor(e.sec / 60)}:${p2(e.sec % 60)}` : ""}</em>${ctl ? `<button class="fs-gx" data-act="mmdelg" data-e="${id}" aria-label="이 골 취소">✕</button>` : ""}</li>`).join("");
+  return `<div class="fs-gl"><ul class="l">${col(lk)}</ul><ul class="r">${col(rk)}</ul></div>`;
 }
 async function mmSetTeams(m, nh, na) {
   const s = S.sessions[m.session];
@@ -11750,16 +11761,16 @@ function mmPlayView(s, ctl) {
   const canGoal = ctl && (m.status === "live" || editing);
   const tbtn = (k, sc, side) => {
     const T2 = team(s, k);
-    return canGoal ? `<button class="mm-team goal" style="--tc:${T2.color};--ti:${inkOn(T2.color)}" data-act="mmgpop" data-id="${m.id}" data-k="${k}" aria-label="${esc(T2.name)} 골 기록"><b>${esc(T2.name)}</b><em>${sc}</em><small>＋ 골</small></button>` : `<div class="mm-team" style="--tc:${T2.color};--ti:${inkOn(T2.color)}"><b>${esc(T2.name)}</b><em>${sc}</em></div>`;
+    return canGoal ? `<button class="mm-team goal" style="--tc:${T2.color};--ti:${inkOn(T2.color)}" data-act="mmgpop" data-id="${m.id}" data-k="${k}" aria-label="${esc(T2.name)} 골 기록"><b>${esc(T2.name)}</b><em><i class="led">${sc}</i></em><small>＋ 골</small></button>` : `<div class="mm-team" style="--tc:${T2.color};--ti:${inkOn(T2.color)}"><b>${esc(T2.name)}</b><em><i class="led">${sc}</i></em></div>`;
   };
   const fresh = ms.every((x) => x.status === "pending");
   const setup = ctl && !editing ? fresh ? `<div class="mm-setup"><div><b>⚙️ 오늘 경기 설정</b><small>${NG(s)}경기 · 전반 ${T.h1 / 60}분 · 하프타임 ${T.gk}초 · 후반 ${T.h2 / 60}분</small></div><div class="mm-setup-b"><button class="btn sm primary" data-act="mmsetup" data-v="setup">바꾸기</button></div></div>` : "" : "";
   let h = `<div class="mm-play">${setup}${editing ? `<div class="mm-edit">✏️ <b>${m.n}경기(종료) 점수 수정 중</b><button class="btn sm" data-act="mmsel" data-id="">현재 경기로 ›</button></div>` : ""}<div class="mm-meta"><span>${nT(s) === 2 ? "" : nC(s) === 2 ? mcourt(m) + "구장 · " : m.round + "라운드 · "}${m.n}경기 <small>/ ${NG(s)}</small> <button class="fsbtn" data-act="fson">⛶ 크게 보기</button></span>${ctl ? `<span class="mm-setl"><button class="linkbtn" data-act="mmsetup" data-v="setup">⚙ ${NG(s)}경기 · ${T.h1 / 60}+${T.gk}″+${T.h2 / 60}</button></span>` : `<span class="muted">⏱ ${T.h1 / 60}+${T.gk}″+${T.h2 / 60}</span>`}</div>
     <div class="mm-board ${canGoal ? "gl" : ""}">${canPair ? `<button class="mm-pptag ${m.status}" data-act="mmpp" data-id="${m.id}">⇅ ${m.status === "pending" ? "대진 선택" : "대진 변경"}</button>` : ""}${canGoal ? '<span class="mm-gtip">골이 들어가면 그 팀 점수를 누름</span>' : ""}${tbtn(m.home, hs)}
-      <div class="mm-mid"><div class="mm-clock ${ci.phase}" data-bigclock="${m.id}">${ci.time}</div><div class="mm-ph" data-phase="${m.id}">${ci.label}</div>
+      <div class="mm-mid"><div class="mm-clock ${ci.phase}" data-bigclock="${m.id}" data-t="${ci.time}">${clkHTML(ci.time)}</div><div class="mm-ph" data-phase="${m.id}">${ci.label}</div>
         <div class="mm-bar">${[0, 1, 2].map((i) => `<i class="${i === 1 ? "gk" : ""}"><b data-seg="${m.id}:${i}"></b></i>`).join("")}</div>${ctl && m.status === "pending" ? `<button class="mm-side" data-act="mmsidesw" data-id="${m.id}" aria-label="양 팀 좌우 위치 바꾸기">⇄ 진영 변경</button>` : ""}</div>
       ${tbtn(m.away, as)}</div>
-    <div class="mm-mini"><span class="mmi-t" style="--tc:${H.color};--ti:${inkOn(H.color)}" ${canGoal ? `data-act="mmgpop" data-id="${m.id}" data-k="${m.home}" role="button"` : ""}><b>${esc(H.name)}</b><em>${hs}</em></span><span class="mmi-c"><i class="mm-clock ${ci.phase}" data-bigclock="${m.id}">${ci.time}</i><small data-phase="${m.id}">${ci.label}</small></span><span class="mmi-t r" style="--tc:${A.color};--ti:${inkOn(A.color)}" ${canGoal ? `data-act="mmgpop" data-id="${m.id}" data-k="${m.away}" role="button"` : ""}><em>${as}</em><b>${esc(A.name)}</b></span></div>
+    <div class="mm-mini"><span class="mmi-t" style="--tc:${H.color};--ti:${inkOn(H.color)}" ${canGoal ? `data-act="mmgpop" data-id="${m.id}" data-k="${m.home}" role="button"` : ""}><b>${esc(H.name)}</b><em>${hs}</em></span><span class="mmi-c"><i class="mm-clock ${ci.phase}" data-bigclock="${m.id}" data-t="${ci.time}">${clkHTML(ci.time)}</i><small data-phase="${m.id}">${ci.label}</small></span><span class="mmi-t r" style="--tc:${A.color};--ti:${inkOn(A.color)}" ${canGoal ? `data-act="mmgpop" data-id="${m.id}" data-k="${m.away}" role="button"` : ""}><em>${as}</em><b>${esc(A.name)}</b></span></div>
     <div class="mm-ctl">${!ctl ? allDone ? `<div class="mm-done">🎉 ${nC(s) === 2 ? mmC(s) + "구장 " + ms.length : "오늘 " + NG(s)}경기가 모두 끝남!</div>` : "" : editing ? "" : m.status === "pending" ? `<button class="btn primary mm-big cta" data-act="mmstart" data-id="${m.id}">▶ 경기 시작</button>` : m.status === "live" ? `${run ? `<button class="btn mm-big" data-act="mmpause" data-id="${m.id}">⏸ 일시정지</button>` : `<button class="btn primary mm-big" data-act="mmresume" data-id="${m.id}">▶ 재개</button>`}<button class="btn ${ci.phase === "full" ? "primary" : ""} mm-big" data-act="mmend" data-id="${m.id}">경기 종료</button>` : allDone ? `<div class="mm-done">🎉 ${nC(s) === 2 ? mmC(s) + "구장 " + ms.length : "오늘 " + NG(s)}경기가 모두 끝남!</div>` : ""}</div>
     ${mmDash(s, m, ms, curM, ctl)}
     ${ctl ? '<button class="btn danger block mm-reset" data-act="mmreset">⟲ 경기 세팅 초기화</button>' : ""}
@@ -12624,6 +12635,7 @@ document.addEventListener("compositionend", (e) => {
     if (!S.composing) render();
   }, 0);
 });
+const clkHTML = (t2) => [...String(t2)].map((ch) => `<span class="${/\d/.test(ch) ? "ck-d" : ch === ":" ? "ck-c" : "ck-x"}">${ch}</span>`).join("");
 function tick() {
   const cache = {};
   const ci = (id) => cache[id] || (cache[id] = S.matches[id] ? clockInfo(M(id)) : null);
@@ -12631,7 +12643,12 @@ function tick() {
     const id = el.dataset.clock || el.dataset.bigclock;
     const c = ci(id);
     if (!c) return;
-    if (el.textContent !== c.time) el.textContent = c.time;
+    if (el.dataset.bigclock) {
+      if (el.dataset.t !== c.time) {
+        el.innerHTML = clkHTML(c.time);
+        el.dataset.t = c.time;
+      }
+    } else if (el.textContent !== c.time) el.textContent = c.time;
     if (el.dataset.bigclock) {
       el.classList.toggle("over", !!c.over);
       el.classList.toggle("gk", c.phase === "gk" || c.phase === "rest");
