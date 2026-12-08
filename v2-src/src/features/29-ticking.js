@@ -1,7 +1,9 @@
+/* 0.6.108 큰 시계: 글자마다 고정 폭 칸 → 숫자가 바뀌어도 자리 · 가운데 ':' 위치가 그대로 */
+const clkHTML = t => [...String(t)].map(ch => `<span class="${/\d/.test(ch) ? 'ck-d' : ch === ':' ? 'ck-c' : 'ck-x'}">${ch}</span>`).join('');
 /* ───────── ticking ───────── */
 function tick() {
   const cache = {}; const ci = id => cache[id] || (cache[id] = S.matches[id] ? clockInfo(M(id)) : null);
-  document.querySelectorAll('[data-clock],[data-bigclock]').forEach(el => { const id = el.dataset.clock || el.dataset.bigclock; const c = ci(id); if (!c) return; if (el.textContent !== c.time) el.textContent = c.time; if (el.dataset.bigclock) { el.classList.toggle('over', !!c.over); el.classList.toggle('gk', c.phase === 'gk' || c.phase === 'rest') } });
+  document.querySelectorAll('[data-clock],[data-bigclock]').forEach(el => { const id = el.dataset.clock || el.dataset.bigclock; const c = ci(id); if (!c) return; if (el.dataset.bigclock) { if (el.dataset.t !== c.time) { el.innerHTML = clkHTML(c.time); el.dataset.t = c.time } } else if (el.textContent !== c.time) el.textContent = c.time; if (el.dataset.bigclock) { el.classList.toggle('over', !!c.over); el.classList.toggle('gk', c.phase === 'gk' || c.phase === 'rest') } });
   { const dd0 = new Date(nowS()).toDateString(); if (S.cdDay && S.cdDay !== dd0 && document.querySelector('.apday')) { S.cdDay = dd0; render() } S.cdDay = dd0 } // 날짜가 바뀌면(신청 당일 0시) 카운트다운으로 바꿈
   { let due = false; document.querySelectorAll('[data-cd]').forEach(el => { const left = +el.dataset.cd - nowS(); const v = cdTxt(left); if (el.textContent !== v) el.textContent = v; if (left <= 0 && el.closest('.apbig.soon, .apfloat.soon')) due = true }); if (due && Date.now() - (S.cdFlip || 0) > 400) { S.cdFlip = Date.now(); render() } } // 정각이 지났는데 아직 ‘열림’면 바로 다시 그림 (백그라운드 타이머 지연 대비)
   document.querySelectorAll('[data-phase]').forEach(el => { const c = ci(el.dataset.phase); if (c && el.textContent !== c.label) el.textContent = c.label });
