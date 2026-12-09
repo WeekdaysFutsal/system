@@ -304,7 +304,7 @@ document.addEventListener('click', async e => {
     case 'rdgo': if (!id) break; goResult(id); break;
     case 'denter': S.dIn = S.sid; render(); window.scrollTo(0, 0); break;
     case 'dexit': S.dIn = null; render(); window.scrollTo(0, 0); break;
-    case 'gohome': S.tab = S.admin ? 'todo' : 'mhome'; S.sub = null; S.detail = null; S.openMatch = null; S.sheet = null; S.step = null; render(); window.scrollTo(0, 0); break;
+    case 'gohome': S.tab = S.admin ? 'todo' : 'mhome'; S.mhv = 'home'; S.sub = null; S.detail = null; S.openMatch = null; S.sheet = null; S.step = null; render(); window.scrollTo(0, 0); break;
     case 'ntab': S.noticeTab = el.dataset.k; render(); window.scrollTo(0, 0); break;
     case 'parkadd': { if (!needAdmin()) break; const sid = id; const nm = document.getElementById('pk-nm').value.trim(), car = document.getElementById('pk-cr').value.replace(/\s+/g, ''); if (!nm || !car) { toast('이름과 차량번호를 입력하기.'); break }
       const pid = await ensurePlayer(nm); if (!pid) break; 
@@ -384,6 +384,7 @@ document.addEventListener('click', async e => {
     case 'pfont': { if (!needAdmin()) break; await setPosterFont(el.dataset.k || 'team', el.dataset.v); break }
     case 'apord': S.apord = el.dataset.v === 'time' ? 'time' : 'rank'; render(); break;
     case 'resv': S.resv = el.dataset.k; render(); break;
+    case 'mhv': S.mhv = el.dataset.k; render(); window.scrollTo(0, 0); break;
     case 'setv': S.setv = el.dataset.k; render(); window.scrollTo(0, 0); break;
     case 'memv': S.memv = el.dataset.k; render(); window.scrollTo(0, 0); break;
     case 'outkind': S.outKind = el.dataset.v; render(); break;

@@ -68,7 +68,7 @@ function viewMHome() {
     const body = S.sub === 'draft' ? (s.draftStatus === 'done' ? vTrade(s) : vDraft(s)) : S.sub === 'poster' ? vNotice(s) : vMatchDay(s);
     if (S.sub === 'draft' && S.dm && s.draftStatus !== 'done') return `<div class="dmroot">${eDraftBar(s)}${vDraft(s)}</div>`;
     return backbar('홈으로') + body } }
-  if (!S.sub) return viewEHome();
+  if (!S.sub) return subnav([['home', '다가오는 경기'], ['cal', '월간 일정']], S.mhv === 'cal' ? 'cal' : 'home', 'mhv') + (S.mhv === 'cal' ? viewSchedule() : viewEHome()); // 0.6.116 경기 탭 하위 메뉴
   const sid = nextSid(); let h = ''; const fit = S.dm; let dock = '';
   const rvDown0 = fit && !!sid && S.sessions[sid]?.draftStatus !== 'done' && (applyState(S.sessions[sid]).k !== 'none' || ['open', 'soon'].includes(sStatus(S.sessions[sid]).k)); const dd = myDrinkDue();
   const na = nextApplySid(sid); let naCard = '', naTop = false;
@@ -184,14 +184,14 @@ function viewSchedule() {
   const ym = S.schM || S.schSel.slice(0, 7); const [y, m] = ym.split('-').map(Number);
   const first = new Date(y, m - 1, 1), days = new Date(y, m, 0).getDate(), pad = first.getDay(), t = today(); const rows = Math.ceil((pad + days) / 7); const AM = applyMarks();
   let cells = ''; for (let i = 0; i < pad; i++) cells += '<span class="scd blank"></span>';
-  for (let d = 1; d <= days; d++) { const id = `${y}-${p2(m)}-${p2(d)}`; const s = S.sessions[id]; const wd = (pad + d - 1) % 7; const st = s ? sStatus(s) : null;
-    cells += `<button class="scd${s ? ' has st-' + st.k : ''}${AM[id] ? ' mk' : ''}${id === t ? ' today' : ''}${id === S.schSel ? ' sel' : ''}${id < t ? ' past' : ''}${wd === 0 ? ' sun' : wd === 6 ? ' sat' : ''}" data-act="schday" data-id="${id}" aria-pressed="${id === S.schSel}"><span class="dn">${d}</span>${s ? `<em class="ev"><b>${esc((s.time || '').slice(0, 5))}</b><small>${esc(venueShort(s))}</small></em>` : ''}${markHtml(AM[id])}</button>` }
+  for (let d = 1; d <= days; d++) { const id = `${y}-${p2(m)}-${p2(d)}`; const s = S.sessions[id]; const wd = (pad + d - 1) % 7; const st = s ? sStatus(s) : null; const me = s && S.auth && ['in', 'wait'].includes(applyState(s).k);
+    cells += `<button class="scd${s ? ' has st-' + st.k : ''}${me ? ' me' : ''}${AM[id] ? ' mk' : ''}${id === t ? ' today' : ''}${id === S.schSel ? ' sel' : ''}${id < t ? ' past' : ''}${wd === 0 ? ' sun' : wd === 6 ? ' sat' : ''}" data-act="schday" data-id="${id}" aria-pressed="${id === S.schSel}"><span class="dn">${d}</span>${s ? `<em class="ev"><b>${esc((s.time || '').slice(0, 5))}</b><small>${esc(venueShort(s))}</small></em>` : ''}${markHtml(AM[id])}</button>` }
   for (let i = pad + days; i < rows * 7; i++) cells += '<span class="scd blank"></span>';
-  const cnt = all.filter(id => id.startsWith(ym)).length;
-  const cal = `<div class="scal panel"><div class="cal-hd"><button data-act="schm" data-d="-1" aria-label="이전 달">‹</button><b>${y}년 ${m}월<small>${cnt ? ` · 경기 ${cnt}회` : ''}</small></b><button data-act="schm" data-d="1" aria-label="다음 달">›</button></div>
+  const cnt = all.filter(id => id.startsWith(ym)).length; const myN = S.auth ? all.filter(id => id.startsWith(ym) && ['in', 'wait'].includes(applyState(S.sessions[id]).k)).length : 0;
+  const cal = `<div class="scal panel"><div class="cal-hd"><button data-act="schm" data-d="-1" aria-label="이전 달">‹</button><b>${y}년 ${m}월<small>${cnt ? ` · 경기 ${cnt}회${myN ? ` · 내 신청 ${myN}회` : ''}` : ''}</small></b><button data-act="schm" data-d="1" aria-label="다음 달">›</button></div>
     <div class="scw">${'일월화수목금토'.split('').map((x, i) => `<span class="${i === 0 ? 'sun' : i === 6 ? 'sat' : ''}">${x}</span>`).join('')}</div>
     <div class="scgrid" style="grid-template-rows:repeat(${rows},minmax(0,1fr))">${cells}</div>
-    <div class="cal-leg"><span><i class="lg-open"></i>신청 중</span><span><i class="lg-game"></i>경기</span><span><i class="lg-done"></i>종료</span><span>📢 신청 개시</span><span>⏰ 신청 마감</span></div></div>`;
+    <div class="cal-leg"><span><i class="lg-open"></i>신청 중</span><span><i class="lg-game"></i>경기</span><span><i class="lg-done"></i>종료</span><span>📢 신청 개시</span><span>⏰ 신청 마감</span>${S.auth ? '<span><i class="lg-me"></i>내 신청</span>' : ''}</div></div>`;
   const sel = S.sessions[S.schSel];
   const det = sel ? schedCard(S.schSel, fit) : `<div class="panel sched"><p class="empty">${fmtDate(S.schSel)}에는 경기가 없음.<br>색칠된 날짜를 눌러 보기.</p></div>`;
   const dock = '';
