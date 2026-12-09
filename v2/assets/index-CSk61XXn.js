@@ -190,7 +190,7 @@ function courtMs(s, c) {
 const recTeams = (n) => n >= 22 ? 4 : n >= 13 ? 3 : 2;
 const PAIRS = [["A", "B"], ["B", "C"], ["C", "A"]];
 const STAGES = [["apply", "신청"], ["captain", "주장"], ["draft", "드래프트"], ["trade", "밸런스 조정"], ["notice", "공지"], ["match", "경기"]];
-const APP_VERSION = "0.6.115";
+const APP_VERSION = "0.6.116";
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 };
 const PALETTE = CFG.colors || [{ name: "BLUE", color: "#1E46C8" }, { name: "BLACK", color: "#16181C" }, { name: "RED", color: "#D7263D" }, { name: "WHITE", color: "#F2F3F5" }, { name: "YELLOW", color: "#F5C518" }, { name: "GREEN", color: "#1E9E57" }];
 const NEUTRAL = { A: "#5B6573", B: "#8A939E", C: "#B3BAC4", D: "#4A5260" };
@@ -4703,6 +4703,7 @@ function viewSheet() {
   return h;
 }
 const CHANGELOG = [
+  ["0.6.116", "2026.12.09", ["경기 탭에 「다가오는 경기 · 월간 일정」 하위 메뉴 추가 · 월간 달력에서 내가 신청한 날 ✓ 표시, 그달 경기·내 신청 횟수 요약"]],
   ["0.6.115", "2026.12.08", ["물당 영수증 등록 창이 다시 뜸 (2026년 경기 정산을 끄면서 함께 숨겨졌던 문제) · 홈 안내 · 경기 카드에서 등록 가능"]],
   ["0.6.114", "2026.12.08", ["크게 보기 스코어 숫자를 2배로 · 팀명도 조금 크게 (가로 화면)"]],
   ["0.6.113", "2026.12.08", ["크게 보기 스코어 카드 높이를 2배로 (가로 화면)"]],
@@ -6125,7 +6126,7 @@ function viewMHome() {
       return backbar("홈으로") + body;
     }
   }
-  if (!S.sub) return viewEHome();
+  if (!S.sub) return subnav([["home", "다가오는 경기"], ["cal", "월간 일정"]], S.mhv === "cal" ? "cal" : "home", "mhv") + (S.mhv === "cal" ? viewSchedule() : viewEHome());
   const sid = nextSid();
   let h = "";
   const fit = S.dm;
@@ -6385,14 +6386,16 @@ function viewSchedule() {
     const s = S.sessions[id];
     const wd = (pad + d - 1) % 7;
     const st = s ? sStatus(s) : null;
-    cells += `<button class="scd${s ? " has st-" + st.k : ""}${AM[id] ? " mk" : ""}${id === t2 ? " today" : ""}${id === S.schSel ? " sel" : ""}${id < t2 ? " past" : ""}${wd === 0 ? " sun" : wd === 6 ? " sat" : ""}" data-act="schday" data-id="${id}" aria-pressed="${id === S.schSel}"><span class="dn">${d}</span>${s ? `<em class="ev"><b>${esc((s.time || "").slice(0, 5))}</b><small>${esc(venueShort(s))}</small></em>` : ""}${markHtml(AM[id])}</button>`;
+    const me = s && S.auth && ["in", "wait"].includes(applyState(s).k);
+    cells += `<button class="scd${s ? " has st-" + st.k : ""}${me ? " me" : ""}${AM[id] ? " mk" : ""}${id === t2 ? " today" : ""}${id === S.schSel ? " sel" : ""}${id < t2 ? " past" : ""}${wd === 0 ? " sun" : wd === 6 ? " sat" : ""}" data-act="schday" data-id="${id}" aria-pressed="${id === S.schSel}"><span class="dn">${d}</span>${s ? `<em class="ev"><b>${esc((s.time || "").slice(0, 5))}</b><small>${esc(venueShort(s))}</small></em>` : ""}${markHtml(AM[id])}</button>`;
   }
   for (let i = pad + days; i < rows * 7; i++) cells += '<span class="scd blank"></span>';
   const cnt = all.filter((id) => id.startsWith(ym)).length;
-  const cal = `<div class="scal panel"><div class="cal-hd"><button data-act="schm" data-d="-1" aria-label="이전 달">‹</button><b>${y}년 ${m}월<small>${cnt ? ` · 경기 ${cnt}회` : ""}</small></b><button data-act="schm" data-d="1" aria-label="다음 달">›</button></div>
+  const myN = S.auth ? all.filter((id) => id.startsWith(ym) && ["in", "wait"].includes(applyState(S.sessions[id]).k)).length : 0;
+  const cal = `<div class="scal panel"><div class="cal-hd"><button data-act="schm" data-d="-1" aria-label="이전 달">‹</button><b>${y}년 ${m}월<small>${cnt ? ` · 경기 ${cnt}회${myN ? ` · 내 신청 ${myN}회` : ""}` : ""}</small></b><button data-act="schm" data-d="1" aria-label="다음 달">›</button></div>
     <div class="scw">${"일월화수목금토".split("").map((x, i) => `<span class="${i === 0 ? "sun" : i === 6 ? "sat" : ""}">${x}</span>`).join("")}</div>
     <div class="scgrid" style="grid-template-rows:repeat(${rows},minmax(0,1fr))">${cells}</div>
-    <div class="cal-leg"><span><i class="lg-open"></i>신청 중</span><span><i class="lg-game"></i>경기</span><span><i class="lg-done"></i>종료</span><span>📢 신청 개시</span><span>⏰ 신청 마감</span></div></div>`;
+    <div class="cal-leg"><span><i class="lg-open"></i>신청 중</span><span><i class="lg-game"></i>경기</span><span><i class="lg-done"></i>종료</span><span>📢 신청 개시</span><span>⏰ 신청 마감</span>${S.auth ? '<span><i class="lg-me"></i>내 신청</span>' : ""}</div></div>`;
   const sel = S.sessions[S.schSel];
   const det = sel ? schedCard(S.schSel, fit) : `<div class="panel sched"><p class="empty">${fmtDate(S.schSel)}에는 경기가 없음.<br>색칠된 날짜를 눌러 보기.</p></div>`;
   const dock = "";
@@ -14832,6 +14835,7 @@ ${ids.slice(0, 8).map(pname).join(", ")}${ids.length > 8 ? " …" : ""}
       break;
     case "gohome":
       S.tab = S.admin ? "todo" : "mhome";
+      S.mhv = "home";
       S.sub = null;
       S.detail = null;
       S.openMatch = null;
@@ -15331,6 +15335,11 @@ ${ids.slice(0, 8).map(pname).join(", ")}${ids.length > 8 ? " …" : ""}
     case "resv":
       S.resv = el.dataset.k;
       render();
+      break;
+    case "mhv":
+      S.mhv = el.dataset.k;
+      render();
+      window.scrollTo(0, 0);
       break;
     case "setv":
       S.setv = el.dataset.k;

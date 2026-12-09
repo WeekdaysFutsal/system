@@ -5059,3 +5059,9 @@ html body .mmfs .fs-team.fsv2 .fs-nm{line-height:1!important;padding-top:.06em!i
   html body .mmfs .fs-team.fsv2 .fs-sc{font-size:clamp(88px,min(20vh,14vw),240px)!important;line-height:.95!important}
   html body .mmfs .fs-team.fsv2 .fs-nm{font-size:clamp(26px,min(6.5vh,4.2vw),70px)!important}
 }
+
+/* 0.6.116 회원 월간 일정: 내가 신청한 날 ✓ 표시 */
+.scd.me{position:relative;overflow:visible}
+.scd.me::after{content:"✓";position:absolute;top:-5px;right:-4px;width:17px;height:17px;border-radius:50%;background:#FFD21F;color:#0B1E5B;font:900 11px/17px var(--body);text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.35);z-index:2;pointer-events:none}
+.cal-leg .lg-me{background:#FFD21F;border-radius:50%}
+.subnav+.schfit{top:calc(var(--abh,60px) + 58px)}
