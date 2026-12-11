@@ -57,7 +57,7 @@ async function saveParking(sid, pid, car) {
 }
 function dutySheet(sid) {
   const s = S.sessions[sid]; const ps = byName(participants(s)); const d = s.duty || {};
-  if (!applyClosed(s)) { const lst = k => { const ids = dutyReqs(s, k); return (ids.length ? `<div class="dpick">${ids.map((id, i) => `<span class="chip req"><small class="muted">${i + 1}</small> ${esc(pname(id))}${participants(s).includes(id) ? '' : ' <small class="muted">대기</small>'}</span>`).join('')}</div>` : '<p class="muted" style="margin:6px 0 0">아직 신청한 회원이 없음.</p>') + ((d[k] || []).length ? `<div class="dset"><small class="muted">이미 지정됨 · 눌러서 빼기</small><div class="dpick">${(d[k] || []).map(id => `<button class="chip sel" data-act="dutytog" data-sid="${sid}" data-kind="${k}" data-id="${id}" aria-label="${esc(pname(id))} 지정 취소">${esc(pname(id))} ✕</button>`).join('')}</div></div>` : '') };
+  if (!applyClosed(s)) { const lst = k => { const ids = dutyReqs(s, k); return (ids.length ? `<div class="dpick">${ids.map((id, i) => `<span class="chip req"><small class="muted">${i + 1}</small> ${esc(pname(id))}${participants(s).includes(id) ? '' : ' <small class="muted">대기</small>'}</span>`).join('')}</div>` : '<p class="muted" style="margin:6px 0 0">아직 신청한 회원이 없음.</p>') + ((d[k] || []).length ? `<div class="dset"><small class="muted">이미 지정됨 · × 누르면 바로 빠짐</small> ${xns(sid, k, d[k])}</div>` : '') };
     return `<h4>${fmtDate(sid)} 공당 · 물당 신청 현황${ib(`회원들이 신청한 순서. 대기자의 신청은 선발되면 후보에 들어감. 경기 신청이 마감되면 이 창에서 신청자 중에서 확정할 수 있음.`)}</h4>
     <div class="panel pad"><b class="dk">⚽ 공 당번 신청 <small>${dutyReqs(s, 'ball').length}명</small></b>${lst('ball')}</div><div style="height:10px"></div>
     <div class="panel pad"><b class="dk">🥤 음료 당번 신청 <small>${dutyReqs(s, 'drink').length}명</small></b>${lst('drink')}</div>` }
@@ -140,3 +140,14 @@ function dutyLogSheet(sh) { const L = sh.list; let h = `<h4>🔒 공당·물당 
   const nm = ids => (ids || []).length ? ids.map(p => esc(pname(p))).join(', ') : '-'; const tm = t => { const d = new Date(t); return `${d.getMonth() + 1}.${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}:${String(d.getSeconds()).padStart(2, '0')}` };
   return h + `<div class="dlog">${L.map(e => `<div class="dlog-r ${['add', 'del'].includes(e.act) ? 'man' : ''}"><div class="dlog-h"><b>${e.kind === 'drink' ? '물당' : '공당'} · ${DLOG_ACT[e.act] || e.act}${e.who ? ` <em>${esc(pname(e.who))}</em>` : ''}</b><small class="tn">${tm(e.at)} · ${esc(e.byName || '-')}</small></div>
     <p>결과: <b>${nm(e.after)}</b>${e.task ? ` <small>(${Object.entries(e.task).map(([p, t]) => `${esc(pname(p))} ${esc(t)}`).join(' · ')})</small>` : ''}</p><p class="muted">이전: ${nm(e.before)} · 신청자 ${(e.req || []).length}명${(e.req || []).length ? `(${nm(e.req)})` : ''} · 후보 ${e.pool}명 · 인원 ${e.n}명</p></div>`).join('')}</div>` }
+
+/* 0.6.121 지정 이름 옆 ×: 누르면 확인 없이 바로 빠짐 (구장 예약자 · 경기 운영자 · 공당 · 물당 · 주차 당첨 · 주장) */
+function xCan() { return !!S.admin && !hiddenRO() }
+function xb(sid, f, id) { return xCan() && id ? `<button type="button" class="xn-x" data-act="xdel" data-sid="${sid}" data-f="${f}" data-id="${id}" aria-label="${esc(pname(id))} 빼기" title="빼기">×</button>` : '' }
+function xns(sid, f, ids, empty = '-') { const L = (ids || []).filter(p => p && S.players[p]); return L.length ? `<span class="xns">${L.map(id => `<span class="xn"><b>${esc(pname(id))}</b>${xb(sid, f, id)}</span>`).join('')}</span>` : empty }
+async function xDel(sid, f, id) { const ss = S.sessions[sid]; if (!ss || !id) return; let up, lg = null;
+  if (f.startsWith('cap:')) { const k = f.slice(4); if (ss.captains?.[k] !== id) return; up = { [`captains.${k}`]: null, [`captainTokens.${k}`]: null } }
+  else if (f === 'ball' || f === 'drink') { const b0 = (ss.duty?.[f] || []).slice(); const nx = b0.filter(x => x !== id); up = { [`duty.${f}`]: nx }; if (f === 'drink' && drinkItems(ss).length) { const tk = drinkAssign(ss, nx, true); if (tk) up.drinkTask = tk } lg = [b0, nx] }
+  else if (f === 'p0' || f === 'ops' || f === 'parkWin') { const a0 = ss[f] || []; up = { [f]: nC(ss) === 2 && f !== 'parkWin' ? a0.map(x => x === id ? '' : x) : a0.filter(x => x !== id) } }
+  else return;
+  if (await w(() => S.store.update(sp(sid), up), `${pname(id)} 님을 뺌.`) && lg) dutyLog(sid, f, 'del', lg[0], lg[1], { who: id }) }

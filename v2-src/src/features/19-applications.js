@@ -17,7 +17,7 @@ function rosterOf(id) { const x = S.sessions[id]; if (!x) return []; const tp = 
 function prevSessionId(s) { const ids = Object.keys(S.sessions).filter(id => id < s.date && (!isBase(s) || isBase(S.sessions[id]))).sort().reverse(); return ids.find(id => rosterOf(id).length) || null }
 // 0.5.0부터 경기 운영자는 신청을 다 받은 뒤(마감 후) 참가자 중에서 운영진이 지정해요 → 자동 신청·0순위 없음. 그 전에 신청이 열린 경기는 예전 규칙(운영자 자동 0순위) 그대로
 const OPS_RULE_AT = '2026-11-29T00:00'; function opsAuto(s) { return !!(s && s.applyOpen && s.applyOpen < OPS_RULE_AT) }
-function opsLocked(s) { return !opsAuto(s) && s.stage === 'apply' && !!s.applyClose && nowS() < dt(s.applyClose).getTime() } // 신청 마감 전에는 경기 운영자를 정하지 않음
+function opsLocked(s) { return false; /* 0.6.121 신청 마감 전에도 경기 운영자를 지정할 수 있음 */ return !opsAuto(s) && s.stage === 'apply' && !!s.applyClose && nowS() < dt(s.applyClose).getTime() } // 신청 마감 전에는 경기 운영자를 정하지 않음
 function staffSet(s) { return new Set([...(s.p0 || []), ...(opsAuto(s) ? s.ops || [] : [])]) } // 0순위: 그 경기의 구장 예약자(직접 신청 시)만 (예전 경기는 경기 운영자도)
 function autoIds(s) { return opsAuto(s) ? [...new Set([...(s.ops || [])])].filter(id => S.players[id]) : [] } // 구장 예약자는 직접 신청해야 0순위(0.21.17)
 function opsPool(s) { const L = s.stage === 'apply' && hasApps(s) ? classify(s).sel.map(r => r.pid) : (s.applicants || []); return [...new Set(L)].filter(p => p && S.players[p]) }
