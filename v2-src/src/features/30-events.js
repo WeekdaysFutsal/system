@@ -338,7 +338,7 @@ document.addEventListener('click', async e => {
         else if (!now && amtNew != null) up[`settle.payout.${x.pid}.amt`] = amtNew });
       if (!Object.keys(up).length) { S.sheet = null; S.feeDraft = null; render(); break }
       if (await w(() => S.store.update(sp(id), up), '구장 예약비 · 사례금을 저장함.')) { S.sheet = null; S.feeDraft = null; render() } break }
-    case 'opsclear': { if (!needAdmin()) break; const ss = S.sessions[id]; if (!ss || !confirm(`${idsToNames(ss.ops)} 님의 경기 운영자 지정을 취소할까요?`)) break; await w(() => S.store.update(sp(id), { ops: [] }), '경기 운영자 지정을 취소함.'); break }
+    case 'opsclear': { if (!needAdmin()) break; const ss = S.sessions[id]; if (!ss || !confirm(`${idsToNames(ss.ops)} 님의 경기 운영자 지정을 취소할까요?`)) break; const inp = document.getElementById('se-ops'); if (inp) inp.value = ''; if (await w(() => S.store.update(sp(id), { ops: [] }), '경기 운영자 지정을 취소함.')) { S.sessions[id] = { ...S.sessions[id], ops: [] }; render() } break }
     case 'staffedit': if (!needAdmin()) break; S.sheet = { type: 'staffedit', sid: id, only: el.dataset.v || null }; render(); break;
     case 'opspick': { const inp = document.getElementById('se-ops'); if (!inp) break; const nm = pname(id); const L = inp.value.split(/[,，、\n]+/).map(x => x.trim()).filter(Boolean); const i = L.indexOf(nm); i >= 0 ? L.splice(i, 1) : L.push(nm); inp.value = L.join(', '); el.classList.toggle('on', i < 0); el.setAttribute('aria-pressed', String(i < 0)); break }
     case 'rankmode': { if (!needAdmin()) break; const v = el.dataset.v === 'rate' ? 'rate' : 'pts'; if (v === rankMode()) break; const fl = { ...(S.meta?.flags || {}), rankMode: v }; S.meta = { ...(S.meta || {}), flags: fl }; S.winOpen = null; render(); await w(() => S.store.set('meta/flags', fl), v === 'rate' ? '개인 순위를 승률 방식으로 바꿈.' : '개인 순위를 승점 방식으로 바꿈.'); break }
@@ -346,8 +346,8 @@ document.addEventListener('click', async e => {
     case 'goalopen': S.goalOpen = S.goalOpen === id ? null : id; render(); break;
     case 'winper': S.winPer = el.dataset.k; S.winOpen = null; render(); break;
     case 'winopen': S.winOpen = S.winOpen === id ? null : id; render(); break;
-    case 'staffsave': { const sid = S.sheet.sid; const res = await namesToIds(document.getElementById('se-res').value), ops = await namesToIds(document.getElementById('se-ops').value);
-      if (await w(() => S.store.update(sp(sid), { p0: res, ops }), '저장함.')) { S.sheet = null; render() } break }
+    case 'staffsave': { const sid = S.sheet.sid; const res = await namesToIds(document.getElementById('se-res').value), opsLk = opsLocked(S.sessions[sid]), ops = opsLk ? null : await namesToIds(document.getElementById('se-ops').value); /* 0.6.119 마감 전에는 운영자를 이 저장으로 건드리지 않음 (취소한 운영자가 숨은 칸 값으로 되살아나던 문제) */
+      if (await w(() => S.store.update(sp(sid), opsLk ? { p0: res } : { p0: res, ops }), '저장함.')) { S.sheet = null; render() } break }
     case 'appname': { const ss = S.sessions[id]; const a = ss && myApp(ss); if (a) { S.sheet = { type: 'appname', sid: id, key: a.k }; render() } break }
     case 'appnamego': { const sh = S.sheet; let v = myPid() ? pname(myPid()) : (document.getElementById('an-name')?.value || ''); if (!v.trim()) { toast('이름을 입력하기.'); break }
       if (!myPid()) { const pid0 = await loginFlow(v, document.getElementById('an-pin')?.value, document.getElementById('an-auto')?.checked); if (!pid0) break; v = pname(pid0) } const pkOn = document.getElementById('pk-on')?.checked, pkCar = document.getElementById('pk-car')?.value; if (pkOn && !(pkCar || '').trim()) { toast('주차 신청을 하려면 차량번호를 입력하기.'); break }
