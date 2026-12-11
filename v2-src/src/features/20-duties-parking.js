@@ -57,7 +57,7 @@ async function saveParking(sid, pid, car) {
 }
 function dutySheet(sid) {
   const s = S.sessions[sid]; const ps = byName(participants(s)); const d = s.duty || {};
-  if (!applyClosed(s)) { const lst = k => { const ids = dutyReqs(s, k); return ids.length ? `<div class="dpick">${ids.map((id, i) => `<span class="chip req"><small class="muted">${i + 1}</small> ${esc(pname(id))}${participants(s).includes(id) ? '' : ' <small class="muted">대기</small>'}</span>`).join('')}</div>` : '<p class="muted" style="margin:6px 0 0">아직 신청한 회원이 없음.</p>' };
+  if (!applyClosed(s)) { const lst = k => { const ids = dutyReqs(s, k); return (ids.length ? `<div class="dpick">${ids.map((id, i) => `<span class="chip req"><small class="muted">${i + 1}</small> ${esc(pname(id))}${participants(s).includes(id) ? '' : ' <small class="muted">대기</small>'}</span>`).join('')}</div>` : '<p class="muted" style="margin:6px 0 0">아직 신청한 회원이 없음.</p>') + ((d[k] || []).length ? `<div class="dset"><small class="muted">이미 지정됨 · 눌러서 빼기</small><div class="dpick">${(d[k] || []).map(id => `<button class="chip sel" data-act="dutytog" data-sid="${sid}" data-kind="${k}" data-id="${id}" aria-label="${esc(pname(id))} 지정 취소">${esc(pname(id))} ✕</button>`).join('')}</div></div>` : '') };
     return `<h4>${fmtDate(sid)} 공당 · 물당 신청 현황${ib(`회원들이 신청한 순서. 대기자의 신청은 선발되면 후보에 들어감. 경기 신청이 마감되면 이 창에서 신청자 중에서 확정할 수 있음.`)}</h4>
     <div class="panel pad"><b class="dk">⚽ 공 당번 신청 <small>${dutyReqs(s, 'ball').length}명</small></b>${lst('ball')}</div><div style="height:10px"></div>
     <div class="panel pad"><b class="dk">🥤 음료 당번 신청 <small>${dutyReqs(s, 'drink').length}명</small></b>${lst('drink')}</div>` }

@@ -338,6 +338,7 @@ document.addEventListener('click', async e => {
         else if (!now && amtNew != null) up[`settle.payout.${x.pid}.amt`] = amtNew });
       if (!Object.keys(up).length) { S.sheet = null; S.feeDraft = null; render(); break }
       if (await w(() => S.store.update(sp(id), up), '구장 예약비 · 사례금을 저장함.')) { S.sheet = null; S.feeDraft = null; render() } break }
+    case 'opsclear': { if (!needAdmin()) break; const ss = S.sessions[id]; if (!ss || !confirm(`${idsToNames(ss.ops)} 님의 경기 운영자 지정을 취소할까요?`)) break; await w(() => S.store.update(sp(id), { ops: [] }), '경기 운영자 지정을 취소함.'); break }
     case 'staffedit': if (!needAdmin()) break; S.sheet = { type: 'staffedit', sid: id, only: el.dataset.v || null }; render(); break;
     case 'opspick': { const inp = document.getElementById('se-ops'); if (!inp) break; const nm = pname(id); const L = inp.value.split(/[,，、\n]+/).map(x => x.trim()).filter(Boolean); const i = L.indexOf(nm); i >= 0 ? L.splice(i, 1) : L.push(nm); inp.value = L.join(', '); el.classList.toggle('on', i < 0); el.setAttribute('aria-pressed', String(i < 0)); break }
     case 'rankmode': { if (!needAdmin()) break; const v = el.dataset.v === 'rate' ? 'rate' : 'pts'; if (v === rankMode()) break; const fl = { ...(S.meta?.flags || {}), rankMode: v }; S.meta = { ...(S.meta || {}), flags: fl }; S.winOpen = null; render(); await w(() => S.store.set('meta/flags', fl), v === 'rate' ? '개인 순위를 승률 방식으로 바꿈.' : '개인 순위를 승점 방식으로 바꿈.'); break }
