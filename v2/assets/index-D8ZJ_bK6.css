@@ -5069,3 +5069,7 @@ html body .mmfs .fs-team.fsv2 .fs-nm{line-height:1!important;padding-top:.06em!i
 /* 0.6.117 로딩 화면 배경 사진 (테마 배경색이 덮지 않게) */
 #boot#boot.hasbg{background-color:#000!important;background-size:100% 100%,cover!important;background-position:center!important;background-repeat:no-repeat!important}
 @media (min-aspect-ratio:3/4){#boot#boot.hasbg{background-size:100% 100%,auto 100%!important}}
+
+/* 0.6.118 마감 전 이미 지정된 당번·운영자 취소 */
+.dset{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.dset>.dpick{width:100%;margin-top:2px}

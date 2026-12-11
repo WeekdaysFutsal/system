@@ -190,7 +190,7 @@ function courtMs(s, c) {
 const recTeams = (n) => n >= 22 ? 4 : n >= 13 ? 3 : 2;
 const PAIRS = [["A", "B"], ["B", "C"], ["C", "A"]];
 const STAGES = [["apply", "신청"], ["captain", "주장"], ["draft", "드래프트"], ["trade", "밸런스 조정"], ["notice", "공지"], ["match", "경기"]];
-const APP_VERSION = "0.6.117";
+const APP_VERSION = "0.6.118";
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 };
 const PALETTE = CFG.colors || [{ name: "BLUE", color: "#1E46C8" }, { name: "BLACK", color: "#16181C" }, { name: "RED", color: "#D7263D" }, { name: "WHITE", color: "#F2F3F5" }, { name: "YELLOW", color: "#F5C518" }, { name: "GREEN", color: "#1E9E57" }];
 const NEUTRAL = { A: "#5B6573", B: "#8A939E", C: "#B3BAC4", D: "#4A5260" };
@@ -4650,7 +4650,7 @@ function viewSheet() {
     const ss = S.sessions[sh.sid];
     h += `<h4>${fmtDate(sh.sid)} ${sh.only === "p0" ? "구장 예약자" : sh.only === "ops" ? "경기 운영자" : "예약자 · 운영자"}${ib(`구장 예약자는 직접 참가 신청을 하면 0순위가 됨(신청하지 않으면 명단에 나오지 않음). 경기 운영자는 신청을 다 받은 뒤 참가자 중에서 정함(자동 신청·0순위 없음). 여러 명은 쉼표로 구분함.`)}</h4><div class="panel">
        <div class="field" ${sh.only === "ops" ? "hidden" : ""}><label>구장 예약자<input id="se-res" class="inp" type="text" list="mem-list2" value="${esc(idsToNames(ss.p0))}"></label></div>
-       <div class="field" ${sh.only === "p0" ? "hidden" : ""}>${opsLocked(ss) ? `<span>경기 운영자</span><p class="note" style="margin:4px 0 0">신청 마감(${fmtDT(ss.applyClose)}) 뒤에 참가자 중에서 정함.</p><input id="se-ops" type="hidden" value="${esc(idsToNames(ss.ops))}">` : `<label>경기 운영자<input id="se-ops" class="inp" type="text" list="ops-list2" value="${esc(idsToNames(ss.ops))}" placeholder="참가자 중에서 고름"></label>${opsPickChips(ss)}`}</div>
+       <div class="field" ${sh.only === "p0" ? "hidden" : ""}>${opsLocked(ss) ? `<span>경기 운영자</span><p class="note" style="margin:4px 0 0">신청 마감(${fmtDT(ss.applyClose)}) 뒤에 참가자 중에서 정함.</p>${(ss.ops || []).length ? `<div class="dset"><small class="muted">이미 지정됨: <b>${esc(idsToNames(ss.ops))}</b></small> <button class="btn sm danger" data-act="opsclear" data-id="${sh.sid}">운영자 지정 취소</button></div>` : ""}<input id="se-ops" type="hidden" value="${esc(idsToNames(ss.ops))}">` : `<label>경기 운영자<input id="se-ops" class="inp" type="text" list="ops-list2" value="${esc(idsToNames(ss.ops))}" placeholder="참가자 중에서 고름"></label>${opsPickChips(ss)}`}</div>
       <datalist id="ops-list2">${opsPool(ss).map((p) => `<option value="${esc(pname(p))}">`).join("")}</datalist><datalist id="mem-list2">${memberNames().map((n) => `<option value="${esc(n)}">`).join("")}</datalist></div>${sh.only === "ops" && opsLocked(ss) ? "" : `<div class="row" style="margin-top:12px"><button class="btn primary" data-act="staffsave">저장</button></div>`}`;
   } else if (sh.type === "appname") {
     memberNames();
@@ -4703,6 +4703,7 @@ function viewSheet() {
   return h;
 }
 const CHANGELOG = [
+  ["0.6.118", "2026.12.11", ["신청 마감 전이라도 이미 지정된 공당 · 물당 · 경기 운영자를 취소할 수 있음"]],
   ["0.6.117", "2026.12.09", ["앱을 열 때 로딩 화면에 배경 사진이 다시 보임"]],
   ["0.6.116", "2026.12.09", ["경기 탭에 「다가오는 경기 · 월간 일정」 하위 메뉴 추가 · 월간 달력에서 내가 신청한 날 ✓ 표시, 그달 경기·내 신청 횟수 요약"]],
   ["0.6.115", "2026.12.08", ["물당 영수증 등록 창이 다시 뜸 (2026년 경기 정산을 끄면서 함께 숨겨졌던 문제) · 홈 안내 · 경기 카드에서 등록 가능"]],
@@ -9656,7 +9657,7 @@ function dutySheet(sid) {
   if (!applyClosed(s)) {
     const lst = (k) => {
       const ids = dutyReqs(s, k);
-      return ids.length ? `<div class="dpick">${ids.map((id, i) => `<span class="chip req"><small class="muted">${i + 1}</small> ${esc(pname(id))}${participants(s).includes(id) ? "" : ' <small class="muted">대기</small>'}</span>`).join("")}</div>` : '<p class="muted" style="margin:6px 0 0">아직 신청한 회원이 없음.</p>';
+      return (ids.length ? `<div class="dpick">${ids.map((id, i) => `<span class="chip req"><small class="muted">${i + 1}</small> ${esc(pname(id))}${participants(s).includes(id) ? "" : ' <small class="muted">대기</small>'}</span>`).join("")}</div>` : '<p class="muted" style="margin:6px 0 0">아직 신청한 회원이 없음.</p>') + ((d[k] || []).length ? `<div class="dset"><small class="muted">이미 지정됨 · 눌러서 빼기</small><div class="dpick">${(d[k] || []).map((id) => `<button class="chip sel" data-act="dutytog" data-sid="${sid}" data-kind="${k}" data-id="${id}" aria-label="${esc(pname(id))} 지정 취소">${esc(pname(id))} ✕</button>`).join("")}</div></div>` : "");
     };
     return `<h4>${fmtDate(sid)} 공당 · 물당 신청 현황${ib(`회원들이 신청한 순서. 대기자의 신청은 선발되면 후보에 들어감. 경기 신청이 마감되면 이 창에서 신청자 중에서 확정할 수 있음.`)}</h4>
     <div class="panel pad"><b class="dk">⚽ 공 당번 신청 <small>${dutyReqs(s, "ball").length}명</small></b>${lst("ball")}</div><div style="height:10px"></div>
@@ -15052,6 +15053,13 @@ ${ids.slice(0, 8).map(pname).join(", ")}${ids.length > 8 ? " …" : ""}
         S.feeDraft = null;
         render();
       }
+      break;
+    }
+    case "opsclear": {
+      if (!needAdmin()) break;
+      const ss = S.sessions[id];
+      if (!ss || !confirm(`${idsToNames(ss.ops)} 님의 경기 운영자 지정을 취소할까요?`)) break;
+      await w(() => S.store.update(sp(id), { ops: [] }), "경기 운영자 지정을 취소함.");
       break;
     }
     case "staffedit":
