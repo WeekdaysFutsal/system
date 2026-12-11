@@ -43,7 +43,7 @@ const MASTER_PID = '__master', MASTER_P = { name: '마스터', status: 'staff', 
 // 권한: 마스터(마스터 계정) = 앱의 모든 기능 열람·수정 · 운영진 = 운영모드 추가 · 나머지 회원 = 일반 모드만
 const isSuper = () => isMaster();
 const nhash = s => [...String(s || '')].reduce((a, c) => Math.imul(a ^ c.charCodeAt(0), 16777619) >>> 0, 2166136261).toString(36);
-const HID_H = ['1nlx987', '1i6o2ep']; const isHidden = () => !!S.auth && !isTest() && !isMaster() && HID_H.includes(nhash(S.players[myPid()]?.name));
+const HID_H = ['1nlx987', '1i6o2ep']; const isHidden = () => !!S.auth && !isTest() && !isMaster() && HID_H.includes(nhash(S.players[myPid()]?.name)) && !(S.players[myPid()]?.staff || S.players[myPid()]?.status === 'staff'); // 0.6.120 운영진으로 지정되면 숨김 보기 대신 일반 운영모드
 const hiddenRO = () => !!S.admin && isHidden(); // 숨김 운영모드: 화면은 다 보되 저장은 막음
 const canOp = () => S.admin || !S.auth || isSuper() || isHidden() || mstatus(S.players[myPid()]) === 'staff'; // 운영모드: 마스터 · 운영진 · 숨김 보기 (특별회원도 일반 모드)
 const FIG_SVG = '<svg class="pfs" viewBox="0 0 80 72" aria-hidden="true"><path class="pf-body" d="M27 4Q40 11 53 4L66 7Q73 9 76 17L79 33L65 35L64 67Q40 71 16 67L15 35L1 33L4 17Q7 9 14 7Z"/><path class="pf-cuff" d="M1.9 28.6L15 30.6V35L1 33ZM78.1 28.6L65 30.6V35L79 33Z"/><path class="pf-seam" d="M15 31V21M65 31V21"/><path class="pf-colw" d="M27 4Q40 12.5 53 4"/><path class="pf-coll" d="M27 4Q40 11 53 4M25.5 5.4Q40 15.5 54.5 5.4"/></svg>';
