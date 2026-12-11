@@ -190,7 +190,7 @@ function courtMs(s, c) {
 const recTeams = (n) => n >= 22 ? 4 : n >= 13 ? 3 : 2;
 const PAIRS = [["A", "B"], ["B", "C"], ["C", "A"]];
 const STAGES = [["apply", "신청"], ["captain", "주장"], ["draft", "드래프트"], ["trade", "밸런스 조정"], ["notice", "공지"], ["match", "경기"]];
-const APP_VERSION = "0.6.118";
+const APP_VERSION = "0.6.119";
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 };
 const PALETTE = CFG.colors || [{ name: "BLUE", color: "#1E46C8" }, { name: "BLACK", color: "#16181C" }, { name: "RED", color: "#D7263D" }, { name: "WHITE", color: "#F2F3F5" }, { name: "YELLOW", color: "#F5C518" }, { name: "GREEN", color: "#1E9E57" }];
 const NEUTRAL = { A: "#5B6573", B: "#8A939E", C: "#B3BAC4", D: "#4A5260" };
@@ -4703,6 +4703,7 @@ function viewSheet() {
   return h;
 }
 const CHANGELOG = [
+  ["0.6.119", "2026.12.11", ["경기 운영자 지정을 취소한 뒤 예약자 · 운영자 창에서 저장하면 운영자가 다시 들어가던 문제 수정"]],
   ["0.6.118", "2026.12.11", ["신청 마감 전이라도 이미 지정된 공당 · 물당 · 경기 운영자를 취소할 수 있음"]],
   ["0.6.117", "2026.12.09", ["앱을 열 때 로딩 화면에 배경 사진이 다시 보임"]],
   ["0.6.116", "2026.12.09", ["경기 탭에 「다가오는 경기 · 월간 일정」 하위 메뉴 추가 · 월간 달력에서 내가 신청한 날 ✓ 표시, 그달 경기·내 신청 횟수 요약"]],
@@ -15059,7 +15060,12 @@ ${ids.slice(0, 8).map(pname).join(", ")}${ids.length > 8 ? " …" : ""}
       if (!needAdmin()) break;
       const ss = S.sessions[id];
       if (!ss || !confirm(`${idsToNames(ss.ops)} 님의 경기 운영자 지정을 취소할까요?`)) break;
-      await w(() => S.store.update(sp(id), { ops: [] }), "경기 운영자 지정을 취소함.");
+      const inp = document.getElementById("se-ops");
+      if (inp) inp.value = "";
+      if (await w(() => S.store.update(sp(id), { ops: [] }), "경기 운영자 지정을 취소함.")) {
+        S.sessions[id] = { ...S.sessions[id], ops: [] };
+        render();
+      }
       break;
     }
     case "staffedit":
@@ -15110,8 +15116,8 @@ ${ids.slice(0, 8).map(pname).join(", ")}${ids.length > 8 ? " …" : ""}
       break;
     case "staffsave": {
       const sid = S.sheet.sid;
-      const res = await namesToIds(document.getElementById("se-res").value), ops = await namesToIds(document.getElementById("se-ops").value);
-      if (await w(() => S.store.update(sp(sid), { p0: res, ops }), "저장함.")) {
+      const res = await namesToIds(document.getElementById("se-res").value), opsLk = opsLocked(S.sessions[sid]), ops = opsLk ? null : await namesToIds(document.getElementById("se-ops").value);
+      if (await w(() => S.store.update(sp(sid), opsLk ? { p0: res } : { p0: res, ops }), "저장함.")) {
         S.sheet = null;
         render();
       }
