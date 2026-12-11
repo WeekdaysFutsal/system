@@ -190,7 +190,7 @@ function courtMs(s, c) {
 const recTeams = (n) => n >= 22 ? 4 : n >= 13 ? 3 : 2;
 const PAIRS = [["A", "B"], ["B", "C"], ["C", "A"]];
 const STAGES = [["apply", "신청"], ["captain", "주장"], ["draft", "드래프트"], ["trade", "밸런스 조정"], ["notice", "공지"], ["match", "경기"]];
-const APP_VERSION = "0.6.120";
+const APP_VERSION = "0.6.121";
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 };
 const PALETTE = CFG.colors || [{ name: "BLUE", color: "#1E46C8" }, { name: "BLACK", color: "#16181C" }, { name: "RED", color: "#D7263D" }, { name: "WHITE", color: "#F2F3F5" }, { name: "YELLOW", color: "#F5C518" }, { name: "GREEN", color: "#1E9E57" }];
 const NEUTRAL = { A: "#5B6573", B: "#8A939E", C: "#B3BAC4", D: "#4A5260" };
@@ -3696,7 +3696,7 @@ function vApply(s) {
   const prog0 = span0 && st0.k === "open" ? Math.min(1, Math.max(0, (nowS() - new Date(s.applyOpen)) / span0)) : st0.k === "soon" ? 0 : 1;
   let h = `<div class="apkpi"><div class="panel ak-g"><svg viewBox="0 0 120 120" role="img" aria-label="정원 ${cap0 || "-"}명 중 ${cc0.sel}명 신청"><circle cx="60" cy="60" r="50" fill="none" stroke="var(--line)" stroke-width="14"/>${fill0 ? `<circle cx="60" cy="60" r="50" fill="none" stroke="var(--accent)" stroke-width="14" stroke-linecap="round" stroke-dasharray="${(C0 * fill0).toFixed(1)} ${C0.toFixed(1)}" transform="rotate(-90 60 60)"/>` : ""}<text x="60" y="70" text-anchor="middle">${cc0.sel}</text></svg><div><small>신청 / 정원</small><b>${cc0.sel}<em> / ${cap0 || "-"}</em></b><span>${cap0 ? `<i class="g">남은 자리 ${Math.max(0, cap0 - cc0.sel)}</i>` : ""}<i>대기 ${cc0.wait}</i></span></div></div>
     <div class="panel ak-t"><small>${st0.k === "soon" ? "신청 오픈까지" : st0.k === "open" ? "마감까지" : "신청"}</small><b>${tms ? `<span data-cd="${tms}">${cdTxt(tms - nowS())}</span>` : "마감됨"}</b><div class="ak-bar"><i style="width:${Math.round(prog0 * 100)}%"></i></div><div class="ak-se"><span>오픈 ${s.applyOpen ? fmtDT(s.applyOpen) : "-"}</span><span>마감 ${s.applyClose ? fmtDT(s.applyClose) : "-"}</span></div></div>
-    <div class="panel ak-i"><div><small>순위 규칙</small><b>${isBase(s) ? "The Base 0~3순위" : "선착순"}</b></div><div><small>구장 예약자</small><b>${esc(idsToNames(s.p0) || "-")}${ad ? ` <button class="btn sm apedit" data-act="staffedit" data-id="${s.date}" data-v="p0" title="구장 예약자 변경">변경</button>` : ""}</b></div></div></div>`;
+    <div class="panel ak-i"><div><small>순위 규칙</small><b>${isBase(s) ? "The Base 0~3순위" : "선착순"}</b></div><div><small>구장 예약자</small><b>${xns(s.date, "p0", s.p0)}${ad ? ` <button class="btn sm apedit" data-act="staffedit" data-id="${s.date}" data-v="p0" title="구장 예약자 변경">변경</button>` : ""}</b></div></div></div>`;
   const ast = sStatus(s);
   const cc = appCounts(s);
   h += `<h2 class="aph">신청자<small>신청 ${cc.sel + cc.wait}${s.capacity ? " / " + s.capacity : ""}명${cc.wait ? `, 대기 ${cc.wait}명` : ""}</small><span class="st st-${ast.k}">${ast.label}</span></h2>`;
@@ -3745,7 +3745,7 @@ function vCaptain(s, only) {
   };
   const sumCard = (n) => {
     const c = C[n];
-    return `<button class="hc hc-sum ${c.cls}" data-act="hcopen" data-v="${n}" data-id="${sid}">${hd(n, c, "")}<div class="hc-b hs-b">${c.sum || ""}</div><em class="hs-go" aria-hidden="true">›</em></button>`;
+    return `<div class="hc hc-sum ${c.cls}" role="button" tabindex="0" data-act="hcopen" data-v="${n}" data-id="${sid}">${hd(n, c, "")}<div class="hc-b hs-b">${c.sum || ""}</div><em class="hs-go" aria-hidden="true">›</em></div>`;
   };
   const chips = (L) => `<div class="hs-chips">${L.join("")}</div>`;
   const nA = (s.applicants || []).length || appCounts(s).sel;
@@ -3764,15 +3764,15 @@ function vCaptain(s, only) {
     `<b class="hs-big">${(OPT.find((o) => o[0] === cur2) || [0, cur2 + "팀"])[1]}</b><small class="hs-sub">${split(cur2)}명${cur2 === 3 ? " · 9경기" : cur2 === 4 ? " · 구장 2면" : ""}</small>`
   );
   const nOp = (s.ops || []).filter((p) => p && S.players[p]).length;
-  const opsCard = nC(s) === 2 ? card(2, "hc-ops", "구장 2면 운영", "4팀은 두 구장에서 동시에 경기함. 구장마다 경기 운영자(정산 0원)와 구장 예약자(사례금)를 1명씩 정함", nOp >= 2, `운영자 ${Math.min(nOp, 2)}/2`, courtSec(s).replace(/<div class="hp-hd">.*?<\/div>/, ""), chips([1, 2].map((c) => `<span><i>${c}구장</i>${(s.ops || [])[c - 1] && S.players[(s.ops || [])[c - 1]] ? esc(pname(s.ops[c - 1])) : "미정"}</span>`))) : card(
+  const opsCard = nC(s) === 2 ? card(2, "hc-ops", "구장 2면 운영", "4팀은 두 구장에서 동시에 경기함. 구장마다 경기 운영자(정산 0원)와 구장 예약자(사례금)를 1명씩 정함", nOp >= 2, `운영자 ${Math.min(nOp, 2)}/2`, courtSec(s).replace(/<div class="hp-hd">.*?<\/div>/, ""), chips([1, 2].map((c) => `<span><i>${c}구장</i>${(s.ops || [])[c - 1] && S.players[(s.ops || [])[c - 1]] ? esc(pname(s.ops[c - 1])) + xb(sid, "ops", s.ops[c - 1]) : "미정"}</span>`))) : card(
     2,
     "hc-ops",
     "경기 운영자",
-    "신청을 다 받은 뒤 참가자 중에서 정함. 운영비 정산에서 0원",
+    "참가자 중에서 정함. 신청 마감 전에도 미리 지정할 수 있음. 운영비 정산에서 0원",
     nOp > 0,
     nOp ? `${nOp}명` : "미지정",
-    `<div class="hc-row"><span class="hc-names ${nOp ? "" : "muted"}">${idsToNames(s.ops) || "아직 지정하지 않음"}</span>${S.admin ? `<button class="btn sm" data-act="staffedit" data-id="${sid}" data-v="ops">${nOp ? "변경" : "지정"}</button>` : ""}</div>`,
-    `<b class="hs-big ${nOp ? "" : "muted"}">${idsToNames(s.ops) || "미지정"}</b>`
+    `<div class="hc-row"><span class="hc-names ${nOp ? "" : "muted"}">${xns(sid, "ops", s.ops, "아직 지정하지 않음")}</span>${S.admin ? `<button class="btn sm" data-act="staffedit" data-id="${sid}" data-v="ops">${nOp ? "변경" : "지정"}</button>` : ""}</div>`,
+    `<b class="hs-big ${nOp ? "" : "muted"}">${xns(sid, "ops", s.ops, "미지정")}</b>`
   );
   const nCap = TK(s).filter((k) => s.captains?.[k]).length;
   const capCard = card(
@@ -3784,9 +3784,9 @@ function vCaptain(s, only) {
     `${nCap}/${nT(s)}`,
     `<div class="capgrid${" n" + nT(s)}">${TK(s).map((k) => {
       const c = s.captains?.[k];
-      return `<button class="capcard ${c ? "on" : ""}" data-act="capslot" data-k="${k}" ${ad ? "" : "disabled"}><span class="cc-tag" style="background:${NEUTRAL[k]};color:${inkOn(NEUTRAL[k])}">${k}팀</span><b class="cc-name">${c ? esc(pname(c)) : "＋ 주장 선택"}</b></button>`;
+      return `<div class="capwrap"><button class="capcard ${c ? "on" : ""}" data-act="capslot" data-k="${k}" ${ad ? "" : "disabled"}><span class="cc-tag" style="background:${NEUTRAL[k]};color:${inkOn(NEUTRAL[k])}">${k}팀</span><b class="cc-name">${c ? esc(pname(c)) : "＋ 주장 선택"}</b></button>${ad && c ? xb(sid, "cap:" + k, c) : ""}</div>`;
     }).join("")}</div>`,
-    chips(TK(s).map((k) => `<span><i>${k}팀</i>${s.captains?.[k] ? esc(pname(s.captains[k])) : "미정"}</span>`))
+    chips(TK(s).map((k) => `<span><i>${k}팀</i>${s.captains?.[k] ? esc(pname(s.captains[k])) + (ad ? xb(sid, "cap:" + k, s.captains[k]) : "") : "미정"}</span>`))
   );
   let h = teamCard + opsCard + capCard;
   if (S.admin) {
@@ -3803,10 +3803,10 @@ function vCaptain(s, only) {
       !pN ? "주차 없음" : pa.length ? `${win.length}/${need} · 신청 ${pa.length}` : "신청 없음",
       pStep + `<div class="hp-list">${win.length ? win.map((id) => {
         const a = (s.park || {})[id] || {};
-        return `<span class="hp-pill win"><b>${esc(pname(id))}</b>${a.car ? `<small>${esc(a.car)}</small>` : ""}</span>`;
+        return `<span class="hp-pill win"><b>${esc(pname(id))}</b>${a.car ? `<small>${esc(a.car)}</small>` : ""}${xb(sid, "parkWin", id)}</span>`;
       }).join("") : `<span class="hp-empty">${!pN ? "이번 경기는 주차 없음" : pa.length ? closed ? "사다리를 타서 정함" : "신청이 마감되면 사다리를 탐" : "주차 신청자가 없음"}</span>`}</div>
       <div class="hc-acts">${closed && pa.length ? `<button class="btn sm hc-go" data-act="parkdraw" data-id="${sid}">${win.length ? "사다리 다시 타기" : "사다리 타기"}</button>` : ""}${s.parkLadder ? `<button class="btn sm" data-act="parkview" data-id="${sid}">결과 · 이미지</button>` : ""}<button class="btn sm" data-act="parkedit" data-id="${sid}">명단 · 직접 지정</button></div>`,
-      (win.length ? chips(win.map((id) => `<span>${esc(pname(id))}</span>`)) : `<span class="hs-none">${!pN ? "이번 경기는 주차 없음" : pa.length ? closed ? "사다리를 타서 정함" : "신청 마감 후 사다리" : "주차 신청자 없음"}</span>`) + `<small class="hs-sub">자리 ${pN ? pN + "대" : "없음"}${pa.length ? ` · 신청 ${pa.length}명` : ""}</small>`
+      (win.length ? chips(win.map((id) => `<span>${esc(pname(id))}${xb(sid, "parkWin", id)}</span>`)) : `<span class="hs-none">${!pN ? "이번 경기는 주차 없음" : pa.length ? closed ? "사다리를 타서 정함" : "신청 마감 후 사다리" : "주차 신청자 없음"}</span>`) + `<small class="hs-sub">자리 ${pN ? pN + "대" : "없음"}${pa.length ? ` · 신청 ${pa.length}명` : ""}</small>`
     );
     const d = s.duty || {};
     const ps0 = participants(s);
@@ -3825,9 +3825,9 @@ function vCaptain(s, only) {
         sel.length >= n,
         sel.length ? `${sel.length}/${n}` : `미정 · 신청 ${req.length}`,
         `${kind === "drink" ? drinkEditor(s, sid) : ""}${kind === "drink" && drinkItems(s).length ? `<div class="hc-row"><span class="hc-lab">인원</span><b class="di-n">${n}명 <small>구입 목록 수만큼</small></b></div>` : `<div class="hc-row"><span class="hc-lab">인원</span><div class="stepper sm"><button class="btn sm" data-act="dutyn" data-kind="${kind}" data-d="-1" data-id="${sid}" ${n <= 1 ? "disabled" : ""} aria-label="줄이기">−</button><b>${n}명</b><button class="btn sm" data-act="dutyn" data-kind="${kind}" data-d="1" data-id="${sid}" aria-label="늘리기">＋</button></div></div>`}
-        <div class="hp-list">${show.length ? show.map((id) => sp0 ? `<span class="hp-pill ${spin.hl.includes(id) ? "win" : ""} ${(spin.fixed || []).includes(id) ? "fixed" : spin.hl.includes(id) ? "spin" : ""}"><b>${esc(pname(id))}</b>${req.includes(id) ? "<small>신청</small>" : ""}</span>` : closed ? `<button class="hp-pill tog ${sel.includes(id) ? "win" : ""}" data-act="dutytog" data-kind="${kind}" data-id="${id}" data-sid="${sid}">${sel.includes(id) ? "✓ " : ""}<b>${esc(pname(id))}</b>${kind === "drink" && sel.includes(id) && drinkTaskOf(s, id) ? `<small class="di-task">${esc(drinkTaskOf(s, id))}</small>` : req.includes(id) ? "<small>신청</small>" : ""}</button>` : `<span class="hp-pill"><b>${esc(pname(id))}</b><small>신청</small></span>`).join("") : '<span class="hp-empty">아직 신청자가 없음</span>'}</div>
+        <div class="hp-list">${show.length ? show.map((id) => sp0 ? `<span class="hp-pill ${spin.hl.includes(id) ? "win" : ""} ${(spin.fixed || []).includes(id) ? "fixed" : spin.hl.includes(id) ? "spin" : ""}"><b>${esc(pname(id))}</b>${req.includes(id) ? "<small>신청</small>" : ""}</span>` : closed && sel.includes(id) ? `<span class="hp-pill win">✓ <b>${esc(pname(id))}</b>${kind === "drink" && drinkTaskOf(s, id) ? `<small class="di-task">${esc(drinkTaskOf(s, id))}</small>` : req.includes(id) ? "<small>신청</small>" : ""}${xb(sid, kind, id)}</span>` : closed ? `<button class="hp-pill tog ${sel.includes(id) ? "win" : ""}" data-act="dutytog" data-kind="${kind}" data-id="${id}" data-sid="${sid}">${sel.includes(id) ? "✓ " : ""}<b>${esc(pname(id))}</b>${kind === "drink" && sel.includes(id) && drinkTaskOf(s, id) ? `<small class="di-task">${esc(drinkTaskOf(s, id))}</small>` : req.includes(id) ? "<small>신청</small>" : ""}</button>` : `<span class="hp-pill"><b>${esc(pname(id))}</b><small>신청</small></span>`).join("") : '<span class="hp-empty">아직 신청자가 없음</span>'}</div>
         <div class="hc-acts"><button class="btn sm hc-go" data-act="dutydraw" data-kind="${kind}" data-id="${sid}" ${closed && !spin && dutyPool(s, kind).length ? "" : "disabled"}>${sel.length ? "다시 뽑기" : `${n}명 뽑기`}</button><button class="btn sm" data-act="dutyedit" data-id="${sid}">직접 고르기</button>${isSuper() ? `<button class="btn sm" data-act="dutylogopen" data-id="${sid}">🔒 처리 기록</button>` : ""}${kind === "drink" && sel.length && drinkItems(s).length ? `<button class="btn sm" data-act="drinkshuffle" data-id="${sid}">🎲 물품 다시 배정</button>` : ""}</div>`,
-        sel.length ? chips(sel.filter((id) => S.players[id]).map((id) => `<span>${esc(pname(id))}${kind === "drink" && drinkTaskOf(s, id) ? `<small>${esc(drinkTaskOf(s, id))}</small>` : ""}</span>`)) : `<span class="hs-none">아직 정하지 않음${req.length ? ` · 신청 ${req.length}명` : ""}</span>`
+        sel.length ? chips(sel.filter((id) => S.players[id]).map((id) => `<span>${esc(pname(id))}${kind === "drink" && drinkTaskOf(s, id) ? `<small>${esc(drinkTaskOf(s, id))}</small>` : ""}${xb(sid, kind, id)}</span>`)) : `<span class="hs-none">아직 정하지 않음${req.length ? ` · 신청 ${req.length}명` : ""}</span>`
       );
     };
     h += duty(5, "ball", "공당") + duty(6, "drink", "물당");
@@ -4648,10 +4648,10 @@ function viewSheet() {
   else if (sh.type === "changelog") h += `<h4>업데이트 내용</h4>${sh.fresh ? `<p class="cl-new">🎉 ${APP_VERSION} 버전으로 업데이트됨</p>` : ""}<div class="cl">${CHANGELOG.map(([v, d, items], i) => `<section class="${i === 0 ? "cur" : ""}"><div class="cl-hd"><b>${v}</b><small>${d}</small>${v === APP_VERSION ? "<em>현재</em>" : ""}</div><ul>${items.map((t2) => `<li>${esc(t2)}</li>`).join("")}</ul></section>`).join("")}</div>`;
   else if (sh.type === "staffedit") {
     const ss = S.sessions[sh.sid];
-    h += `<h4>${fmtDate(sh.sid)} ${sh.only === "p0" ? "구장 예약자" : sh.only === "ops" ? "경기 운영자" : "예약자 · 운영자"}${ib(`구장 예약자는 직접 참가 신청을 하면 0순위가 됨(신청하지 않으면 명단에 나오지 않음). 경기 운영자는 신청을 다 받은 뒤 참가자 중에서 정함(자동 신청·0순위 없음). 여러 명은 쉼표로 구분함.`)}</h4><div class="panel">
-       <div class="field" ${sh.only === "ops" ? "hidden" : ""}><label>구장 예약자<input id="se-res" class="inp" type="text" list="mem-list2" value="${esc(idsToNames(ss.p0))}"></label></div>
-       <div class="field" ${sh.only === "p0" ? "hidden" : ""}>${opsLocked(ss) ? `<span>경기 운영자</span><p class="note" style="margin:4px 0 0">신청 마감(${fmtDT(ss.applyClose)}) 뒤에 참가자 중에서 정함.</p>${(ss.ops || []).length ? `<div class="dset"><small class="muted">이미 지정됨: <b>${esc(idsToNames(ss.ops))}</b></small> <button class="btn sm danger" data-act="opsclear" data-id="${sh.sid}">운영자 지정 취소</button></div>` : ""}<input id="se-ops" type="hidden" value="${esc(idsToNames(ss.ops))}">` : `<label>경기 운영자<input id="se-ops" class="inp" type="text" list="ops-list2" value="${esc(idsToNames(ss.ops))}" placeholder="참가자 중에서 고름"></label>${opsPickChips(ss)}`}</div>
-      <datalist id="ops-list2">${opsPool(ss).map((p) => `<option value="${esc(pname(p))}">`).join("")}</datalist><datalist id="mem-list2">${memberNames().map((n) => `<option value="${esc(n)}">`).join("")}</datalist></div>${sh.only === "ops" && opsLocked(ss) ? "" : `<div class="row" style="margin-top:12px"><button class="btn primary" data-act="staffsave">저장</button></div>`}`;
+    h += `<h4>${fmtDate(sh.sid)} ${sh.only === "p0" ? "구장 예약자" : sh.only === "ops" ? "경기 운영자" : "예약자 · 운영자"}${ib(`구장 예약자는 직접 참가 신청을 하면 0순위가 됨(신청하지 않으면 명단에 나오지 않음). 경기 운영자는 신청 마감 전에도 미리 지정할 수 있음(자동 신청·0순위 없음). 여러 명은 쉼표로 구분함.`)}</h4><div class="panel">
+       <div class="field" ${sh.only === "ops" ? "hidden" : ""}>${(ss.p0 || []).filter(Boolean).length ? `<div class="dset"><small class="muted">지정됨 · × 누르면 바로 빠짐</small> ${xns(sh.sid, "p0", ss.p0)}</div>` : ""}<label>구장 예약자<input id="se-res" class="inp" type="text" list="mem-list2" value="${esc(idsToNames(ss.p0))}"></label></div>
+       <div class="field" ${sh.only === "p0" ? "hidden" : ""}>${opsLocked() ? `<span>경기 운영자</span><p class="note" style="margin:4px 0 0">신청 마감(${fmtDT(ss.applyClose)}) 뒤에 참가자 중에서 정함.</p>${(ss.ops || []).filter(Boolean).length ? `<div class="dset"><small class="muted">이미 지정됨 · × 누르면 바로 빠짐</small> ${xns(sh.sid, "ops", ss.ops)}</div>` : ""}<input id="se-ops" type="hidden" value="${esc(idsToNames(ss.ops))}">` : `${(ss.ops || []).filter(Boolean).length ? `<div class="dset"><small class="muted">지정됨 · × 누르면 바로 빠짐</small> ${xns(sh.sid, "ops", ss.ops)}</div>` : ""}<label>경기 운영자<input id="se-ops" class="inp" type="text" list="ops-list2" value="${esc(idsToNames(ss.ops))}" placeholder="참가자 중에서 고름"></label>${opsPickChips(ss)}`}</div>
+      <datalist id="ops-list2">${opsPool(ss).map((p) => `<option value="${esc(pname(p))}">`).join("")}</datalist><datalist id="mem-list2">${memberNames().map((n) => `<option value="${esc(n)}">`).join("")}</datalist></div>${sh.only === "ops" && opsLocked() ? "" : `<div class="row" style="margin-top:12px"><button class="btn primary" data-act="staffsave">저장</button></div>`}`;
   } else if (sh.type === "appname") {
     memberNames();
     h += `<h4>신청 순번 확보 완료! 🎉${ib(`이름과 비밀번호 4자리로 로그인하면 신청이 확정됨. 팀 명단에 쓰이는 이름 그대로 적기.`)}</h4><div class="panel">${myPid() ? `<div class="field"><span>이름</span><b>${esc(pname(myPid()))}</b></div>` : loginFields("an", S.me)}${parkFields(S.sessions[sh.sid], myPid())}</div><div class="row" style="margin-top:12px"><button class="btn primary" data-act="appnamego">${myPid() ? "신청 확정" : "로그인하고 신청 확정"}</button></div>${ibm(`지금 닫아도 순번은 유지됨. 나중에 홈의 "이름 입력하기"로 입력할 수 있음.`)}`;
@@ -4703,6 +4703,7 @@ function viewSheet() {
   return h;
 }
 const CHANGELOG = [
+  ["0.6.121", "2026.12.11", ["[운영진] 구장 예약자 · 경기 운영자 · 공당 · 물당 · 주차 당첨 · 주장 이름 옆 ×를 누르면 바로 빠짐", "[운영진] 경기 운영자를 신청 마감 전에도 미리 지정할 수 있음"]],
   ["0.6.120", "2026.12.11", ["운영진으로 지정된 회원은 숨김 보기 대신 일반 운영모드로 들어감"]],
   ["0.6.119", "2026.12.11", ["경기 운영자 지정을 취소한 뒤 예약자 · 운영자 창에서 저장하면 운영자가 다시 들어가던 문제 수정"]],
   ["0.6.118", "2026.12.11", ["신청 마감 전이라도 이미 지정된 공당 · 물당 · 경기 운영자를 취소할 수 있음"]],
@@ -7418,7 +7419,7 @@ function viewManageList() {
       <td><input class="cell" type="time" value="${esc(s.time || "")}" data-in="cell" data-sid="${id}" data-f="time"></td>
       <td><input class="cell w-venue" type="text" value="${esc(venueTxt(s) || "")}" list="venue-list" data-in="cell" data-sid="${id}" data-f="venue"></td>
       <td><input class="cell w-num" type="number" min="3" max="60" value="${s.capacity || ""}" data-in="cell" data-sid="${id}" data-f="capacity"></td>
-      <td><button class="cellbtn staffcell" data-act="staffedit" data-id="${id}">${(s.p0 || []).length || (s.ops || []).length ? `<span>예약 ${esc(idsToNames(s.p0) || "-")}</span><span>운영 ${esc(idsToNames(s.ops) || "-")}</span>` : '<span class="muted">+ 지정</span>'}</button></td>
+      <td><div class="cellbtn staffcell" role="button" tabindex="0" data-act="staffedit" data-id="${id}">${(s.p0 || []).length || (s.ops || []).length ? `<span>예약 ${xns(id, "p0", s.p0)}</span><span>운영 ${xns(id, "ops", s.ops)}</span>` : '<span class="muted">+ 지정</span>'}</div></td>
       <td>${(() => {
       const st2 = stlGet(id), L = stlPayList(s);
       const fee = st2.fee + (nC(s) === 2 ? st2.fee2 : 0);
@@ -7426,8 +7427,8 @@ function viewManageList() {
       return `<button class="cellbtn staffcell" data-act="feeedit" data-id="${id}">${fee ? `<span>예약비 ${wn(fee)}${L.length ? paid ? ' <b class="ok-t">✓지급</b>' : ' <b class="warn-t">미지급</b>' : ""}</span>` : '<span class="muted">예약비 + 입력</span>'}<span>사례금 ${wn(st2.reward ?? (+stlCfg().reward || 0))}${st2.reward == null ? ' <small class="muted">기본</small>' : ""}</span></button>`;
     })()}</td>
       <td class="num"><b>${appTotal(s)}</b>${s.capacity ? `<small class="muted"> / ${s.capacity}</small>` : ""}</td>
-      <td><button class="cellbtn staffcell" data-act="dutyedit" data-id="${id}">${(s.duty?.ball || []).length || (s.duty?.drink || []).length ? `<span>공 ${esc(idsToNames(s.duty?.ball) || "-")}</span><span>물 ${esc(idsToNames(s.duty?.drink) || "-")}</span>` : `<span class="muted">${dutyReqLabel(s) || (applyClosed(s) ? "+ 지정" : "신청 없음")}</span>`}</button></td>
-      <td><button class="cellbtn staffcell" data-act="parkedit" data-id="${id}"><span>신청 ${parkApps(s).length}명</span><span>${(s.parkWin || []).length ? "당첨 " + esc(idsToNames(s.parkWin)) : '<span class="muted">추첨 전</span>'}</span></button></td>
+      <td><div class="cellbtn staffcell" role="button" tabindex="0" data-act="dutyedit" data-id="${id}">${(s.duty?.ball || []).length || (s.duty?.drink || []).length ? `<span>공 ${xns(id, "ball", s.duty?.ball)}</span><span>물 ${xns(id, "drink", s.duty?.drink)}</span>` : `<span class="muted">${dutyReqLabel(s) || (applyClosed(s) ? "+ 지정" : "신청 없음")}</span>`}</div></td>
+      <td><div class="cellbtn staffcell" role="button" tabindex="0" data-act="parkedit" data-id="${id}"><span>신청 ${parkApps(s).length}명</span><span>${(s.parkWin || []).length ? "당첨 " + xns(id, "parkWin", s.parkWin) : '<span class="muted">추첨 전</span>'}</span></div></td>
       <td><input class="cell w-dt" type="datetime-local" value="${esc(s.applyOpen || "")}" data-in="cell" data-sid="${id}" data-f="applyOpen"></td>
       <td><input class="cell w-dt" type="datetime-local" value="${esc(s.applyClose || "")}" data-in="cell" data-sid="${id}" data-f="applyClose"></td>
       <td><span class="st st-${st.k}">${st.label}</span></td>
@@ -9077,7 +9078,7 @@ function opsAuto(s) {
   return !!(s && s.applyOpen && s.applyOpen < OPS_RULE_AT);
 }
 function opsLocked(s) {
-  return !opsAuto(s) && s.stage === "apply" && !!s.applyClose && nowS() < dt(s.applyClose).getTime();
+  return false;
 }
 function staffSet(s) {
   return /* @__PURE__ */ new Set([...s.p0 || [], ...opsAuto(s) ? s.ops || [] : []]);
@@ -9659,7 +9660,7 @@ function dutySheet(sid) {
   if (!applyClosed(s)) {
     const lst = (k) => {
       const ids = dutyReqs(s, k);
-      return (ids.length ? `<div class="dpick">${ids.map((id, i) => `<span class="chip req"><small class="muted">${i + 1}</small> ${esc(pname(id))}${participants(s).includes(id) ? "" : ' <small class="muted">대기</small>'}</span>`).join("")}</div>` : '<p class="muted" style="margin:6px 0 0">아직 신청한 회원이 없음.</p>') + ((d[k] || []).length ? `<div class="dset"><small class="muted">이미 지정됨 · 눌러서 빼기</small><div class="dpick">${(d[k] || []).map((id) => `<button class="chip sel" data-act="dutytog" data-sid="${sid}" data-kind="${k}" data-id="${id}" aria-label="${esc(pname(id))} 지정 취소">${esc(pname(id))} ✕</button>`).join("")}</div></div>` : "");
+      return (ids.length ? `<div class="dpick">${ids.map((id, i) => `<span class="chip req"><small class="muted">${i + 1}</small> ${esc(pname(id))}${participants(s).includes(id) ? "" : ' <small class="muted">대기</small>'}</span>`).join("")}</div>` : '<p class="muted" style="margin:6px 0 0">아직 신청한 회원이 없음.</p>') + ((d[k] || []).length ? `<div class="dset"><small class="muted">이미 지정됨 · × 누르면 바로 빠짐</small> ${xns(sid, k, d[k])}</div>` : "");
     };
     return `<h4>${fmtDate(sid)} 공당 · 물당 신청 현황${ib(`회원들이 신청한 순서. 대기자의 신청은 선발되면 후보에 들어감. 경기 신청이 마감되면 이 창에서 신청자 중에서 확정할 수 있음.`)}</h4>
     <div class="panel pad"><b class="dk">⚽ 공 당번 신청 <small>${dutyReqs(s, "ball").length}명</small></b>${lst("ball")}</div><div style="height:10px"></div>
@@ -9914,6 +9915,39 @@ function dutyLogSheet(sh) {
   };
   return h + `<div class="dlog">${L.map((e) => `<div class="dlog-r ${["add", "del"].includes(e.act) ? "man" : ""}"><div class="dlog-h"><b>${e.kind === "drink" ? "물당" : "공당"} · ${DLOG_ACT[e.act] || e.act}${e.who ? ` <em>${esc(pname(e.who))}</em>` : ""}</b><small class="tn">${tm(e.at)} · ${esc(e.byName || "-")}</small></div>
     <p>결과: <b>${nm(e.after)}</b>${e.task ? ` <small>(${Object.entries(e.task).map(([p, t2]) => `${esc(pname(p))} ${esc(t2)}`).join(" · ")})</small>` : ""}</p><p class="muted">이전: ${nm(e.before)} · 신청자 ${(e.req || []).length}명${(e.req || []).length ? `(${nm(e.req)})` : ""} · 후보 ${e.pool}명 · 인원 ${e.n}명</p></div>`).join("")}</div>`;
+}
+function xCan() {
+  return !!S.admin && !hiddenRO();
+}
+function xb(sid, f, id) {
+  return xCan() && id ? `<button type="button" class="xn-x" data-act="xdel" data-sid="${sid}" data-f="${f}" data-id="${id}" aria-label="${esc(pname(id))} 빼기" title="빼기">×</button>` : "";
+}
+function xns(sid, f, ids, empty = "-") {
+  const L = (ids || []).filter((p) => p && S.players[p]);
+  return L.length ? `<span class="xns">${L.map((id) => `<span class="xn"><b>${esc(pname(id))}</b>${xb(sid, f, id)}</span>`).join("")}</span>` : empty;
+}
+async function xDel(sid, f, id) {
+  const ss = S.sessions[sid];
+  if (!ss || !id) return;
+  let up, lg = null;
+  if (f.startsWith("cap:")) {
+    const k = f.slice(4);
+    if (ss.captains?.[k] !== id) return;
+    up = { [`captains.${k}`]: null, [`captainTokens.${k}`]: null };
+  } else if (f === "ball" || f === "drink") {
+    const b0 = (ss.duty?.[f] || []).slice();
+    const nx = b0.filter((x) => x !== id);
+    up = { [`duty.${f}`]: nx };
+    if (f === "drink" && drinkItems(ss).length) {
+      const tk = drinkAssign(ss, nx, true);
+      if (tk) up.drinkTask = tk;
+    }
+    lg = [b0, nx];
+  } else if (f === "p0" || f === "ops" || f === "parkWin") {
+    const a0 = ss[f] || [];
+    up = { [f]: nC(ss) === 2 && f !== "parkWin" ? a0.map((x) => x === id ? "" : x) : a0.filter((x) => x !== id) };
+  } else return;
+  if (await w(() => S.store.update(sp(sid), up), `${pname(id)} 님을 뺌.`) && lg) dutyLog(sid, f, "del", lg[0], lg[1], { who: id });
 }
 function fmtTSh(ms) {
   const t2 = fmtTS(ms);
@@ -10186,7 +10220,7 @@ function vApplyTable(s) {
   const dlineP = (k, ico, nm) => {
     const req = Object.entries(s.dutyReq?.[k] || {}).filter(([, v]) => v).sort((a, b) => a[1] - b[1]).map(([p]) => p);
     const fix = s.duty?.[k] || [];
-    return `<div class="dsum-row"><b>${ico} ${nm}</b><span>${fix.length ? `<em class="ok">지정</em> ${fix.map((p) => esc(pname(p))).join(", ")}` : '<em class="muted">미지정</em>'}</span><span>${req.length ? `🙋 신청 ${req.length}명 · ${req.map((p) => esc(pname(p))).join(", ")}` : '<span class="muted">신청 없음</span>'}</span>${ad ? `<button class="btn sm" data-act="dutyedit" data-id="${s.date}">${applyClosed(s) ? "지정하기" : "신청 현황"}</button>` : ""}</div>`;
+    return `<div class="dsum-row"><b>${ico} ${nm}</b><span>${fix.length ? `<em class="ok">지정</em> ${xns(s.date, k, fix)}` : '<em class="muted">미지정</em>'}</span><span>${req.length ? `🙋 신청 ${req.length}명 · ${req.map((p) => esc(pname(p))).join(", ")}` : '<span class="muted">신청 없음</span>'}</span>${ad ? `<button class="btn sm" data-act="dutyedit" data-id="${s.date}">${applyClosed(s) ? "지정하기" : "신청 현황"}</button>` : ""}</div>`;
   };
   const stale = ad ? staleExtraPids(s) : [];
   const dsum = `<div class="dcnt">${dline("ball", "⚽", "공당")}${dline("drink", "🥤", "물당")}</div><div class="panel dsum dsum-pc">${dlineP("ball", "⚽", "공당")}${dlineP("drink", "🥤", "물당")}</div>${stale.length ? `<div class="panel dsum">` : ""}${stale.length ? `<div class="dsum-row stale"><b>⚠️ 정리</b><span>신청자가 아닌 ${stale.map((p) => esc(pname(p))).join(", ")} 님의 주차·공당·물당 기록이 남아 있음.</span><span></span><button class="btn sm danger" data-act="stalefix">정리하기</button></div></div>` : ""}`;
@@ -11162,9 +11196,9 @@ function planSide(id) {
     <button class="btn primary block" data-act="gorun" data-id="${id}">이 경기 진행 화면 열기 →</button>
     <div class="pgrid">${f("회차", "no", "number", 'min="1"')}${f("시간", "time", "time")}${f("정원", "capacity", "number", 'min="3"')}<label class="pf pf-w"><span>장소</span>${venuePicker((S.venueCustom ?? (S.venueCustom = {}))[id] ? s.venue && !VENUES.includes(s.venue) ? s.venue : "__custom" : s.venue, `data-in="venuesel" data-sid="${id}"`, `data-in="cell" data-sid="${id}" data-f="venue"`)}</label>${f("신청 오픈", "applyOpen", "datetime-local")}${f("신청 마감", "applyClose", "datetime-local")}</div>
     <div class="plinks">
-      <button class="plink" data-act="staffedit" data-id="${id}"><span>구장 예약자 · 운영자</span><b>${esc(idsToNames(s.p0) || "-")} · ${esc(idsToNames(s.ops) || "-")}</b></button>
-      <button class="plink" data-act="dutyedit" data-id="${id}"><span>공당 · 물당</span><b>${(s.duty?.ball || []).length || (s.duty?.drink || []).length ? `${esc(idsToNames(s.duty?.ball) || "-")} · ${esc(idsToNames(s.duty?.drink) || "-")}` : dutyReqLabel(s) || (applyClosed(s) ? "지정하기" : "아직 신청 없음")}</b></button>
-      <button class="plink" data-act="parkedit" data-id="${id}"><span>주차</span><b>신청 ${parkApps(s).length}명${(s.parkWin || []).length ? " · 당첨 " + esc(idsToNames(s.parkWin)) : ""}</b></button>
+      <div class="plink" role="button" tabindex="0" data-act="staffedit" data-id="${id}"><span>구장 예약자 · 운영자</span><b>${xns(id, "p0", s.p0)} · ${xns(id, "ops", s.ops)}</b></div>
+      <div class="plink" role="button" tabindex="0" data-act="dutyedit" data-id="${id}"><span>공당 · 물당</span><b>${(s.duty?.ball || []).length || (s.duty?.drink || []).length ? `⚽ ${xns(id, "ball", s.duty?.ball)} · 🥤 ${xns(id, "drink", s.duty?.drink)}` : dutyReqLabel(s) || (applyClosed(s) ? "지정하기" : "아직 신청 없음")}</b></div>
+      <div class="plink" role="button" tabindex="0" data-act="parkedit" data-id="${id}"><span>주차</span><b>신청 ${parkApps(s).length}명${(s.parkWin || []).length ? " · 당첨 " + xns(id, "parkWin", s.parkWin) : ""}</b></div>
     </div>
     <div class="row" style="margin-top:auto">${movable ? `<button class="btn sm" data-act="calmove" data-id="${id}">날짜 옮기기</button>` : ""}<button class="btn sm danger" data-act="delrow" data-id="${id}">경기 삭제</button></div></div>`;
 }
@@ -13209,6 +13243,11 @@ document.addEventListener("change", (e) => {
   if (el.dataset.in === "sfield" && el.type === "time" && S.admin) w(() => S.store.update(sp(S.sid), { time: el.value }));
 });
 document.addEventListener("keydown", (e) => {
+  if ((e.key === "Enter" || e.key === " ") && e.target.matches?.('div[role="button"][data-act],span[role="button"][data-act]')) {
+    e.preventDefault();
+    e.target.click();
+    return;
+  }
   if (e.key === "Enter" && e.target.id === "di-in") {
     e.preventDefault();
     document.querySelector('[data-act="drinkitemadd"]')?.click();
@@ -15057,6 +15096,10 @@ ${ids.slice(0, 8).map(pname).join(", ")}${ids.length > 8 ? " …" : ""}
       }
       break;
     }
+    case "xdel":
+      if (!needAdmin() || hiddenRO()) break;
+      await xDel(el.dataset.sid, el.dataset.f, id);
+      break;
     case "opsclear": {
       if (!needAdmin()) break;
       const ss = S.sessions[id];

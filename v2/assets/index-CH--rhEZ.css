@@ -5073,3 +5073,15 @@ html body .mmfs .fs-team.fsv2 .fs-nm{line-height:1!important;padding-top:.06em!i
 /* 0.6.118 마감 전 이미 지정된 당번·운영자 취소 */
 .dset{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 .dset>.dpick{width:100%;margin-top:2px}
+
+/* 0.6.121 지정 이름 옆 × (바로 빼기) */
+.xns{display:inline-flex;flex-wrap:wrap;gap:4px 6px;vertical-align:middle}
+.xn{display:inline-flex;align-items:center;gap:2px;white-space:nowrap}
+.xn>b{font-weight:inherit}
+.xn-x{display:inline-grid;place-items:center;width:20px;height:20px;margin-left:1px;padding:0;border-radius:50%;border:0;background:color-mix(in srgb,var(--danger,#E5483B) 16%,transparent);color:var(--danger,#E5483B);font:900 14px/1 var(--body);cursor:pointer;flex:none}
+.xn-x:hover{background:var(--danger,#E5483B);color:#fff}
+.hp-pill .xn-x{margin-left:4px}
+div.plink,div.cellbtn{cursor:pointer}
+.capwrap{position:relative;display:grid}
+.capwrap>.xn-x{position:absolute;top:6px;right:6px;width:24px;height:24px;font-size:16px;z-index:1}
+.plink>b:has(.xns){white-space:normal!important;overflow:visible!important;text-overflow:clip!important;display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:4px;min-width:0}
