@@ -4703,7 +4703,7 @@ function viewSheet() {
   return h;
 }
 const CHANGELOG = [
-  ["0.6.122", "2026.12.14", ["홈 다음 신청: 맨 위 경기가 아직 신청 중이어도 그다음 경기의 신청 오픈 카운트다운이 보이게 (12.16 신청 중 · 12.17 오픈 예정처럼 신청 기간이 겹칠 때 12.17 카드가 안 보이던 문제)"]],
+  ["0.6.122", "2026.12.14", ["홈 다음 신청: 맨 위 경기가 아직 신청 중이어도 그다음 경기(UPCOMING 카드 · 아래 신청 바의 오픈 카운트다운)가 보이게 (12.16 신청 중 · 12.17 오픈 예정처럼 신청 기간이 겹칠 때 12.17이 안 보이던 문제)", "아래 신청 바: 맨 위 경기 → 그다음 경기 순서로, 내가 아직 신청 안 한 첫 경기를 보여 줌"]],
   ["0.6.121", "2026.12.11", ["[운영진] 구장 예약자 · 경기 운영자 · 공당 · 물당 · 주차 당첨 · 주장 이름 옆 ×를 누르면 바로 빠짐", "[운영진] 경기 운영자를 신청 마감 전에도 미리 지정할 수 있음"]],
   ["0.6.120", "2026.12.11", ["운영진으로 지정된 회원은 숨김 보기 대신 일반 운영모드로 들어감"]],
   ["0.6.119", "2026.12.11", ["경기 운영자 지정을 취소한 뒤 예약자 · 운영자 창에서 저장하면 운영자가 다시 들어가던 문제 수정"]],
@@ -6605,13 +6605,17 @@ function viewEHome() {
 }
 function applyFloat() {
   if (S.admin || !S.auth || S.tab === "mm" || S.tab === "draft" || S.openMatch || S.sheet) return "";
-  const na = nextApplySid(nextSid());
+  const ok = (id) => {
+    const x = S.sessions[id];
+    if (!x || x.stage !== "apply" || isComplete(id)) return false;
+    const k = sStatus(x).k;
+    return (k === "open" || k === "soon" && (x.applyOpen || "").slice(0, 10) === today()) && !["in", "wait"].includes(applyState(x).k);
+  };
+  const n0 = nextSid();
+  const na = [n0, nextApplySid(n0)].find((id) => id && ok(id));
   if (!na) return "";
   const s = S.sessions[na];
   const st = sStatus(s);
-  if (!(st.k === "open" || (s.applyOpen || "").slice(0, 10) === today())) return "";
-  const a = applyState(s);
-  if (["in", "wait"].includes(a.k)) return "";
   const [, m, d] = na.split("-");
   const lab = `${+m}.${+d} (${dow(na)}) ${esc(s.time || "")} 경기 신청`;
   if (st.k === "soon") {
