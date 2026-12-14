@@ -440,3 +440,5 @@ html.th-xmas body:not(.e-dm) .abar .rflow .rf-l{display:none!important}
 html.th-xmas body:not(.e-dm) .abar .rflow li .rf-s,html.th-xmas body:not(.e-dm) .abar .rflow li:not(.now) .rf-s{display:block!important;font-size:11px!important;font-weight:600!important;line-height:1.2;color:var(--rf-mut)!important;opacity:.5;white-space:nowrap;letter-spacing:-.02em}
 html.th-xmas body:not(.e-dm) .abar .rflow li.now .rf-s{opacity:1;font-weight:800!important;font-size:12px!important;color:var(--rf-on)!important}
 @media (min-width:1024px){html.th-xmas body:not(.e-dm) .abar .rflow li .rf-s{font-size:12px!important}html.th-xmas body:not(.e-dm) .abar .rflow li.now .rf-s{font-size:13px!important}}
+/* 다음 경기 카드: 달 그림은 빼고 별만 (날씨 칩에 🌙가 있고, 달이 D-day 숫자 · 회차 글자와 겹쳐서) */
+.eg-hero>.wx .wx-moon{display:none}
