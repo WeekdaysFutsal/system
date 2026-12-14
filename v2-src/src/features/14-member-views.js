@@ -46,7 +46,8 @@ function sStatus(s) {
   return { k: 'closed', label: '신청 마감' };
 }
 // 오늘 경기가 있는 날에도 다음 경기 신청(오픈 24시간 전부터·신청 중)을 홈에서 바로 할 수 있게 해요
-function nextApplySid(sid) { if (!sid) return null; return Object.keys(S.sessions).sort().find(id => { if (id < sid || isComplete(id)) return false; const s = S.sessions[id]; if (s.stage !== 'apply') return false; const k = sStatus(s).k; return k === 'open' || (k === 'soon' && !!s.applyOpen) }) || null }
+/* 다음 신청: 맨 위(다음 경기) 카드는 그 경기 신청 상태를 이미 보여 주므로 그다음 경기부터 찾음 — 두 경기 신청 기간이 겹쳐도(예: 12.16 신청 중 · 12.17 오픈 예정) 둘 다 보이게 */
+function nextApplySid(sid) { if (!sid) return null; return Object.keys(S.sessions).sort().find(id => { if (id <= sid || isComplete(id)) return false; const s = S.sessions[id]; if (s.stage !== 'apply') return false; const k = sStatus(s).k; return k === 'open' || (k === 'soon' && !!s.applyOpen) }) || null }
 function nextSid() { const t = today(); const ids = Object.keys(S.sessions).sort(); return ids.find(id => id >= t && !isComplete(id)) || null }
 function pastSids() { const t = today(); return Object.keys(S.sessions).filter(id => sessMatches(id).some(m => m.status === 'done') || (S.cut && id < S.cut && id < t && (S.sessions[id].stage === 'match' || S.sessions[id].imported))).sort().reverse() }
 async function loadOld(sid) { if (!S.cut || sid >= S.cut || (S.oldLoaded ??= {})[sid] || !S.store?.query) return; S.oldLoaded[sid] = 1;
