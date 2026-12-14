@@ -122,8 +122,9 @@ function viewEHome() { const sid = nextSid(); let main = '', side = '';
 // 드래프트 방 상단 바 (E안): ‹ 드래프트 · 42회 · 운영진 상태
 // 신청 당일 · 신청 기간: 아래 메뉴 바로 위에 떠 있는 신청 바 (오픈 전 = 남은 시간, 오픈 후 = 신청 버튼) — 앱을 열자마자 어느 화면에서든 바로 누를 수 있게
 function applyFloat() { if (S.admin || !S.auth || S.tab === 'mm' || S.tab === 'draft' || S.openMatch || S.sheet) return '';
-  const na = nextApplySid(nextSid()); if (!na) return ''; const s = S.sessions[na];
-  const st = sStatus(s); if (!(st.k === 'open' || (s.applyOpen || '').slice(0, 10) === today())) return ''; /* 신청 당일(오픈 전 포함) · 신청 기간 내내 (내가 아직 신청 안 했을 때) */ const a = applyState(s); if (['in', 'wait'].includes(a.k)) return ''; const [, m, d] = na.split('-'); const lab = `${+m}.${+d} (${dow(na)}) ${esc(s.time || '')} 경기 신청`;
+  const ok = id => { const x = S.sessions[id]; if (!x || x.stage !== 'apply' || isComplete(id)) return false; const k = sStatus(x).k; return (k === 'open' || (k === 'soon' && (x.applyOpen || '').slice(0, 10) === today())) && !['in', 'wait'].includes(applyState(x).k) };
+  const n0 = nextSid(); const na = [n0, nextApplySid(n0)].find(id => id && ok(id)); if (!na) return ''; const s = S.sessions[na]; /* 맨 위 경기 → 그다음 신청 경기 순서로, 신청 당일(오픈 전 포함) · 신청 기간이면서 내가 아직 신청 안 한 첫 경기 */
+  const st = sStatus(s); const [, m, d] = na.split('-'); const lab = `${+m}.${+d} (${dow(na)}) ${esc(s.time || '')} 경기 신청`;
   if (st.k === 'soon') { const oT = new Date(s.applyOpen).getTime(); const hm = new Date(oT); return `<div class="apfloat soon" role="status"><div class="apf-t"><small>${lab}</small><span>오픈까지 <b class="bc tn" data-cd="${oT}">${cdTxt(oT - nowS())}</b></span></div><button class="eg-cta" disabled>${p2(hm.getHours())}:${p2(hm.getMinutes())} 오픈</button></div>` }
   if (st.k !== 'open') return ''; const c = appCounts(s); const cap = s.capacity || 0; const full = cap && c.sel >= cap; const busy = S.applyBusy === s.date;
   return `<div class="apfloat open"><div class="apf-t"><small>${lab}</small><span>${full ? `대기 <b class="tn">${c.wait}</b>명` : `남은 자리 <b class="tn">${Math.max(0, cap - c.sel)}</b>${cap ? ` / ${cap}` : ''}`}</span></div><button class="eg-cta applybtn" data-act="apply" data-id="${na}" ${busy ? 'disabled aria-busy="true"' : ''}>${busy ? '저장 중…' : full ? '대기 신청' : '신청하기'}</button></div>` }
