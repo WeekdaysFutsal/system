@@ -146,7 +146,7 @@ function nextBar(s, step) { if (!S.admin) return ''; const ms = sessMatches(s.da
   else if (step === 'draft') { const tot = (s.applicants || []).length, picked = TK(s).reduce((a, k) => a + teamPlayers(s, k).length, 0);
     if (s.draftStatus === 'done') { btn = go('trade'); label = '팀 확정·공지로' } else { chk(false, s.draftStatus === 'live' ? `지명 ${picked}/${tot}` : '드래프트 시작 전'); on = false; btn = go('trade'); label = '팀 확정·공지로' } }
   else if (step === 'trade') { chk(s.draftStatus === 'done', '드래프트 완료'); chk(!!s.teamNoticeAt, s.teamNoticeAt ? '팀 발표 알림 보냄' : '팀 발표 알림 (선택)'); items = items.map((x, i) => i === 1 ? [true, x[1], !s.teamNoticeAt] : x);
-    on = s.draftStatus === 'done' && allPicked(s); if (ms.length) { btn = go('match'); label = '경기진행으로' } else { btn = 'data-act="mkmatches"'; label = '팀 확정 · 경기 일정 만들기' } }
+    on = s.draftStatus === 'done' && allPicked(s); if (ms.length) { btn = go('match'); label = '경기진행으로' } else { btn = 'data-act="mkmatches"'; label = '팀 확정 · 경기진행으로' } }
   else if (step === 'match') { const d = ms.filter(m => m.status === 'done').length; chk(ms.length && d === ms.length, `경기 ${d}/${ms.length || NG(s)}`); on = !!ms.length && d === ms.length; btn = go('result'); label = '경기결과로' }
   else if (step === 'result') { if (stlOn(s)) { btn = go('settle'); label = '운영비 정산으로' } else { btn = ''; label = '모든 단계 완료 ✓' } }
   else if (step === 'settle') { if (s.closed) { const k = stlStepOf(s); if (k < 1) { btn = 'data-act="stlstep" data-v="1"'; label = '공지·입금 확인'; on = true } else { const R = stlRecv(s, stlCalc(s)); on = false; label = R.todo.length ? `입금 확인 ${R.done}/${R.todo.length}` : '정산 완료됨 ✓'; btn = '' } }

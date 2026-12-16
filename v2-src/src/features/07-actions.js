@@ -31,14 +31,13 @@ async function swapPlayers(a, b) {
   if (await w(() => S.store.update(sp(S.sid), { [`teams.${ta}.players`]: pa, [`teams.${tb}.players`]: pb }), '선수를 맞바꿈.'))
     sysChat(`교환: ${pname(a)}(${team(s, ta).name}) ↔ ${pname(b)}(${team(s, tb).name})`);
 }
-async function createMatches() {
-  const s = cur(); if (sessMatches(S.sid).length) { await setStage('match'); S.tab = 'run'; render(); return }
-  const ok = await w(async () => { const jobs = []; let n = 0;
-    if (nT(s) !== 3) { for (const g of genGames(s)) jobs.push(S.store.set('matches/' + S.sid + '_' + g.n, { session: S.sid, n: g.n, round: g.round, slot: g.slot, court: g.court || 1, home: g.home, away: g.away, status: 'pending', timer: { running: false, acc: 0, startedAt: 0 }, endedAt: 0 })); jobs.push(S.store.update(sp(S.sid), { 'mm.pairs': ['AB'] })) }
-    else for (let k = 1; k <= NG(s); k++) { const r = Math.ceil(k / 3), sl = (k - 1) % 3 + 1; n++; jobs.push(S.store.set('matches/' + S.sid + '_' + n, { session: S.sid, n, round: r, slot: sl, status: 'pending', timer: { running: false, acc: 0, startedAt: 0 }, endedAt: 0 })) }
-    await Promise.all(jobs); await S.store.update(sp(S.sid), { stage: 'match' }) }, `${NG(s)}경기 일정을 만듦.`);
+async function createMatches() { // 0.6.127 팀 확정 때 대진을 미리 만들지 않음. 대진은 경기 시작할 때 경기모드에서 정함
+  const s = cur(); if (!s) return;
+  const ok = sessMatches(S.sid).length ? true : await w(() => S.store.update(sp(S.sid), { stage: 'match' }), '팀을 확정함. 대진은 경기 시작할 때 경기모드에서 정함.');
+  if (sessMatches(S.sid).length) { await setStage('match') }
   if (ok) { S.tab = 'run'; S.step = 'match'; render(); window.scrollTo(0, 0) }
 }
+
 const mp = id => 'matches/' + id;
 async function startClock(m, at) { audio(); await w(() => S.store.update(mp(m.id), { status: 'live', timer: { running: true, startedAt: at || nowS(), acc: m.timer?.acc || 0 } })) } // 시작 휘슬이 울린 순간을 0초로
 async function pauseClock(m) { await w(() => S.store.update(mp(m.id), { timer: { running: false, startedAt: 0, acc: Math.floor(elapsed(m)) } })) }
