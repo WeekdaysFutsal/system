@@ -190,7 +190,7 @@ function courtMs(s, c) {
 const recTeams = (n) => n >= 22 ? 4 : n >= 13 ? 3 : 2;
 const PAIRS = [["A", "B"], ["B", "C"], ["C", "A"]];
 const STAGES = [["apply", "신청"], ["captain", "주장"], ["draft", "드래프트"], ["trade", "밸런스 조정"], ["notice", "공지"], ["match", "경기"]];
-const APP_VERSION = "0.6.125";
+const APP_VERSION = "0.6.126";
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 };
 const PALETTE = CFG.colors || [{ name: "BLUE", color: "#1E46C8" }, { name: "BLACK", color: "#16181C" }, { name: "RED", color: "#D7263D" }, { name: "WHITE", color: "#F2F3F5" }, { name: "YELLOW", color: "#F5C518" }, { name: "GREEN", color: "#1E9E57" }];
 const NEUTRAL = { A: "#5B6573", B: "#8A939E", C: "#B3BAC4", D: "#4A5260" };
@@ -4201,7 +4201,7 @@ function chatBak(s) {
   return { at: null, by: "채팅 기록", picks, order: picks.slice(0, n).map((x) => x.t), teams, pending: null, ladder: null, cardgame: null, draftStatus: last.done ? "done" : "live", stage: last.done ? "trade" : "draft", fromChat: true };
 }
 function restorable(s) {
-  if (!S.admin || !s || hasDraft(s) || s.stage === "match" || sessMatches(s.date).length) return null;
+  if (!S.admin || !s || hasDraft(s) || s.stage === "match" || sessMatches(s.date).some((m) => m.status !== "pending")) return null;
   return s.draftBak || chatBak(s);
 }
 function draftRestoreBar(s) {
@@ -4794,6 +4794,7 @@ function viewSheet() {
   return h;
 }
 const CHANGELOG = [
+  ["0.6.126", "2026.12.16", ["초기화 되돌리기 줄이 대진만 미리 만들어 둔 경기에서도 보이게 함 (이미 시작한 경기가 있을 때만 숨김)"]],
   ["0.6.125", "2026.12.16", ["드래프트 초기화 되돌리기 줄이 휴대폰 운영진의 드래프트 입장 전 화면과 경기 진행 요약에도 보이게 함 (전에는 드래프트 방 안에서만 보였음)"]],
   ["0.6.124", "2026.12.16", ["드래프트 초기화 되돌리기: 「드래프트 다시하기」·「처음부터 다시」·이전 단계로 되돌리기를 하기 전 팀 구성을 자동으로 남겨 두고, 드래프트 화면 위 「초기화 되돌리기」로 한 번에 돌아감 (예전에 지워진 경기는 채팅의 지명 기록으로 다시 만듦)"]],
   ["0.6.123", "2026.12.14", ["다음 경기 카드: 밤 날씨의 달 그림이 D-day 숫자와 겹치던 것 — 달 그림은 빼고 별만 (날씨 칩에 🌙 표시)"]],
