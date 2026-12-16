@@ -190,7 +190,7 @@ function courtMs(s, c) {
 const recTeams = (n) => n >= 22 ? 4 : n >= 13 ? 3 : 2;
 const PAIRS = [["A", "B"], ["B", "C"], ["C", "A"]];
 const STAGES = [["apply", "신청"], ["captain", "주장"], ["draft", "드래프트"], ["trade", "밸런스 조정"], ["notice", "공지"], ["match", "경기"]];
-const APP_VERSION = "0.6.123";
+const APP_VERSION = "0.6.124";
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 };
 const PALETTE = CFG.colors || [{ name: "BLUE", color: "#1E46C8" }, { name: "BLACK", color: "#16181C" }, { name: "RED", color: "#D7263D" }, { name: "WHITE", color: "#F2F3F5" }, { name: "YELLOW", color: "#F5C518" }, { name: "GREEN", color: "#1E9E57" }];
 const NEUTRAL = { A: "#5B6573", B: "#8A939E", C: "#B3BAC4", D: "#4A5260" };
@@ -4087,7 +4087,7 @@ function vDraft(s) {
     (S.adminJoin ?? (S.adminJoin = {}))[S.sid] = 1;
     w(() => S.store.update(sp(S.sid), { "room.admin": { in: true, name: S.me || "운영진", at: Date.now() } }));
   }
-  let h = "";
+  let h = S.admin ? draftRestoreBar(s) : "";
   const pk = {};
   (s.picks || []).forEach((x, i) => pk[x.p] = { t: x.t, n: i + 1 });
   const caps = captainsOf(s);
@@ -4125,6 +4125,7 @@ async function redoDraft() {
   if (!confirm("드래프트를 다시 할까요?\n주장과 팀 색은 그대로 두고, 순번 정하기부터 팀원 선택까지 다시 함. 지금 팀 구성은 지워짐.")) return;
   const teams = Object.fromEntries(KEYS.map((k) => [k, { ...s.teams?.[k] || {}, players: [] }]));
   const ok = await w(() => S.store.update(sp(S.sid), {
+    ...bakPatch(s),
     stage: "draft",
     draftStatus: "ready",
     picks: [],
@@ -4143,6 +4144,95 @@ async function redoDraft() {
     window.scrollTo(0, 0);
   }
 }
+const BAK_F = ["stage", "draftStatus", "picks", "pending", "ladder", "cardgame", "order", "teams", "room", "captains", "captainTokens"];
+function hasDraft(s) {
+  return !!s && ((s.picks || []).length > 0 || KEYS.some((k) => (s.teams?.[k]?.players || []).length > 1));
+}
+function bakPatch(s) {
+  if (!hasDraft(s)) return {};
+  const o = { at: Date.now(), by: S.me || "운영진" };
+  BAK_F.forEach((f) => {
+    o[f] = s[f] === void 0 ? null : s[f];
+  });
+  return { draftBak: o };
+}
+function chatBak(s) {
+  if (!s || S.chatSid !== s.date || !S.chat?.length) return null;
+  const col = {};
+  let curP = [], curCol = null, last = null, done = false;
+  const snap = () => {
+    if (curP.length) last = { picks: curP, col: curCol, done };
+  };
+  S.chat.filter((m) => m.uid === "sys").forEach((m) => {
+    const t2 = String(m.text || "");
+    let r;
+    if (r = t2.match(/^([A-D])팀\((.+?) 주장\)은 이제 (.+)!$/)) col[r[1]] = r[3];
+    else if (r = t2.match(/^(\d+)순위 (.+?): (.+)$/)) {
+      if (+r[1] === 1) {
+        snap();
+        curP = [];
+        done = false;
+        curCol = { ...col };
+      }
+      curP.push({ n: +r[1], tn: r[2], name: r[3], at: m.at || Date.now() });
+    } else if (t2.startsWith("드래프트 완료")) done = true;
+    else if (t2.startsWith("드래프트를 다시 함") || t2.startsWith("드래프트 대기 중")) {
+      snap();
+      curP = [];
+      done = false;
+    }
+  });
+  snap();
+  if (!last) return null;
+  const byCol = Object.fromEntries(Object.entries(last.col || {}).map(([k, c]) => [c, k]));
+  const ids = /* @__PURE__ */ new Set([...s.applicants || [], ...Object.keys(S.players)]);
+  const caps = captainsOf(s);
+  const picks = [];
+  for (const x of last.picks.sort((a, b) => a.n - b.n)) {
+    const k = byCol[x.tn] || TK(s).find((t2) => team(s, t2).name === x.tn);
+    const cand = [...ids].filter((id) => pname(id) === x.name && !caps.includes(id));
+    const p = cand.find((id) => (s.applicants || []).includes(id)) || cand[0];
+    if (!k || !p) return null;
+    picks.push({ t: k, p, at: x.at });
+  }
+  const n = TK(s).length;
+  if (picks.length < n) return null;
+  const teams = Object.fromEntries(KEYS.map((k) => [k, { ...s.teams?.[k] || {}, ...last.col?.[k] ? { colorName: last.col[k] } : {}, players: last.done && TK(s).includes(k) ? [s.captains?.[k], ...picks.filter((x) => x.t === k).map((x) => x.p)].filter(Boolean) : [] }]));
+  return { at: null, by: "채팅 기록", picks, order: picks.slice(0, n).map((x) => x.t), teams, pending: null, ladder: null, cardgame: null, draftStatus: last.done ? "done" : "live", stage: last.done ? "trade" : "draft", fromChat: true };
+}
+function restorable(s) {
+  if (!S.admin || !s || hasDraft(s) || s.stage === "match" || sessMatches(s.date).length) return null;
+  return s.draftBak || chatBak(s);
+}
+function draftRestoreBar(s) {
+  const b = restorable(s);
+  if (!b) return "";
+  const np = (b.picks || []).length || KEYS.reduce((a, k) => a + Math.max(0, (b.teams?.[k]?.players || []).length - 1), 0);
+  const tm = b.at ? new Date(b.at).toTimeString().slice(0, 5) + " 초기화 전 결과" : "채팅에 남은 지명 기록";
+  return `<div class="panel pad redobar"><div><b>↶ 지워진 드래프트 결과가 있음</b><p class="muted" style="margin:4px 0 0">${tm} · ${np}명 지명${b.draftStatus === "done" ? " · 확정까지 됨" : ""}. 누르면 그때 팀 구성으로 돌아감.</p></div><button class="btn primary" data-act="draftrestore">초기화 되돌리기</button></div>`;
+}
+async function draftRestore() {
+  const s = cur();
+  const b = restorable(s);
+  if (!b) {
+    toast("되돌릴 드래프트 결과가 없음.");
+    return;
+  }
+  const sum = TK(s).map((k) => `${b.teams?.[k]?.colorName || team(s, k).name}: ${((b.teams?.[k]?.players || []).length ? b.teams[k].players : [s.captains?.[k], ...(b.picks || []).filter((x) => x.t === k).map((x) => x.p)]).map(pname).join(", ")}`).join("\n");
+  if (!confirm("초기화 전 드래프트 결과로 되돌릴까요?\n\n" + sum + "\n\n지금 진행 중인 순번·색 선택은 이 결과로 바뀜.")) return;
+  const patch = { draftBak: null };
+  ["stage", "draftStatus", "picks", "pending", "ladder", "cardgame", "order", "teams", "captains", "captainTokens"].forEach((f) => {
+    if (b[f] !== void 0 && !(b.fromChat && (f === "captains" || f === "captainTokens"))) patch[f] = b[f];
+  });
+  if (b.room !== void 0 && !b.fromChat) patch.room = b.room;
+  if (await w(() => S.store.update(sp(s.date), patch), "드래프트 결과를 되돌림.")) {
+    sysChat("운영진이 초기화 전 드래프트 결과로 되돌림.");
+    S.step = patch.stage || S.step;
+    S.sheet = null;
+    render();
+    window.scrollTo(0, 0);
+  }
+}
 async function openRoom() {
   const s = cur();
   if (TK(s).some((k) => !s.captains?.[k])) {
@@ -4154,6 +4244,7 @@ async function openRoom() {
     if (!tokens[k]) tokens[k] = rand();
   });
   const ok = await w(() => S.store.update(sp(S.sid), {
+    ...bakPatch(s),
     stage: "draft",
     draftStatus: "ready",
     picks: [],
@@ -4703,6 +4794,7 @@ function viewSheet() {
   return h;
 }
 const CHANGELOG = [
+  ["0.6.124", "2026.12.16", ["드래프트 초기화 되돌리기: 「드래프트 다시하기」·「처음부터 다시」·이전 단계로 되돌리기를 하기 전 팀 구성을 자동으로 남겨 두고, 드래프트 화면 위 「초기화 되돌리기」로 한 번에 돌아감 (예전에 지워진 경기는 채팅의 지명 기록으로 다시 만듦)"]],
   ["0.6.123", "2026.12.14", ["다음 경기 카드: 밤 날씨의 달 그림이 D-day 숫자와 겹치던 것 — 달 그림은 빼고 별만 (날씨 칩에 🌙 표시)"]],
   ["0.6.122", "2026.12.14", ["홈 다음 신청: 맨 위 경기가 아직 신청 중이어도 그다음 경기(UPCOMING 카드 · 아래 신청 바의 오픈 카운트다운)가 보이게 (12.16 신청 중 · 12.17 오픈 예정처럼 신청 기간이 겹칠 때 12.17이 안 보이던 문제)", "아래 신청 바: 맨 위 경기 → 그다음 경기 순서로, 내가 아직 신청 안 한 첫 경기를 보여 줌"]],
   ["0.6.121", "2026.12.11", ["[운영진] 구장 예약자 · 경기 운영자 · 공당 · 물당 · 주차 당첨 · 주장 이름 옆 ×를 누르면 바로 빠짐", "[운영진] 경기 운영자를 신청 마감 전에도 미리 지정할 수 있음"]],
@@ -7838,7 +7930,7 @@ function viewTodo() {
   const tasks = rest.length ? `<div class="rx-sec">다른 할 일</div><section class="eg-tasks">${rest.map((x) => `<button class="gl eg-task" ${x.plan ? 'data-act="tab" data-v="manage"' : `data-act="gorun" data-id="${x.id}"`}><div class="eg-task-r"><span class="bc eg-no">${esc(String(x.no))}</span><span class="eg-tt"><b>${esc(x.lab)}</b><span>${esc(x.sub)}</span></span><i aria-hidden="true">›</i></div><div class="eg-seg" ${x.plan ? 'aria-hidden="true"' : `role="img" aria-label="${x.N}단계 중 ${x.k}단계 완료"`}>${Array.from({ length: x.N || 7 }, (_, j) => `<i class="${!x.plan && j < x.k ? "on" : ""}"></i>`).join("")}</div></button>`).join("")}</section>` : "";
   return `<div class="e-home eg np-todo">${rxHd("할 일", L.length ? `${L.length}건 · 맨 앞 경기부터` : "지금 할 일 없음")}<div class="np-todo-g"><div class="np-todo-l">${L[0] && !L[0].plan ? '<div class="rx-sec">지금 할 일</div>' : ""}${todoNow(L[0]) || (L.length ? "" : '<section class="gl eg-misc"><b>할 일 없음</b></section>')}${tasks}</div><div class="np-todo-r">${todoUpcoming()}</div></div></div>`;
 }
-const LOCK_ACTS = /* @__PURE__ */ new Set(["stlrole", "stlrm", "stladd", "staffsave", "p0toggle", "apprm", "latecancel", "tierset", "tierpick", "appmove", "appmoveto", "addone", "delev", "goal", "pickscorer", "pickassist", "pickog", "start", "pause", "end", "reset", "reopen", "pairedit", "pairsave", "pairswap", "delmatches", "mkmatches", "mmpg", "mmog", "mmdelg", "mmgoal", "mmungoal", "mmstart", "mmend", "mmpause", "mmresume", "mmreset", "mmteam", "mmsw", "mmsidesw", "mmpairsave", "mmtimesave", "dutytog", "dutyfill", "dutydraw", "dutyboth", "dutyn", "parkdraw", "parkwin", "parkdel", "parkadd", "capslot", "adminteam", "stageback", "gostage", "redodraft", "impgo", "dbsave"]);
+const LOCK_ACTS = /* @__PURE__ */ new Set(["stlrole", "stlrm", "stladd", "staffsave", "p0toggle", "apprm", "latecancel", "tierset", "tierpick", "appmove", "appmoveto", "addone", "delev", "goal", "pickscorer", "pickassist", "pickog", "start", "pause", "end", "reset", "reopen", "pairedit", "pairsave", "pairswap", "delmatches", "mkmatches", "mmpg", "mmog", "mmdelg", "mmgoal", "mmungoal", "mmstart", "mmend", "mmpause", "mmresume", "mmreset", "mmteam", "mmsw", "mmsidesw", "mmpairsave", "mmtimesave", "dutytog", "dutyfill", "dutydraw", "dutyboth", "dutyn", "parkdraw", "parkwin", "parkdel", "parkadd", "capslot", "adminteam", "stageback", "gostage", "redodraft", "draftrestore", "impgo", "dbsave"]);
 const STL_ROLES = [["staff", "운영진"], ["res", "예약자"], ["ball", "공당"], ["drink", "물당"], ["late", "지각"], ["absent", "당일 불참"]];
 const STL_CFG = [["reward", "예약자 사례금 기본값 (1인당)", "경기마다 일정 관리에서 바꿀 수 있음 · 구장 예약비와 함께 예약자에게 미리 보내고, 정산에서 참가자가 나눠 냄(예약자 제외) · 운영진이 예약하면 없음", 5e3], ["pLate", "지각 벌금", "", 1e3], ["pAbsent", "당일 불참 벌금", "불참자는 운영비는 안 내고 벌금만 냄", 1e4], ["unit", "정산 단위", "", 500], ["cut", "절삭 기준", "단위로 나눈 나머지가 이 금액 미만이면 버리고, 이상이면 올림", 200]];
 function stlCfg() {
@@ -9459,10 +9551,11 @@ async function setAppName(sid, key, name) {
 const STAGE_BACK = { apply: "신청 단계", captain: "주장 지정 단계" };
 function resetBar(s) {
   if (!S.admin || !s) return "";
+  const rb = s.stage === "draft" ? "" : draftRestoreBar(s);
   const cur0 = stageIdx(s.stage);
   const opts = ["apply", "captain"].filter((st) => stageIdx(st) < cur0);
-  if (!opts.length || s.stage === "match") return "";
-  return `<div class="panel pad resetbar"><b>↺ 이전 단계로 되돌리기</b>${ibm(`${opts.includes("captain") ? "주장 지정 단계로 되돌리면 드래프트(팀 색·순번·지명)가 지워지고 주장은 그대로 남음. " : ""}신청 단계로 되돌리면 주장 지정과 드래프트가 모두 지워지고, 신청자 명단을 다시 고칠 수 있음. 신청 기록 자체는 지워지지 않음.`)}<div class="row">${opts.slice().reverse().map((st) => `<button class="btn sm${st === "apply" ? " danger" : ""}" data-act="stageback" data-v="${st}">${STAGE_BACK[st]}로 되돌리기</button>`).join("")}</div></div>`;
+  if (!opts.length || s.stage === "match") return rb;
+  return rb + `<div class="panel pad resetbar"><b>↺ 이전 단계로 되돌리기</b>${ibm(`${opts.includes("captain") ? "주장 지정 단계로 되돌리면 드래프트(팀 색·순번·지명)가 지워지고 주장은 그대로 남음. " : ""}신청 단계로 되돌리면 주장 지정과 드래프트가 모두 지워지고, 신청자 명단을 다시 고칠 수 있음. 신청 기록 자체는 지워지지 않음.`)}<div class="row">${opts.slice().reverse().map((st) => `<button class="btn sm${st === "apply" ? " danger" : ""}" data-act="stageback" data-v="${st}">${STAGE_BACK[st]}로 되돌리기</button>`).join("")}</div></div>`;
 }
 async function stageBack(st) {
   const s = cur();
@@ -9472,7 +9565,7 @@ async function stageBack(st) {
     return;
   }
   if (!confirm(st === "apply" ? "신청 단계로 되돌릴까요?\n주장 지정·드래프트(팀 색, 순번, 지명, 팀 구성)가 모두 지워지고 신청자 명단을 다시 고칠 수 있음." : "주장 지정 단계로 되돌릴까요?\n드래프트(팀 색, 순번, 지명, 팀 구성)가 지워지고 주장은 그대로 남음.")) return;
-  const clear = { draftStatus: "ready", picks: [], pending: null, ladder: null, cardgame: null, order: [...TK(s)], room: null, teams: Object.fromEntries(KEYS.map((k) => [k, { players: [], colorName: null }])), stage: st };
+  const clear = { ...bakPatch(s), draftStatus: "ready", picks: [], pending: null, ladder: null, cardgame: null, order: [...TK(s)], room: null, teams: Object.fromEntries(KEYS.map((k) => [k, { players: [], colorName: null }])), stage: st };
   if (st === "apply") Object.assign(clear, { captains: { A: null, B: null, C: null }, captainTokens: { A: null, B: null, C: null } });
   if (await w(() => S.store.update(sp(s.date), clear), `${STAGE_BACK[st]}로 되돌림.`)) {
     if (S.adminJoin) delete S.adminJoin[s.date];
@@ -15715,6 +15808,10 @@ ${ids.slice(0, 8).map(pname).join(", ")}${ids.length > 8 ? " …" : ""}
     case "redodraft":
       if (!needAdmin()) break;
       await redoDraft();
+      break;
+    case "draftrestore":
+      if (!needAdmin() || hiddenRO()) break;
+      await draftRestore();
       break;
     case "mergedups":
       if (!needAdmin()) break;
