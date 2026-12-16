@@ -190,7 +190,7 @@ function courtMs(s, c) {
 const recTeams = (n) => n >= 22 ? 4 : n >= 13 ? 3 : 2;
 const PAIRS = [["A", "B"], ["B", "C"], ["C", "A"]];
 const STAGES = [["apply", "신청"], ["captain", "주장"], ["draft", "드래프트"], ["trade", "밸런스 조정"], ["notice", "공지"], ["match", "경기"]];
-const APP_VERSION = "0.6.124";
+const APP_VERSION = "0.6.125";
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 };
 const PALETTE = CFG.colors || [{ name: "BLUE", color: "#1E46C8" }, { name: "BLACK", color: "#16181C" }, { name: "RED", color: "#D7263D" }, { name: "WHITE", color: "#F2F3F5" }, { name: "YELLOW", color: "#F5C518" }, { name: "GREEN", color: "#1E9E57" }];
 const NEUTRAL = { A: "#5B6573", B: "#8A939E", C: "#B3BAC4", D: "#4A5260" };
@@ -4794,6 +4794,7 @@ function viewSheet() {
   return h;
 }
 const CHANGELOG = [
+  ["0.6.125", "2026.12.16", ["드래프트 초기화 되돌리기 줄이 휴대폰 운영진의 드래프트 입장 전 화면과 경기 진행 요약에도 보이게 함 (전에는 드래프트 방 안에서만 보였음)"]],
   ["0.6.124", "2026.12.16", ["드래프트 초기화 되돌리기: 「드래프트 다시하기」·「처음부터 다시」·이전 단계로 되돌리기를 하기 전 팀 구성을 자동으로 남겨 두고, 드래프트 화면 위 「초기화 되돌리기」로 한 번에 돌아감 (예전에 지워진 경기는 채팅의 지명 기록으로 다시 만듦)"]],
   ["0.6.123", "2026.12.14", ["다음 경기 카드: 밤 날씨의 달 그림이 D-day 숫자와 겹치던 것 — 달 그림은 빼고 별만 (날씨 칩에 🌙 표시)"]],
   ["0.6.122", "2026.12.14", ["홈 다음 신청: 맨 위 경기가 아직 신청 중이어도 그다음 경기(UPCOMING 카드 · 아래 신청 바의 오픈 카운트다운)가 보이게 (12.16 신청 중 · 12.17 오픈 예정처럼 신청 기간이 겹칠 때 12.17이 안 보이던 문제)", "아래 신청 바: 맨 위 경기 → 그다음 경기 순서로, 내가 아직 신청 안 한 첫 경기를 보여 줌"]],
@@ -7754,7 +7755,7 @@ function viewRun() {
   const s = S.sessions[sid];
   const ms = sessMatches(sid);
   let step = S.step || (s.stage === "match" && ms.length && ms.every((m) => m.status === "done") ? "result" : s.stage);
-  if (step === "draft" && S.dm) return S.dIn === sid ? `<div class="dmroot">${aDraftBar(s)}${vDraft(s)}</div>${s.draftStatus === "done" ? nextBar(s, "draft") : ""}` : adminBar() + dEntry(s) + (s.draftStatus === "done" ? nextBar(s, "draft") : "");
+  if (step === "draft" && S.dm) return S.dIn === sid ? `<div class="dmroot">${aDraftBar(s)}${vDraft(s)}</div>${s.draftStatus === "done" ? nextBar(s, "draft") : ""}` : adminBar() + draftRestoreBar(s) + dEntry(s) + (s.draftStatus === "done" ? nextBar(s, "draft") : "");
   let h = adminBar();
   if (step === "notice") step = "trade";
   if (step === "settle") h += stlOn(s) ? vSettle(s) : '<div class="panel pad"><p class="note" style="margin:0">운영비 정산은 2027년 경기부터 사용함.</p></div>';
@@ -9551,7 +9552,7 @@ async function setAppName(sid, key, name) {
 const STAGE_BACK = { apply: "신청 단계", captain: "주장 지정 단계" };
 function resetBar(s) {
   if (!S.admin || !s) return "";
-  const rb = s.stage === "draft" ? "" : draftRestoreBar(s);
+  const rb = draftRestoreBar(s);
   const cur0 = stageIdx(s.stage);
   const opts = ["apply", "captain"].filter((st) => stageIdx(st) < cur0);
   if (!opts.length || s.stage === "match") return rb;
