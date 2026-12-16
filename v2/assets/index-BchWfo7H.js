@@ -190,7 +190,7 @@ function courtMs(s, c) {
 const recTeams = (n) => n >= 22 ? 4 : n >= 13 ? 3 : 2;
 const PAIRS = [["A", "B"], ["B", "C"], ["C", "A"]];
 const STAGES = [["apply", "신청"], ["captain", "주장"], ["draft", "드래프트"], ["trade", "밸런스 조정"], ["notice", "공지"], ["match", "경기"]];
-const APP_VERSION = "0.6.126";
+const APP_VERSION = "0.6.127";
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 };
 const PALETTE = CFG.colors || [{ name: "BLUE", color: "#1E46C8" }, { name: "BLACK", color: "#16181C" }, { name: "RED", color: "#D7263D" }, { name: "WHITE", color: "#F2F3F5" }, { name: "YELLOW", color: "#F5C518" }, { name: "GREEN", color: "#1E9E57" }];
 const NEUTRAL = { A: "#5B6573", B: "#8A939E", C: "#B3BAC4", D: "#4A5260" };
@@ -1653,26 +1653,11 @@ async function swapPlayers(a, b) {
 }
 async function createMatches() {
   const s = cur();
+  if (!s) return;
+  const ok = sessMatches(S.sid).length ? true : await w(() => S.store.update(sp(S.sid), { stage: "match" }), "팀을 확정함. 대진은 경기 시작할 때 경기모드에서 정함.");
   if (sessMatches(S.sid).length) {
     await setStage("match");
-    S.tab = "run";
-    render();
-    return;
   }
-  const ok = await w(async () => {
-    const jobs = [];
-    let n = 0;
-    if (nT(s) !== 3) {
-      for (const g of genGames(s)) jobs.push(S.store.set("matches/" + S.sid + "_" + g.n, { session: S.sid, n: g.n, round: g.round, slot: g.slot, court: g.court || 1, home: g.home, away: g.away, status: "pending", timer: { running: false, acc: 0, startedAt: 0 }, endedAt: 0 }));
-      jobs.push(S.store.update(sp(S.sid), { "mm.pairs": ["AB"] }));
-    } else for (let k = 1; k <= NG(s); k++) {
-      const r = Math.ceil(k / 3), sl = (k - 1) % 3 + 1;
-      n++;
-      jobs.push(S.store.set("matches/" + S.sid + "_" + n, { session: S.sid, n, round: r, slot: sl, status: "pending", timer: { running: false, acc: 0, startedAt: 0 }, endedAt: 0 }));
-    }
-    await Promise.all(jobs);
-    await S.store.update(sp(S.sid), { stage: "match" });
-  }, `${NG(s)}경기 일정을 만듦.`);
   if (ok) {
     S.tab = "run";
     S.step = "match";
@@ -4533,7 +4518,7 @@ function vNotice(s, inMenu) {
   let h = `<div class="dgrid"><section>${crow}${form}${picker}</section><section><h2>포스터 미리보기</h2><img class="poster" alt="매치데이 공지 이미지 미리보기" src="${img || ""}" width="1086" height="1448">
   <div class="row" style="margin-top:10px"><button class="btn primary" data-act="share">공유하기</button><button class="btn" data-act="download">이미지 저장</button></div>
   <button class="btn block" style="margin-top:8px" data-act="copytext">공지 텍스트 복사</button>`;
-  if (ad && !inMenu) h += sessMatches(s.date).length ? `<div style="height:14px"></div><button class="btn block" data-act="gorun" data-id="${s.date}" data-step="match">경기 진행 화면으로</button>` : `<div style="height:14px"></div><button class="btn primary block" data-act="mkmatches">경기 일정 만들기 (9경기)</button>`;
+  if (ad && !inMenu) h += sessMatches(s.date).length ? `<div style="height:14px"></div><button class="btn block" data-act="gorun" data-id="${s.date}" data-step="match">경기 진행 화면으로</button>` : `<div style="height:14px"></div><button class="btn primary block" data-act="mkmatches">팀 확정 · 경기진행으로</button>`;
   return h + "</section></div>";
 }
 function pairSheet() {
@@ -4590,7 +4575,7 @@ async function pairSave() {
 }
 function vMatchDay(s) {
   const ms = sessMatches(S.sid);
-  if (!ms.length) return `<div class="notice">아직 경기 일정이 없음. ${S.admin ? `<button class="btn sm primary" data-act="mkmatches">${NG(S.sessions[S.sid])}경기 일정 만들기</button>` : ""}</div>`;
+  if (!ms.length) return `<div class="notice">아직 대진이 없음. 경기 시작할 때(시작 1시간 전부터) 경기모드에서 대진을 정함.${S.admin && S.tab !== "mm" ? ' <button class="btn sm primary" data-act="mmtoggle">⚽ 경기모드 열기</button>' : ""}</div>`;
   const done = ms.filter((m) => m.status === "done").length;
   const T = timing(s);
   let h = attPanel(s) + (S.admin ? "" : `<p class="note" style="margin-top:12px">전반 ${T.h1 / 60}분, GK 교체 ${T.gk}초, 후반 ${T.h2 / 60}분</p>`);
@@ -4794,6 +4779,7 @@ function viewSheet() {
   return h;
 }
 const CHANGELOG = [
+  ["0.6.127", "2026.12.16", ["팀 확정 때 경기 대진을 미리 만들지 않음. 「팀 확정 · 경기진행으로」만 하고, 대진은 경기 시작할 때 경기모드에서 정함"]],
   ["0.6.126", "2026.12.16", ["초기화 되돌리기 줄이 대진만 미리 만들어 둔 경기에서도 보이게 함 (이미 시작한 경기가 있을 때만 숨김)"]],
   ["0.6.125", "2026.12.16", ["드래프트 초기화 되돌리기 줄이 휴대폰 운영진의 드래프트 입장 전 화면과 경기 진행 요약에도 보이게 함 (전에는 드래프트 방 안에서만 보였음)"]],
   ["0.6.124", "2026.12.16", ["드래프트 초기화 되돌리기: 「드래프트 다시하기」·「처음부터 다시」·이전 단계로 되돌리기를 하기 전 팀 구성을 자동으로 남겨 두고, 드래프트 화면 위 「초기화 되돌리기」로 한 번에 돌아감 (예전에 지워진 경기는 채팅의 지명 기록으로 다시 만듦)"]],
@@ -7823,7 +7809,7 @@ function nextBar(s, step) {
       label = "경기진행으로";
     } else {
       btn = 'data-act="mkmatches"';
-      label = "팀 확정 · 경기 일정 만들기";
+      label = "팀 확정 · 경기진행으로";
     }
   } else if (step === "match") {
     const d = ms.filter((m) => m.status === "done").length;
