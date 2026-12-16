@@ -438,6 +438,7 @@ document.addEventListener('click', async e => {
     case 'rosters': S.sheet = { type: 'rosters', sid: id || S.sid }; render(); break;
     case 'finishdraft': await finishDraft(); break;
     case 'redodraft': if (!needAdmin()) break; await redoDraft(); break;
+    case 'draftrestore': if (!needAdmin() || hiddenRO()) break; await draftRestore(); break;
     case 'mergedups': if (!needAdmin()) break; await mergeDups(); break;
     case 'aview': S.aview = el.dataset.v === 'time' ? 'time' : 'rank'; render(); break;
     case 'pairedit': { if (!needAdmin()) break; S.pairDraft = {}; S.sheet = { type: 'pairs' }; render(); break }

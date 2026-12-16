@@ -104,7 +104,7 @@ function vDraft(s) {
   { const mine = !!my && turnK === my; if (mine && !S.wasMyTurn) { try { navigator.vibrate?.([120, 80, 120]) } catch { } toast('내 차례! 선수를 고르기.') } S.wasMyTurn = mine }
   const canPick = ph === 'draft' && (S.admin || (my && my === turnK && s.room?.[my]?.in));
   if (S.admin && !isMaster() && s.room?.open && !s.room?.admin?.in && !S.adminJoin?.[S.sid]) { (S.adminJoin ??= {})[S.sid] = 1; w(() => S.store.update(sp(S.sid), { 'room.admin': { in: true, name: S.me || '운영진', at: Date.now() } })) }
-  let h = '';
+  let h = S.admin ? draftRestoreBar(s) : '';
   // (0.21.54) 상단 단계·주장 정보 바는 없앰 — 아래 영역을 여유롭게
   // top: applicant buttons
   const pk = {}; (s.picks || []).forEach((x, i) => pk[x.p] = { t: x.t, n: i + 1 }); const caps = captainsOf(s);
@@ -129,13 +129,43 @@ function vDraft(s) {
 async function redoDraft() { const s = cur(); if (!s) return; if (sessMatches(s.date).some(m => m.status !== 'pending')) { toast('이미 진행된 경기가 있어서 드래프트를 다시 할 수 없음.'); return }
   if (!confirm('드래프트를 다시 할까요?\n주장과 팀 색은 그대로 두고, 순번 정하기부터 팀원 선택까지 다시 함. 지금 팀 구성은 지워짐.')) return;
   const teams = Object.fromEntries(KEYS.map(k => [k, { ...(s.teams?.[k] || {}), players: [] }]));
-  const ok = await w(() => S.store.update(sp(S.sid), { stage: 'draft', draftStatus: 'ready', picks: [], pending: null, ladder: null, cardgame: null, order: [...TK(s)], teams,
+  const ok = await w(() => S.store.update(sp(S.sid), { ...bakPatch(s), stage: 'draft', draftStatus: 'ready', picks: [], pending: null, ladder: null, cardgame: null, order: [...TK(s)], teams,
     room: { open: true, A: { in: false }, B: { in: false }, C: { in: false }, admin: { in: true, name: S.me || '운영진', at: Date.now() } } }));
   if (ok) { sysChat('드래프트를 다시 함. 주장님들 다시 입장하기! 순번부터 새로 정함.'); toast('드래프트를 다시 시작함.'); S.step = 'draft'; render(); window.scrollTo(0, 0) } }
+// 0.6.122 드래프트 초기화 되돌리기: 지우기 전에 결과를 draftBak에 남겨 두고, 백업이 없던 예전 초기화는 채팅의 지명 기록으로 다시 만듦
+const BAK_F = ['stage', 'draftStatus', 'picks', 'pending', 'ladder', 'cardgame', 'order', 'teams', 'room', 'captains', 'captainTokens'];
+function hasDraft(s) { return !!s && ((s.picks || []).length > 0 || KEYS.some(k => (s.teams?.[k]?.players || []).length > 1)) }
+function bakPatch(s) { if (!hasDraft(s)) return {}; const o = { at: Date.now(), by: S.me || '운영진' }; BAK_F.forEach(f => { o[f] = s[f] === undefined ? null : s[f] }); return { draftBak: o } }
+function chatBak(s) { if (!s || S.chatSid !== s.date || !S.chat?.length) return null;
+  const col = {}; let curP = [], curCol = null, last = null, done = false;
+  const snap = () => { if (curP.length) last = { picks: curP, col: curCol, done } };
+  S.chat.filter(m => m.uid === 'sys').forEach(m => { const t = String(m.text || ''); let r;
+    if ((r = t.match(/^([A-D])팀\((.+?) 주장\)은 이제 (.+)!$/))) col[r[1]] = r[3];
+    else if ((r = t.match(/^(\d+)순위 (.+?): (.+)$/))) { if (+r[1] === 1) { snap(); curP = []; done = false; curCol = { ...col } } curP.push({ n: +r[1], tn: r[2], name: r[3], at: m.at || Date.now() }) }
+    else if (t.startsWith('드래프트 완료')) done = true;
+    else if (t.startsWith('드래프트를 다시 함') || t.startsWith('드래프트 대기 중')) { snap(); curP = []; done = false } });
+  snap(); if (!last) return null;
+  const byCol = Object.fromEntries(Object.entries(last.col || {}).map(([k, c]) => [c, k]));
+  const ids = new Set([...(s.applicants || []), ...Object.keys(S.players)]); const caps = captainsOf(s);
+  const picks = []; for (const x of last.picks.sort((a, b) => a.n - b.n)) { const k = byCol[x.tn] || TK(s).find(t => team(s, t).name === x.tn);
+    const cand = [...ids].filter(id => pname(id) === x.name && !caps.includes(id)); const p = cand.find(id => (s.applicants || []).includes(id)) || cand[0];
+    if (!k || !p) return null; picks.push({ t: k, p, at: x.at }) }
+  const n = TK(s).length; if (picks.length < n) return null;
+  const teams = Object.fromEntries(KEYS.map(k => [k, { ...(s.teams?.[k] || {}), ...(last.col?.[k] ? { colorName: last.col[k] } : {}), players: last.done && TK(s).includes(k) ? [s.captains?.[k], ...picks.filter(x => x.t === k).map(x => x.p)].filter(Boolean) : [] }]));
+  return { at: null, by: '채팅 기록', picks, order: picks.slice(0, n).map(x => x.t), teams, pending: null, ladder: null, cardgame: null, draftStatus: last.done ? 'done' : 'live', stage: last.done ? 'trade' : 'draft', fromChat: true } }
+function restorable(s) { if (!S.admin || !s || hasDraft(s) || s.stage === 'match' || sessMatches(s.date).length) return null; return s.draftBak || chatBak(s) }
+function draftRestoreBar(s) { const b = restorable(s); if (!b) return ''; const np = (b.picks || []).length || KEYS.reduce((a, k) => a + Math.max(0, (b.teams?.[k]?.players || []).length - 1), 0); const tm = b.at ? new Date(b.at).toTimeString().slice(0, 5) + ' 초기화 전 결과' : '채팅에 남은 지명 기록';
+  return `<div class="panel pad redobar"><div><b>↶ 지워진 드래프트 결과가 있음</b><p class="muted" style="margin:4px 0 0">${tm} · ${np}명 지명${b.draftStatus === 'done' ? ' · 확정까지 됨' : ''}. 누르면 그때 팀 구성으로 돌아감.</p></div><button class="btn primary" data-act="draftrestore">초기화 되돌리기</button></div>` }
+async function draftRestore() { const s = cur(); const b = restorable(s); if (!b) { toast('되돌릴 드래프트 결과가 없음.'); return }
+  const sum = TK(s).map(k => `${b.teams?.[k]?.colorName || team(s, k).name}: ${((b.teams?.[k]?.players || []).length ? b.teams[k].players : [s.captains?.[k], ...(b.picks || []).filter(x => x.t === k).map(x => x.p)]).map(pname).join(', ')}`).join('\n');
+  if (!confirm('초기화 전 드래프트 결과로 되돌릴까요?\n\n' + sum + '\n\n지금 진행 중인 순번·색 선택은 이 결과로 바뀜.')) return;
+  const patch = { draftBak: null }; ['stage', 'draftStatus', 'picks', 'pending', 'ladder', 'cardgame', 'order', 'teams', 'captains', 'captainTokens'].forEach(f => { if (b[f] !== undefined && !(b.fromChat && (f === 'captains' || f === 'captainTokens'))) patch[f] = b[f] });
+  if (b.room !== undefined && !b.fromChat) patch.room = b.room;
+  if (await w(() => S.store.update(sp(s.date), patch), '드래프트 결과를 되돌림.')) { sysChat('운영진이 초기화 전 드래프트 결과로 되돌림.'); S.step = patch.stage || S.step; S.sheet = null; render(); window.scrollTo(0, 0) } }
 async function openRoom() {
   const s = cur(); if (TK(s).some(k => !s.captains?.[k])) { toast(`주장 ${TK(s).length}명을 먼저 정하기.`); return }
   const tokens = { ...(s.captainTokens || {}) }; TK(s).forEach(k => { if (!tokens[k]) tokens[k] = rand() });
-  const ok = await w(() => S.store.update(sp(S.sid), { stage: 'draft', draftStatus: 'ready', picks: [], pending: null, ladder: null, cardgame: null, order: [...TK(s)], captainTokens: tokens,
+  const ok = await w(() => S.store.update(sp(S.sid), { ...bakPatch(s), stage: 'draft', draftStatus: 'ready', picks: [], pending: null, ladder: null, cardgame: null, order: [...TK(s)], captainTokens: tokens,
     room: { open: true, ...Object.fromEntries(KEYS.map(k => [k, { in: !!s.room?.[k]?.in }])), admin: { in: true, name: S.me || '운영진', at: Date.now() } }, teams: Object.fromEntries(KEYS.map(k => [k, { players: [], colorName: null }])) }));
   if (ok) { sysChat('드래프트 대기 중… 주장님들 입장하기!'); S.step = 'draft'; render() }
 }
@@ -384,6 +414,7 @@ function viewSheet() {
   h += `<div class="row" style="margin-top:14px"><button class="btn" data-act="closesheet">닫기</button></div></div></div>`; return h;
 }
 const CHANGELOG = [
+  ['0.6.124', '2026.12.16', ['드래프트 초기화 되돌리기: 「드래프트 다시하기」·「처음부터 다시」·이전 단계로 되돌리기를 하기 전 팀 구성을 자동으로 남겨 두고, 드래프트 화면 위 「초기화 되돌리기」로 한 번에 돌아감 (예전에 지워진 경기는 채팅의 지명 기록으로 다시 만듦)']],
   ['0.6.123','2026.12.14',['다음 경기 카드: 밤 날씨의 달 그림이 D-day 숫자와 겹치던 것 — 달 그림은 빼고 별만 (날씨 칩에 🌙 표시)']],
   ['0.6.122','2026.12.14',['홈 다음 신청: 맨 위 경기가 아직 신청 중이어도 그다음 경기(UPCOMING 카드 · 아래 신청 바의 오픈 카운트다운)가 보이게 (12.16 신청 중 · 12.17 오픈 예정처럼 신청 기간이 겹칠 때 12.17이 안 보이던 문제)','아래 신청 바: 맨 위 경기 → 그다음 경기 순서로, 내가 아직 신청 안 한 첫 경기를 보여 줌']],
   ['0.6.121','2026.12.11',['[운영진] 구장 예약자 · 경기 운영자 · 공당 · 물당 · 주차 당첨 · 주장 이름 옆 ×를 누르면 바로 빠짐','[운영진] 경기 운영자를 신청 마감 전에도 미리 지정할 수 있음']],
