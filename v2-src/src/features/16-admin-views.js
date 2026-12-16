@@ -122,7 +122,7 @@ function viewRun() {
   const sid = adminSid(); if (!sid) return `<div class="panel" style="margin-top:14px"><p class="empty">경기가 없음. 일정 메뉴에서 먼저 추가하기.</p></div>`;
   S.sid = sid; const s = S.sessions[sid]; const ms = sessMatches(sid);
   let step = S.step || (s.stage === 'match' && ms.length && ms.every(m => m.status === 'done') ? 'result' : s.stage);
-  if (step === 'draft' && S.dm) return S.dIn === sid ? `<div class="dmroot">${aDraftBar(s)}${vDraft(s)}</div>${s.draftStatus === 'done' ? nextBar(s, 'draft') : ''}` : adminBar() + dEntry(s) + (s.draftStatus === 'done' ? nextBar(s, 'draft') : ''); // 0.6.93 휴대폰: 입장 버튼 → 드래프트 전용 화면
+  if (step === 'draft' && S.dm) return S.dIn === sid ? `<div class="dmroot">${aDraftBar(s)}${vDraft(s)}</div>${s.draftStatus === 'done' ? nextBar(s, 'draft') : ''}` : adminBar() + draftRestoreBar(s) + dEntry(s) + (s.draftStatus === 'done' ? nextBar(s, 'draft') : ''); // 0.6.93 휴대폰: 입장 버튼 → 드래프트 전용 화면
   let h = adminBar();
   if (step === 'notice') step = 'trade';
   // 지금 할 일 안내 카드는 0.6.27부터 숨김 (단계 표시줄 · 아래 버튼으로 충분)

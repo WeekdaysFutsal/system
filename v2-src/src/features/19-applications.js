@@ -118,7 +118,7 @@ async function setAppName(sid, key, name) {
   return ok;
 }
 const STAGE_BACK = { apply: '신청 단계', captain: '주장 지정 단계' };
-function resetBar(s) { if (!S.admin || !s) return ''; const rb = s.stage === 'draft' ? '' : draftRestoreBar(s); const cur0 = stageIdx(s.stage); const opts = ['apply', 'captain'].filter(st => stageIdx(st) < cur0); if (!opts.length || s.stage === 'match') return rb;
+function resetBar(s) { if (!S.admin || !s) return ''; const rb = draftRestoreBar(s); const cur0 = stageIdx(s.stage); const opts = ['apply', 'captain'].filter(st => stageIdx(st) < cur0); if (!opts.length || s.stage === 'match') return rb;
   return rb + `<div class="panel pad resetbar"><b>↺ 이전 단계로 되돌리기</b>${ibm(`${opts.includes('captain') ? '주장 지정 단계로 되돌리면 드래프트(팀 색·순번·지명)가 지워지고 주장은 그대로 남음. ' : ''}신청 단계로 되돌리면 주장 지정과 드래프트가 모두 지워지고, 신청자 명단을 다시 고칠 수 있음. 신청 기록 자체는 지워지지 않음.`)}<div class="row">${opts.slice().reverse().map(st => `<button class="btn sm${st === 'apply' ? ' danger' : ''}" data-act="stageback" data-v="${st}">${STAGE_BACK[st]}로 되돌리기</button>`).join('')}</div></div>` }
 async function stageBack(st) { const s = cur(); if (!s || !STAGE_BACK[st] || stageIdx(st) >= stageIdx(s.stage)) return;
   if (sessMatches(s.date).length) { toast('경기 대진이 이미 만들어져 있음. 경기진행 화면에서 대진을 먼저 삭제하기.'); return }
