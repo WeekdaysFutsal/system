@@ -153,7 +153,7 @@ function chatBak(s) { if (!s || S.chatSid !== s.date || !S.chat?.length) return 
   const n = TK(s).length; if (picks.length < n) return null;
   const teams = Object.fromEntries(KEYS.map(k => [k, { ...(s.teams?.[k] || {}), ...(last.col?.[k] ? { colorName: last.col[k] } : {}), players: last.done && TK(s).includes(k) ? [s.captains?.[k], ...picks.filter(x => x.t === k).map(x => x.p)].filter(Boolean) : [] }]));
   return { at: null, by: '채팅 기록', picks, order: picks.slice(0, n).map(x => x.t), teams, pending: null, ladder: null, cardgame: null, draftStatus: last.done ? 'done' : 'live', stage: last.done ? 'trade' : 'draft', fromChat: true } }
-function restorable(s) { if (!S.admin || !s || hasDraft(s) || s.stage === 'match' || sessMatches(s.date).length) return null; return s.draftBak || chatBak(s) }
+function restorable(s) { if (!S.admin || !s || hasDraft(s) || s.stage === 'match' || sessMatches(s.date).some(m => m.status !== 'pending')) return null; return s.draftBak || chatBak(s) }
 function draftRestoreBar(s) { const b = restorable(s); if (!b) return ''; const np = (b.picks || []).length || KEYS.reduce((a, k) => a + Math.max(0, (b.teams?.[k]?.players || []).length - 1), 0); const tm = b.at ? new Date(b.at).toTimeString().slice(0, 5) + ' 초기화 전 결과' : '채팅에 남은 지명 기록';
   return `<div class="panel pad redobar"><div><b>↶ 지워진 드래프트 결과가 있음</b><p class="muted" style="margin:4px 0 0">${tm} · ${np}명 지명${b.draftStatus === 'done' ? ' · 확정까지 됨' : ''}. 누르면 그때 팀 구성으로 돌아감.</p></div><button class="btn primary" data-act="draftrestore">초기화 되돌리기</button></div>` }
 async function draftRestore() { const s = cur(); const b = restorable(s); if (!b) { toast('되돌릴 드래프트 결과가 없음.'); return }
@@ -414,6 +414,7 @@ function viewSheet() {
   h += `<div class="row" style="margin-top:14px"><button class="btn" data-act="closesheet">닫기</button></div></div></div>`; return h;
 }
 const CHANGELOG = [
+  ['0.6.126', '2026.12.16', ['초기화 되돌리기 줄이 대진만 미리 만들어 둔 경기에서도 보이게 함 (이미 시작한 경기가 있을 때만 숨김)']],
   ['0.6.125', '2026.12.16', ['드래프트 초기화 되돌리기 줄이 휴대폰 운영진의 드래프트 입장 전 화면과 경기 진행 요약에도 보이게 함 (전에는 드래프트 방 안에서만 보였음)']],
   ['0.6.124', '2026.12.16', ['드래프트 초기화 되돌리기: 「드래프트 다시하기」·「처음부터 다시」·이전 단계로 되돌리기를 하기 전 팀 구성을 자동으로 남겨 두고, 드래프트 화면 위 「초기화 되돌리기」로 한 번에 돌아감 (예전에 지워진 경기는 채팅의 지명 기록으로 다시 만듦)']],
   ['0.6.123','2026.12.14',['다음 경기 카드: 밤 날씨의 달 그림이 D-day 숫자와 겹치던 것 — 달 그림은 빼고 별만 (날씨 칩에 🌙 표시)']],
