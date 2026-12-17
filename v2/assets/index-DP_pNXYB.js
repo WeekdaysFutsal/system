@@ -190,7 +190,7 @@ function courtMs(s, c) {
 const recTeams = (n) => n >= 22 ? 4 : n >= 13 ? 3 : 2;
 const PAIRS = [["A", "B"], ["B", "C"], ["C", "A"]];
 const STAGES = [["apply", "신청"], ["captain", "주장"], ["draft", "드래프트"], ["trade", "밸런스 조정"], ["notice", "공지"], ["match", "경기"]];
-const APP_VERSION = "0.6.127";
+const APP_VERSION = "0.6.128";
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 };
 const PALETTE = CFG.colors || [{ name: "BLUE", color: "#1E46C8" }, { name: "BLACK", color: "#16181C" }, { name: "RED", color: "#D7263D" }, { name: "WHITE", color: "#F2F3F5" }, { name: "YELLOW", color: "#F5C518" }, { name: "GREEN", color: "#1E9E57" }];
 const NEUTRAL = { A: "#5B6573", B: "#8A939E", C: "#B3BAC4", D: "#4A5260" };
@@ -1680,10 +1680,10 @@ async function resetClock(m) {
 async function endMatch(m) {
   await w(() => S.store.update(mp(m.id), { status: "done", endedAt: nowS(), timer: { running: false, startedAt: 0, acc: Math.floor(elapsed(m)) } }), "경기를 종료함.");
 }
-async function addGoal(m, t2, scorer, assist, og) {
+async function addGoal(m, t2, scorer, assist, og, at) {
   let id = null;
   await w(async () => {
-    id = await S.store.add("events", { session: m.session, match: m.id, team: t2, scorer: scorer || null, assist: assist || null, og: !!og, sec: Math.floor(elapsed(m)), half: clockInfo(m).phase, at: Date.now() });
+    id = await S.store.add("events", { session: m.session, match: m.id, team: t2, scorer: scorer || null, assist: assist || null, og: !!og, sec: at?.sec ?? Math.floor(elapsed(m)), half: at?.half ?? clockInfo(m).phase, at: Date.now() });
   }, "골을 기록함.");
   return id;
 }
@@ -4779,6 +4779,7 @@ function viewSheet() {
   return h;
 }
 const CHANGELOG = [
+  ["0.6.128", "2026.12.17", ["경기 화면 「+ 골」: 누르면 득점 선수를 고르는 창이 먼저 뜸 (선수 미지정·상대 자책골도 고를 수 있음, 시간은 누른 시점으로 기록)"]],
   ["0.6.127", "2026.12.16", ["팀 확정 때 경기 대진을 미리 만들지 않음. 「팀 확정 · 경기진행으로」만 하고, 대진은 경기 시작할 때 경기모드에서 정함"]],
   ["0.6.126", "2026.12.16", ["초기화 되돌리기 줄이 대진만 미리 만들어 둔 경기에서도 보이게 함 (이미 시작한 경기가 있을 때만 숨김)"]],
   ["0.6.125", "2026.12.16", ["드래프트 초기화 되돌리기 줄이 휴대폰 운영진의 드래프트 입장 전 화면과 경기 진행 요약에도 보이게 함 (전에는 드래프트 방 안에서만 보였음)"]],
@@ -16266,31 +16267,28 @@ ${ids.slice(0, 8).map(pname).join(", ")}${ids.length > 8 ? " …" : ""}
     case "reopen":
       await w(() => S.store.update(mp(m.id), { status: "live" }));
       break;
-    case "goal":
-      await addGoal(m, el.dataset.team, null, null, false);
+    case "goal": {
+      if (!m) break;
       try {
         navigator.vibrate?.(60);
       } catch {
       }
+      S.sheet = { type: "goal", match: m.id, team: el.dataset.team, step: "scorer", at: { sec: Math.floor(elapsed(m)), half: clockInfo(m).phase } };
+      render();
       break;
+    }
     case "pickscorer": {
       const sh = S.sheet;
-      if (id) {
-        S.sheet = null;
-        render();
-        await addGoal(M(sh.match), sh.team, id, null, false);
-        break;
-      }
       S.sheet = null;
       render();
-      await addGoal(M(sh.match), sh.team, null, null, false);
+      await addGoal(M(sh.match), sh.team, id || null, null, false, sh.at);
       break;
     }
     case "pickog": {
       const sh = S.sheet;
       S.sheet = null;
       render();
-      await addGoal(M(sh.match), sh.team, null, null, true);
+      await addGoal(M(sh.match), sh.team, null, null, true, sh.at);
       break;
     }
     case "pickassist": {
