@@ -43,5 +43,5 @@ async function startClock(m, at) { audio(); await w(() => S.store.update(mp(m.id
 async function pauseClock(m) { await w(() => S.store.update(mp(m.id), { timer: { running: false, startedAt: 0, acc: Math.floor(elapsed(m)) } })) }
 async function resetClock(m) { if (!confirm('타이머를 처음으로 되돌릴까요?')) return; await w(() => S.store.update(mp(m.id), { timer: { running: false, startedAt: 0, acc: 0 } })) }
 async function endMatch(m) { await w(() => S.store.update(mp(m.id), { status: 'done', endedAt: nowS(), timer: { running: false, startedAt: 0, acc: Math.floor(elapsed(m)) } }), '경기를 종료함.') }
-async function addGoal(m, t, scorer, assist, og) { let id = null; await w(async () => { id = await S.store.add('events', { session: m.session, match: m.id, team: t, scorer: scorer || null, assist: assist || null, og: !!og, sec: Math.floor(elapsed(m)), half: clockInfo(m).phase, at: Date.now() }) }, '골을 기록함.'); return id }
+async function addGoal(m, t, scorer, assist, og, at) { let id = null; await w(async () => { id = await S.store.add('events', { session: m.session, match: m.id, team: t, scorer: scorer || null, assist: assist || null, og: !!og, sec: at?.sec ?? Math.floor(elapsed(m)), half: at?.half ?? clockInfo(m).phase, at: Date.now() }) }, '골을 기록함.'); return id }
 

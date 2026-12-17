@@ -515,9 +515,9 @@ document.addEventListener('click', async e => {
     case 'reset': await resetClock(m); break;
     case 'end': if (confirm('경기를 종료하고 순위에 반영할까요?')) await endMatch(M(m.id)); break;
     case 'reopen': await w(() => S.store.update(mp(m.id), { status: 'live' })); break;
-    case 'goal': await addGoal(m, el.dataset.team, null, null, false); try { navigator.vibrate?.(60) } catch { } break;
-    case 'pickscorer': { const sh = S.sheet; if (id) { S.sheet = null; render(); await addGoal(M(sh.match), sh.team, id, null, false); break } S.sheet = null; render(); await addGoal(M(sh.match), sh.team, null, null, false); break }
-    case 'pickog': { const sh = S.sheet; S.sheet = null; render(); await addGoal(M(sh.match), sh.team, null, null, true); break }
+    case 'goal': { if (!m) break; try { navigator.vibrate?.(60) } catch { } S.sheet = { type: 'goal', match: m.id, team: el.dataset.team, step: 'scorer', at: { sec: Math.floor(elapsed(m)), half: clockInfo(m).phase } }; render(); break } // 0.6.128 + 골: 득점 선수를 고르는 창을 먼저 띄움 (누른 시점 시간으로 기록)
+    case 'pickscorer': { const sh = S.sheet; S.sheet = null; render(); await addGoal(M(sh.match), sh.team, id || null, null, false, sh.at); break }
+    case 'pickog': { const sh = S.sheet; S.sheet = null; render(); await addGoal(M(sh.match), sh.team, null, null, true, sh.at); break }
     case 'pickassist': { const sh = S.sheet; S.sheet = null; render(); await addGoal(M(sh.match), sh.team, sh.scorer, id || null, false); break }
     case 'delev': if (confirm('이 골 기록을 지울까요?')) await w(() => S.store.del('events/' + id)); break;
     case 'tstep': { const k = el.dataset.key, d = +el.dataset.d; const T = { ...timing(s) }; if (k === 'gk') T.gk = Math.min(30, Math.max(0, T.gk + d)); else T[k] = Math.min(45 * 60, Math.max(k === 'rest' ? 0 : 60, T[k] + d * 60)); delete T.rest; await w(() => S.store.update(sp(S.sid), { timing: T, timingV: 2 })); break }
