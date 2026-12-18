@@ -26,6 +26,7 @@ document.addEventListener('change', e => { const el = e.target;
     if (el.dataset.in === 'ctvenue') { w(() => S.store.update(sp(S.sid), { [c === 2 ? 'venue2' : 'venue']: el.value.trim() }), `${c}구장 이름을 저장함.`); return }
     const f = el.dataset.f === 'p0' ? 'p0' : 'ops'; const arr = [...(ss[f] || [])]; while (arr.length < 2) arr.push(''); arr[c - 1] = el.value; if (el.value && arr[2 - c] === el.value) arr[2 - c] = '';
     w(() => S.store.update(sp(S.sid), { [f]: arr.slice(0, 2) }), el.value ? `${c}구장 ${f === 'ops' ? '경기 운영자' : '구장 예약자'}: ${pname(el.value)}` : '지정을 비움.'); return }
+  if (el.dataset.in === 'themesel') { if (!canTheme()) return; const t = THEME_KEYS.includes(el.value) ? el.value : 'np'; S.theme = t; saveUI('theme', t); try { localStorage.setItem('wf:themeV', '2'); localStorage.setItem('wf:themeL', '1') } catch { } applyTheme(); render(); return }
   if (el.dataset.in === 'schedym') { S.schedYm = el.value; render(); return }
   if (el.dataset.in === 'nsid') { S.nsid = el.value; render(); return }
   if (el.dataset.in === 'colfv') { const v = el.value; S.colTmp = el.checked ? [...new Set([...S.colTmp, v])] : S.colTmp.filter(x => x !== v); const ap = document.querySelector('[data-act=colapply]'); if (ap) ap.disabled = !S.colTmp.length; const sp_ = document.querySelector('.cf-all .muted'); if (sp_) sp_.textContent = sp_.textContent.replace(/^\d+/, S.colTmp.length); return }
