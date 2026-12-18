@@ -190,7 +190,7 @@ function courtMs(s, c) {
 const recTeams = (n) => n >= 22 ? 4 : n >= 13 ? 3 : 2;
 const PAIRS = [["A", "B"], ["B", "C"], ["C", "A"]];
 const STAGES = [["apply", "신청"], ["captain", "주장"], ["draft", "드래프트"], ["trade", "밸런스 조정"], ["notice", "공지"], ["match", "경기"]];
-const APP_VERSION = "0.6.132";
+const APP_VERSION = "0.6.133";
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 };
 const PALETTE = CFG.colors || [{ name: "BLUE", color: "#1E46C8" }, { name: "BLACK", color: "#16181C" }, { name: "RED", color: "#D7263D" }, { name: "WHITE", color: "#F2F3F5" }, { name: "YELLOW", color: "#F5C518" }, { name: "GREEN", color: "#1E9E57" }];
 const NEUTRAL = { A: "#5B6573", B: "#8A939E", C: "#B3BAC4", D: "#4A5260" };
@@ -3542,11 +3542,21 @@ function render() {
     const ab = document.querySelector(".appbar");
     if (ab) document.documentElement.style.setProperty("--abh", ab.offsetHeight + "px");
   }
-  {
-    const nv = document.querySelector(".tabs nav");
-    if (nv) document.documentElement.style.setProperty("--navb", Math.round(innerHeight - nv.getBoundingClientRect().top + 8) + "px");
-  }
+  setNavb();
   tick();
+}
+function setNavb() {
+  const nv = document.querySelector(".tabs nav");
+  if (!nv) return;
+  const vh = window.visualViewport ? Math.max(innerHeight, visualViewport.height) : innerHeight;
+  document.documentElement.style.setProperty("--navb", Math.round(vh - nv.getBoundingClientRect().top + 14) + "px");
+}
+{
+  const f = () => requestAnimationFrame(setNavb);
+  addEventListener("resize", f);
+  window.visualViewport?.addEventListener("resize", f);
+  document.fonts?.ready.then(f);
+  addEventListener("orientationchange", () => setTimeout(setNavb, 300));
 }
 const WHO = { ops: ["운영진", "w-ops"], mem: ["회원", "w-mem"], cap: ["주장", "w-cap"], op: ["경기 운영자", "w-op"] };
 const who = (k) => `<em class="who ${WHO[k][1]}">${WHO[k][0]}</em>`;
@@ -4779,6 +4789,7 @@ function viewSheet() {
   return h;
 }
 const CHANGELOG = [
+  ["0.6.133", "2026.12.18", ["떠 있는 경기 신청 바가 아래 메뉴와 겹치지 않게 간격을 넓히고, 화면 크기 · 주소창이 바뀔 때도 위치를 다시 맞춤", "신청 버튼을 가로로 길게(바의 절반) · 더 높게 해서 누르기 쉽게"]],
   ["0.6.132", "2026.12.18", ["전술판 테마: 손글씨 글꼴을 빼고 기본 글꼴로", "밝은 테마(화이트 · 네오 팝 · 스트릿) 로그인 화면 제목 · 설명이 흰 카드에 묻혀 안 보이던 것 수정", "글씨 · 바탕 대비 점검: 휘슬 ON · 득점왕 골 수 · 마감 시각 · D-day 배지 · 아래 메뉴 선택 칸 · 스트릿 메뉴 글씨 등 잘 안 보이던 곳 진하게"]],
   ["0.6.131", "2026.12.18", ["새 테마 3가지 추가: 「네오 팝」(노랑 바탕 · 굵은 검정 테두리 카드), 「스트릿」(콘크리트 벽 · 테이프 스티커 카드 · 형광 포인트), 「전술판」(칠판 · 분필 작전 그림 · 손글씨 제목). MY → 테마에서 고름"]],
   ["0.6.130", "2026.12.18", ["경기 탭 하위 메뉴 세 칸을 같은 너비로", "지난 경기 카드: 우승 팀을 팀 색 큰 칸 · WINNER 표시 · 트로피 · 반짝임으로 강조하고, 나머지 팀은 괘선 목록, 득점왕 배지"]],
