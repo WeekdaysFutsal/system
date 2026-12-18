@@ -190,7 +190,7 @@ function courtMs(s, c) {
 const recTeams = (n) => n >= 22 ? 4 : n >= 13 ? 3 : 2;
 const PAIRS = [["A", "B"], ["B", "C"], ["C", "A"]];
 const STAGES = [["apply", "신청"], ["captain", "주장"], ["draft", "드래프트"], ["trade", "밸런스 조정"], ["notice", "공지"], ["match", "경기"]];
-const APP_VERSION = "0.6.128";
+const APP_VERSION = "0.6.129";
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 };
 const PALETTE = CFG.colors || [{ name: "BLUE", color: "#1E46C8" }, { name: "BLACK", color: "#16181C" }, { name: "RED", color: "#D7263D" }, { name: "WHITE", color: "#F2F3F5" }, { name: "YELLOW", color: "#F5C518" }, { name: "GREEN", color: "#1E9E57" }];
 const NEUTRAL = { A: "#5B6573", B: "#8A939E", C: "#B3BAC4", D: "#4A5260" };
@@ -4779,6 +4779,7 @@ function viewSheet() {
   return h;
 }
 const CHANGELOG = [
+  ["0.6.129", "2026.12.18", ["경기 탭 첫 화면을 홈 · 다가오는 경기 · 월간 일정으로 나눔. 홈에는 지난 경기와 다음 경기 1개 (경기 날에는 지난 경기 · 오늘 경기 · 다음 경기), 다가오는 경기에는 예정된 경기 모두"]],
   ["0.6.128", "2026.12.17", ["경기 화면 「+ 골」: 누르면 득점 선수를 고르는 창이 먼저 뜸 (선수 미지정·상대 자책골도 고를 수 있음, 시간은 누른 시점으로 기록)"]],
   ["0.6.127", "2026.12.16", ["팀 확정 때 경기 대진을 미리 만들지 않음. 「팀 확정 · 경기진행으로」만 하고, 대진은 경기 시작할 때 경기모드에서 정함"]],
   ["0.6.126", "2026.12.16", ["초기화 되돌리기 줄이 대진만 미리 만들어 둔 경기에서도 보이게 함 (이미 시작한 경기가 있을 때만 숨김)"]],
@@ -6214,7 +6215,10 @@ function viewMHome() {
       return backbar("홈으로") + body;
     }
   }
-  if (!S.sub) return subnav([["home", "다가오는 경기"], ["cal", "월간 일정"]], S.mhv === "cal" ? "cal" : "home", "mhv") + (S.mhv === "cal" ? viewSchedule() : viewEHome());
+  if (!S.sub) {
+    const v = ["up", "cal"].includes(S.mhv) ? S.mhv : "home";
+    return subnav([["home", "홈"], ["up", "다가오는 경기"], ["cal", "월간 일정"]], v, "mhv") + (v === "cal" ? viewSchedule() : v === "up" ? viewEUpcoming() : viewEMain());
+  }
   const sid = nextSid();
   let h = "";
   const fit = S.dm;
@@ -6604,6 +6608,29 @@ function eMatchBody(s, sid, st) {
   }
   return eState(s, sid, st);
 }
+function ePrev(before) {
+  const sid = pastSids().find((id) => {
+    if (before && id >= before) return false;
+    const ms = sessMatches(id);
+    return ms.length && ms.every((m) => m.status === "done");
+  });
+  if (!sid) return "";
+  const s = S.sessions[sid];
+  const rows = standings(sid);
+  if (!rows.length) return "";
+  const me = myPid();
+  const mt = me ? myTeamIn(s) : null;
+  const myG = me ? Object.values(S.events).filter((e) => e.session === sid && e.scorer === me && !e.og).length : 0;
+  const rk = scorerRank(s);
+  const top = rk[0] && rk[0].g > 0 ? rk.filter((r) => r.g === rk[0].g) : [];
+  const mine = mt && rows.find((r) => r.k === mt);
+  return `<button class="gl egp" data-act="result" data-id="${sid}" aria-label="지난 경기 결과 보기"><span class="egp-hd"><span class="eg-lab">LAST MATCH${s.no ? ` · ${s.no}회` : ""}</span><small>${fmtDate(sid)}</small></span>
+    <span class="egp-rows">${rows.map((r) => {
+    const T = team(s, r.k);
+    return `<span class="egp-r ${r.k === mt ? "mine" : ""}" style="--tc:${T.color};--ti:${inkOn(T.color)}"><i class="rk rk${r.rank}">${r.rank}</i><b class="bc">${esc(T.name)}</b><em class="tn">${r.pts}점</em></span>`;
+  }).join("")}</span>
+    <span class="egp-ft">${mine ? `<span>내 팀 <b>${mine.rank}위</b> · 승점 +${dayPts(mine.rank, nT(s))}${myG ? ` · ${myG}골` : ""}</span>` : ""}${top.length ? `<span>득점왕 <b>${top.length <= 2 ? top.map((x) => esc(pname(x.id))).join(" · ") : top.length + "명"}</b> ${top[0].g}골</span>` : ""}<i aria-hidden="true">›</i></span></button>`;
+}
 const EG_RI = { ball: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m12 7.5 4 2.9-1.5 4.7h-5L8 10.4z"/><path d="M12 3v4.5M21 10l-5 .4M17.5 19.5l-3-4.4M6.5 19.5l3-4.4M3 10l5 .4"/></svg>', drink: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 2.5h5M10 2.5v3L7.5 9v11a1.5 1.5 0 0 0 1.5 1.5h6a1.5 1.5 0 0 0 1.5-1.5V9L14 5.5v-3"/><path d="M7.5 13h9"/></svg>', park: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M10 16.5v-9h3a2.75 2.75 0 0 1 0 5.5h-3"/></svg>' };
 function eState(s, sid, st) {
   const a = applyState(s);
@@ -6661,29 +6688,43 @@ function eMatchday(s, sid, mt, live) {
   }
   return h;
 }
-function viewEHome() {
-  const sid = nextSid();
-  let main = "", side = "";
+function viewEMain() {
+  const t2 = today();
+  let h = "";
   const dd = myDrinkDue();
-  if (dd) main += `<button class="dbnudge" data-act="dbopen" data-id="${dd}">🥤 <span><b>${fmtDate(dd)} 물당 구입 금액 등록</b></span><em>등록 ›</em></button>`;
-  const na = nextApplySid(sid);
-  if (!sid) main += `<section class="gl eg-hero"><span class="eg-lab">NEXT MATCH</span><div class="eg-empty">예정된 경기 없음</div></section>`;
-  else {
-    S.sid = sid;
-    S.naTopSid = null;
-    S.heroEx = "";
-    const s = S.sessions[sid];
+  if (dd) h += `<button class="dbnudge" data-act="dbopen" data-id="${dd}">🥤 <span><b>${fmtDate(dd)} 물당 구입 금액 등록</b></span><em>등록 ›</em></button>`;
+  const ids = Object.keys(S.sessions).sort();
+  const tod = S.sessions[t2] ? t2 : null;
+  const nx = ids.find((id) => id > t2 && !isComplete(id)) || null;
+  h += ePrev(t2);
+  S.sid = tod || nx || S.sid;
+  S.naTopSid = null;
+  S.heroEx = "";
+  if (tod) {
+    const s = S.sessions[tod];
     const st = sStatus(s);
-    main += eHero(s, sid, st, eMatchBody(s, sid, st), { cap: !["teams", "live"].includes(st.k) });
+    h += eHero(s, tod, st, eMatchBody(s, tod, st), { cap: !["teams", "live"].includes(st.k) });
   }
-  if (na && na !== sid) {
-    const s2 = S.sessions[na];
+  if (nx) {
+    const s2 = S.sessions[nx];
     const st2 = sStatus(s2);
-    side += eHero(s2, na, st2, eMatchBody(s2, na, st2), { lab: sid === today() ? "NEXT MATCH" : "UPCOMING", cap: true });
+    h += eHero(s2, nx, st2, eMatchBody(s2, nx, st2), tod ? { lab: "NEXT MATCH", cap: true } : { cap: !["teams", "live"].includes(st2.k) });
   }
-  [sid, na].forEach((x) => x && closePush(S.sessions[x]));
-  if (isDesk() && S.admin) return `<div class="e-home eg eg-2c eg-v3"><div class="eg-cell c-main">${main}</div><div class="eg-cell c-side">${side}</div></div>`;
-  return `<div class="e-home eg eg-v3">${main}${side}</div>`;
+  if (!tod && !nx) h += `<section class="gl eg-hero"><span class="eg-lab">NEXT MATCH</span><div class="eg-empty">예정된 경기 없음</div></section>`;
+  [tod, nx].forEach((x) => x && closePush(S.sessions[x]));
+  return `<div class="e-home eg eg-v3">${h}</div>`;
+}
+function viewEUpcoming() {
+  const t2 = today();
+  const ids = Object.keys(S.sessions).sort().filter((id) => id >= t2 && !isComplete(id));
+  if (!ids.length) return `<div class="e-home eg eg-v3"><section class="gl eg-hero"><span class="eg-lab">UPCOMING</span><div class="eg-empty">예정된 경기 없음</div></section></div>`;
+  const h = ids.map((id, i) => {
+    const s = S.sessions[id];
+    const st = sStatus(s);
+    return eHero(s, id, st, eMatchBody(s, id, st), i ? { lab: "UPCOMING", cap: true } : { cap: !["teams", "live"].includes(st.k) });
+  }).join("");
+  ids.forEach((x) => closePush(S.sessions[x]));
+  return `<div class="e-home eg eg-v3">${h}</div>`;
 }
 function applyFloat() {
   if (S.admin || !S.auth || S.tab === "mm" || S.tab === "draft" || S.openMatch || S.sheet) return "";
