@@ -19,6 +19,6 @@ function emit(bl) { const o = [];
     if (parts.length) o.push(parts.join(',') + '{color:var(--acc-t)' + (m[1] ? '!important' : '') + '}') }
   return o }
 const res = ['/* 자동 생성: scripts/gen-acc-text.mjs — 어두운 테마의 포인트 글씨를 밝은 색(--acc-t)으로 */',
-  'html.th-xmas.th-np{--acc-t:#B4A7FF}html.th-nx.th-xmas.th-np{--acc-t:#FF9A9D}html.th-nb.th-xmas.th-np{--acc-t:#F5E27A}'];
+  'html.th-xmas.th-np{--acc-t:#B4A7FF}html.th-nx.th-xmas.th-np{--acc-t:#FF9A9D}'];
 for (const f of FILES) res.push(...emit(blocks(fs.readFileSync(path.join(D, f), 'utf8'))));
 fs.writeFileSync(path.join(D, 'dark-acc.gen.css'), res.join('\n') + '\n'); console.log('dark-acc.gen.css', res.length - 2, 'rules');

@@ -1,5 +1,5 @@
-// 밝은 테마(네오 팝 th-nc · 스트릿 th-nh): 화이트(th-nw) 규칙 중 보라 포인트 색이 들어간 선언만 뽑아 각 테마 포인트 색으로 바꿔 생성
-// 사용: node scripts/gen-light.mjs  → src/styles/theme-nc.gen.css, theme-nh.gen.css (화이트를 고친 뒤 다시 실행)
+// 밝은 스킨(리소매거진 th-rz · 클레이코트 th-cc · 버블트랙 th-bb): 화이트(th-nw) 규칙 중 보라 포인트 색이 들어간 선언만 뽑아 각 테마 포인트 색으로 바꿔 생성
+// 사용: node scripts/gen-light.mjs  → src/styles/theme-light.gen.css (화이트를 고친 뒤 다시 실행)
 import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
 const D = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'src', 'styles');
 const COL = /#[0-9A-Fa-f]{6}\b|#[0-9A-Fa-f]{3}\b|rgba?\([^)]*\)/g;
@@ -21,15 +21,16 @@ function blocks(css) { css = css.replace(/\/\*[\s\S]*?\*\//g, ''); const out = [
 function emit(bl) { const o = [];
   for (const [sel, body] of bl) {
     if (Array.isArray(body)) { const inner = emit(body); if (inner.length) o.push(sel + '{' + inner.join('') + '}'); continue }
-    const parts = splitSel(sel).filter(p => /^html[.:]/.test(p) && p.includes('.th-nw')).map(p => p.replace(/^html/, 'html.' + P.cls)); if (!parts.length) continue;
+    const parts = splitSel(sel).filter(p => /^html[.:]/.test(p) && p.includes('.th-nw')).map(p => p.replace(/^html/, 'html.' + P.cls + '.th-sk')); if (!parts.length) continue;
     const ds = body.split(';').filter(d => d.includes(':')).map(d => { const i = d.indexOf(':'); const prop = d.slice(0, i).trim(); const val = d.slice(i + 1).trim();
       if (![...val.matchAll(COL)].some(m => isViolet(m[0]))) return null; return prop + ':' + val.replace(COL, m => isViolet(m) ? mapc(m, prop) : m) }).filter(Boolean);
     if (ds.length) o.push(parts.join(',') + '{' + ds.join(';') + '}') }
   return o }
 const THEMES = [
-  { cls: 'th-nc', text: [200, 22, 98], soft: [227, 232, 255], fill: [61, 90, 254] },   // 네오 팝: 글씨 핑크 · 바탕 블루
-  { cls: 'th-nh', text: [204, 0, 102], soft: [255, 230, 242], fill: [17, 17, 17] },    // 스트릿: 글씨 핑크 · 바탕 검정
+  { cls: 'th-rz', text: [168, 34, 20], soft: [251, 228, 222], fill: [200, 42, 28] },   // 리소매거진: 주홍
+  { cls: 'th-cc', text: [168, 44, 20], soft: [246, 222, 210], fill: [168, 44, 20] },   // 클레이코트: 테라코타
+  { cls: 'th-bb', text: [194, 24, 91], soft: [255, 214, 228], fill: [0, 87, 217] },    // 버블트랙: 글씨 핑크 · 바탕 블루
 ];
-for (P of THEMES) { const fn = 'theme-' + P.cls.slice(3) + '.gen.css'; const res = ['/* 자동 생성: scripts/gen-light.mjs — 직접 고치지 말고 theme-' + P.cls.slice(3) + '.css에 덧붙여요 */'];
-  for (const f of ['theme-nw.gen.css', 'theme-nw.css', 'pc-polish.css']) res.push(...emit(blocks(fs.readFileSync(path.join(D, f), 'utf8'))));
-  fs.writeFileSync(path.join(D, fn), res.join('\n') + '\n'); console.log(fn, res.length - 1, 'rules') }
+const res = ['/* 자동 생성: scripts/gen-light.mjs — 직접 고치지 말고 생성기를 고쳐 다시 실행 */'];
+for (P of THEMES) for (const f of ['theme-nw.gen.css', 'theme-nw.css', 'pc-polish.css']) res.push(...emit(blocks(fs.readFileSync(path.join(D, f), 'utf8'))));
+fs.writeFileSync(path.join(D, 'theme-light.gen.css'), res.join('\n') + '\n'); console.log('theme-light.gen.css', res.length - 1, 'rules')

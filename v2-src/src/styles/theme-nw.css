@@ -47,14 +47,12 @@ html.th-nw.th-nw .eg-hero-tr .wx-chip{background:rgba(15,23,42,.06)!important;bo
 /* 로그인 카드(흰 바탕) 제목 · 설명 · 링크가 흰색/노랑이라 안 보이던 것 → 진한 글씨 (화이트 · 네오 팝 · 스트릿 공통) */
 html.th-nw.th-nw.th-nw.th-xmas.th-np body .lgcard :is(h1,.lgsub){color:#111827!important;-webkit-text-fill-color:#111827}
 html.th-nw.th-nw.th-nw.th-xmas.th-np body .lgcard .linkbtn{color:#4338CA!important}
-html.th-nc.th-nw.th-nw.th-nw.th-xmas.th-np body .lgcard .linkbtn{color:#C81662!important}
-html.th-nh.th-nw.th-nw.th-nw.th-xmas.th-np body .lgcard .linkbtn{color:#CC0066!important}
 /* 대비 보강 (화이트 · 네오 팝 · 스트릿 공통): 흰/연회색 바탕 위 밝은 민트 · 노랑 · 주황 글씨 → 진하게 */
 html.th-nw.th-nw.th-nw.th-xmas.th-np body .qtile small.on{color:#0F7A45!important}
 html.th-nw.th-nw.th-nw.th-xmas.th-np body .egp2 .egp-boot>em{color:#B45309!important}
 html.th-nw.th-nw.th-nw.th-xmas.th-np body .amk-close{color:#9A5B00!important}
 /* 아래 메뉴 선택 칸: 왼쪽이 연보라라 흰 글씨가 묻힘 → 진한 보라 그라데이션 */
-html.th-nw.th-nw.th-nw.th-nw.th-nw.th-xmas.th-np.th-np:not(.th-nc):not(.th-nh) body .tabs nav>button[aria-current=page]:not(.mmtab){background-image:linear-gradient(135deg,#7C65F5 0%,#5B3FE0 100%)!important}
+html.th-nw.th-nw.th-nw.th-nw.th-nw.th-xmas.th-np.th-np:not(.th-sk) body .tabs nav>button[aria-current=page]:not(.mmtab){background-image:linear-gradient(135deg,#7C65F5 0%,#5B3FE0 100%)!important}
 /* 0.6.134 대비 보강 (밝은 테마 공통) */
 /* 신청한 주차 · 공당 · 물당 칸: 흰 바탕에 연노랑 글씨 → 연노랑 바탕 + 진한 황토 글씨 */
 html.th-nw.th-nw.th-nw.th-nw.th-nw.th-xmas.th-np body .gl.eg-tile.on{background:#FFF1C7!important;box-shadow:inset 0 0 0 1.5px #E0B54A!important}
@@ -62,9 +60,9 @@ html.th-nw.th-nw.th-nw.th-nw.th-nw.th-xmas.th-np body .eg-tile.on :is(b,small,sp
 /* 지난 경기 '내 팀' 표시: 진한 포인트 바탕 위 → 흰 글씨 */
 html.th-nw.th-nw.th-nw.th-nw.th-xmas.th-np body .egp-me{color:#FFFFFF!important}
 /* 화이트: 보라 칸 위 흰 글씨 · 회색 칸 위 회색 글씨 진하게 */
-html.th-nw.th-nw.th-nw.th-nw.th-nw.th-xmas.th-np.th-np:not(.th-nc):not(.th-nh) body .tabs nav>button[aria-current=page]:not(.mmtab){background-image:linear-gradient(135deg,#6A52EE 0%,#4F35D6 100%)!important}
-html.th-nw.th-nw.th-nw.th-nw.th-xmas.th-np:not(.th-nc):not(.th-nh) body .sched-hd .dday{color:#FFFFFF!important}
-html.th-nw.th-nw.th-nw.th-nw.th-xmas.th-np:not(.th-nc):not(.th-nh) body .rx-gb.on{background:linear-gradient(135deg,#6A52EE,#4F35D6)!important}
+html.th-nw.th-nw.th-nw.th-nw.th-nw.th-xmas.th-np.th-np:not(.th-sk) body .tabs nav>button[aria-current=page]:not(.mmtab){background-image:linear-gradient(135deg,#6A52EE 0%,#4F35D6 100%)!important}
+html.th-nw.th-nw.th-nw.th-nw.th-xmas.th-np:not(.th-sk) body .sched-hd .dday{color:#FFFFFF!important}
+html.th-nw.th-nw.th-nw.th-nw.th-xmas.th-np:not(.th-sk) body .rx-gb.on{background:linear-gradient(135deg,#6A52EE,#4F35D6)!important}
 html.th-nw.th-nw.th-nw.th-nw.th-xmas.th-np body .rx-gb:not(.on) small{color:#4B5563!important}
-html.th-nw.th-nw.th-nw.th-nw.th-xmas.th-np:not(.th-nc):not(.th-nh) body .sched-hd .dday{background:#5B3FE0!important}
+html.th-nw.th-nw.th-nw.th-nw.th-xmas.th-np:not(.th-sk) body .sched-hd .dday{background:#5B3FE0!important}
 html.th-nw.th-nw.th-nw.th-nw.th-xmas.th-np body .hd-op small{color:#4B5563!important}

@@ -1,5 +1,5 @@
 /* 자동 생성: scripts/gen-acc-text.mjs — 어두운 테마의 포인트 글씨를 밝은 색(--acc-t)으로 */
-html.th-xmas.th-np{--acc-t:#B4A7FF}html.th-nx.th-xmas.th-np{--acc-t:#FF9A9D}html.th-nb.th-xmas.th-np{--acc-t:#F5E27A}
+html.th-xmas.th-np{--acc-t:#B4A7FF}html.th-nx.th-xmas.th-np{--acc-t:#FF9A9D}
 html.th-xmas.th-np:not(.th-nw) .steps button.done i::after{color:var(--acc-t)}
 html.th-xmas.th-np:not(.th-nw) .backlink{color:var(--acc-t)}
 html.th-xmas.th-np:not(.th-nw) .rosters li.me{color:var(--acc-t)}
