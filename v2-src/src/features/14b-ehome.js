@@ -53,7 +53,7 @@ function eMatchBody(s, sid, st) { const me = myPid(); const d = s.duty || {};
     return `<div class="egm-apl"><ol class="egm-tl">${steps.map(([k, t], i) => `<li class="${i ? '' : 'now'}"><i aria-hidden="true"></i><b>${k}</b><span class="tn">${t}</span></li>`).join('')}</ol></div>` } // 신청 오픈까지 남은 시간은 신청 당일 아래 떠 있는 신청 바에서
   return eState(s, sid, st) }
 // 지난 경기 카드: 가장 최근에 끝난 경기의 팀 순위 · 내 결과 · 득점왕 (누르면 경기 결과)
-function ePrev() { const sid = pastSids().find(id => { const ms = sessMatches(id); return ms.length && ms.every(m => m.status === 'done') }); if (!sid) return '';
+function ePrev(before) { const sid = pastSids().find(id => { if (before && id >= before) return false; const ms = sessMatches(id); return ms.length && ms.every(m => m.status === 'done') }); if (!sid) return '';
   const s = S.sessions[sid]; const rows = standings(sid); if (!rows.length) return ''; const me = myPid(); const mt = me ? myTeamIn(s) : null;
   const myG = me ? Object.values(S.events).filter(e => e.session === sid && e.scorer === me && !e.og).length : 0; const rk = scorerRank(s); const top = rk[0] && rk[0].g > 0 ? rk.filter(r => r.g === rk[0].g) : [];
   const mine = mt && rows.find(r => r.k === mt);
@@ -109,6 +109,22 @@ function eMyCard() { const me = myPid(); if (!me || !S.players[me] || isGuest(me
   if (!r) return '';
   return `<button class="gl np-me" data-act="gorank" aria-label="내 시즌 기록 보기"><span class="np-card"><b>${r.rank}</b><small>위</small></span><span class="np-me-t"><small>${SY} 시즌 · 내 기록</small><b>승점 ${r.pts} · ${r.n}경기${g ? ` · ${g.g}골` : ''}</b></span><i aria-hidden="true">›</i></button>` }
 // 홈: 경기 하나 = 카드 하나. PC는 왼쪽 = 이번 경기, 오른쪽 = 다음 경기 · 내 시즌 기록 · 지난 경기
+// 0.6.129 경기 탭 첫 화면 「홈」: 지난 경기 · 오늘 경기(경기 날만) · 다음 경기 1개
+function viewEMain() { const t = today(); let h = '';
+  const dd = myDrinkDue(); if (dd) h += `<button class="dbnudge" data-act="dbopen" data-id="${dd}">🥤 <span><b>${fmtDate(dd)} 물당 구입 금액 등록</b></span><em>등록 ›</em></button>`;
+  const ids = Object.keys(S.sessions).sort(); const tod = S.sessions[t] ? t : null; const nx = ids.find(id => id > t && !isComplete(id)) || null;
+  h += ePrev(t);
+  S.sid = tod || nx || S.sid; S.naTopSid = null; S.heroEx = '';
+  if (tod) { const s = S.sessions[tod]; const st = sStatus(s); h += eHero(s, tod, st, eMatchBody(s, tod, st), { cap: !['teams', 'live'].includes(st.k) }) }
+  if (nx) { const s2 = S.sessions[nx]; const st2 = sStatus(s2); h += eHero(s2, nx, st2, eMatchBody(s2, nx, st2), tod ? { lab: 'NEXT MATCH', cap: true } : { cap: !['teams', 'live'].includes(st2.k) }) }
+  if (!tod && !nx) h += `<section class="gl eg-hero"><span class="eg-lab">NEXT MATCH</span><div class="eg-empty">예정된 경기 없음</div></section>`;
+  [tod, nx].forEach(x => x && closePush(S.sessions[x]));
+  return `<div class="e-home eg eg-v3">${h}</div>` }
+// 0.6.129 「다가오는 경기」: 오늘 이후 예정된 경기를 모두 카드로
+function viewEUpcoming() { const t = today(); const ids = Object.keys(S.sessions).sort().filter(id => id >= t && !isComplete(id));
+  if (!ids.length) return `<div class="e-home eg eg-v3"><section class="gl eg-hero"><span class="eg-lab">UPCOMING</span><div class="eg-empty">예정된 경기 없음</div></section></div>`;
+  const h = ids.map((id, i) => { const s = S.sessions[id]; const st = sStatus(s); return eHero(s, id, st, eMatchBody(s, id, st), i ? { lab: 'UPCOMING', cap: true } : { cap: !['teams', 'live'].includes(st.k) }) }).join('');
+  ids.forEach(x => closePush(S.sessions[x])); return `<div class="e-home eg eg-v3">${h}</div>` }
 function viewEHome() { const sid = nextSid(); let main = '', side = '';
   const dd = myDrinkDue(); if (dd) main += `<button class="dbnudge" data-act="dbopen" data-id="${dd}">🥤 <span><b>${fmtDate(dd)} 물당 구입 금액 등록</b></span><em>등록 ›</em></button>`;
   const na = nextApplySid(sid);

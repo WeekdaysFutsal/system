@@ -69,7 +69,7 @@ function viewMHome() {
     const body = S.sub === 'draft' ? (s.draftStatus === 'done' ? vTrade(s) : vDraft(s)) : S.sub === 'poster' ? vNotice(s) : vMatchDay(s);
     if (S.sub === 'draft' && S.dm && s.draftStatus !== 'done') return `<div class="dmroot">${eDraftBar(s)}${vDraft(s)}</div>`;
     return backbar('홈으로') + body } }
-  if (!S.sub) return subnav([['home', '다가오는 경기'], ['cal', '월간 일정']], S.mhv === 'cal' ? 'cal' : 'home', 'mhv') + (S.mhv === 'cal' ? viewSchedule() : viewEHome()); // 0.6.116 경기 탭 하위 메뉴
+  if (!S.sub) { const v = ['up', 'cal'].includes(S.mhv) ? S.mhv : 'home'; return subnav([['home', '홈'], ['up', '다가오는 경기'], ['cal', '월간 일정']], v, 'mhv') + (v === 'cal' ? viewSchedule() : v === 'up' ? viewEUpcoming() : viewEMain()) } // 0.6.129 홈 | 다가오는 경기 | 월간 일정 // 0.6.116 경기 탭 하위 메뉴
   const sid = nextSid(); let h = ''; const fit = S.dm; let dock = '';
   const rvDown0 = fit && !!sid && S.sessions[sid]?.draftStatus !== 'done' && (applyState(S.sessions[sid]).k !== 'none' || ['open', 'soon'].includes(sStatus(S.sessions[sid]).k)); const dd = myDrinkDue();
   const na = nextApplySid(sid); let naCard = '', naTop = false;
