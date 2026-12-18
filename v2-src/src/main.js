@@ -14,6 +14,7 @@ import './styles/theme-nh.gen.css';
 import './styles/theme-nh.css';
 import './styles/theme-nb.gen.css';
 import './styles/theme-nb.css';
+import './styles/dark-acc.gen.css';
 import './styles/pc-polish.css';
 import './gyro.js';
 import 'virtual:wf-app'; // 정적으로 불러와요 (동적 import는 iOS/Mac Safari에서 순환 참조로 멈출 수 있어요)

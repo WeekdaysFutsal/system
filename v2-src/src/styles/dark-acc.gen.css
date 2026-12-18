@@ -1,0 +1,83 @@
+/* 자동 생성: scripts/gen-acc-text.mjs — 어두운 테마의 포인트 글씨를 밝은 색(--acc-t)으로 */
+html.th-xmas.th-np{--acc-t:#B4A7FF}html.th-nx.th-xmas.th-np{--acc-t:#FF9A9D}html.th-nb.th-xmas.th-np{--acc-t:#F5E27A}
+html.th-xmas.th-np:not(.th-nw) .steps button.done i::after{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .backlink{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .rosters li.me{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .review .more{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .linkbtn{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .rdt li.me{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .mm-ev u{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .linkbtn{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .chip.sel{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .tabs button[aria-current=page]{color:var(--acc-t)}
+@media (min-width:1024px) and (hover:hover) and (pointer:fine){html.th-xmas.th-np:not(.th-nw) .tabs button[aria-current=page]{color:var(--acc-t)}}
+html.th-xmas.th-np:not(.th-nw) .chip.req.sel{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .xpill.on b,html.th-xmas.th-np:not(.th-nw) .xpill.on small{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) #ptr i{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .cl-new{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .thf.on,html.th-xmas.th-np:not(.th-nw) .thf.sorted{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .thf.on i,html.th-xmas.th-np:not(.th-nw) .thf.sorted i{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .pngrp .btn b{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .pgbtn b{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .fsbtn{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .rules-d summary{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .pth.on b::before{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .cell.st-staff{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .appcnt:hover{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .pres-row em{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .subnav button[aria-selected="true"]{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .attcell{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .capcard:not(.on) .cc-name{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .sheetlink{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .sheetlink.btn{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .hero-date small{color:var(--acc-t)!important}
+html.th-xmas.th-np:not(.th-nw) .hero-time{color:var(--acc-t)!important}
+html.th-xmas.th-np:not(.th-nw) .xpill .xi{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .xpill.fixed b,html.th-xmas.th-np:not(.th-nw) .xpill.fixed small,html.th-xmas.th-np:not(.th-nw) .xpill.on b,html.th-xmas.th-np:not(.th-nw) .xpill.on small{color:var(--acc-t)!important}
+html.th-xmas.th-np:not(.th-nw) .tabs button[aria-current=page]{color:var(--acc-t)!important}
+html.th-xmas.th-np:not(.th-nw) .applied>span:first-child,html.th-xmas.th-np:not(.th-nw) .applied b{color:var(--acc-t)!important}
+html.th-xmas.th-np:not(.th-nw) .hb-nm b{color:var(--acc-t)!important}
+html.th-xmas.th-np:not(.th-nw) .hb-names i{color:var(--acc-t)!important}
+html.th-xmas.th-np:not(.th-nw) .mdt-hd .xi{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .mdt-ns span.me{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .mdt small{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .rcard li.me span{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .hi-ico{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .hi-ico .xi{color:var(--acc-t)!important}
+html.th-xmas.th-np:not(.th-nw) .rd-rk h2 small,html.th-xmas.th-np:not(.th-nw) .rd-st h2 small{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .rkn.top{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .rdsc span b{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) table.atbl th.seq,html.th-xmas.th-np:not(.th-nw) table.atbl td.seq{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .stl-sum .pos{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .stl-tbl td.fin{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .dbnudge em{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .nt-opt.on b{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .ib:hover,html.th-xmas.th-np:not(.th-nw) .ib:focus-visible{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .hp-more{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .apnums b.g{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .ms-nums b.hl{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .rdchamp .r em{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .rdrank2 .rkn.top{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .mm-ast em{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .ak-g span i.g{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .stl-eq small.c2{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .nb-c.ok{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .hc-st.ok{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .hc .btn.hc-go{color:var(--acc-t)!important}
+html.th-xmas.th-np:not(.th-nw) .mdr-n i.me{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .mdr-h .xi{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .sg-chips>.ok{color:var(--acc-t)!important}
+html.th-xmas.th-np:not(.th-nw) .gsc.w-h .sh,html.th-xmas.th-np:not(.th-nw) .gsc.w-a .sa{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .tswap-hint.on{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .nxa-list em{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .aplist i{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .hp-pill small.di-task{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .mdt-ns .mdt-task{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .rflow li.done i{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .rflow li.now i{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .fk-rwd{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .stl-steps button.ok i{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .stl-steps button.on i{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .md-tb .pts{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .win-days span.w1{color:var(--acc-t)!important}
+html.th-xmas.th-np:not(.th-nw) .rk-mode button.on b{color:var(--acc-t)}

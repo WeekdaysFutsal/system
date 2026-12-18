@@ -45,3 +45,6 @@ html.th-nh.th-nh.th-nh.th-nh.th-nw.th-xmas.th-np body :is(h2,.sec-lab):not(:is(.
 html.th-nh.th-nh.th-nh.th-nh.th-nw.th-xmas.th-np body .appbar .instbtn{color:#FFFFFF!important}
 html.th-nh.th-nh.th-nh.th-nw.th-xmas.th-np body .dday{background:#39FF14!important;color:#111!important}
 html.th-nh.th-nh.th-nh.th-nh.th-nw.th-xmas.th-np body :is(h2,.sec-lab):not(:is(.gl,.panel,.card,.hp-card,.hero,.notice,.lgcard,.kpi,.apbox,.e-card,.inbox,.sheet,.cappop,.tcard,.verbox,.modal,.mm) *) .ib{color:#FFFFFF!important;border-color:rgba(255,255,255,.7)!important}
+/* 아래 메뉴: 마우스를 올리면 흰 바탕에 흰 글씨가 되던 것 → 어두운 메뉴 위 옅은 흰 막 + 흰 글씨 */
+html.th-nh.th-nh.th-nh.th-nh.th-nh.th-nh.th-nw.th-xmas.th-np body .tabs nav>button:not(.mmtab):not([aria-current=page]):hover{background:rgba(255,255,255,.16)!important;color:#FFFFFF!important}
+html.th-nh.th-nh.th-nh.th-nh.th-nw.th-nw.th-xmas.th-np body .appbar .hd-op small{color:#D1D5DB!important}

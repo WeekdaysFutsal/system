@@ -55,3 +55,16 @@ html.th-nw.th-nw.th-nw.th-xmas.th-np body .egp2 .egp-boot>em{color:#B45309!impor
 html.th-nw.th-nw.th-nw.th-xmas.th-np body .amk-close{color:#9A5B00!important}
 /* 아래 메뉴 선택 칸: 왼쪽이 연보라라 흰 글씨가 묻힘 → 진한 보라 그라데이션 */
 html.th-nw.th-nw.th-nw.th-nw.th-nw.th-xmas.th-np.th-np:not(.th-nc):not(.th-nh) body .tabs nav>button[aria-current=page]:not(.mmtab){background-image:linear-gradient(135deg,#7C65F5 0%,#5B3FE0 100%)!important}
+/* 0.6.134 대비 보강 (밝은 테마 공통) */
+/* 신청한 주차 · 공당 · 물당 칸: 흰 바탕에 연노랑 글씨 → 연노랑 바탕 + 진한 황토 글씨 */
+html.th-nw.th-nw.th-nw.th-nw.th-nw.th-xmas.th-np body .gl.eg-tile.on{background:#FFF1C7!important;box-shadow:inset 0 0 0 1.5px #E0B54A!important}
+html.th-nw.th-nw.th-nw.th-nw.th-nw.th-xmas.th-np body .eg-tile.on :is(b,small,span,svg,i){color:#7A4E00!important}
+/* 지난 경기 '내 팀' 표시: 진한 포인트 바탕 위 → 흰 글씨 */
+html.th-nw.th-nw.th-nw.th-nw.th-xmas.th-np body .egp-me{color:#FFFFFF!important}
+/* 화이트: 보라 칸 위 흰 글씨 · 회색 칸 위 회색 글씨 진하게 */
+html.th-nw.th-nw.th-nw.th-nw.th-nw.th-xmas.th-np.th-np:not(.th-nc):not(.th-nh) body .tabs nav>button[aria-current=page]:not(.mmtab){background-image:linear-gradient(135deg,#6A52EE 0%,#4F35D6 100%)!important}
+html.th-nw.th-nw.th-nw.th-nw.th-xmas.th-np:not(.th-nc):not(.th-nh) body .sched-hd .dday{color:#FFFFFF!important}
+html.th-nw.th-nw.th-nw.th-nw.th-xmas.th-np:not(.th-nc):not(.th-nh) body .rx-gb.on{background:linear-gradient(135deg,#6A52EE,#4F35D6)!important}
+html.th-nw.th-nw.th-nw.th-nw.th-xmas.th-np body .rx-gb:not(.on) small{color:#4B5563!important}
+html.th-nw.th-nw.th-nw.th-nw.th-xmas.th-np:not(.th-nc):not(.th-nh) body .sched-hd .dday{background:#5B3FE0!important}
+html.th-nw.th-nw.th-nw.th-nw.th-xmas.th-np body .hd-op small{color:#4B5563!important}

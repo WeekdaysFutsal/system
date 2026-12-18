@@ -445,3 +445,8 @@ html.th-xmas body:not(.e-dm) .abar .rflow li.now .rf-s{opacity:1;font-weight:800
 /* 대비 보강 (나이트 피치 월간 일정): 보라 바탕 D-day 배지는 흰 글씨, 어두운 칸 위 신청 개시 표시는 밝은 보라 */
 html.th-xmas.th-np.th-np.th-np:not(.th-nw):not(.th-nx):not(.th-nb) body .sched-hd .dday{color:#FFFFFF!important}
 html.th-xmas.th-np.th-np.th-np:not(.th-nw):not(.th-nx):not(.th-nb) body .amk-open{color:#B4A7FF!important}
+/* 0.6.134 대비 보강: 어두운 바탕 위 보라 글씨 → 밝은 보라 (전술판 · 크리스마스는 각 테마 글씨색) */
+html.th-xmas.th-np.th-np:not(.th-nw) body .lg-me small{color:var(--acc-t,#B4A7FF)!important}
+/* 크리스마스: 빨강 칸 위 흰 글씨가 흐리던 것 → 빨강을 진하게 */
+html.th-nx.th-nx.th-nx.th-nx.th-nx.th-xmas.th-np body .tabs nav>button[aria-current=page]:not(.mmtab){background:linear-gradient(135deg,#C23A41 0%,#A3262E 100%)!important}
+html.th-nx.th-nx.th-nx.th-xmas.th-np body :is(.sched-hd .dday,.apno,.lg-me .av.on,i.r1){background:#B32F36!important}

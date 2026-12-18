@@ -37,3 +37,7 @@ html.th-nc.th-nc.th-nc.th-nw.th-xmas.th-np body .egp2 .egp-win{border:2.5px soli
 html.th-nc .egp2 .egp-boot>em{color:#B45309}
 /* 월간 일정 D-day 배지: 노랑 + 검정 */
 html.th-nc.th-nc.th-nc.th-nw.th-xmas.th-np body .dday{background:#FFE14D!important;color:#111!important;border:2px solid #111}
+/* 아래 메뉴: 마우스를 올리면 흰 바탕에 흰 글씨가 되던 것 → 어두운 메뉴 위 옅은 흰 막 + 흰 글씨 */
+html.th-nc.th-nc.th-nc.th-nc.th-nc.th-nc.th-nw.th-xmas.th-np body .tabs nav>button:not(.mmtab):not([aria-current=page]):hover{background:rgba(255,255,255,.16)!important;color:#FFFFFF!important}
+html.th-nc.th-nc.th-nc.th-nc.th-nw.th-xmas.th-np body .xpill.on :is(b,small){color:#2438C8!important}
+html.th-nc.th-nc.th-nc.th-nc.th-nw.th-xmas.th-np body .ib:hover{color:#111!important}
