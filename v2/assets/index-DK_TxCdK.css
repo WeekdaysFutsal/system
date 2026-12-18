@@ -3848,6 +3848,11 @@ html.th-xmas body:not(.e-dm) .abar .rflow li.now .rf-s{opacity:1;font-weight:800
 /* 대비 보강 (나이트 피치 월간 일정): 보라 바탕 D-day 배지는 흰 글씨, 어두운 칸 위 신청 개시 표시는 밝은 보라 */
 html.th-xmas.th-np.th-np.th-np:not(.th-nw):not(.th-nx):not(.th-nb) body .sched-hd .dday{color:#FFFFFF!important}
 html.th-xmas.th-np.th-np.th-np:not(.th-nw):not(.th-nx):not(.th-nb) body .amk-open{color:#B4A7FF!important}
+/* 0.6.134 대비 보강: 어두운 바탕 위 보라 글씨 → 밝은 보라 (전술판 · 크리스마스는 각 테마 글씨색) */
+html.th-xmas.th-np.th-np:not(.th-nw) body .lg-me small{color:var(--acc-t,#B4A7FF)!important}
+/* 크리스마스: 빨강 칸 위 흰 글씨가 흐리던 것 → 빨강을 진하게 */
+html.th-nx.th-nx.th-nx.th-nx.th-nx.th-xmas.th-np body .tabs nav>button[aria-current=page]:not(.mmtab){background:linear-gradient(135deg,#C23A41 0%,#A3262E 100%)!important}
+html.th-nx.th-nx.th-nx.th-xmas.th-np body :is(.sched-hd .dday,.apno,.lg-me .av.on,i.r1){background:#B32F36!important}
 /* 자동 생성: scripts/gen-variants.py — 직접 고치지 말고 theme-nw.css에 덧붙여요 */
 html.th-nw.th-xmas.th-np{--bg:#FFFFFF;--surface:rgba(15,23,42,0.081);--surface2:rgba(15,23,42,0.046);--ink:#111827;--muted:#374151;--line:rgba(15,23,42,0.138);--line2:rgba(15,23,42,0.092);--accent:#E5484D;--accent-ink:#FFFFFF;--accent-soft:rgba(229,72,77,.16);--amber:#E8C27A;--xg:#1E6B45;--navy:#FFFFFF;--board:#FFFFFF;--glass:linear-gradient(135deg,rgba(15,23,42,0.149) 0%,rgba(15,23,42,0.057) 42%,rgba(15,23,42,0.034) 62%,rgba(15,23,42,0.103) 100%);--glass-sh:inset 0 1.5px 1px -1px rgba(15,23,42,0.632),inset 4px 4px 8px -5px rgba(15,23,42,0.23),inset -4px -4px 8px -5px rgba(0,0,0,.35),0 12px 24px -16px rgba(0,0,0,.45);--cta:linear-gradient(135deg,rgba(240,122,122,.92) 0%,rgba(214,59,59,.88) 55%,rgba(168,30,42,.92) 100%)}
 html.th-nw.th-xmas.th-np{background:radial-gradient(120% 55% at 50% -5%,#F1F4F8 0%,#FFFFFF 50%,#FFFFFF 100%) fixed!important}
@@ -4173,6 +4178,19 @@ html.th-nw.th-nw.th-nw.th-xmas.th-np body .egp2 .egp-boot>em{color:#B45309!impor
 html.th-nw.th-nw.th-nw.th-xmas.th-np body .amk-close{color:#9A5B00!important}
 /* 아래 메뉴 선택 칸: 왼쪽이 연보라라 흰 글씨가 묻힘 → 진한 보라 그라데이션 */
 html.th-nw.th-nw.th-nw.th-nw.th-nw.th-xmas.th-np.th-np:not(.th-nc):not(.th-nh) body .tabs nav>button[aria-current=page]:not(.mmtab){background-image:linear-gradient(135deg,#7C65F5 0%,#5B3FE0 100%)!important}
+/* 0.6.134 대비 보강 (밝은 테마 공통) */
+/* 신청한 주차 · 공당 · 물당 칸: 흰 바탕에 연노랑 글씨 → 연노랑 바탕 + 진한 황토 글씨 */
+html.th-nw.th-nw.th-nw.th-nw.th-nw.th-xmas.th-np body .gl.eg-tile.on{background:#FFF1C7!important;box-shadow:inset 0 0 0 1.5px #E0B54A!important}
+html.th-nw.th-nw.th-nw.th-nw.th-nw.th-xmas.th-np body .eg-tile.on :is(b,small,span,svg,i){color:#7A4E00!important}
+/* 지난 경기 '내 팀' 표시: 진한 포인트 바탕 위 → 흰 글씨 */
+html.th-nw.th-nw.th-nw.th-nw.th-xmas.th-np body .egp-me{color:#FFFFFF!important}
+/* 화이트: 보라 칸 위 흰 글씨 · 회색 칸 위 회색 글씨 진하게 */
+html.th-nw.th-nw.th-nw.th-nw.th-nw.th-xmas.th-np.th-np:not(.th-nc):not(.th-nh) body .tabs nav>button[aria-current=page]:not(.mmtab){background-image:linear-gradient(135deg,#6A52EE 0%,#4F35D6 100%)!important}
+html.th-nw.th-nw.th-nw.th-nw.th-xmas.th-np:not(.th-nc):not(.th-nh) body .sched-hd .dday{color:#FFFFFF!important}
+html.th-nw.th-nw.th-nw.th-nw.th-xmas.th-np:not(.th-nc):not(.th-nh) body .rx-gb.on{background:linear-gradient(135deg,#6A52EE,#4F35D6)!important}
+html.th-nw.th-nw.th-nw.th-nw.th-xmas.th-np body .rx-gb:not(.on) small{color:#4B5563!important}
+html.th-nw.th-nw.th-nw.th-nw.th-xmas.th-np:not(.th-nc):not(.th-nh) body .sched-hd .dday{background:#5B3FE0!important}
+html.th-nw.th-nw.th-nw.th-nw.th-xmas.th-np body .hd-op small{color:#4B5563!important}
 /* 자동 생성: scripts/gen-variants.py — 직접 고치지 말고 theme-nx.css에 덧붙여요 */
 html.th-nx.th-xmas.th-np{--bg:#060913;--surface:rgba(255,255,255,.07);--surface2:rgba(255,255,255,.04);--ink:#F3EFE6;--muted:#9FB0AA;--line:rgba(255,255,255,.12);--line2:rgba(255,255,255,.08);--accent:#E5484D;--accent-ink:#FFFFFF;--accent-soft:rgba(229,72,77,.16);--amber:#E8C27A;--xg:#1F2B5C;--navy:#060913;--board:#060913;--glass:linear-gradient(135deg,rgba(255,255,255,.13) 0%,rgba(255,255,255,.05) 42%,rgba(255,255,255,.03) 62%,rgba(255,255,255,.09) 100%);--glass-sh:inset 0 1.5px 1px -1px rgba(255,255,255,.55),inset 4px 4px 8px -5px rgba(255,255,255,.2),inset -4px -4px 8px -5px rgba(0,0,0,.35),0 12px 24px -16px rgba(0,0,0,.45);--cta:linear-gradient(135deg,rgba(240,122,122,.92) 0%,rgba(214,59,59,.88) 55%,rgba(168,30,42,.92) 100%)}
 html.th-nx.th-xmas.th-np{background:radial-gradient(120% 55% at 50% -5%,#141D3D 0%,#0C1023 50%,#060913 100%) fixed!important}
@@ -4643,6 +4661,10 @@ html.th-nc.th-nc.th-nc.th-nw.th-xmas.th-np body .egp2 .egp-win{border:2.5px soli
 html.th-nc .egp2 .egp-boot>em{color:#B45309}
 /* 월간 일정 D-day 배지: 노랑 + 검정 */
 html.th-nc.th-nc.th-nc.th-nw.th-xmas.th-np body .dday{background:#FFE14D!important;color:#111!important;border:2px solid #111}
+/* 아래 메뉴: 마우스를 올리면 흰 바탕에 흰 글씨가 되던 것 → 어두운 메뉴 위 옅은 흰 막 + 흰 글씨 */
+html.th-nc.th-nc.th-nc.th-nc.th-nc.th-nc.th-nw.th-xmas.th-np body .tabs nav>button:not(.mmtab):not([aria-current=page]):hover{background:rgba(255,255,255,.16)!important;color:#FFFFFF!important}
+html.th-nc.th-nc.th-nc.th-nc.th-nw.th-xmas.th-np body .xpill.on :is(b,small){color:#2438C8!important}
+html.th-nc.th-nc.th-nc.th-nc.th-nw.th-xmas.th-np body .ib:hover{color:#111!important}
 /* 자동 생성: scripts/gen-light.mjs — 직접 고치지 말고 theme-nh.css에 덧붙여요 */
 html.th-nh.th-nw.th-xmas.th-np .st-open{background:#111111}
 html.th-nh.th-nw.th-xmas.th-np .applied{background:rgba(17,17,17,.12);border:1px solid rgba(17,17,17,.4)}
@@ -4825,6 +4847,9 @@ html.th-nh.th-nh.th-nh.th-nh.th-nw.th-xmas.th-np body :is(h2,.sec-lab):not(:is(.
 html.th-nh.th-nh.th-nh.th-nh.th-nw.th-xmas.th-np body .appbar .instbtn{color:#FFFFFF!important}
 html.th-nh.th-nh.th-nh.th-nw.th-xmas.th-np body .dday{background:#39FF14!important;color:#111!important}
 html.th-nh.th-nh.th-nh.th-nh.th-nw.th-xmas.th-np body :is(h2,.sec-lab):not(:is(.gl,.panel,.card,.hp-card,.hero,.notice,.lgcard,.kpi,.apbox,.e-card,.inbox,.sheet,.cappop,.tcard,.verbox,.modal,.mm) *) .ib{color:#FFFFFF!important;border-color:rgba(255,255,255,.7)!important}
+/* 아래 메뉴: 마우스를 올리면 흰 바탕에 흰 글씨가 되던 것 → 어두운 메뉴 위 옅은 흰 막 + 흰 글씨 */
+html.th-nh.th-nh.th-nh.th-nh.th-nh.th-nh.th-nw.th-xmas.th-np body .tabs nav>button:not(.mmtab):not([aria-current=page]):hover{background:rgba(255,255,255,.16)!important;color:#FFFFFF!important}
+html.th-nh.th-nh.th-nh.th-nh.th-nw.th-nw.th-xmas.th-np body .appbar .hd-op small{color:#D1D5DB!important}
 /* 자동 생성: scripts/gen-nb.py — 직접 고치지 말고 theme-nb.css에 덧붙여요 */
 html.th-nb.th-xmas.th-np{--bg:#1C1F21;--surface:rgba(255,255,255,.07);--surface2:rgba(255,255,255,.04);--ink:#F3EFE6;--muted:#9FB0AA;--line:rgba(255,255,255,.12);--line2:rgba(255,255,255,.08);--accent:#E5484D;--accent-ink:#FFFFFF;--accent-soft:rgba(229,72,77,.16);--amber:#E8C27A;--xg:#464E53;--navy:#1C1F21;--board:#1C1F21;--glass:linear-gradient(135deg,rgba(255,255,255,.13) 0%,rgba(255,255,255,.05) 42%,rgba(255,255,255,.03) 62%,rgba(255,255,255,.09) 100%);--glass-sh:inset 0 1.5px 1px -1px rgba(255,255,255,.55),inset 4px 4px 8px -5px rgba(255,255,255,.2),inset -4px -4px 8px -5px rgba(0,0,0,.35),0 12px 24px -16px rgba(0,0,0,.45);--cta:linear-gradient(135deg,rgba(240,122,122,.92) 0%,rgba(214,59,59,.88) 55%,rgba(168,30,42,.92) 100%)}
 html.th-nb.th-xmas.th-np{background:radial-gradient(120% 55% at 50% -5%,#363C40 0%,#262A2D 50%,#1C1F21 100%) fixed!important}
@@ -5132,6 +5157,89 @@ html.th-nb.th-nb.th-nb.th-xmas.th-np body .rx-gb:not(.on){background:transparent
 html.th-nb.th-nb.th-nb.th-xmas.th-np body .rx-gb.on{background:rgba(245,226,122,.14)!important;color:#F5E27A!important;border:2px solid #F5E27A!important}
 /* 아래 신청 바 */
 html.th-nb.th-nb.th-nb.th-xmas.th-np body .apfloat{background:#25292D!important;border:2px solid rgba(242,242,236,.55)!important;box-shadow:0 10px 24px -10px rgba(0,0,0,.7)!important}
+/* 자동 생성: scripts/gen-acc-text.mjs — 어두운 테마의 포인트 글씨를 밝은 색(--acc-t)으로 */
+html.th-xmas.th-np{--acc-t:#B4A7FF}html.th-nx.th-xmas.th-np{--acc-t:#FF9A9D}html.th-nb.th-xmas.th-np{--acc-t:#F5E27A}
+html.th-xmas.th-np:not(.th-nw) .steps button.done i::after{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .backlink{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .rosters li.me{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .review .more{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .linkbtn{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .rdt li.me{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .mm-ev u{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .linkbtn{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .chip.sel{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .tabs button[aria-current=page]{color:var(--acc-t)}
+@media (min-width:1024px) and (hover:hover) and (pointer:fine){html.th-xmas.th-np:not(.th-nw) .tabs button[aria-current=page]{color:var(--acc-t)}}
+html.th-xmas.th-np:not(.th-nw) .chip.req.sel{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .xpill.on b,html.th-xmas.th-np:not(.th-nw) .xpill.on small{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) #ptr i{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .cl-new{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .thf.on,html.th-xmas.th-np:not(.th-nw) .thf.sorted{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .thf.on i,html.th-xmas.th-np:not(.th-nw) .thf.sorted i{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .pngrp .btn b{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .pgbtn b{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .fsbtn{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .rules-d summary{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .pth.on b::before{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .cell.st-staff{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .appcnt:hover{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .pres-row em{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .subnav button[aria-selected="true"]{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .attcell{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .capcard:not(.on) .cc-name{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .sheetlink{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .sheetlink.btn{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .hero-date small{color:var(--acc-t)!important}
+html.th-xmas.th-np:not(.th-nw) .hero-time{color:var(--acc-t)!important}
+html.th-xmas.th-np:not(.th-nw) .xpill .xi{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .xpill.fixed b,html.th-xmas.th-np:not(.th-nw) .xpill.fixed small,html.th-xmas.th-np:not(.th-nw) .xpill.on b,html.th-xmas.th-np:not(.th-nw) .xpill.on small{color:var(--acc-t)!important}
+html.th-xmas.th-np:not(.th-nw) .tabs button[aria-current=page]{color:var(--acc-t)!important}
+html.th-xmas.th-np:not(.th-nw) .applied>span:first-child,html.th-xmas.th-np:not(.th-nw) .applied b{color:var(--acc-t)!important}
+html.th-xmas.th-np:not(.th-nw) .hb-nm b{color:var(--acc-t)!important}
+html.th-xmas.th-np:not(.th-nw) .hb-names i{color:var(--acc-t)!important}
+html.th-xmas.th-np:not(.th-nw) .mdt-hd .xi{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .mdt-ns span.me{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .mdt small{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .rcard li.me span{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .hi-ico{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .hi-ico .xi{color:var(--acc-t)!important}
+html.th-xmas.th-np:not(.th-nw) .rd-rk h2 small,html.th-xmas.th-np:not(.th-nw) .rd-st h2 small{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .rkn.top{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .rdsc span b{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) table.atbl th.seq,html.th-xmas.th-np:not(.th-nw) table.atbl td.seq{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .stl-sum .pos{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .stl-tbl td.fin{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .dbnudge em{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .nt-opt.on b{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .ib:hover,html.th-xmas.th-np:not(.th-nw) .ib:focus-visible{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .hp-more{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .apnums b.g{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .ms-nums b.hl{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .rdchamp .r em{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .rdrank2 .rkn.top{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .mm-ast em{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .ak-g span i.g{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .stl-eq small.c2{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .nb-c.ok{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .hc-st.ok{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .hc .btn.hc-go{color:var(--acc-t)!important}
+html.th-xmas.th-np:not(.th-nw) .mdr-n i.me{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .mdr-h .xi{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .sg-chips>.ok{color:var(--acc-t)!important}
+html.th-xmas.th-np:not(.th-nw) .gsc.w-h .sh,html.th-xmas.th-np:not(.th-nw) .gsc.w-a .sa{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .tswap-hint.on{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .nxa-list em{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .aplist i{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .hp-pill small.di-task{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .mdt-ns .mdt-task{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .rflow li.done i{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .rflow li.now i{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .fk-rwd{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .stl-steps button.ok i{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .stl-steps button.on i{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .md-tb .pts{color:var(--acc-t)}
+html.th-xmas.th-np:not(.th-nw) .win-days span.w1{color:var(--acc-t)!important}
+html.th-xmas.th-np:not(.th-nw) .rk-mode button.on b{color:var(--acc-t)}
 /* ───────── 홈 · 하단 메뉴 다듬기 (0.6.68~) ─────────
    1) 홈: 경기 하나 = 카드 하나 (경기 정보 → 내 팀/신청 → 버튼), 지난 경기 카드
    2) 하단 메뉴(경기 · 기록 · MY): 아이콘 + 글자, 지금 메뉴는 테마 강조색으로 채움
