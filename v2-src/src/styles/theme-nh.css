@@ -1,7 +1,7 @@
 /* ═══════════ v2 · 스트릿 (콘크리트 벽 바탕 + 테이프 붙인 흰 스티커 카드 · 형광 초록·핑크 스프레이 포인트) ═══════════
    밝은 화면 규칙은 화이트(th-nw)를 그대로 쓰고(applyTheme가 th-nw도 함께 붙임), 보라 포인트는 theme-nh.gen.css(scripts/gen-light.mjs)에서 검정·핑크로,
    아래에서 바탕 · 카드 · 메뉴 · 버튼을 덧입힘 */
-html.th-nh.th-nw.th-xmas.th-np{color-scheme:light;background:#7E7E83!important;
+html.th-nh.th-nw.th-xmas.th-np{color-scheme:light;background:#646469!important;
   --accent:#111111;--accent-ink:#FFFFFF;--accent-soft:rgba(17,17,17,.08);--np-t:#CC0066;--rf-acc:#111111;--rf-on:#CC0066;--rf-done:rgba(17,17,17,.1);--rf-ck:#111111;
   --eg-acc:#CC0066;--eg-pilli:#CC0066;--e-t:#CC0066;--eg-ring:#111111;--eg-nav:#111111;--cta:#39FF14}
 html.th-nh.th-nh.th-nw.th-xmas.th-np,html.th-nh.th-nh.th-nw.th-xmas.th-np body,html.th-nh.th-nh.th-nw.th-xmas.th-np #boot{min-height:100%;background:
@@ -9,10 +9,10 @@ html.th-nh.th-nh.th-nw.th-xmas.th-np,html.th-nh.th-nh.th-nw.th-xmas.th-np body,h
   radial-gradient(circle at 70% 60%,rgba(0,0,0,.13) 0 1.3px,transparent 2.2px) 0 0/7px 7px,
   radial-gradient(70% 40% at 85% 10%,rgba(255,46,136,.22),transparent 70%),
   radial-gradient(60% 35% at 5% 70%,rgba(57,255,20,.14),transparent 70%),
-  linear-gradient(180deg,#86868B,#6F6F74)!important;background-attachment:fixed!important}
+  linear-gradient(180deg,#6E6E73,#5A5A5F)!important;background-attachment:fixed!important}
 html.th-nh.th-nh.th-nw.th-xmas.th-np body::before{display:none!important}
 /* 카드: 흰 스티커 + 위쪽 테이프 + 짙은 그림자 */
-html.th-nh.th-nh.th-nh.th-nw.th-xmas.th-np body :is(.gl,.panel,.card,.hp-card,.hero,.notice,.lgcard,.kpi,.apbox,.e-card,.inbox,.rx-list,.rx-me,.tcard,.verbox){background:linear-gradient(rgba(240,226,170,.92),rgba(232,214,150,.92)) 50% 0/70px 12px no-repeat,#FFFFFF!important;border:0!important;border-radius:4px!important;box-shadow:3px 5px 0 rgba(0,0,0,.42)!important}
+html.th-nh.th-nh.th-nh.th-nw.th-xmas.th-np body :is(.gl,.panel,.card,.hp-card,.hero,.notice,.kpi,.apbox,.e-card,.inbox,.rx-list,.rx-me,.tcard,.verbox){background:linear-gradient(rgba(240,226,170,.92),rgba(232,214,150,.92)) 50% 0/70px 12px no-repeat,#FFFFFF!important;border:0!important;border-radius:4px!important;box-shadow:3px 5px 0 rgba(0,0,0,.42)!important}
 html.th-nh.th-nh.th-nh.th-nw.th-xmas.th-np body :is(.gl,.panel,.card,.hp-card,.hero,.e-card,.tcard) :is(.gl,.panel,.card,.hp-card,.hero,.e-card,.tcard){background:#F4F4F5!important;box-shadow:none!important}
 /* 위쪽 바: 검정 + 형광 초록 선 */
 html.th-nh.th-nh.th-nh.th-nw.th-xmas.th-np body .appbar{background:#111!important;border-bottom:3px solid #39FF14!important;box-shadow:none!important}
@@ -22,7 +22,7 @@ html.th-nh.th-nh.th-nh.th-nw.th-xmas.th-np body .appbar .np-ver{color:#39FF14!im
 /* 하위 메뉴: 벽 위 흰 글씨 · 선택 칸은 핑크 스티커 */
 html.th-nh.th-nh.th-nh.th-nw.th-xmas.th-np body nav.subnav{background:transparent!important;border:0!important;box-shadow:none!important}
 html.th-nh.th-nh.th-nw.th-nw.th-xmas.th-np body :is(.subnav button):not(.primary):not(.on):not(.danger):not([aria-current="page"]):not([aria-selected="true"]):not([aria-pressed="true"]):not(.cta):not(.hc-go):not(.nb-go){background:transparent!important;border:0!important;box-shadow:none!important;color:#FFFFFF!important;text-shadow:0 1px 3px rgba(0,0,0,.6)}
-html.th-nh.th-nh.th-nh.th-nw.th-xmas.th-np body nav.subnav.subnav.subnav button[role=tab][aria-selected="true"]{background:#FF2E88!important;color:#FFFFFF!important;border:0!important;border-radius:3px!important;transform:rotate(-1.5deg);box-shadow:2px 3px 0 rgba(0,0,0,.45)!important;text-shadow:none}
+html.th-nh.th-nh.th-nh.th-nw.th-xmas.th-np body nav.subnav.subnav.subnav button[role=tab][aria-selected="true"]{background:#D6006E!important;color:#FFFFFF!important;border:0!important;border-radius:3px!important;transform:rotate(-1.5deg);box-shadow:2px 3px 0 rgba(0,0,0,.45)!important;text-shadow:none}
 /* 아래 메뉴 바: 검정 · 선택 칸 형광 초록 */
 html.th-nh.th-nh.th-nh.th-nh.th-nw.th-xmas.th-np body .tabs nav{background:#111!important;border:0!important;box-shadow:0 8px 20px -8px rgba(0,0,0,.6)!important}
 html.th-nh.th-nh.th-nh.th-nh.th-nh.th-nw.th-xmas.th-np body .tabs nav>button:not(.mmtab):not([aria-current=page]){color:#FFFFFF!important}
@@ -40,4 +40,8 @@ html.th-nh.th-nh.th-nh.th-nw.th-xmas.th-np body .rx-gb.on{background:#111!import
 html.th-nh.th-nh.th-nh.th-nw.th-xmas.th-np body .apfloat{background:#FFFFFF!important;border:0!important;border-radius:4px!important;box-shadow:3px 5px 0 rgba(0,0,0,.45)!important}
 html.th-nh .egp2 .egp-boot>em{color:#B45309}
 /* 벽 위에 바로 놓인 소제목(MY 등): 흰 글씨 + 그림자 (카드 · 시트 안 제목은 그대로) */
-html.th-nh.th-nh.th-nh.th-nh.th-nw.th-xmas.th-np body :is(h2,.sec-lab):not(:is(.gl,.panel,.card,.hp-card,.hero,.notice,.lgcard,.kpi,.apbox,.e-card,.inbox,.sheet,.cappop,.tcard,.verbox,.modal,.mm) *){color:#FFFFFF!important;text-shadow:0 1px 3px rgba(0,0,0,.65)}
+html.th-nh.th-nh.th-nh.th-nh.th-nw.th-xmas.th-np body :is(h2,.sec-lab):not(:is(.gl,.panel,.card,.hp-card,.hero,.notice,.kpi,.apbox,.e-card,.inbox,.sheet,.cappop,.tcard,.verbox,.modal,.mm) *){color:#FFFFFF!important;text-shadow:0 1px 3px rgba(0,0,0,.65)}
+/* 대비 보강: 검정 바 위 앱 설치 버튼 · 월간 일정 D-day 배지 */
+html.th-nh.th-nh.th-nh.th-nh.th-nw.th-xmas.th-np body .appbar .instbtn{color:#FFFFFF!important}
+html.th-nh.th-nh.th-nh.th-nw.th-xmas.th-np body .dday{background:#39FF14!important;color:#111!important}
+html.th-nh.th-nh.th-nh.th-nh.th-nw.th-xmas.th-np body :is(h2,.sec-lab):not(:is(.gl,.panel,.card,.hp-card,.hero,.notice,.lgcard,.kpi,.apbox,.e-card,.inbox,.sheet,.cappop,.tcard,.verbox,.modal,.mm) *) .ib{color:#FFFFFF!important;border-color:rgba(255,255,255,.7)!important}

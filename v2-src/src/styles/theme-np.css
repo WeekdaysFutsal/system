@@ -442,3 +442,6 @@ html.th-xmas body:not(.e-dm) .abar .rflow li.now .rf-s{opacity:1;font-weight:800
 @media (min-width:1024px){html.th-xmas body:not(.e-dm) .abar .rflow li .rf-s{font-size:12px!important}html.th-xmas body:not(.e-dm) .abar .rflow li.now .rf-s{font-size:13px!important}}
 /* 다음 경기 카드: 달 그림은 빼고 별만 (날씨 칩에 🌙가 있고, 달이 D-day 숫자 · 회차 글자와 겹쳐서) */
 .eg-hero>.wx .wx-moon{display:none}
+/* 대비 보강 (나이트 피치 월간 일정): 보라 바탕 D-day 배지는 흰 글씨, 어두운 칸 위 신청 개시 표시는 밝은 보라 */
+html.th-xmas.th-np.th-np.th-np:not(.th-nw):not(.th-nx):not(.th-nb) body .sched-hd .dday{color:#FFFFFF!important}
+html.th-xmas.th-np.th-np.th-np:not(.th-nw):not(.th-nx):not(.th-nb) body .amk-open{color:#B4A7FF!important}

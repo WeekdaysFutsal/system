@@ -8,7 +8,7 @@ def mapB(c, prop, sel):
     r,g,b,a = parse(c); h,l,s = colorsys.rgb_to_hls(r/255,g/255,b/255); H = h*360
     if s >= .25 and (160 <= H <= 200 or 245 <= H <= 262) and .2 < l < .9:   # 포인트(아쿠아 · 바이올렛) → 분필 노랑(글씨) · 분필 파랑(바탕)
         if isText(prop): return hls2(52/360, .72, .86, a)
-        return hls2(210/360, .5 if l < .6 else .64, .42, a)
+        return hls2(210/360, .43 if l < .6 else .6, .44, a)
     if (190 <= H <= 260 or 80 <= H <= 175) and l < .32 and s >= .08:        # 네이비 · 짙은 초록 바탕 → 칠판 회색
         return hls2(205/360, min(.3, l * .9 + .07), .08, a)
     return c
