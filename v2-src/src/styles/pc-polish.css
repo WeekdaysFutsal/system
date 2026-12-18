@@ -630,3 +630,40 @@ div.plink,div.cellbtn{cursor:pointer}
 .capwrap{position:relative;display:grid}
 .capwrap>.xn-x{position:absolute;top:6px;right:6px;width:24px;height:24px;font-size:16px;z-index:1}
 .plink>b:has(.xns){white-space:normal!important;overflow:visible!important;text-overflow:clip!important;display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:4px;min-width:0}
+
+/* 0.6.130 경기 탭 하위 메뉴: 칸 너비를 똑같이 */
+.subnav{display:grid!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+.subnav button{flex:none!important;min-width:0;padding-left:6px!important;padding-right:6px!important;overflow:hidden;text-overflow:ellipsis}
+/* 0.6.130 지난 경기 카드 (우승 팀 강조) */
+.egp2{gap:10px}
+.egp2 .egp-win{position:relative;overflow:hidden;display:flex;align-items:center;gap:10px;padding:16px 16px 14px;border-radius:12px;color:var(--wi);
+  background:radial-gradient(120% 140% at 100% 0%,color-mix(in srgb,#FFD86B 30%,transparent) 0%,transparent 45%),linear-gradient(135deg,color-mix(in srgb,var(--wc) 88%,#fff) 0%,var(--wc) 45%,color-mix(in srgb,var(--wc) 70%,#000) 100%);
+  box-shadow:inset 0 0 0 1.5px #E8C15A,inset 0 0 0 3px color-mix(in srgb,#E8C15A 25%,transparent)}
+.egp2 .egp-win::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.22) 45%,transparent 60%);transform:translateX(-120%);animation:egpShine 3.6s ease-in-out infinite;pointer-events:none}
+@keyframes egpShine{0%,55%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+@media (prefers-reduced-motion:reduce){.egp2 .egp-win::after{animation:none;display:none}}
+.egp2 .egp-cf{position:absolute;inset:0;pointer-events:none;opacity:.8;background:radial-gradient(circle at 12% 22%,#FFD86B 0 2px,transparent 2.6px),radial-gradient(circle at 28% 78%,#fff 0 1.5px,transparent 2.1px),radial-gradient(circle at 46% 14%,#FFD86B 0 1.5px,transparent 2.1px),radial-gradient(circle at 62% 86%,#fff 0 2px,transparent 2.6px),radial-gradient(circle at 74% 30%,#FFD86B 0 2.5px,transparent 3.1px),radial-gradient(circle at 88% 70%,#fff 0 1.5px,transparent 2.1px),radial-gradient(circle at 36% 48%,#FFD86B 0 1.5px,transparent 2.1px),radial-gradient(circle at 54% 60%,#fff 0 1.2px,transparent 1.7999999999999998px),radial-gradient(circle at 8% 64%,#fff 0 1.2px,transparent 1.7999999999999998px),radial-gradient(circle at 96% 18%,#FFD86B 0 1.8px,transparent 2.4px)}
+.egp2 .egp-wt{position:relative;display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.egp2 .egp-crown{align-self:flex-start;font-size:11px;font-weight:900;letter-spacing:1.5px;padding:3px 8px;border-radius:999px;background:#FFD21F;color:#1A1400}
+.egp2 .egp-wn{font-size:40px;line-height:1.05;letter-spacing:1px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 2px 6px color-mix(in srgb,var(--wc) 40%,#000 25%)}
+.egp2 .egp-ws{display:flex;align-items:baseline;gap:4px;flex-wrap:wrap;font-size:13px;font-weight:700}
+.egp2 .egp-ws>b{font-size:26px;line-height:1}
+.egp2 .egp-ws>span{margin-left:6px;opacity:.92}
+.egp2 .egp-tro{position:relative;font-size:58px;line-height:1;flex:none;filter:drop-shadow(0 0 12px rgba(255,210,31,.55));transform:rotate(-8deg)}
+.egp2 .egp-rest{display:flex;flex-direction:column}
+.egp2 .egp-q{display:flex;align-items:center;gap:10px;padding:9px 4px;border-top:1px solid var(--line,rgba(255,255,255,.12));font-size:13px;color:var(--eg-sub)}
+.egp2 .egp-q:first-child{border-top:0}
+.egp2 .egp-q .rk{font-style:normal;width:20px;text-align:center;font-weight:900;color:var(--eg-sub)}
+.egp2 .egp-dot{width:12px;height:12px;border-radius:50%;background:var(--tc);box-shadow:0 0 0 1.5px rgba(255,255,255,.55);flex:none}
+.egp2 .egp-q b{font-size:17px;font-weight:400;letter-spacing:.5px;color:var(--eg-ink)}
+.egp2 .egp-q>span{margin-left:auto;font-weight:800;color:var(--eg-ink);font-size:14px}
+.egp2 .egp-me{font-style:normal;font-size:11px;font-weight:800;padding:1px 6px;border-radius:999px;background:var(--eg-acc);color:#1A1400}
+.egp2 .egp-q.mine b{color:var(--eg-acc)}
+.egp2 .egp-ft{border-top:1px solid var(--line,rgba(255,255,255,.12));padding-top:10px}
+.egp2 .egp-boot{display:inline-flex;align-items:center;gap:6px}
+.egp2 .egp-boot>i{font-style:normal;width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:#FFD21F;font-size:13px}
+.egp2 .egp-boot>em{font-style:normal;font-weight:900;color:#FFD86B}
+.egp2 .egp-mine b{color:var(--eg-acc)}
+.egp2 .egp-crown{display:inline-flex;align-items:center;gap:4px}.egp2 .egp-crown svg{width:13px;height:13px}
+.egp2 .egp-tro{font-size:0}.egp2 .egp-tro svg{width:64px;height:64px;display:block}
+.egp2 .egp-boot>i svg{width:18px;height:18px}
