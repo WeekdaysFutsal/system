@@ -190,7 +190,7 @@ function courtMs(s, c) {
 const recTeams = (n) => n >= 22 ? 4 : n >= 13 ? 3 : 2;
 const PAIRS = [["A", "B"], ["B", "C"], ["C", "A"]];
 const STAGES = [["apply", "신청"], ["captain", "주장"], ["draft", "드래프트"], ["trade", "밸런스 조정"], ["notice", "공지"], ["match", "경기"]];
-const APP_VERSION = "0.6.134";
+const APP_VERSION = "0.6.135";
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 };
 const PALETTE = CFG.colors || [{ name: "BLUE", color: "#1E46C8" }, { name: "BLACK", color: "#16181C" }, { name: "RED", color: "#D7263D" }, { name: "WHITE", color: "#F2F3F5" }, { name: "YELLOW", color: "#F5C518" }, { name: "GREEN", color: "#1E9E57" }];
 const NEUTRAL = { A: "#5B6573", B: "#8A939E", C: "#B3BAC4", D: "#4A5260" };
@@ -4789,6 +4789,7 @@ function viewSheet() {
   return h;
 }
 const CHANGELOG = [
+  ["0.6.135", "2026.12.18", ["새 테마 8종: 텔레텍스트 · 리소매거진 · 테라스니트 · 클레이코트 · 애시드라인 · 버블트랙 · 레이더허브 · 크롬플래시 (MY → 테마)", "네오 팝 · 스트릿 · 전술판 테마는 없앰 (쓰던 기기는 나이트 피치로)", "모든 새 테마에서 마우스 올림 · 주차/공당/물당 신청 상태까지 글씨·바탕 대비 점검"]],
   ["0.6.134", "2026.12.18", ["글씨·바탕 대비 2차 점검: 마우스를 올렸을 때 흰 바탕에 흰 글씨가 되던 아래 메뉴(네오 팝·스트릿)를 고침", "주차·공당·물당 신청 후 흰 바탕에 연노랑 글씨로 안 보이던 칸 → 연노랑 바탕에 진한 글씨 (화이트·네오 팝·스트릿)", "어두운 테마에서 보라·파랑 글씨가 묻히던 곳(신청함 표시, 보기 ›, 신청 인원 등)을 밝은 색으로", "「내 팀」 표시, D-day, 크리스마스 빨강 칸 등 흐린 글씨 진하게"]],
   ["0.6.133", "2026.12.18", ["떠 있는 경기 신청 바가 아래 메뉴와 겹치지 않게 간격을 넓히고, 화면 크기 · 주소창이 바뀔 때도 위치를 다시 맞춤", "신청 버튼을 가로로 길게(바의 절반) · 더 높게 해서 누르기 쉽게"]],
   ["0.6.132", "2026.12.18", ["전술판 테마: 손글씨 글꼴을 빼고 기본 글꼴로", "밝은 테마(화이트 · 네오 팝 · 스트릿) 로그인 화면 제목 · 설명이 흰 카드에 묻혀 안 보이던 것 수정", "글씨 · 바탕 대비 점검: 휘슬 ON · 득점왕 골 수 · 마감 시각 · D-day 배지 · 아래 메뉴 선택 칸 · 스트릿 메뉴 글씨 등 잘 안 보이던 곳 진하게"]],
@@ -16509,7 +16510,9 @@ ${ids.slice(0, 8).map(pname).join(", ")}${ids.length > 8 ? " …" : ""}
   }
 });
 const XMAS_END = Date.parse("2026-12-26T00:00:00+09:00");
-const THEMES_ALL = [["np", "나이트 피치"], ["nw", "화이트"], ["nc", "네오 팝"], ["nh", "스트릿"], ["nb", "전술판"], ["nx", "크리스마스"]];
+const THEMES_ALL = [["np", "나이트 피치"], ["nw", "화이트"], ["tt", "텔레텍스트"], ["rz", "리소매거진"], ["tk", "테라스니트"], ["cc", "클레이코트"], ["aw", "애시드라인"], ["bb", "버블트랙"], ["tm", "레이더허브"], ["cr", "크롬플래시"], ["nx", "크리스마스"]];
+const SKIN_LIGHT = ["rz", "cc", "bb"], SKIN_DARK = ["tt", "tk", "aw", "tm", "cr"], SKINS = [...SKIN_LIGHT, ...SKIN_DARK];
+const THEME_META = { nw: "#EEF1F5", nx: "#060A18", tt: "#080A0C", rz: "#F7EFE2", tk: "#0B291E", cc: "#E8C5B0", aw: "#070805", bb: "#D6E8FF", tm: "#0C1013", cr: "#111317" };
 const THEMES = Date.now() < XMAS_END ? THEMES_ALL : THEMES_ALL.filter((x) => x[0] !== "nx");
 const THEME_KEYS = THEMES.map((x) => x[0]);
 const THEME_LOCK = window.WF_THEME_LOCK || null;
@@ -16533,10 +16536,11 @@ function applyTheme() {
   const t2 = curTheme();
   const h = document.documentElement;
   h.classList.add("th-xmas", "th-np");
-  h.classList.toggle("th-nw", t2 === "nw" || t2 === "nc" || t2 === "nh");
+  h.classList.toggle("th-nw", t2 === "nw" || SKIN_LIGHT.includes(t2));
   h.classList.toggle("th-nx", t2 === "nx");
-  for (const k of ["nc", "nh", "nb"]) h.classList.toggle("th-" + k, t2 === k);
-  h.classList.remove("xmas", "th-e");
+  h.classList.toggle("th-sk", SKINS.includes(t2));
+  for (const k of SKINS) h.classList.toggle("th-" + k, t2 === k);
+  h.classList.remove("xmas", "th-e", "th-nc", "th-nh", "th-nb");
   if (t2 === "nx" && !document.getElementById("nxsnow")) {
     const d = document.createElement("div");
     d.id = "nxsnow";
@@ -16544,7 +16548,7 @@ function applyTheme() {
     document.body.prepend(d);
   }
   const m = document.querySelector("meta[name=theme-color]");
-  if (m) m.content = t2 === "nc" ? "#FFE14D" : t2 === "nh" ? "#111111" : t2 === "nb" ? "#2A2E33" : t2 === "nw" ? "#EEF1F5" : t2 === "nx" ? "#060A18" : "#0A0F1C";
+  if (m) m.content = THEME_META[t2] || "#0A0F1C";
 }
 function themeRow() {
   const t2 = curTheme();
