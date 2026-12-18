@@ -190,7 +190,7 @@ function courtMs(s, c) {
 const recTeams = (n) => n >= 22 ? 4 : n >= 13 ? 3 : 2;
 const PAIRS = [["A", "B"], ["B", "C"], ["C", "A"]];
 const STAGES = [["apply", "신청"], ["captain", "주장"], ["draft", "드래프트"], ["trade", "밸런스 조정"], ["notice", "공지"], ["match", "경기"]];
-const APP_VERSION = "0.6.135";
+const APP_VERSION = "0.6.136";
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 };
 const PALETTE = CFG.colors || [{ name: "BLUE", color: "#1E46C8" }, { name: "BLACK", color: "#16181C" }, { name: "RED", color: "#D7263D" }, { name: "WHITE", color: "#F2F3F5" }, { name: "YELLOW", color: "#F5C518" }, { name: "GREEN", color: "#1E9E57" }];
 const NEUTRAL = { A: "#5B6573", B: "#8A939E", C: "#B3BAC4", D: "#4A5260" };
@@ -4789,6 +4789,7 @@ function viewSheet() {
   return h;
 }
 const CHANGELOG = [
+  ["0.6.136", "2026.12.18", ["테마 고르기를 드롭다운으로 (기본 · 밝은 · 어두운 · 시즌 묶음) — 이름이 잘려 보이던 문제 해결"]],
   ["0.6.135", "2026.12.18", ["새 테마 8종: 텔레텍스트 · 리소매거진 · 테라스니트 · 클레이코트 · 애시드라인 · 버블트랙 · 레이더허브 · 크롬플래시 (MY → 테마)", "네오 팝 · 스트릿 · 전술판 테마는 없앰 (쓰던 기기는 나이트 피치로)", "모든 새 테마에서 마우스 올림 · 주차/공당/물당 신청 상태까지 글씨·바탕 대비 점검"]],
   ["0.6.134", "2026.12.18", ["글씨·바탕 대비 2차 점검: 마우스를 올렸을 때 흰 바탕에 흰 글씨가 되던 아래 메뉴(네오 팝·스트릿)를 고침", "주차·공당·물당 신청 후 흰 바탕에 연노랑 글씨로 안 보이던 칸 → 연노랑 바탕에 진한 글씨 (화이트·네오 팝·스트릿)", "어두운 테마에서 보라·파랑 글씨가 묻히던 곳(신청함 표시, 보기 ›, 신청 인원 등)을 밝은 색으로", "「내 팀」 표시, D-day, 크리스마스 빨강 칸 등 흐린 글씨 진하게"]],
   ["0.6.133", "2026.12.18", ["떠 있는 경기 신청 바가 아래 메뉴와 겹치지 않게 간격을 넓히고, 화면 크기 · 주소창이 바뀔 때도 위치를 다시 맞춤", "신청 버튼을 가로로 길게(바의 절반) · 더 높게 해서 누르기 쉽게"]],
@@ -13154,6 +13155,19 @@ document.addEventListener("change", (e) => {
     w(() => S.store.update(sp(S.sid), { [f]: arr.slice(0, 2) }), el.value ? `${c}구장 ${f === "ops" ? "경기 운영자" : "구장 예약자"}: ${pname(el.value)}` : "지정을 비움.");
     return;
   }
+  if (el.dataset.in === "themesel") {
+    const t2 = THEME_KEYS.includes(el.value) ? el.value : "np";
+    S.theme = t2;
+    saveUI("theme", t2);
+    try {
+      localStorage.setItem("wf:themeV", "2");
+      localStorage.setItem("wf:themeL", "1");
+    } catch {
+    }
+    applyTheme();
+    render();
+    return;
+  }
   if (el.dataset.in === "schedym") {
     S.schedYm = el.value;
     render();
@@ -16552,7 +16566,15 @@ function applyTheme() {
 }
 function themeRow() {
   const t2 = curTheme();
-  return `<div class="e-pref"><span>테마</span><div class="opchips">${THEMES.map(([k, l]) => `<button class="chip ${t2 === k ? "on" : ""}" data-act="theme" data-id="${k}" aria-pressed="${t2 === k}">${l}</button>`).join("")}</div></div>`;
+  const G = [["기본", ["np", "nw"]], ["밝은 테마", SKIN_LIGHT], ["어두운 테마", SKIN_DARK], ["시즌", ["nx"]]];
+  const opt = (k) => {
+    const x = THEMES.find((y) => y[0] === k);
+    return x ? `<option value="${k}" ${t2 === k ? "selected" : ""}>${x[1]}</option>` : "";
+  };
+  return `<div class="e-pref e-pref-theme"><label class="sr" for="themesel">테마</label><select id="themesel" class="inp themesel" data-in="themesel">${G.map(([g, ks]) => {
+    const o = ks.map(opt).join("");
+    return o ? `<optgroup label="${g}">${o}</optgroup>` : "";
+  }).join("")}</select></div>`;
 }
 function watchChat() {
   if (S.chatSid === S.sid) return;
