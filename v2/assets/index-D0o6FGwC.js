@@ -190,7 +190,7 @@ function courtMs(s, c) {
 const recTeams = (n) => n >= 22 ? 4 : n >= 13 ? 3 : 2;
 const PAIRS = [["A", "B"], ["B", "C"], ["C", "A"]];
 const STAGES = [["apply", "신청"], ["captain", "주장"], ["draft", "드래프트"], ["trade", "밸런스 조정"], ["notice", "공지"], ["match", "경기"]];
-const APP_VERSION = "0.6.129";
+const APP_VERSION = "0.6.130";
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 };
 const PALETTE = CFG.colors || [{ name: "BLUE", color: "#1E46C8" }, { name: "BLACK", color: "#16181C" }, { name: "RED", color: "#D7263D" }, { name: "WHITE", color: "#F2F3F5" }, { name: "YELLOW", color: "#F5C518" }, { name: "GREEN", color: "#1E9E57" }];
 const NEUTRAL = { A: "#5B6573", B: "#8A939E", C: "#B3BAC4", D: "#4A5260" };
@@ -4779,6 +4779,7 @@ function viewSheet() {
   return h;
 }
 const CHANGELOG = [
+  ["0.6.130", "2026.12.18", ["경기 탭 하위 메뉴 세 칸을 같은 너비로", "지난 경기 카드: 우승 팀을 팀 색 큰 칸 · WINNER 표시 · 트로피 · 반짝임으로 강조하고, 나머지 팀은 괘선 목록, 득점왕 배지"]],
   ["0.6.129", "2026.12.18", ["경기 탭 첫 화면을 홈 · 다가오는 경기 · 월간 일정으로 나눔. 홈에는 지난 경기와 다음 경기 1개 (경기 날에는 지난 경기 · 오늘 경기 · 다음 경기), 다가오는 경기에는 예정된 경기 모두"]],
   ["0.6.128", "2026.12.17", ["경기 화면 「+ 골」: 누르면 득점 선수를 고르는 창이 먼저 뜸 (선수 미지정·상대 자책골도 고를 수 있음, 시간은 누른 시점으로 기록)"]],
   ["0.6.127", "2026.12.16", ["팀 확정 때 경기 대진을 미리 만들지 않음. 「팀 확정 · 경기진행으로」만 하고, 대진은 경기 시작할 때 경기모드에서 정함"]],
@@ -6624,12 +6625,20 @@ function ePrev(before) {
   const rk = scorerRank(s);
   const top = rk[0] && rk[0].g > 0 ? rk.filter((r) => r.g === rk[0].g) : [];
   const mine = mt && rows.find((r) => r.k === mt);
-  return `<button class="gl egp" data-act="result" data-id="${sid}" aria-label="지난 경기 결과 보기"><span class="egp-hd"><span class="eg-lab">LAST MATCH${s.no ? ` · ${s.no}회` : ""}</span><small>${fmtDate(sid)}</small></span>
-    <span class="egp-rows">${rows.map((r) => {
+  const w0 = rows[0];
+  const W = team(s, w0.k);
+  const gd = (r) => {
+    const v = r.gf - r.ga;
+    return v > 0 ? "+" + v : String(v);
+  };
+  const rec = (r) => `${r.w}승 ${r.d}무 ${r.l}패`;
+  return `<button class="gl egp egp2" data-act="result" data-id="${sid}" aria-label="지난 경기 결과 보기" style="--wc:${W.color};--wi:${inkOn(W.color)}"><span class="egp-hd"><span class="eg-lab">LAST MATCH${s.no ? ` · ${s.no}회` : ""}</span><small>${fmtDate(sid)}</small></span>
+    <span class="egp-win"><span class="egp-cf" aria-hidden="true"></span><span class="egp-wt"><span class="egp-crown"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="egpg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE98A"/><stop offset=".55" stop-color="#F5B921"/><stop offset="1" stop-color="#B9780B"/></linearGradient></defs><path fill="url(#egpg1)" d="M18 6h28v6h10v6c0 8-6 14-13 15-2 5-6 8-9 9v8h8c2 0 4 2 4 4v4H18v-4c0-2 2-4 4-4h8v-8c-3-1-7-4-9-9C14 32 8 26 8 18v-6h10V6zm-4 12c0 5 3 8 6 9-1-3-2-6-2-9h-4zm32 0c0 3-1 6-2 9 3-1 6-4 6-9h-4z"/><path fill="#fff" opacity=".45" d="M24 10h4v14c0 3 1 6 3 8-4-1-7-5-7-10V10z"/></svg>WINNER${w0.k === mt ? " · 내 팀" : ""}</span><b class="egp-wn bc">${esc(W.name)}</b><span class="egp-ws"><b class="bc tn">${w0.pts}</b><small>점</small><span>${rec(w0)} · 득실 ${gd(w0)}</span></span></span><span class="egp-tro" aria-hidden="true"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="egpg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE98A"/><stop offset=".55" stop-color="#F5B921"/><stop offset="1" stop-color="#B9780B"/></linearGradient></defs><path fill="url(#egpg)" d="M18 6h28v6h10v6c0 8-6 14-13 15-2 5-6 8-9 9v8h8c2 0 4 2 4 4v4H18v-4c0-2 2-4 4-4h8v-8c-3-1-7-4-9-9C14 32 8 26 8 18v-6h10V6zm-4 12c0 5 3 8 6 9-1-3-2-6-2-9h-4zm32 0c0 3-1 6-2 9 3-1 6-4 6-9h-4z"/><path fill="#fff" opacity=".45" d="M24 10h4v14c0 3 1 6 3 8-4-1-7-5-7-10V10z"/></svg></span></span>
+    <span class="egp-rest">${rows.slice(1).map((r) => {
     const T = team(s, r.k);
-    return `<span class="egp-r ${r.k === mt ? "mine" : ""}" style="--tc:${T.color};--ti:${inkOn(T.color)}"><i class="rk rk${r.rank}">${r.rank}</i><b class="bc">${esc(T.name)}</b><em class="tn">${r.pts}점</em></span>`;
+    return `<span class="egp-q ${r.k === mt ? "mine" : ""}"><i class="rk">${r.rank}</i><i class="egp-dot" style="--tc:${T.color}"></i><b class="bc">${esc(T.name)}</b>${r.k === mt ? '<em class="egp-me">내 팀</em>' : ""}<small>${rec(r)}</small><span class="tn">${r.pts}점</span></span>`;
   }).join("")}</span>
-    <span class="egp-ft">${mine ? `<span>내 팀 <b>${mine.rank}위</b> · 승점 +${dayPts(mine.rank, nT(s))}${myG ? ` · ${myG}골` : ""}</span>` : ""}${top.length ? `<span>득점왕 <b>${top.length <= 2 ? top.map((x) => esc(pname(x.id))).join(" · ") : top.length + "명"}</b> ${top[0].g}골</span>` : ""}<i aria-hidden="true">›</i></span></button>`;
+    <span class="egp-ft">${top.length ? `<span class="egp-boot"><i aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#fff" stroke="#1A1400" stroke-width="1.6"/><path fill="#1A1400" d="M12 7.2l3.6 2.6-1.4 4.2H9.8L8.4 9.8z"/><path stroke="#1A1400" stroke-width="1.3" fill="none" d="M12 7.2V3M15.6 9.8l4-1.4M14.2 14l2.5 3.5M9.8 14l-2.5 3.5M8.4 9.8l-4-1.4"/></svg></i><small>득점왕</small><b>${top.length <= 2 ? top.map((x) => esc(pname(x.id))).join(" · ") : top.length + "명"}</b><em class="tn">${top[0].g}골</em></span>` : ""}${mine ? `<span class="egp-mine">내 팀 <b>${mine.rank}위</b> · 승점 +${dayPts(mine.rank, nT(s))}${myG ? ` · ${myG}골` : ""}</span>` : ""}<i aria-hidden="true">›</i></span></button>`;
 }
 const EG_RI = { ball: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m12 7.5 4 2.9-1.5 4.7h-5L8 10.4z"/><path d="M12 3v4.5M21 10l-5 .4M17.5 19.5l-3-4.4M6.5 19.5l3-4.4M3 10l5 .4"/></svg>', drink: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 2.5h5M10 2.5v3L7.5 9v11a1.5 1.5 0 0 0 1.5 1.5h6a1.5 1.5 0 0 0 1.5-1.5V9L14 5.5v-3"/><path d="M7.5 13h9"/></svg>', park: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M10 16.5v-9h3a2.75 2.75 0 0 1 0 5.5h-3"/></svg>' };
 function eState(s, sid, st) {
