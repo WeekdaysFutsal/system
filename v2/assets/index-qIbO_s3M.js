@@ -190,7 +190,7 @@ function courtMs(s, c) {
 const recTeams = (n) => n >= 22 ? 4 : n >= 13 ? 3 : 2;
 const PAIRS = [["A", "B"], ["B", "C"], ["C", "A"]];
 const STAGES = [["apply", "신청"], ["captain", "주장"], ["draft", "드래프트"], ["trade", "밸런스 조정"], ["notice", "공지"], ["match", "경기"]];
-const APP_VERSION = "0.6.130";
+const APP_VERSION = "0.6.131";
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 };
 const PALETTE = CFG.colors || [{ name: "BLUE", color: "#1E46C8" }, { name: "BLACK", color: "#16181C" }, { name: "RED", color: "#D7263D" }, { name: "WHITE", color: "#F2F3F5" }, { name: "YELLOW", color: "#F5C518" }, { name: "GREEN", color: "#1E9E57" }];
 const NEUTRAL = { A: "#5B6573", B: "#8A939E", C: "#B3BAC4", D: "#4A5260" };
@@ -4779,6 +4779,7 @@ function viewSheet() {
   return h;
 }
 const CHANGELOG = [
+  ["0.6.131", "2026.12.18", ["새 테마 3가지 추가: 「네오 팝」(노랑 바탕 · 굵은 검정 테두리 카드), 「스트릿」(콘크리트 벽 · 테이프 스티커 카드 · 형광 포인트), 「전술판」(칠판 · 분필 작전 그림 · 손글씨 제목). MY → 테마에서 고름"]],
   ["0.6.130", "2026.12.18", ["경기 탭 하위 메뉴 세 칸을 같은 너비로", "지난 경기 카드: 우승 팀을 팀 색 큰 칸 · WINNER 표시 · 트로피 · 반짝임으로 강조하고, 나머지 팀은 괘선 목록, 득점왕 배지"]],
   ["0.6.129", "2026.12.18", ["경기 탭 첫 화면을 홈 · 다가오는 경기 · 월간 일정으로 나눔. 홈에는 지난 경기와 다음 경기 1개 (경기 날에는 지난 경기 · 오늘 경기 · 다음 경기), 다가오는 경기에는 예정된 경기 모두"]],
   ["0.6.128", "2026.12.17", ["경기 화면 「+ 골」: 누르면 득점 선수를 고르는 창이 먼저 뜸 (선수 미지정·상대 자책골도 고를 수 있음, 시간은 누른 시점으로 기록)"]],
@@ -16495,7 +16496,7 @@ ${ids.slice(0, 8).map(pname).join(", ")}${ids.length > 8 ? " …" : ""}
   }
 });
 const XMAS_END = Date.parse("2026-12-26T00:00:00+09:00");
-const THEMES_ALL = [["np", "나이트 피치"], ["nw", "화이트"], ["nx", "크리스마스"]];
+const THEMES_ALL = [["np", "나이트 피치"], ["nw", "화이트"], ["nc", "네오 팝"], ["nh", "스트릿"], ["nb", "전술판"], ["nx", "크리스마스"]];
 const THEMES = Date.now() < XMAS_END ? THEMES_ALL : THEMES_ALL.filter((x) => x[0] !== "nx");
 const THEME_KEYS = THEMES.map((x) => x[0]);
 const THEME_LOCK = window.WF_THEME_LOCK || null;
@@ -16519,8 +16520,9 @@ function applyTheme() {
   const t2 = curTheme();
   const h = document.documentElement;
   h.classList.add("th-xmas", "th-np");
-  h.classList.toggle("th-nw", t2 === "nw");
+  h.classList.toggle("th-nw", t2 === "nw" || t2 === "nc" || t2 === "nh");
   h.classList.toggle("th-nx", t2 === "nx");
+  for (const k of ["nc", "nh", "nb"]) h.classList.toggle("th-" + k, t2 === k);
   h.classList.remove("xmas", "th-e");
   if (t2 === "nx" && !document.getElementById("nxsnow")) {
     const d = document.createElement("div");
@@ -16529,7 +16531,7 @@ function applyTheme() {
     document.body.prepend(d);
   }
   const m = document.querySelector("meta[name=theme-color]");
-  if (m) m.content = t2 === "nw" ? "#EEF1F5" : t2 === "nx" ? "#060A18" : "#0A0F1C";
+  if (m) m.content = t2 === "nc" ? "#FFE14D" : t2 === "nh" ? "#111111" : t2 === "nb" ? "#2A2E33" : t2 === "nw" ? "#EEF1F5" : t2 === "nx" ? "#060A18" : "#0A0F1C";
 }
 function themeRow() {
   const t2 = curTheme();
