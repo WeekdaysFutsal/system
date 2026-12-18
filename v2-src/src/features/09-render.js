@@ -117,9 +117,13 @@ function render() { { const t = S.sheet?.type; if (t === 'hcard') S.hcRet = null
   if (S.swAnim) { const tgt = document.querySelector('.homefit, .schfit, .dmroot') || document.querySelector('.wrap'); if (tgt) { tgt.classList.remove('sw-fromR', 'sw-fromL'); void tgt.offsetWidth; tgt.classList.add('sw-' + S.swAnim) } S.swAnim = '' }
   const dmOn = !!document.querySelector('.dmroot, .homefit, .schfit'); document.body.classList.toggle('dm-on', dmOn); document.body.classList.toggle('e-dm', !!document.querySelector('.dmroot .e-dbar')); document.body.classList.toggle('hasmm', !!document.querySelector('.mmtab')); document.body.classList.toggle('pc1', isDesk() && !S.admin); /* PC 회원 화면: 세로 한 줄 */
   { const ab = document.querySelector('.appbar'); if (ab) document.documentElement.style.setProperty('--abh', ab.offsetHeight + 'px') }
-  { const nv = document.querySelector('.tabs nav'); if (nv) document.documentElement.style.setProperty('--navb', Math.round(innerHeight - nv.getBoundingClientRect().top + 8) + 'px') } // 떠 있는 신청 바 위치 (아래 메뉴 바로 위)
+  setNavb(); // 떠 있는 신청 바 위치 (아래 메뉴 바로 위)
   tick();
 }
+
+/* 0.6.133: 떠 있는 신청 바가 아래 메뉴와 겹치지 않게 — 메뉴 윗선 + 14px 위에 놓고, 화면 크기 · 주소창 · 글꼴이 바뀔 때도 다시 잼 */
+function setNavb() { const nv = document.querySelector('.tabs nav'); if (!nv) return; const vh = window.visualViewport ? Math.max(innerHeight, visualViewport.height) : innerHeight; document.documentElement.style.setProperty('--navb', Math.round(vh - nv.getBoundingClientRect().top + 14) + 'px') }
+{ const f = () => requestAnimationFrame(setNavb); addEventListener('resize', f); window.visualViewport?.addEventListener('resize', f); document.fonts?.ready.then(f); addEventListener('orientationchange', () => setTimeout(setNavb, 300)) }
 
 const WHO = { ops: ['운영진', 'w-ops'], mem: ['회원', 'w-mem'], cap: ['주장', 'w-cap'], op: ['경기 운영자', 'w-op'] };
 const who = k => `<em class="who ${WHO[k][1]}">${WHO[k][0]}</em>`;
