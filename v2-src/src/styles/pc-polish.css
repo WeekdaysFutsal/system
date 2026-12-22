@@ -668,3 +668,5 @@ div.plink,div.cellbtn{cursor:pointer}
 .egp2 .egp-crown{display:inline-flex;align-items:center;gap:4px}.egp2 .egp-crown svg{width:13px;height:13px}
 .egp2 .egp-tro{font-size:0}.egp2 .egp-tro svg{width:64px;height:64px;display:block}
 .egp2 .egp-boot>i svg{width:18px;height:18px}
+/* 0.6.139 안내 문구(토스트)가 채팅 입력칸 · 버튼을 덮어도 누를 수 있게 */
+.toast{pointer-events:none!important}

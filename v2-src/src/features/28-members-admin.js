@@ -143,16 +143,17 @@ async function exportMembersCSV() {
 }
 
 async function sendChat() { if (isMaster()) { const i = document.getElementById('chatin'); if (i) i.value = ''; return } if (!S.admin && !myTeam(cur()) && quietView()) return;
-  const inp = document.getElementById('chatin'); if (!inp || S.sending) return; const text = inp.value.trim(); if (!text) return;
+  const inp = document.getElementById('chatin'); if (!inp) return; const text = inp.value.trim(); if (!text) return;
   const mk = myTeam(cur()); let name = mk ? pname(cur().captains[mk]) : S.admin ? (S.me || '운영진') : S.me;
   if (!name) { const n = prompt('채팅에 표시할 이름을 입력하기'); if (!n || !n.trim()) return; S.me = n.trim().slice(0, 12); save('me', S.me); name = S.me }
-  S.sending = true; inp.value = ''; let sent = false;
-  try { sent = await w(() => S.store.add(sp(S.sid) + '/chat', { name, uid: myUid(), team: mk || null, admin: !mk && S.admin, text: text.slice(0, 300), at: Date.now() })) } finally { S.sending = false; if (!sent) { const i2 = document.getElementById('chatin'); if (i2 && !i2.value) i2.value = text } }
-  document.getElementById('chatin')?.focus();
+  /* 0.6.139 앞 메시지의 서버 응답을 기다리느라 다음 메시지가 막히지 않게 함. 응답이 늦으면 연결을 다시 붙임 (메시지는 기기에 남아 있다가 자동으로 전송됨) */
+  inp.value = ''; inp.focus(); const slow = setTimeout(() => { toast('인터넷 연결이 느림. 메시지는 연결되면 자동으로 전송됨.'); S.store.reconnect?.() }, 6000);
+  const sent = await w(() => S.store.add(sp(S.sid) + '/chat', { name, uid: myUid(), team: mk || null, admin: !mk && S.admin, text: text.slice(0, 300), at: Math.round(nowS()) })); clearTimeout(slow);
+  if (!sent) { const i2 = document.getElementById('chatin'); if (i2 && !i2.value) i2.value = text }
 }
 document.addEventListener('pointerdown', e => { if (e.target.closest?.('[data-act="apply"]')) S.applyTap = { srv: nowS(), local: Date.now() } }, { capture: true, passive: true });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'ap-pin') { e.preventDefault(); document.querySelector('[data-act=adminpinok]')?.click(); return } if (e.key === 'Enter' && e.target.dataset?.act === 'gohome') { e.target.click(); return } if (e.key === 'Enter' && (e.target.id === 'lg-pin' || e.target.id === 'lg-name')) { e.preventDefault(); document.querySelector('[data-act=login]')?.click(); return } if (e.target.id !== 'chatin' || e.key !== 'Enter' || e.shiftKey) return; e.preventDefault();
-  if (e.isComposing) { S.sendAfterCompose = true; return } sendChat() }, true);
+  if (e.isComposing) { S.sendAfterCompose = true; setTimeout(() => { if (!S.sendAfterCompose) return; document.getElementById('chatin')?.blur(); setTimeout(() => { if (S.sendAfterCompose) { S.sendAfterCompose = false; S.composing = false; sendChat() } }, 60) }, 250); return } /* 조합 끝 신호가 오지 않는 키보드도 전송되게 */ sendChat() }, true);
 document.addEventListener('scroll', e => { const t = e.target; if (t && t.classList && t.classList.contains('msgs') && !S.autoScrolling) S.chatUp = t.scrollHeight - t.scrollTop - t.clientHeight > 40 }, true);
 document.addEventListener('input', e => { if (e.target.dataset?.in === 'pnq') { S.pnQ = e.target.value; const tmp = document.createElement('div'); tmp.innerHTML = pushComposer(); for (const sel of ['.pnchips', '.chotabs', '.chotools']) { const nl = tmp.querySelector(sel), ol = document.querySelector(sel); if (nl && ol) ol.replaceWith(nl); else if (ol && !nl) ol.remove(); else if (nl && !ol) document.querySelector('.pnchips')?.after(nl) } return }
   if (e.target.dataset?.in === 'colq' && S.sheet?.type === 'colf') { S.colQ = e.target.value; const tmp = document.createElement('div'); tmp.innerHTML = colFilterSheet(S.sheet.k); const nl = tmp.querySelector('.cf-list'), ol = document.querySelector('.cf-list'); if (nl && ol) ol.replaceWith(nl); return }

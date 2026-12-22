@@ -57,8 +57,8 @@ function seatHTML(s, k, ph) {
     ${me && !inRoom && ph !== 'done' ? `<button class="btn sm primary cta" data-act="joinroom" data-k="${k}">입장하기</button>` : ''}</div>`;
 }
 const BUBBLE_MS = 9000;
-function bubbleFor(pred) { const now = Date.now(); for (let i = S.chat.length - 1; i >= 0; i--) { const m = S.chat[i]; if (now - (m.at || 0) > BUBBLE_MS) break; if (m.uid !== 'sys' && pred(m)) { const bk = m.id || (m.at + m.text); const nw = !(S.seenBub ??= new Set()).has(bk); S.seenBub.add(bk); return `<div class="bubble ${nw ? 'new' : ''}" role="status">${esc(m.text)}</div>` } } return '' }
-function scheduleBubbles() { if (S.bubT) return; const now = Date.now(); const live = S.chat.filter(m => m.uid !== 'sys' && (m.team || m.admin) && now - (m.at || 0) < BUBBLE_MS); if (!live.length) return;
+function bubbleFor(pred) { const now = nowS(); for (let i = S.chat.length - 1; i >= 0; i--) { const m = S.chat[i]; if (now - (m.at || 0) > BUBBLE_MS) break; if (m.uid !== 'sys' && pred(m)) { const bk = m.id || (m.at + m.text); const nw = !(S.seenBub ??= new Set()).has(bk); S.seenBub.add(bk); return `<div class="bubble ${nw ? 'new' : ''}" role="status">${esc(m.text)}</div>` } } return '' }
+function scheduleBubbles() { if (S.bubT) return; const now = nowS(); const live = S.chat.filter(m => m.uid !== 'sys' && (m.team || m.admin) && now - (m.at || 0) < BUBBLE_MS); if (!live.length) return;
   const next = Math.min(...live.map(m => m.at + BUBBLE_MS - now)) + 50; S.bubT = setTimeout(() => { S.bubT = null; render() }, Math.max(100, next)) }
 function recolorBtns(s, my) {
   if (orderDecided(s) || s.cardgame) return '';
@@ -414,6 +414,7 @@ function viewSheet() {
   h += `<div class="row" style="margin-top:14px"><button class="btn" data-act="closesheet">닫기</button></div></div></div>`; return h;
 }
 const CHANGELOG = [
+  ['0.6.139', '2026.12.22', ['드래프트 채팅이 안 보내지던 문제 수정: 보내기를 누르는 순간 화면이 갱신되면 전송이 취소되던 것, 서버 응답이 한 번 늦으면 그 뒤 채팅이 모두 막히던 것', '채팅을 입력하는 동안에도 지명 · 메시지가 바로 보이고, 입력 중인 글자와 키보드가 끊기지 않음', '안내 문구가 채팅 입력칸을 가려도 누를 수 있음 · 휴대폰 시계가 틀려도 말풍선이 제때 보임']],
   ['0.6.138', '2026.12.22', ['신청 순위: 게스트는 4순위(모든 회원 다음, 맨 뒤). 다른 구장 경기에서도 맨 뒤. 2026.12.22 이후 경기부터 적용', '[운영진] 순위 직접 바꾸기에 4순위 추가']],
   ['0.6.137', '2026.12.22', ['[운영진] 할 일 순서: 앞으로 할 경기 → 다음 달 일정 → 지난 경기 (끝내지 않은 지난 경기가 맨 앞에 뜨던 문제 해결)', '지난 경기 할 일에 날짜 표시']],
   ['0.6.136', '2026.12.18', ['테마 고르기를 드롭다운으로 (기본 · 밝은 · 어두운 · 시즌 묶음) — 이름이 잘려 보이던 문제 해결']],

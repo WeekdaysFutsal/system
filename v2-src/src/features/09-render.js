@@ -1,7 +1,15 @@
 /* ───────── rendering ───────── */
 const DESK_Q = '(min-width:1024px) and (hover:hover) and (pointer:fine)';
 function isDesk() { try { return matchMedia(DESK_Q).matches } catch { return false } }
-function isTyping() { const a = document.activeElement; if (a && a.id === 'chatin') return !!S.composing; return a && a.id !== 'chatin' && (a.tagName === 'TEXTAREA' || (a.tagName === 'INPUT' && /text|search|tel|password|number|time|datetime-local/.test(a.type))) && document.getElementById('app').contains(a) }
+function isTyping() { const a = document.activeElement; if (a && a.id === 'chatin') return false; /* 채팅 입력칸은 화면을 다시 그려도 그대로 남음 (mountChat) */ return a && (a.tagName === 'TEXTAREA' || (a.tagName === 'INPUT' && /text|search|tel|password|number|time|datetime-local/.test(a.type))) && document.getElementById('app').contains(a) }
+/* 0.6.139 채팅창은 #app 밖에 한 번만 만들어 두고 내용만 바꿈.
+   예전에는 다른 사람이 지명·채팅할 때마다 입력칸과 보내기 버튼이 새로 만들어져, 누르는 순간 갱신되면 전송이 안 되고 한글 조합·키보드가 끊겼음 */
+function mountChat() { let H = document.getElementById('chatHost'); if (!H) { H = document.createElement('div'); H.id = 'chatHost'; document.getElementById('app').after(H) }
+  const nw = document.querySelector('#app .chatdock'), old = H.firstElementChild; if (!nw) { if (old) old.remove(); return } gBadges(nw); markDark(nw);
+  const sig = d => S.sid + '|' + d.className + '|' + !!d.querySelector('#chatin') + '|' + !!d.querySelector('.cd-out'); const k = sig(nw);
+  if (!old || H.dataset.k !== k) { const v = old?.querySelector('#chatin')?.value, f = document.activeElement?.id === 'chatin'; const same = H.dataset.sid === String(S.sid); nw.remove(); H.replaceChildren(nw); H.dataset.k = k; H.dataset.sid = String(S.sid); const n = nw.querySelector('#chatin'); if (n && same && v) n.value = v; if (n && f) n.focus({ preventScroll: true }); return }
+  const a = old.querySelector('.cd-log'), b = nw.querySelector('.cd-log'); if (a && b && a.innerHTML !== b.innerHTML) a.innerHTML = b.innerHTML;
+  const i = old.querySelector('#chatin'), j = nw.querySelector('#chatin'); if (i && j && i.placeholder !== j.placeholder) i.placeholder = j.placeholder; nw.remove() }
 window.addEventListener('error', e => { try { toast('오류가 생김: ' + (e.message || '알 수 없음')) } catch { } });
 window.addEventListener('unhandledrejection', e => { try { console.error(e.reason); toast('처리 중 오류: ' + (e.reason?.message || e.reason?.code || '알 수 없음')) } catch { } });
 /* ── 특별 인증(이벤트) ── */
@@ -78,12 +86,11 @@ function render() { { const t = S.sheet?.type; if (t === 'hcard') S.hcRet = null
   if (S.ready >= 3 && S.auth && !S.admin) { loadPrefs(); pushListen(); watchInbox() }
   else if (S.ready >= 3 && S.auth && S.admin && !PUSH_SYNCED) { loadPrefs() }
   if (!S.admin && S.auth && S.ready >= 3) { const cs = capSid(); if (cs && S.tab !== 'draft' && !(S.capPop ??= {})[cs] && !S.sheet) { S.capPop[cs] = 1; S.sheet = { type: 'cappop', sid: cs } } }
-  if (!S.admin && !S.auth && S.ready >= 3) { document.body.classList.remove('dm-on'); document.getElementById('app').innerHTML = loginScreen() + (S.sheet ? viewSheet() : ''); return }
+  if (!S.admin && !S.auth && S.ready >= 3) { document.body.classList.remove('dm-on'); document.getElementById('app').innerHTML = loginScreen() + (S.sheet ? viewSheet() : ''); mountChat(); return }
   if (S.ready >= 3 && (!S.sid || !S.sessions[S.sid])) S.sid = defaultSid();
   if (S.store && S.chatSid !== S.sid) watchChat();
   if (S.admin) { watchContacts(); if (!S.unRules && S.store) S.unRules = S.store.watchCol('pushRules', docs => { const o = {}; docs.forEach(d => { const { id, ...r } = d; o[id] = r }); S.rules = o; renderSoon() }, null, () => { }) }
   const ov = document.querySelector('.overlay')?.scrollTop;
-  const ci = document.getElementById('chatin'); const ciState = ci ? { v: ci.value, f: document.activeElement === ci, a: ci.selectionStart, b: ci.selectionEnd } : null;
   let h = appbar() + '<div class="wrap">';
   if (S.err) h += `<div class="notice warn">${esc(S.err)}</div>`;
   if (S.ready < 3) h += '<p class="empty">불러오는 중…</p>';
@@ -103,15 +110,14 @@ function render() { { const t = S.sheet?.type; if (t === 'hcard') S.hcRet = null
   h += '</div>' + applyFloat() + tabs();
   if (S.openMatch && S.matches[S.openMatch]) h += viewMatch();
   if (S.sheet) h += viewSheet();
-  document.getElementById('app').innerHTML = h + (S.admin ? venueList() : ''); gBadges(document.getElementById('app')); fitPool(); liftBubbles(); placeBall(); presTick(); sheetAutoSync(); { const tb = isDesk() && document.querySelector('.tabs'); document.documentElement.style.setProperty('--tabsb', (tb ? tb.getBoundingClientRect().bottom : (document.querySelector('.appbar')?.offsetHeight || 0)) + 'px') } if (S.flySnap) requestAnimationFrame(draftFly);
+  document.getElementById('app').innerHTML = h + (S.admin ? venueList() : ''); mountChat(); gBadges(document.getElementById('app')); fitPool(); liftBubbles(); placeBall(); presTick(); sheetAutoSync(); { const tb = isDesk() && document.querySelector('.tabs'); document.documentElement.style.setProperty('--tabsb', (tb ? tb.getBoundingClientRect().bottom : (document.querySelector('.appbar')?.offsetHeight || 0)) + 'px') } if (S.flySnap) requestAnimationFrame(draftFly);
   if (S.slideDir) { const wr = document.querySelector('.wrap'); if (wr) { wr.classList.add('tabslide-' + S.slideDir) } }
-  const nNow = S.chat.length; const grew = nNow !== S.lastChatN; S.lastChatN = nNow; if (grew) S.chatUp = false;
+  const nNow = S.chat.length ? S.chat[S.chat.length - 1].id || S.chat.length : 0; const grew = nNow !== S.lastChatN; S.lastChatN = nNow; if (grew) S.chatUp = false;
   const toBottom = () => document.querySelectorAll('.msgs').forEach(nb => { if (!S.chatUp) nb.scrollTop = nb.scrollHeight });
   toBottom(); requestAnimationFrame(toBottom);
   const dock = document.querySelector('.chatdock'); if (dock) document.documentElement.style.setProperty('--dockh', dock.offsetHeight + 'px');
   const ad = document.querySelector('.applydock'); document.documentElement.style.setProperty('--adock', (ad ? ad.offsetHeight : 0) + 'px');
   if (ov) document.querySelector('.overlay')?.scrollTo(0, ov);
-  if (ciState) { const n = document.getElementById('chatin'); if (n) { n.value = ciState.v; if (ciState.f) { n.focus({ preventScroll: true }); try { n.setSelectionRange(ciState.a, ciState.b) } catch { } } } }
   scheduleBubbles();
   saveNav(); vtBar(); fitRx();
   if (S.swAnim) { const tgt = document.querySelector('.homefit, .schfit, .dmroot') || document.querySelector('.wrap'); if (tgt) { tgt.classList.remove('sw-fromR', 'sw-fromL'); void tgt.offsetWidth; tgt.classList.add('sw-' + S.swAnim) } S.swAnim = '' }

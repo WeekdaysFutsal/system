@@ -17,7 +17,7 @@ async function addApplicants(names) {
   const cur0 = [...(s.applicants || [])]; let n = 0; for (const id of ids) if (!cur0.includes(id)) { cur0.push(id); n++ }
   await w(() => S.store.update(sp(S.sid), { applicants: cur0 }), rejected.length ? null : `${n}명을 추가함.`); render();
 }
-async function sysChat(text) { if (!S.sid) return; try { await S.store.add(sp(S.sid) + '/chat', { name: '', uid: 'sys', text, at: Date.now() }) } catch { } }
+async function sysChat(text) { if (!S.sid) return; try { await S.store.add(sp(S.sid) + '/chat', { name: '', uid: 'sys', text, at: Math.round(nowS()) }) } catch { } }
 async function undoPick(byCap) {
   if (!byCap && !needAdmin()) return; const s = cur(); if (!(s.picks || []).length) return;
   const last = s.picks[s.picks.length - 1];
