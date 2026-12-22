@@ -358,7 +358,7 @@ function viewSheet() {
   else if (sh.type === 'rcptsetup') { h += rcptSetupSheet() }
   else if (sh.type === 'parkapply') { h += `<h4>🚗 주차 신청${ib(`${fmtDate(sh.sid)} 경기 주차를 신청함. 신청자 중 ${parkN(S.sessions[sh.sid])}명을 추첨함.`)}</h4><div class="panel"><div class="field"><label for="pk-car2">차량번호</label><input id="pk-car2" class="inp" type="text" maxlength="12" placeholder="예: 12가3456" value="${esc(myCar())}"></div>${ibm(`내 정보에 차량번호를 저장해 두면 자동으로 채워짐.`)}</div><div class="row" style="margin-top:12px"><button class="btn primary" data-act="parksave">신청</button></div>` }
   else if (sh.type === 'tier') h += tierSheet(sh);
-  else if (sh.type === 'tierwhy') { const ss = S.sessions[sh.sid]; const c = ss && classify(ss); const r = c && c.rows.find(x => x.k === sh.k); h += !r ? '<h4>순위 사유</h4><p>신청 정보를 찾지 못함.</p>' : `<h4>${r.pid ? esc(pname(r.pid)) : '이름 입력 대기'} · ${c.base ? `<b class="t${r.tier}">${TIER[r.tier]}</b>` : r.tier === 3 ? '<b class="t3">후순위</b>' : '선착순'}</h4><p class="tier-why big">💡 ${esc(r.why)}</p><p class="muted">${r.sel ? '지금 선발.' : `지금 대기 ${r.wn}번.`}</p>${c.base ? `<details class="rules-d"><summary>순위 규칙 보기</summary><ul class="tier-rules">${[0, 1, 2, 3].map(t => `<li><b class="t${t}">${TIER[t]}</b> ${TIER_DESC[t]}</li>`).join('')}</ul><p class="muted">같은 순위 안에서는 신청 순서대로 선발됨.</p></details>` : ''}` }
+  else if (sh.type === 'tierwhy') { const ss = S.sessions[sh.sid]; const c = ss && classify(ss); const r = c && c.rows.find(x => x.k === sh.k); h += !r ? '<h4>순위 사유</h4><p>신청 정보를 찾지 못함.</p>' : `<h4>${r.pid ? esc(pname(r.pid)) : '이름 입력 대기'} · ${c.base ? `<b class="${tierCls(r.tier)}">${TIER[r.tier]}</b>` : r.tier >= 3 ? '<b class="t3">후순위</b>' : '선착순'}</h4><p class="tier-why big">💡 ${esc(r.why)}</p><p class="muted">${r.sel ? '지금 선발.' : `지금 대기 ${r.wn}번.`}</p>${c.base ? `<details class="rules-d"><summary>순위 규칙 보기</summary><ul class="tier-rules">${[0, 1, 2, 3, 4].map(t => `<li><b class="${tierCls(t)}">${TIER[t]}</b> ${TIER_DESC[t]}</li>`).join('')}</ul><p class="muted">같은 순위 안에서는 신청 순서대로 선발됨.</p></details>` : ''}` }
   else if (sh.type === 'calpick') h += `<h4>📅 캘린더에 추가${ib(`${fmtDate(sh.id)} ${esc(S.sessions[sh.id]?.time || '')} 경기를 내 캘린더에 넣음. 경기 2시간 전에 알림이 옴.`)}</h4><div class="pick" style="grid-template-columns:1fr"><button data-act="calics" data-id="${sh.id}">🍎 아이폰·기본 캘린더 (일정 파일)</button><button data-act="calgoo" data-id="${sh.id}">📆 구글 캘린더</button></div>`;
   else if (sh.type === 'inbox') h += inboxSheet();
   else if (sh.type === 'subst') h += substSheet();
@@ -414,6 +414,7 @@ function viewSheet() {
   h += `<div class="row" style="margin-top:14px"><button class="btn" data-act="closesheet">닫기</button></div></div></div>`; return h;
 }
 const CHANGELOG = [
+  ['0.6.138', '2026.12.22', ['신청 순위: 게스트는 4순위(모든 회원 다음, 맨 뒤). 다른 구장 경기에서도 맨 뒤. 2026.12.22 이후 경기부터 적용', '[운영진] 순위 직접 바꾸기에 4순위 추가']],
   ['0.6.137', '2026.12.22', ['[운영진] 할 일 순서: 앞으로 할 경기 → 다음 달 일정 → 지난 경기 (끝내지 않은 지난 경기가 맨 앞에 뜨던 문제 해결)', '지난 경기 할 일에 날짜 표시']],
   ['0.6.136', '2026.12.18', ['테마 고르기를 드롭다운으로 (기본 · 밝은 · 어두운 · 시즌 묶음) — 이름이 잘려 보이던 문제 해결']],
   ['0.6.135', '2026.12.18', ['새 테마 8종: 텔레텍스트 · 리소매거진 · 테라스니트 · 클레이코트 · 애시드라인 · 버블트랙 · 레이더허브 · 크롬플래시 (MY → 테마)', '네오 팝 · 스트릿 · 전술판 테마는 없앰 (쓰던 기기는 나이트 피치로)', '모든 새 테마에서 마우스 올림 · 주차/공당/물당 신청 상태까지 글씨·바탕 대비 점검']],

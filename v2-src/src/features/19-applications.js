@@ -1,6 +1,9 @@
 /* ───────── member application ───────── */
 /* ───────── applications (reserve first, name later; priority tiers) ───────── */
-const TIER = ['0순위', '1순위', '2순위', '3순위'];
+const TIER = ['0순위', '1순위', '2순위', '3순위', '4순위'];
+/* 0.6.138 게스트는 모든 회원 뒤(4순위). 이미 치른 경기의 순위 표시는 바뀌지 않게 이 날짜 이후 경기부터 */
+const GUEST_LAST_FROM = '2026-12-22'; function guestLast(s, pid) { return !!pid && String(s?.date || '') >= GUEST_LAST_FROM && mstatus(S.players[pid]) === 'guest' }
+const tierCls = t => 't' + Math.min(t, 3); // 4순위는 3순위와 같은 색
 const tsMs = v => v == null ? null : typeof v === 'number' ? v : v.toMillis ? v.toMillis() : v.seconds ? v.seconds * 1000 + (v.nanoseconds || 0) / 1e6 : +v;
 function qTime(d) { const v = d.at; const a = v && v.seconds != null ? v.seconds * 1000 + (v.nanoseconds || 0) / 1e6 : tsMs(v); return a ?? (+d.tap || 0) } // 공식 순번 = 서버에 도착한 시각(마이크로초 단위, 조작 불가)
 function queueApps(s) { const q = S.q?.[s?.date]; if (!q) return []; const open = s.applyOpen ? new Date(s.applyOpen).getTime() : null, close = s.applyClose ? new Date(s.applyClose).getTime() : null;
@@ -32,15 +35,15 @@ function classify0(s) {
   const base = isBase(s); const applied = new Set(apps.map(a => a.pid).filter(Boolean));
   const autos = (base ? autoIds(s) : []).filter(id => !applied.has(id)).map(id => ({ k: 'auto-' + id, pid: id, auto: true, n: 0, tier: 0 }));
   const ov = (base && s.tierOv) || {};
-  const rows = [...autos, ...apps.map((a, i) => { const t0 = !base ? (a.pid && late.has(a.pid) ? 3 : 2) : a.tier != null ? a.tier : !a.pid ? 2 : staff.has(a.pid) ? 0 : late.has(a.pid) ? 3 : (played && !played.has(a.pid)) ? 1 : 2; const o = ov[a.k]; const has = base && [0, 1, 2, 3].includes(o); return { ...a, n: i + 1, tier0: t0, tierOv: has, tier: has ? o : t0 } })];
+  const rows = [...autos, ...apps.map((a, i) => { const t0 = !base ? (guestLast(s, a.pid) ? 4 : a.pid && late.has(a.pid) ? 3 : 2) : a.tier != null ? a.tier : !a.pid ? 2 : staff.has(a.pid) ? 0 : guestLast(s, a.pid) ? 4 : late.has(a.pid) ? 3 : (played && !played.has(a.pid)) ? 1 : 2; const o = ov[a.k]; const has = base && [0, 1, 2, 3, 4].includes(o); return { ...a, n: i + 1, tier0: t0, tierOv: has, tier: has ? o : t0 } })];
   const lp = prevAnyId(s); const fd = id => id ? `${+id.slice(5, 7)}/${+id.slice(8, 10)}` : '';
-  const why0 = r => { if (r.auto) return '이 경기 경기 운영자라 자동으로 신청되고 0순위.'; if (!base) return r.pid && late.has(r.pid) ? `직전 경기(${fd(lp)})에서 신청 마감 후 취소해서 맨 뒤로 밀림.` : '이 구장은 순위 없이 신청한 순서대로 선발함.';
+  const why0 = r => { if (r.auto) return '이 경기 경기 운영자라 자동으로 신청되고 0순위.'; if (!base) return guestLast(s, r.pid) ? '게스트라서 회원 다음, 맨 뒤로 밀림.' : r.pid && late.has(r.pid) ? `직전 경기(${fd(lp)})에서 신청 마감 후 취소해서 맨 뒤로 밀림.` : '이 구장은 순위 없이 신청한 순서대로 선발함.';
     if (!r.pid) return '이름을 아직 넣지 않아 선착순(2순위)으로 봄.'; if (staff.has(r.pid)) return (s.p0 || []).includes(r.pid) ? '이 경기 구장 예약자이고 직접 신청해서 0순위. 정원과 상관없이 선발됨.' : '이 경기 경기 운영자라 0순위. 정원과 상관없이 선발됨.';
-    if (late.has(r.pid)) return `직전 경기(${fd(lp)})에서 신청 마감 후 취소해서 3순위(맨 뒤).`; if (!prev) return '직전 용산 경기 기록이 없어 선착순(2순위).';
+    if (guestLast(s, r.pid)) return '게스트라서 4순위(회원 다음, 맨 뒤).'; if (late.has(r.pid)) return `직전 경기(${fd(lp)})에서 신청 마감 후 취소해서 3순위(회원 중 맨 뒤).`; if (!prev) return '직전 용산 경기 기록이 없어 선착순(2순위).';
     return played.has(r.pid) ? `직전 용산 경기(${fd(prev)})에 참가해서 선착순(2순위).` : `직전 용산 경기(${fd(prev)})에 참가하지 않아 1순위.` };
   rows.forEach(r => { r.why0 = why0(r); r.why = r.tierOv ? `운영진이 ${TIER[r.tier]}로 직접 정함. (자동 계산이면 ${TIER[r.tier0]}: ${r.why0})` : r.why0 });
   const cap = s.capacity || Infinity; const sel = new Set();
-  for (const t of [0, 1, 2, 3]) for (const r of rows) if (r.tier === t && ((t === 0 && base) || sel.size < cap)) sel.add(r.k);
+  for (const t of [0, 1, 2, 3, 4]) for (const r of rows) if (r.tier === t && ((t === 0 && base) || sel.size < cap)) sel.add(r.k);
   rows.forEach(r => r.sel = sel.has(r.k)); const wait = rows.filter(r => !r.sel).sort((a, b) => a.tier - b.tier || a.n - b.n); wait.forEach((r, i) => r.wn = i + 1);
   return { rows, sel: rows.filter(r => r.sel).sort((a, b) => a.tier - b.tier || a.n - b.n), wait, prev, base };
 }
