@@ -190,7 +190,7 @@ function courtMs(s, c) {
 const recTeams = (n) => n >= 22 ? 4 : n >= 13 ? 3 : 2;
 const PAIRS = [["A", "B"], ["B", "C"], ["C", "A"]];
 const STAGES = [["apply", "신청"], ["captain", "주장"], ["draft", "드래프트"], ["trade", "밸런스 조정"], ["notice", "공지"], ["match", "경기"]];
-const APP_VERSION = "0.6.138";
+const APP_VERSION = "0.6.139";
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 };
 const PALETTE = CFG.colors || [{ name: "BLUE", color: "#1E46C8" }, { name: "BLACK", color: "#16181C" }, { name: "RED", color: "#D7263D" }, { name: "WHITE", color: "#F2F3F5" }, { name: "YELLOW", color: "#F5C518" }, { name: "GREEN", color: "#1E9E57" }];
 const NEUTRAL = { A: "#5B6573", B: "#8A939E", C: "#B3BAC4", D: "#4A5260" };
@@ -1619,7 +1619,7 @@ async function addApplicants(names) {
 async function sysChat(text) {
   if (!S.sid) return;
   try {
-    await S.store.add(sp(S.sid) + "/chat", { name: "", uid: "sys", text, at: Date.now() });
+    await S.store.add(sp(S.sid) + "/chat", { name: "", uid: "sys", text, at: Math.round(nowS()) });
   } catch {
   }
 }
@@ -3060,8 +3060,42 @@ function isDesk() {
 }
 function isTyping() {
   const a = document.activeElement;
-  if (a && a.id === "chatin") return !!S.composing;
-  return a && a.id !== "chatin" && (a.tagName === "TEXTAREA" || a.tagName === "INPUT" && /text|search|tel|password|number|time|datetime-local/.test(a.type)) && document.getElementById("app").contains(a);
+  if (a && a.id === "chatin") return false;
+  return a && (a.tagName === "TEXTAREA" || a.tagName === "INPUT" && /text|search|tel|password|number|time|datetime-local/.test(a.type)) && document.getElementById("app").contains(a);
+}
+function mountChat() {
+  let H = document.getElementById("chatHost");
+  if (!H) {
+    H = document.createElement("div");
+    H.id = "chatHost";
+    document.getElementById("app").after(H);
+  }
+  const nw = document.querySelector("#app .chatdock"), old = H.firstElementChild;
+  if (!nw) {
+    if (old) old.remove();
+    return;
+  }
+  gBadges(nw);
+  markDark(nw);
+  const sig = (d) => S.sid + "|" + d.className + "|" + !!d.querySelector("#chatin") + "|" + !!d.querySelector(".cd-out");
+  const k = sig(nw);
+  if (!old || H.dataset.k !== k) {
+    const v = old?.querySelector("#chatin")?.value, f = document.activeElement?.id === "chatin";
+    const same = H.dataset.sid === String(S.sid);
+    nw.remove();
+    H.replaceChildren(nw);
+    H.dataset.k = k;
+    H.dataset.sid = String(S.sid);
+    const n = nw.querySelector("#chatin");
+    if (n && same && v) n.value = v;
+    if (n && f) n.focus({ preventScroll: true });
+    return;
+  }
+  const a = old.querySelector(".cd-log"), b = nw.querySelector(".cd-log");
+  if (a && b && a.innerHTML !== b.innerHTML) a.innerHTML = b.innerHTML;
+  const i = old.querySelector("#chatin"), j = nw.querySelector("#chatin");
+  if (i && j && i.placeholder !== j.placeholder) i.placeholder = j.placeholder;
+  nw.remove();
 }
 window.addEventListener("error", (e) => {
   try {
@@ -3436,6 +3470,7 @@ function render() {
   if (!S.admin && !S.auth && S.ready >= 3) {
     document.body.classList.remove("dm-on");
     document.getElementById("app").innerHTML = loginScreen() + (S.sheet ? viewSheet() : "");
+    mountChat();
     return;
   }
   if (S.ready >= 3 && (!S.sid || !S.sessions[S.sid])) S.sid = defaultSid();
@@ -3454,8 +3489,6 @@ function render() {
     });
   }
   const ov = document.querySelector(".overlay")?.scrollTop;
-  const ci = document.getElementById("chatin");
-  const ciState = ci ? { v: ci.value, f: document.activeElement === ci, a: ci.selectionStart, b: ci.selectionEnd } : null;
   let h = appbar() + '<div class="wrap">';
   if (S.err) h += `<div class="notice warn">${esc(S.err)}</div>`;
   if (S.ready < 3) h += '<p class="empty">불러오는 중…</p>';
@@ -3476,6 +3509,7 @@ function render() {
   if (S.openMatch && S.matches[S.openMatch]) h += viewMatch();
   if (S.sheet) h += viewSheet();
   document.getElementById("app").innerHTML = h + (S.admin ? venueList() : "");
+  mountChat();
   gBadges(document.getElementById("app"));
   fitPool();
   liftBubbles();
@@ -3493,7 +3527,7 @@ function render() {
       wr.classList.add("tabslide-" + S.slideDir);
     }
   }
-  const nNow = S.chat.length;
+  const nNow = S.chat.length ? S.chat[S.chat.length - 1].id || S.chat.length : 0;
   const grew = nNow !== S.lastChatN;
   S.lastChatN = nNow;
   if (grew) S.chatUp = false;
@@ -3507,19 +3541,6 @@ function render() {
   const ad = document.querySelector(".applydock");
   document.documentElement.style.setProperty("--adock", (ad ? ad.offsetHeight : 0) + "px");
   if (ov) document.querySelector(".overlay")?.scrollTo(0, ov);
-  if (ciState) {
-    const n = document.getElementById("chatin");
-    if (n) {
-      n.value = ciState.v;
-      if (ciState.f) {
-        n.focus({ preventScroll: true });
-        try {
-          n.setSelectionRange(ciState.a, ciState.b);
-        } catch {
-        }
-      }
-    }
-  }
   scheduleBubbles();
   saveNav();
   vtBar();
@@ -3952,7 +3973,7 @@ function seatHTML(s, k, ph) {
 }
 const BUBBLE_MS = 9e3;
 function bubbleFor(pred) {
-  const now = Date.now();
+  const now = nowS();
   for (let i = S.chat.length - 1; i >= 0; i--) {
     const m = S.chat[i];
     if (now - (m.at || 0) > BUBBLE_MS) break;
@@ -3967,7 +3988,7 @@ function bubbleFor(pred) {
 }
 function scheduleBubbles() {
   if (S.bubT) return;
-  const now = Date.now();
+  const now = nowS();
   const live = S.chat.filter((m) => m.uid !== "sys" && (m.team || m.admin) && now - (m.at || 0) < BUBBLE_MS);
   if (!live.length) return;
   const next = Math.min(...live.map((m) => m.at + BUBBLE_MS - now)) + 50;
@@ -4789,6 +4810,7 @@ function viewSheet() {
   return h;
 }
 const CHANGELOG = [
+  ["0.6.139", "2026.12.22", ["드래프트 채팅이 안 보내지던 문제 수정: 보내기를 누르는 순간 화면이 갱신되면 전송이 취소되던 것, 서버 응답이 한 번 늦으면 그 뒤 채팅이 모두 막히던 것", "채팅을 입력하는 동안에도 지명 · 메시지가 바로 보이고, 입력 중인 글자와 키보드가 끊기지 않음", "안내 문구가 채팅 입력칸을 가려도 누를 수 있음 · 휴대폰 시계가 틀려도 말풍선이 제때 보임"]],
   ["0.6.138", "2026.12.22", ["신청 순위: 게스트는 4순위(모든 회원 다음, 맨 뒤). 다른 구장 경기에서도 맨 뒤. 2026.12.22 이후 경기부터 적용", "[운영진] 순위 직접 바꾸기에 4순위 추가"]],
   ["0.6.137", "2026.12.22", ["[운영진] 할 일 순서: 앞으로 할 경기 → 다음 달 일정 → 지난 경기 (끝내지 않은 지난 경기가 맨 앞에 뜨던 문제 해결)", "지난 경기 할 일에 날짜 표시"]],
   ["0.6.136", "2026.12.18", ["테마 고르기를 드롭다운으로 (기본 · 밝은 · 어두운 · 시즌 묶음) — 이름이 잘려 보이던 문제 해결"]],
@@ -12791,7 +12813,7 @@ async function sendChat() {
   }
   if (!S.admin && !myTeam(cur()) && quietView()) return;
   const inp = document.getElementById("chatin");
-  if (!inp || S.sending) return;
+  if (!inp) return;
   const text = inp.value.trim();
   if (!text) return;
   const mk = myTeam(cur());
@@ -12803,19 +12825,18 @@ async function sendChat() {
     save("me", S.me);
     name = S.me;
   }
-  S.sending = true;
   inp.value = "";
-  let sent = false;
-  try {
-    sent = await w(() => S.store.add(sp(S.sid) + "/chat", { name, uid: myUid(), team: mk || null, admin: !mk && S.admin, text: text.slice(0, 300), at: Date.now() }));
-  } finally {
-    S.sending = false;
-    if (!sent) {
-      const i2 = document.getElementById("chatin");
-      if (i2 && !i2.value) i2.value = text;
-    }
+  inp.focus();
+  const slow = setTimeout(() => {
+    toast("인터넷 연결이 느림. 메시지는 연결되면 자동으로 전송됨.");
+    S.store.reconnect?.();
+  }, 6e3);
+  const sent = await w(() => S.store.add(sp(S.sid) + "/chat", { name, uid: myUid(), team: mk || null, admin: !mk && S.admin, text: text.slice(0, 300), at: Math.round(nowS()) }));
+  clearTimeout(slow);
+  if (!sent) {
+    const i2 = document.getElementById("chatin");
+    if (i2 && !i2.value) i2.value = text;
   }
-  document.getElementById("chatin")?.focus();
 }
 document.addEventListener("pointerdown", (e) => {
   if (e.target.closest?.('[data-act="apply"]')) S.applyTap = { srv: nowS(), local: Date.now() };
@@ -12839,6 +12860,17 @@ document.addEventListener("keydown", (e) => {
   e.preventDefault();
   if (e.isComposing) {
     S.sendAfterCompose = true;
+    setTimeout(() => {
+      if (!S.sendAfterCompose) return;
+      document.getElementById("chatin")?.blur();
+      setTimeout(() => {
+        if (S.sendAfterCompose) {
+          S.sendAfterCompose = false;
+          S.composing = false;
+          sendChat();
+        }
+      }, 60);
+    }, 250);
     return;
   }
   sendChat();
