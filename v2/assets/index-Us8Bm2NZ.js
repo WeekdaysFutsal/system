@@ -190,7 +190,7 @@ function courtMs(s, c) {
 const recTeams = (n) => n >= 22 ? 4 : n >= 13 ? 3 : 2;
 const PAIRS = [["A", "B"], ["B", "C"], ["C", "A"]];
 const STAGES = [["apply", "신청"], ["captain", "주장"], ["draft", "드래프트"], ["trade", "밸런스 조정"], ["notice", "공지"], ["match", "경기"]];
-const APP_VERSION = "0.6.137";
+const APP_VERSION = "0.6.138";
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 };
 const PALETTE = CFG.colors || [{ name: "BLUE", color: "#1E46C8" }, { name: "BLACK", color: "#16181C" }, { name: "RED", color: "#D7263D" }, { name: "WHITE", color: "#F2F3F5" }, { name: "YELLOW", color: "#F5C518" }, { name: "GREEN", color: "#1E9E57" }];
 const NEUTRAL = { A: "#5B6573", B: "#8A939E", C: "#B3BAC4", D: "#4A5260" };
@@ -3691,7 +3691,7 @@ function vApply(s) {
   const prog0 = span0 && st0.k === "open" ? Math.min(1, Math.max(0, (nowS() - new Date(s.applyOpen)) / span0)) : st0.k === "soon" ? 0 : 1;
   let h = `<div class="apkpi"><div class="panel ak-g"><svg viewBox="0 0 120 120" role="img" aria-label="정원 ${cap0 || "-"}명 중 ${cc0.sel}명 신청"><circle cx="60" cy="60" r="50" fill="none" stroke="var(--line)" stroke-width="14"/>${fill0 ? `<circle cx="60" cy="60" r="50" fill="none" stroke="var(--accent)" stroke-width="14" stroke-linecap="round" stroke-dasharray="${(C0 * fill0).toFixed(1)} ${C0.toFixed(1)}" transform="rotate(-90 60 60)"/>` : ""}<text x="60" y="70" text-anchor="middle">${cc0.sel}</text></svg><div><small>신청 / 정원</small><b>${cc0.sel}<em> / ${cap0 || "-"}</em></b><span>${cap0 ? `<i class="g">남은 자리 ${Math.max(0, cap0 - cc0.sel)}</i>` : ""}<i>대기 ${cc0.wait}</i></span></div></div>
     <div class="panel ak-t"><small>${st0.k === "soon" ? "신청 오픈까지" : st0.k === "open" ? "마감까지" : "신청"}</small><b>${tms ? `<span data-cd="${tms}">${cdTxt(tms - nowS())}</span>` : "마감됨"}</b><div class="ak-bar"><i style="width:${Math.round(prog0 * 100)}%"></i></div><div class="ak-se"><span>오픈 ${s.applyOpen ? fmtDT(s.applyOpen) : "-"}</span><span>마감 ${s.applyClose ? fmtDT(s.applyClose) : "-"}</span></div></div>
-    <div class="panel ak-i"><div><small>순위 규칙</small><b>${isBase(s) ? "The Base 0~3순위" : "선착순"}</b></div><div><small>구장 예약자</small><b>${xns(s.date, "p0", s.p0)}${ad ? ` <button class="btn sm apedit" data-act="staffedit" data-id="${s.date}" data-v="p0" title="구장 예약자 변경">변경</button>` : ""}</b></div></div></div>`;
+    <div class="panel ak-i"><div><small>순위 규칙</small><b>${isBase(s) ? "The Base 0~4순위" : "선착순"}</b></div><div><small>구장 예약자</small><b>${xns(s.date, "p0", s.p0)}${ad ? ` <button class="btn sm apedit" data-act="staffedit" data-id="${s.date}" data-v="p0" title="구장 예약자 변경">변경</button>` : ""}</b></div></div></div>`;
   const ast = sStatus(s);
   const cc = appCounts(s);
   h += `<h2 class="aph">신청자<small>신청 ${cc.sel + cc.wait}${s.capacity ? " / " + s.capacity : ""}명${cc.wait ? `, 대기 ${cc.wait}명` : ""}</small><span class="st st-${ast.k}">${ast.label}</span></h2>`;
@@ -4696,7 +4696,7 @@ function viewSheet() {
     const ss = S.sessions[sh.sid];
     const c = ss && classify(ss);
     const r = c && c.rows.find((x) => x.k === sh.k);
-    h += !r ? "<h4>순위 사유</h4><p>신청 정보를 찾지 못함.</p>" : `<h4>${r.pid ? esc(pname(r.pid)) : "이름 입력 대기"} · ${c.base ? `<b class="t${r.tier}">${TIER[r.tier]}</b>` : r.tier === 3 ? '<b class="t3">후순위</b>' : "선착순"}</h4><p class="tier-why big">💡 ${esc(r.why)}</p><p class="muted">${r.sel ? "지금 선발." : `지금 대기 ${r.wn}번.`}</p>${c.base ? `<details class="rules-d"><summary>순위 규칙 보기</summary><ul class="tier-rules">${[0, 1, 2, 3].map((t2) => `<li><b class="t${t2}">${TIER[t2]}</b> ${TIER_DESC[t2]}</li>`).join("")}</ul><p class="muted">같은 순위 안에서는 신청 순서대로 선발됨.</p></details>` : ""}`;
+    h += !r ? "<h4>순위 사유</h4><p>신청 정보를 찾지 못함.</p>" : `<h4>${r.pid ? esc(pname(r.pid)) : "이름 입력 대기"} · ${c.base ? `<b class="${tierCls(r.tier)}">${TIER[r.tier]}</b>` : r.tier >= 3 ? '<b class="t3">후순위</b>' : "선착순"}</h4><p class="tier-why big">💡 ${esc(r.why)}</p><p class="muted">${r.sel ? "지금 선발." : `지금 대기 ${r.wn}번.`}</p>${c.base ? `<details class="rules-d"><summary>순위 규칙 보기</summary><ul class="tier-rules">${[0, 1, 2, 3, 4].map((t2) => `<li><b class="${tierCls(t2)}">${TIER[t2]}</b> ${TIER_DESC[t2]}</li>`).join("")}</ul><p class="muted">같은 순위 안에서는 신청 순서대로 선발됨.</p></details>` : ""}`;
   } else if (sh.type === "calpick") h += `<h4>📅 캘린더에 추가${ib(`${fmtDate(sh.id)} ${esc(S.sessions[sh.id]?.time || "")} 경기를 내 캘린더에 넣음. 경기 2시간 전에 알림이 옴.`)}</h4><div class="pick" style="grid-template-columns:1fr"><button data-act="calics" data-id="${sh.id}">🍎 아이폰·기본 캘린더 (일정 파일)</button><button data-act="calgoo" data-id="${sh.id}">📆 구글 캘린더</button></div>`;
   else if (sh.type === "inbox") h += inboxSheet();
   else if (sh.type === "subst") h += substSheet();
@@ -4789,6 +4789,7 @@ function viewSheet() {
   return h;
 }
 const CHANGELOG = [
+  ["0.6.138", "2026.12.22", ["신청 순위: 게스트는 4순위(모든 회원 다음, 맨 뒤). 다른 구장 경기에서도 맨 뒤. 2026.12.22 이후 경기부터 적용", "[운영진] 순위 직접 바꾸기에 4순위 추가"]],
   ["0.6.137", "2026.12.22", ["[운영진] 할 일 순서: 앞으로 할 경기 → 다음 달 일정 → 지난 경기 (끝내지 않은 지난 경기가 맨 앞에 뜨던 문제 해결)", "지난 경기 할 일에 날짜 표시"]],
   ["0.6.136", "2026.12.18", ["테마 고르기를 드롭다운으로 (기본 · 밝은 · 어두운 · 시즌 묶음) — 이름이 잘려 보이던 문제 해결"]],
   ["0.6.135", "2026.12.18", ["새 테마 8종: 텔레텍스트 · 리소매거진 · 테라스니트 · 클레이코트 · 애시드라인 · 버블트랙 · 레이더허브 · 크롬플래시 (MY → 테마)", "네오 팝 · 스트릿 · 전술판 테마는 없앰 (쓰던 기기는 나이트 피치로)", "모든 새 테마에서 마우스 올림 · 주차/공당/물당 신청 상태까지 글씨·바탕 대비 점검"]],
@@ -7252,7 +7253,7 @@ function viewApplicants() {
   const off = [...late.map(([p0, t2]) => ({ pid: p0, t: t2, k: "late" })), ...S.admin ? canc.map(([p0, t2]) => ({ pid: p0, t: t2, k: "cancel" })) : []].filter((x) => S.players[x.pid]).sort((a, b) => a.t - b.t);
   const mine = rows.find((r) => r.pid && r.pid === me) || !frozen && myApp(s) && rows.find((r) => r.k === myApp(s).k);
   const myLine = mine ? `<div class="mypos ${mine.sel ? "in" : "wt"}">${mine.sel ? `✓ 나는 <b>선발</b>${base ? ` · ${TIER[mine.tier]}` : ""}${typeof mine.n === "number" ? ` · ${mine.n}번째 신청` : mine.auto ? " · 자동 신청" : ""}` : `⏳ 나는 <b>대기 ${mine.wn}번</b>${base ? ` · ${TIER[mine.tier]}` : ""}`}</div>` : "";
-  const tr = (r) => `<tr class="${r.sel ? "srow" : "wrow"} ${mine && r === mine ? "me" : ""}"><td class="num">${r.auto ? "자동" : r.n}</td><td class="nm"><b>${r.pid ? esc(pname(r.pid)) : '<i class="muted">이름 입력 대기</i>'}</b>${mine && r === mine ? '<i class="metag">나</i>' : ""}${!base && r.tier === 3 ? `<button class="metag late" data-act="tierwhy" data-k="${esc(r.k)}" title="사유 보기">후순위</button>` : ""}</td><td class="num muted">${r.at ? fmtTSh(r.at) : "-"}</td>${base ? `<td><button class="tb t${r.tier} tbw" data-act="tierwhy" data-k="${esc(r.k)}" title="순위 사유 보기">${TIER[r.tier]}</button></td>` : ""}<td>${r.sel ? '<b class="ok">선발</b>' : `<b class="tw">대기 ${r.wn}</b>`}</td></tr>`;
+  const tr = (r) => `<tr class="${r.sel ? "srow" : "wrow"} ${mine && r === mine ? "me" : ""}"><td class="num">${r.auto ? "자동" : r.n}</td><td class="nm"><b>${r.pid ? esc(pname(r.pid)) : '<i class="muted">이름 입력 대기</i>'}</b>${mine && r === mine ? '<i class="metag">나</i>' : ""}${!base && r.tier >= 3 ? `<button class="metag late" data-act="tierwhy" data-k="${esc(r.k)}" title="사유 보기">후순위</button>` : ""}</td><td class="num muted">${r.at ? fmtTSh(r.at) : "-"}</td>${base ? `<td><button class="tb ${tierCls(r.tier)} tbw" data-act="tierwhy" data-k="${esc(r.k)}" title="순위 사유 보기">${TIER[r.tier]}</button></td>` : ""}<td>${r.sel ? '<b class="ok">선발</b>' : `<b class="tw">대기 ${r.wn}</b>`}</td></tr>`;
   const cols = base ? 5 : 4;
   return '<div class="apwrap">' + backbar("홈으로") + myLine + `<h2>신청 현황<small>신청 ${rows.length}${s.capacity ? " / " + s.capacity : ""}명 · 선발 ${rows.filter((r) => r.sel).length} · 대기 ${rows.filter((r) => !r.sel).length}</small></h2>
   <div class="vtog" role="group" aria-label="정렬"><button class="btn sm${byTime ? "" : " primary"}" data-act="apord" data-v="rank">순위순</button><button class="btn sm${byTime ? " primary" : ""}" data-act="apord" data-v="time">신청순</button><small>${byTime ? "신청이 들어온 순서대로 보임." : "선발 → 대기 순서로 보임."}</small></div><div class="panel sheetwrap"><table class="grid aptbl"><colgroup><col class="c-n"><col class="c-nm"><col class="c-t">${base ? '<col class="c-r">' : ""}<col class="c-s"></colgroup><thead><tr><th>신청순</th><th>이름</th><th>신청 시각</th>${base ? "<th>순위</th>" : ""}<th>상태</th></tr></thead><tbody>
@@ -7262,7 +7263,7 @@ function viewApplicants() {
   })() : `<tr><td colspan="${cols}" class="empty">아직 신청자가 없음.</td></tr>`}
   ${off.length ? `<tr class="offhd"><td colspan="${cols}">취소 ${off.length}명</td></tr>${off.map((x) => `<tr class="offrow"><td class="num">-</td><td class="nm">${esc(pname(x.pid))}${x.pid === me ? '<i class="metag">나</i>' : ""}</td><td class="num muted">${fmtTSh(x.t)}</td>${base ? "<td></td>" : ""}<td>${x.k === "late" ? '<b class="t3">마감 후 취소</b>' : s.cancelW?.[x.pid] ? '<b class="muted">대기 취소</b>' : '<b class="muted">취소</b>'}</td></tr>`).join("")}` : ""}
   </tbody></table></div>
-  ${ibm(`${base ? "순위: 0순위 구장 예약자(직접 신청한 경우) → 1순위 직전 용산 경기 미참여 → 2순위 그 외 선착순 → 3순위 직전 경기(구장 상관없이) 마감 후 취소자. 1순위는 다른 구장 경기를 따지지 않음. 같은 순위 안에서는 신청 순서대로 선발됨. " : "이 구장은 신청한 순서대로 선발하되, 직전 경기(구장 상관없이)에서 마감 후 취소한 사람은 맨 뒤로 밀림. "}신청 시각은 서버에 도착한 시각. 취소한 시각은 이 버전부터 기록됨.`)}</div>`;
+  ${ibm(`${base ? "순위: 0순위 구장 예약자(직접 신청한 경우) → 1순위 직전 용산 경기 미참여 → 2순위 그 외 선착순 → 3순위 직전 경기(구장 상관없이) 마감 후 취소자 → 4순위 게스트. 1순위는 다른 구장 경기를 따지지 않음. 같은 순위 안에서는 신청 순서대로 선발됨. " : "이 구장은 신청한 순서대로 선발하되, 직전 경기(구장 상관없이)에서 마감 후 취소한 사람은 뒤로, 게스트는 맨 뒤로 밀림. "}신청 시각은 서버에 도착한 시각. 취소한 시각은 이 버전부터 기록됨.`)}</div>`;
 }
 function rxMd(id) {
   const [, mm, dd] = id.split("-");
@@ -9148,7 +9149,12 @@ function vtBar() {
   const html = `<span>🧪<br>가상<br>테스트</span><small>${n} · 저장 안 됨</small><button data-act="vtend" aria-label="가상 테스트 끝내기">끝내기</button>`;
   if (b.innerHTML !== html) b.innerHTML = html;
 }
-const TIER = ["0순위", "1순위", "2순위", "3순위"];
+const TIER = ["0순위", "1순위", "2순위", "3순위", "4순위"];
+const GUEST_LAST_FROM = "2026-12-22";
+function guestLast(s, pid) {
+  return !!pid && String(s?.date || "") >= GUEST_LAST_FROM && mstatus(S.players[pid]) === "guest";
+}
+const tierCls = (t2) => "t" + Math.min(t2, 3);
 const tsMs = (v) => v == null ? null : typeof v === "number" ? v : v.toMillis ? v.toMillis() : v.seconds ? v.seconds * 1e3 + (v.nanoseconds || 0) / 1e6 : +v;
 function qTime(d) {
   const v = d.at;
@@ -9285,19 +9291,20 @@ function classify0(s) {
   const autos = (base ? autoIds(s) : []).filter((id) => !applied.has(id)).map((id) => ({ k: "auto-" + id, pid: id, auto: true, n: 0, tier: 0 }));
   const ov = base && s.tierOv || {};
   const rows = [...autos, ...apps.map((a, i) => {
-    const t0 = !base ? a.pid && late.has(a.pid) ? 3 : 2 : a.tier != null ? a.tier : !a.pid ? 2 : staff.has(a.pid) ? 0 : late.has(a.pid) ? 3 : played && !played.has(a.pid) ? 1 : 2;
+    const t0 = !base ? guestLast(s, a.pid) ? 4 : a.pid && late.has(a.pid) ? 3 : 2 : a.tier != null ? a.tier : !a.pid ? 2 : staff.has(a.pid) ? 0 : guestLast(s, a.pid) ? 4 : late.has(a.pid) ? 3 : played && !played.has(a.pid) ? 1 : 2;
     const o = ov[a.k];
-    const has = base && [0, 1, 2, 3].includes(o);
+    const has = base && [0, 1, 2, 3, 4].includes(o);
     return { ...a, n: i + 1, tier0: t0, tierOv: has, tier: has ? o : t0 };
   })];
   const lp = prevAnyId(s);
   const fd = (id) => id ? `${+id.slice(5, 7)}/${+id.slice(8, 10)}` : "";
   const why0 = (r) => {
     if (r.auto) return "이 경기 경기 운영자라 자동으로 신청되고 0순위.";
-    if (!base) return r.pid && late.has(r.pid) ? `직전 경기(${fd(lp)})에서 신청 마감 후 취소해서 맨 뒤로 밀림.` : "이 구장은 순위 없이 신청한 순서대로 선발함.";
+    if (!base) return guestLast(s, r.pid) ? "게스트라서 회원 다음, 맨 뒤로 밀림." : r.pid && late.has(r.pid) ? `직전 경기(${fd(lp)})에서 신청 마감 후 취소해서 맨 뒤로 밀림.` : "이 구장은 순위 없이 신청한 순서대로 선발함.";
     if (!r.pid) return "이름을 아직 넣지 않아 선착순(2순위)으로 봄.";
     if (staff.has(r.pid)) return (s.p0 || []).includes(r.pid) ? "이 경기 구장 예약자이고 직접 신청해서 0순위. 정원과 상관없이 선발됨." : "이 경기 경기 운영자라 0순위. 정원과 상관없이 선발됨.";
-    if (late.has(r.pid)) return `직전 경기(${fd(lp)})에서 신청 마감 후 취소해서 3순위(맨 뒤).`;
+    if (guestLast(s, r.pid)) return "게스트라서 4순위(회원 다음, 맨 뒤).";
+    if (late.has(r.pid)) return `직전 경기(${fd(lp)})에서 신청 마감 후 취소해서 3순위(회원 중 맨 뒤).`;
     if (!prev) return "직전 용산 경기 기록이 없어 선착순(2순위).";
     return played.has(r.pid) ? `직전 용산 경기(${fd(prev)})에 참가해서 선착순(2순위).` : `직전 용산 경기(${fd(prev)})에 참가하지 않아 1순위.`;
   };
@@ -9307,7 +9314,7 @@ function classify0(s) {
   });
   const cap = s.capacity || Infinity;
   const sel = /* @__PURE__ */ new Set();
-  for (const t2 of [0, 1, 2, 3]) for (const r of rows) if (r.tier === t2 && (t2 === 0 && base || sel.size < cap)) sel.add(r.k);
+  for (const t2 of [0, 1, 2, 3, 4]) for (const r of rows) if (r.tier === t2 && (t2 === 0 && base || sel.size < cap)) sel.add(r.k);
   rows.forEach((r) => r.sel = sel.has(r.k));
   const wait = rows.filter((r) => !r.sel).sort((a, b) => a.tier - b.tier || a.n - b.n);
   wait.forEach((r, i) => r.wn = i + 1);
@@ -10278,12 +10285,12 @@ async function cancelApp(sid, pid, key, byAdmin, force) {
     else toast(force ? "삭제함." : penal ? "취소함. 마감 후 취소로 기록됨." : "취소함.");
   }
 }
-const TIER_DESC = ["직접 신청한 구장 예약자, 정원과 상관없이 선발", "직전 용산 경기 미참여자", "그 외 선착순", "직전 경기(구장 상관없이) 마감 후 취소자"];
+const TIER_DESC = ["직접 신청한 구장 예약자, 정원과 상관없이 선발", "직전 용산 경기 미참여자", "그 외 선착순", "직전 경기(구장 상관없이) 마감 후 취소자", "게스트 (회원 다음, 맨 뒤)"];
 function tierSheet(sh) {
   const ss = S.sessions[sh.sid];
   const r = ss && classify(ss).rows.find((x) => x.k === sh.k);
   if (!r) return "<h4>순위 변경</h4><p>신청자를 찾지 못함. 이미 삭제됐을 수 있음.</p>";
-  return `<h4>순위 변경 · ${r.pid ? esc(pname(r.pid)) : "이름 입력 대기"}</h4><p class="tier-why">💡 ${esc(r.why0)}</p><p>지금 ${TIER[r.tier]}${r.tierOv ? " (직접 지정)" : ""} · 자동 계산이면 ${TIER[r.tier0]}. 바꾸면 선발·대기가 바로 다시 계산됨.</p><div class="tierpick">${[0, 1, 2, 3].map((t2) => `<button class="btn${r.tier === t2 ? " primary" : ""}" data-act="tierpick" data-v="${t2}"><b class="t${t2}">${TIER[t2]}</b><small>${TIER_DESC[t2]}</small></button>`).join("")}</div>${r.tierOv ? '<div class="row" style="margin-top:12px"><button class="btn block" data-act="tierpick" data-v="auto">↺ 자동 계산으로 되돌리기</button></div>' : ""}`;
+  return `<h4>순위 변경 · ${r.pid ? esc(pname(r.pid)) : "이름 입력 대기"}</h4><p class="tier-why">💡 ${esc(r.why0)}</p><p>지금 ${TIER[r.tier]}${r.tierOv ? " (직접 지정)" : ""} · 자동 계산이면 ${TIER[r.tier0]}. 바꾸면 선발·대기가 바로 다시 계산됨.</p><div class="tierpick">${[0, 1, 2, 3, 4].map((t2) => `<button class="btn${r.tier === t2 ? " primary" : ""}" data-act="tierpick" data-v="${t2}"><b class="${tierCls(t2)}">${TIER[t2]}</b><small>${TIER_DESC[t2]}</small></button>`).join("")}</div>${r.tierOv ? '<div class="row" style="margin-top:12px"><button class="btn block" data-act="tierpick" data-v="auto">↺ 자동 계산으로 되돌리기</button></div>' : ""}`;
 }
 function stickyTopH() {
   let h = 0;
@@ -10365,10 +10372,10 @@ function vApplyTable(s) {
     const A = s.applicants || [], W = s.waitlist || [];
     rows = [...A.map((pid) => ({ ...c.rows.find((r) => r.pid === pid) || { k: "f" + pid, pid, tier: 2, n: "-" }, sel: true })), ...W.map((pid, i) => ({ ...c.rows.find((r) => r.pid === pid) || { k: "w" + pid, pid, tier: 2, n: "-" }, sel: false, wn: i + 1 }))];
   }
-  const tb = (t2) => c.base ? `<b class="t${t2}">${TIER[t2]}</b>` : '<b class="t2">선착순</b>';
+  const tb = (t2) => c.base ? `<b class="${tierCls(t2)}">${TIER[t2]}</b>` : '<b class="t2">선착순</b>';
   const canTier = ad && !frozen && c.base;
   const canRm = ad && (s.draftStatus || "ready") === "ready" && ["apply", "captain"].includes(s.stage);
-  const tcell = (r) => canTier && !r.auto ? `<button class="tierbtn t${r.tier}${r.tierOv ? " ov" : ""}" data-act="tierset" data-k="${r.k}" title="순위 변경">${TIER[r.tier]}${r.tierOv ? " ✎" : ""}</button>` : tb(r.tier);
+  const tcell = (r) => canTier && !r.auto ? `<button class="tierbtn ${tierCls(r.tier)}${r.tierOv ? " ov" : ""}" data-act="tierset" data-k="${r.k}" title="순위 변경">${TIER[r.tier]}${r.tierOv ? " ✎" : ""}</button>` : tb(r.tier);
   const dline = (k, ico, nm) => {
     const req = Object.entries(s.dutyReq?.[k] || {}).filter(([, v]) => v).sort((a, b) => a[1] - b[1]).map(([p]) => p);
     return `<span class="dcnt-i"><b>${ico} ${nm} 신청</b>${req.length ? `<span class="ibc" role="button" tabindex="0" aria-label="${nm} 신청자 보기" data-t="${esc(`<b>${ico} ${nm} 신청 ${req.length}명</b><br>${req.map((p, i) => `${i + 1}. ${esc(pname(p))}`).join("<br>")}`)}">${req.length}명</span>` : '<span class="dcnt0">0명</span>'}</span>`;
@@ -10380,15 +10387,15 @@ function vApplyTable(s) {
   };
   const stale = ad ? staleExtraPids(s) : [];
   const dsum = `<div class="dcnt">${dline("ball", "⚽", "공당")}${dline("drink", "🥤", "물당")}</div><div class="panel dsum dsum-pc">${dlineP("ball", "⚽", "공당")}${dlineP("drink", "🥤", "물당")}</div>${stale.length ? `<div class="panel dsum">` : ""}${stale.length ? `<div class="dsum-row stale"><b>⚠️ 정리</b><span>신청자가 아닌 ${stale.map((p) => esc(pname(p))).join(", ")} 님의 주차·공당·물당 기록이 남아 있음.</span><span></span><button class="btn sm danger" data-act="stalefix">정리하기</button></div></div>` : ""}`;
-  const betaNote = ad && !frozen && betaOn() ? `<div class="betatools"><button class="btn sm primary" data-act="kakaopaste">📷 카톡 투표 명단 반영</button>${Array.isArray(s.appOrder) && s.appOrder.length ? '<button class="btn sm" data-act="orderreset">↺ 실제 신청 순서로 되돌리기</button>' : ""}</div>${ibm(`🧪 베타테스트 기간이라 신청 순번을 바꿀 수 있음. ▲▼로 한 칸씩, #으로 원하는 자리로 옮김. 0~3순위 규칙은 그대로라 같은 순위 안에서만 옮겨짐. (설정에서 정식 오픈하면 잠김)`)}` : "";
-  const vtog = ad && !frozen ? `<div class="vtog" role="group" aria-label="정렬"><button class="btn sm${byTime ? "" : " primary"}" data-act="aview" data-v="rank">순위순</button><button class="btn sm${byTime ? " primary" : ""}" data-act="aview" data-v="time">신청순</button><small>${byTime ? `신청이 들어온 순서대로 보임. 상태 칸에서 선발·대기를 확인하기.${betaOn() ? " (▲▼ 순번 변경은 순위순에서 할 수 있음)" : ""}` : "순위(0~3순위)에 따라 선발 → 대기 순으로 보임."}</small></div>` : "";
+  const betaNote = ad && !frozen && betaOn() ? `<div class="betatools"><button class="btn sm primary" data-act="kakaopaste">📷 카톡 투표 명단 반영</button>${Array.isArray(s.appOrder) && s.appOrder.length ? '<button class="btn sm" data-act="orderreset">↺ 실제 신청 순서로 되돌리기</button>' : ""}</div>${ibm(`🧪 베타테스트 기간이라 신청 순번을 바꿀 수 있음. ▲▼로 한 칸씩, #으로 원하는 자리로 옮김. 0~4순위 규칙은 그대로라 같은 순위 안에서만 옮겨짐. (설정에서 정식 오픈하면 잠김)`)}` : "";
+  const vtog = ad && !frozen ? `<div class="vtog" role="group" aria-label="정렬"><button class="btn sm${byTime ? "" : " primary"}" data-act="aview" data-v="rank">순위순</button><button class="btn sm${byTime ? " primary" : ""}" data-act="aview" data-v="time">신청순</button><small>${byTime ? `신청이 들어온 순서대로 보임. 상태 칸에서 선발·대기를 확인하기.${betaOn() ? " (▲▼ 순번 변경은 순위순에서 할 수 있음)" : ""}` : "순위(0~4순위)에 따라 선발 → 대기 순으로 보임."}</small></div>` : "";
   const h = dsum + (betaNote || vtog ? `<div class="aptools">${betaNote}${vtog}</div>` : "") + `<div class="panel sheetwrap apscroll"><table class="grid atbl"><thead><tr><th class="seq">No.</th><th>신청순</th><th class="stick">이름</th><th>순위</th><th>구분</th><th>신청 시각</th>${mvOn ? "<th>순번 변경</th>" : ""}<th>주차</th><th>공당</th><th>물당</th><th>상태</th><th>마감 후 취소</th>${ad ? "<th>관리</th>" : ""}</tr></thead><tbody>
   ${rows.length ? rows.map((r, i) => {
     const pk = r.pid && s.park?.[r.pid]?.car;
     return `<tr class="${r.sel ? "" : "wrow"}"><td class="num seq">${i + 1}</td><td class="num">${r.auto ? "자동" : r.n}</td><td class="stick"><b>${r.pid ? esc(pname(r.pid)) : '<i class="nn">이름 입력 대기</i>'}</b>${r.pid && S.players[r.pid]?.guest ? `<button class="gedit-b" data-act="gedit" data-id="${r.pid}" title="게스트 정보 고치기" aria-label="${esc(pname(r.pid))} 게스트 정보 고치기">✏️</button>` : ""}${(() => {
       const [k, t2] = appSrc(s, r);
       return k === "auto" ? "" : `<span class="src src-${k}">${t2}</span>`;
-    })()}${!c.base && r.tier === 3 ? `<button class="metag late" data-act="tierwhy" data-k="${esc(r.k)}" title="사유 보기">후순위</button>` : ""}</td><td>${tcell(r)}</td>
+    })()}${!c.base && r.tier >= 3 ? `<button class="metag late" data-act="tierwhy" data-k="${esc(r.k)}" title="사유 보기">후순위</button>` : ""}</td><td>${tcell(r)}</td>
       <td class="muted">${r.auto ? roleOf(s, r.pid) + " (자동)" : r.pid ? roleOf(s, r.pid) || (late.has(r.pid) ? "지난 경기 마감 후 취소" : "") : ""}</td>
       <td class="num muted">${r.at ? fmtTS(r.at) : "-"}</td>
       ${mvOn ? `<td class="mv">${r.auto ? "" : `<button class="btn sm" data-act="appmove" data-k="${r.k}" data-d="-1" aria-label="위로">▲</button><button class="btn sm" data-act="appmove" data-k="${r.k}" data-d="1" aria-label="아래로">▼</button><button class="btn sm" data-act="appmoveto" data-k="${r.k}" aria-label="순번 입력">#</button>`}</td>` : ""}
@@ -10404,9 +10411,9 @@ function vApplyTable(s) {
     const cols = 11 + (mvOn ? 1 : 0) + (ad ? 1 : 0);
     return cc.length ? `<tr class="offhd"><td colspan="${cols}">취소 ${cc.length}명 <small>신청했다가 취소한 사람 (선발·대기 모두)</small></td></tr>` + cc.map(([pid, t2]) => `<tr class="offrow"><td class="num seq"></td><td class="num">-</td><td class="stick">${esc(pname(pid))}</td><td></td><td class="muted">취소</td><td class="num muted">${fmtTS(t2)}</td>${mvOn ? "<td></td>" : ""}<td></td><td></td><td></td><td><b class="muted">${s.cancelW?.[pid] ? "대기 취소" : "취소"}</b></td><td></td>${ad ? "<td></td>" : ""}</tr>`).join("") : "";
   })()}</tbody></table></div>`;
-  const tip = ad && (canTier || canRm) ? `<p>🛠 운영진 도움말${ibm(`${canTier ? "순위 칸을 누르면 0~3순위를 직접 바꿀 수 있음(✎ 표시는 직접 바꾼 순위). " : ""}${canRm ? "“삭제”는 마감 후 취소(3순위) 기록 없이 명단에서 지움. 다음 경기 3순위로 남기려면 “마감 후 취소”를 쓰기." : ""}`)}</p>` : "";
+  const tip = ad && (canTier || canRm) ? `<p>🛠 운영진 도움말${ibm(`${canTier ? "순위 칸을 누르면 0~4순위를 직접 바꿀 수 있음(✎ 표시는 직접 바꾼 순위). " : ""}${canRm ? "“삭제”는 마감 후 취소(3순위) 기록 없이 명단에서 지움. 다음 경기 3순위로 남기려면 “마감 후 취소”를 쓰기." : ""}`)}</p>` : "";
   const prevB = c.base ? prevSessionId(s) : null;
-  return h + `<div class="apnotes"><details class="rules-d"><summary>신청 ${c.sel.length + c.wait.length}${s.capacity ? " / " + s.capacity : ""}명 (선발 ${c.sel.length}명, 대기 ${c.wait.length}명)${c.base ? "" : " · <b>선착순 구장</b>"} · 순위 규칙·운영 도움말 보기</summary>${c.base ? "" : "<p><b>The Base 구장이 아니라서 순위 없이 신청 순서대로(선착순) 선발함.</b></p>"}<p>0순위 구장 예약자·경기 운영자(정원 무관) → 1순위 직전 용산 경기${prevB ? `(${fmtDate(prevB)})` : ""} 미참여 → 2순위 선착순 → 3순위 직전 경기(구장 상관없이) 신청 마감 후 취소자. 같은 순위 안에서는 신청 순서대로. 1순위는 다른 구장 경기를 따지지 않음. (순위는 The Base 구장에만 적용 · 다른 구장도 마감 후 취소자는 맨 뒤)</p>${tip}</details></div>`;
+  return h + `<div class="apnotes"><details class="rules-d"><summary>신청 ${c.sel.length + c.wait.length}${s.capacity ? " / " + s.capacity : ""}명 (선발 ${c.sel.length}명, 대기 ${c.wait.length}명)${c.base ? "" : " · <b>선착순 구장</b>"} · 순위 규칙·운영 도움말 보기</summary>${c.base ? "" : "<p><b>The Base 구장이 아니라서 순위 없이 신청 순서대로(선착순) 선발함.</b></p>"}<p>0순위 구장 예약자·경기 운영자(정원 무관) → 1순위 직전 용산 경기${prevB ? `(${fmtDate(prevB)})` : ""} 미참여 → 2순위 선착순 → 3순위 직전 경기(구장 상관없이) 신청 마감 후 취소자 → 4순위 게스트. 같은 순위 안에서는 신청 순서대로. 1순위는 다른 구장 경기를 따지지 않음. (순위는 The Base 구장에만 적용 · 다른 구장도 마감 후 취소자는 뒤로, 게스트는 맨 뒤)</p>${tip}</details></div>`;
 }
 const PCFIT_SEL = ".hgrid, .dgrid > section, .pside, .pncol, .rx-list, .tblwrap, .sheetwrap, .memwrap, .apscroll, .stl-groups, .rx-teams, .setsec, .capgrid, .ms-tbl, div:has(>table)";
 function pcFit() {
