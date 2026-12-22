@@ -190,7 +190,7 @@ function courtMs(s, c) {
 const recTeams = (n) => n >= 22 ? 4 : n >= 13 ? 3 : 2;
 const PAIRS = [["A", "B"], ["B", "C"], ["C", "A"]];
 const STAGES = [["apply", "신청"], ["captain", "주장"], ["draft", "드래프트"], ["trade", "밸런스 조정"], ["notice", "공지"], ["match", "경기"]];
-const APP_VERSION = "0.6.136";
+const APP_VERSION = "0.6.137";
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 };
 const PALETTE = CFG.colors || [{ name: "BLUE", color: "#1E46C8" }, { name: "BLACK", color: "#16181C" }, { name: "RED", color: "#D7263D" }, { name: "WHITE", color: "#F2F3F5" }, { name: "YELLOW", color: "#F5C518" }, { name: "GREEN", color: "#1E9E57" }];
 const NEUTRAL = { A: "#5B6573", B: "#8A939E", C: "#B3BAC4", D: "#4A5260" };
@@ -4789,6 +4789,7 @@ function viewSheet() {
   return h;
 }
 const CHANGELOG = [
+  ["0.6.137", "2026.12.22", ["[운영진] 할 일 순서: 앞으로 할 경기 → 다음 달 일정 → 지난 경기 (끝내지 않은 지난 경기가 맨 앞에 뜨던 문제 해결)", "지난 경기 할 일에 날짜 표시"]],
   ["0.6.136", "2026.12.18", ["테마 고르기를 드롭다운으로 (기본 · 밝은 · 어두운 · 시즌 묶음) — 이름이 잘려 보이던 문제 해결"]],
   ["0.6.135", "2026.12.18", ["새 테마 8종: 텔레텍스트 · 리소매거진 · 테라스니트 · 클레이코트 · 애시드라인 · 버블트랙 · 레이더허브 · 크롬플래시 (MY → 테마)", "네오 팝 · 스트릿 · 전술판 테마는 없앰 (쓰던 기기는 나이트 피치로)", "모든 새 테마에서 마우스 올림 · 주차/공당/물당 신청 상태까지 글씨·바탕 대비 점검"]],
   ["0.6.134", "2026.12.18", ["글씨·바탕 대비 2차 점검: 마우스를 올렸을 때 흰 바탕에 흰 글씨가 되던 아래 메뉴(네오 팝·스트릿)를 고침", "주차·공당·물당 신청 후 흰 바탕에 연노랑 글씨로 안 보이던 칸 → 연노랑 바탕에 진한 글씨 (화이트·네오 팝·스트릿)", "어두운 테마에서 보라·파랑 글씨가 묻히던 곳(신청함 표시, 보기 ›, 신청 인원 등)을 밝은 색으로", "「내 팀」 표시, D-day, 크리스마스 빨강 칸 등 흐린 글씨 진하게"]],
@@ -7951,7 +7952,8 @@ function todoItems() {
   const nm = new Date(d.getFullYear(), d.getMonth() + 1, 1);
   const ym = `${nm.getFullYear()}-${p2(nm.getMonth() + 1)}`;
   if (d.getDate() >= 15 && !ids.some((id) => id.startsWith(ym))) L.push({ plan: true, no: `${nm.getMonth() + 1}월`, lab: "일정 생성", sub: `${nm.getMonth() + 1}월 경기 일정 없음` });
-  return L;
+  const up = L.filter((x) => !x.plan && x.id >= t2), plan = L.filter((x) => x.plan), past = L.filter((x) => !x.plan && x.id < t2).reverse();
+  return [...up, ...plan, ...past];
 }
 const PHASES = ["준비", "모집", "팀", "경기·정산"];
 function phaseOf(x) {
@@ -7982,8 +7984,8 @@ function todoUpcoming() {
 function viewTodo() {
   const L = todoItems();
   const rest = L.slice(L[0] && !L[0].plan ? 1 : 0);
-  const tasks = rest.length ? `<div class="rx-sec">다른 할 일</div><section class="eg-tasks">${rest.map((x) => `<button class="gl eg-task" ${x.plan ? 'data-act="tab" data-v="manage"' : `data-act="gorun" data-id="${x.id}"`}><div class="eg-task-r"><span class="bc eg-no">${esc(String(x.no))}</span><span class="eg-tt"><b>${esc(x.lab)}</b><span>${esc(x.sub)}</span></span><i aria-hidden="true">›</i></div><div class="eg-seg" ${x.plan ? 'aria-hidden="true"' : `role="img" aria-label="${x.N}단계 중 ${x.k}단계 완료"`}>${Array.from({ length: x.N || 7 }, (_, j) => `<i class="${!x.plan && j < x.k ? "on" : ""}"></i>`).join("")}</div></button>`).join("")}</section>` : "";
-  return `<div class="e-home eg np-todo">${rxHd("할 일", L.length ? `${L.length}건 · 맨 앞 경기부터` : "지금 할 일 없음")}<div class="np-todo-g"><div class="np-todo-l">${L[0] && !L[0].plan ? '<div class="rx-sec">지금 할 일</div>' : ""}${todoNow(L[0]) || (L.length ? "" : '<section class="gl eg-misc"><b>할 일 없음</b></section>')}${tasks}</div><div class="np-todo-r">${todoUpcoming()}</div></div></div>`;
+  const tasks = rest.length ? `<div class="rx-sec">${rest.length < L.length ? "다른 할 일" : "할 일 목록"}</div><section class="eg-tasks">${rest.map((x) => `<button class="gl eg-task" ${x.plan ? 'data-act="tab" data-v="manage"' : `data-act="gorun" data-id="${x.id}"`}><div class="eg-task-r"><span class="bc eg-no">${esc(String(x.no))}</span><span class="eg-tt"><b>${esc(x.lab)}</b><span>${!x.plan && x.id < today() ? fmtDate(x.id) + " · " : ""}${esc(x.sub)}</span></span><i aria-hidden="true">›</i></div><div class="eg-seg" ${x.plan ? 'aria-hidden="true"' : `role="img" aria-label="${x.N}단계 중 ${x.k}단계 완료"`}>${Array.from({ length: x.N || 7 }, (_, j) => `<i class="${!x.plan && j < x.k ? "on" : ""}"></i>`).join("")}</div></button>`).join("")}</section>` : "";
+  return `<div class="e-home eg np-todo">${rxHd("할 일", L.length ? `${L.length}건 · 다가오는 경기부터` : "지금 할 일 없음")}<div class="np-todo-g"><div class="np-todo-l">${L[0] && !L[0].plan ? '<div class="rx-sec">지금 할 일</div>' : ""}${todoNow(L[0]) || (L.length ? "" : '<section class="gl eg-misc"><b>할 일 없음</b></section>')}${tasks}</div><div class="np-todo-r">${todoUpcoming()}</div></div></div>`;
 }
 const LOCK_ACTS = /* @__PURE__ */ new Set(["stlrole", "stlrm", "stladd", "staffsave", "p0toggle", "apprm", "latecancel", "tierset", "tierpick", "appmove", "appmoveto", "addone", "delev", "goal", "pickscorer", "pickassist", "pickog", "start", "pause", "end", "reset", "reopen", "pairedit", "pairsave", "pairswap", "delmatches", "mkmatches", "mmpg", "mmog", "mmdelg", "mmgoal", "mmungoal", "mmstart", "mmend", "mmpause", "mmresume", "mmreset", "mmteam", "mmsw", "mmsidesw", "mmpairsave", "mmtimesave", "dutytog", "dutyfill", "dutydraw", "dutyboth", "dutyn", "parkdraw", "parkwin", "parkdel", "parkadd", "capslot", "adminteam", "stageback", "gostage", "redodraft", "draftrestore", "impgo", "dbsave"]);
 const STL_ROLES = [["staff", "운영진"], ["res", "예약자"], ["ball", "공당"], ["drink", "물당"], ["late", "지각"], ["absent", "당일 불참"]];
