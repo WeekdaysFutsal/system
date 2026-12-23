@@ -670,3 +670,11 @@ div.plink,div.cellbtn{cursor:pointer}
 .egp2 .egp-boot>i svg{width:18px;height:18px}
 /* 0.6.139 안내 문구(토스트)가 채팅 입력칸 · 버튼을 덮어도 누를 수 있게 */
 .toast{pointer-events:none!important}
+/* 0.6.140 경기모드 점수판 시계: 어떤 폭에서도 한 줄 (가운데 칸 폭에 맞춰 글자 크기 조절) */
+html body .mm .mm-board .mm-mid{container-type:inline-size;min-width:0}
+html body .mm .mm-board.mm-board{grid-template-columns:minmax(0,1fr) minmax(0,1.75fr) minmax(0,1fr)!important}
+html body .mm .mm-board .mm-mid .mm-clock{white-space:nowrap;flex-wrap:nowrap;font-size:min(96px,30cqw)!important;letter-spacing:0!important}
+html body .mm .mm-board .mm-mid .mm-ph{white-space:nowrap;max-width:100%}
+@media (max-width:600px){
+  html body .mm .mm-board .mm-mid .mm-ph{font-size:min(14px,10.5cqw)!important;padding:4px 8px!important;letter-spacing:0!important}
+}
