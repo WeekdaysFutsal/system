@@ -1,7 +1,7 @@
 {
   "name": "wd-futsal-v2",
   "private": true,
-  "version": "0.6.140",
+  "version": "0.6.141",
   "type": "module",
   "scripts": {
     "dev": "vite",

@@ -20,7 +20,7 @@ function clockInfo(m) {
   if (e < a) return { label: '전반' + ps, time: fmt(Math.ceil(a - e)), phase: 'h1', e, a, b, c };
   if (e < b) return { label: 'GK 교체' + ps, time: '00:' + p2(Math.ceil(b - e)), phase: 'gk', e, a, b, c };
   if (e < c) return { label: '후반' + ps, time: fmt(Math.ceil(c - e)), phase: 'h2', e, a, b, c };
-  return { label: '경기 시간 종료' + ps, time: '00:00', phase: 'full', over: true, e, a, b, c };
+  return { label: '경기 시간 종료', time: '00:00', phase: 'full', over: true, e, a, b, c };
 }
 function table(sid, filter, live) { /* live: 진행 중인 경기도 지금 점수로 넣어서 계산 */
   const rows = {}; TK(S.sessions[sid]).forEach(k => rows[k] = { k, p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0 });
