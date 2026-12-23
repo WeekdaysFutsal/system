@@ -7197,3 +7197,9 @@ html body .mm .mm-board .mm-mid .mm-ph{white-space:nowrap;max-width:100%}
 @media (max-width:600px){
   html body .mm .mm-board .mm-mid .mm-ph{font-size:min(14px,10.5cqw)!important;padding:4px 8px!important;letter-spacing:0!important}
 }
+/* 0.6.141 대진 선택·변경 버튼: 점수판 맨 윗줄에 따로 놓아 팀 카드에 가려지지 않게 */
+html body .mm .mm-board.mm-board:has(>.mm-pptag){padding-top:12px!important}
+html body .mm .mm-board.mm-board>button.mm-pptag{position:static!important;grid-column:1/-1!important;justify-self:start;width:auto!important;min-height:36px;margin:0;padding:6px 14px!important;font-size:13px!important;white-space:nowrap}
+/* 0.6.141 밝은 테마 경기모드: 바탕을 밝은 카드색으로 (어두운 글씨가 묻히지 않게) · 스킨 테마 진행자 점수판도 검은 전광판 유지 */
+html.th-nw.th-nw.th-nw.th-xmas.th-np body .mm.mm{background:var(--surface)!important}
+html.th-sk.th-sk.th-sk.th-sk.th-sk.th-sk.th-sk.th-sk.th-sk.th-sk.th-sk.th-sk.th-xmas.th-np body .mm .mm-board.mm-board{background:#08090C!important}

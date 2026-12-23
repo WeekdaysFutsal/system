@@ -190,7 +190,7 @@ function courtMs(s, c) {
 const recTeams = (n) => n >= 22 ? 4 : n >= 13 ? 3 : 2;
 const PAIRS = [["A", "B"], ["B", "C"], ["C", "A"]];
 const STAGES = [["apply", "신청"], ["captain", "주장"], ["draft", "드래프트"], ["trade", "밸런스 조정"], ["notice", "공지"], ["match", "경기"]];
-const APP_VERSION = "0.6.140";
+const APP_VERSION = "0.6.141";
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 };
 const PALETTE = CFG.colors || [{ name: "BLUE", color: "#1E46C8" }, { name: "BLACK", color: "#16181C" }, { name: "RED", color: "#D7263D" }, { name: "WHITE", color: "#F2F3F5" }, { name: "YELLOW", color: "#F5C518" }, { name: "GREEN", color: "#1E9E57" }];
 const NEUTRAL = { A: "#5B6573", B: "#8A939E", C: "#B3BAC4", D: "#4A5260" };
@@ -1265,7 +1265,7 @@ function clockInfo(m) {
   if (e < a) return { label: "전반" + ps, time: fmt(Math.ceil(a - e)), phase: "h1", e, a, b, c };
   if (e < b) return { label: "GK 교체" + ps, time: "00:" + p2(Math.ceil(b - e)), phase: "gk", e, a, b, c };
   if (e < c) return { label: "후반" + ps, time: fmt(Math.ceil(c - e)), phase: "h2", e, a, b, c };
-  return { label: "경기 시간 종료" + ps, time: "00:00", phase: "full", over: true, e, a, b, c };
+  return { label: "경기 시간 종료", time: "00:00", phase: "full", over: true, e, a, b, c };
 }
 function table(sid, filter, live) {
   const rows = {};
@@ -4810,6 +4810,7 @@ function viewSheet() {
   return h;
 }
 const CHANGELOG = [
+  ["0.6.141", "2026.12.23", ["경기모드: 「대진 선택 · 대진 변경」 버튼이 팀 카드에 가려지던 문제 수정 (점수판 맨 윗줄로)", "밝은 테마에서 경기모드 글씨가 어두운 바탕에 묻히던 문제 수정", "경기 시간이 끝나면 「일시정지」 없이 「경기 시간 종료」만 표시"]],
   ["0.6.140", "2026.12.23", ["경기모드 점수판: 휴대폰에서 시계가 두 줄로 넘어가던 문제 수정 (화면 폭에 맞춰 항상 한 줄), PC에서 시계가 팀 칸에 가려지던 문제 수정"]],
   ["0.6.139", "2026.12.22", ["드래프트 채팅이 안 보내지던 문제 수정: 보내기를 누르는 순간 화면이 갱신되면 전송이 취소되던 것, 서버 응답이 한 번 늦으면 그 뒤 채팅이 모두 막히던 것", "채팅을 입력하는 동안에도 지명 · 메시지가 바로 보이고, 입력 중인 글자와 키보드가 끊기지 않음", "안내 문구가 채팅 입력칸을 가려도 누를 수 있음 · 휴대폰 시계가 틀려도 말풍선이 제때 보임"]],
   ["0.6.138", "2026.12.22", ["신청 순위: 게스트는 4순위(모든 회원 다음, 맨 뒤). 다른 구장 경기에서도 맨 뒤. 2026.12.22 이후 경기부터 적용", "[운영진] 순위 직접 바꾸기에 4순위 추가"]],
