@@ -190,7 +190,7 @@ function courtMs(s, c) {
 const recTeams = (n) => n >= 22 ? 4 : n >= 13 ? 3 : 2;
 const PAIRS = [["A", "B"], ["B", "C"], ["C", "A"]];
 const STAGES = [["apply", "신청"], ["captain", "주장"], ["draft", "드래프트"], ["trade", "밸런스 조정"], ["notice", "공지"], ["match", "경기"]];
-const APP_VERSION = "0.6.141";
+const APP_VERSION = "0.6.142";
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 };
 const PALETTE = CFG.colors || [{ name: "BLUE", color: "#1E46C8" }, { name: "BLACK", color: "#16181C" }, { name: "RED", color: "#D7263D" }, { name: "WHITE", color: "#F2F3F5" }, { name: "YELLOW", color: "#F5C518" }, { name: "GREEN", color: "#1E9E57" }];
 const NEUTRAL = { A: "#5B6573", B: "#8A939E", C: "#B3BAC4", D: "#4A5260" };
@@ -4810,6 +4810,7 @@ function viewSheet() {
   return h;
 }
 const CHANGELOG = [
+  ["0.6.142", "2026.12.24", ["기록 → 개인 승점: 「총 승점 / 경기당 평균」 전환 추가 (평균 순위는 3경기 이상 뛴 사람만)", "나의 승점과 전체 순위에 경기당 평균 승점 함께 표시"]],
   ["0.6.141", "2026.12.23", ["경기모드: 「대진 선택 · 대진 변경」 버튼이 팀 카드에 가려지던 문제 수정 (점수판 맨 윗줄로)", "밝은 테마에서 경기모드 글씨가 어두운 바탕에 묻히던 문제 수정", "경기 시간이 끝나면 「일시정지」 없이 「경기 시간 종료」만 표시"]],
   ["0.6.140", "2026.12.23", ["경기모드 점수판: 휴대폰에서 시계가 두 줄로 넘어가던 문제 수정 (화면 폭에 맞춰 항상 한 줄), PC에서 시계가 팀 칸에 가려지던 문제 수정"]],
   ["0.6.139", "2026.12.22", ["드래프트 채팅이 안 보내지던 문제 수정: 보내기를 누르는 순간 화면이 갱신되면 전송이 취소되던 것, 서버 응답이 한 번 늦으면 그 뒤 채팅이 모두 막히던 것", "채팅을 입력하는 동안에도 지명 · 메시지가 바로 보이고, 입력 중인 글자와 키보드가 끊기지 않음", "안내 문구가 채팅 입력칸을 가려도 누를 수 있음 · 휴대폰 시계가 틀려도 말풍선이 제때 보임"]],
@@ -7213,6 +7214,26 @@ function winRows(period) {
   });
   return { ids, rows };
 }
+const winBy = () => S.winBy === "avg" ? "avg" : "pts";
+function avgRows(period) {
+  const { ids, rows: R2 } = winRows(period);
+  const rows = R2.map((r) => ({ ...r, ok: r.n >= WIN_MIN }));
+  rows.sort((x, y) => y.ok - x.ok || y.avg - x.avg || y.pts - x.pts || y.r1 - x.r1 || pname(x.id).localeCompare(pname(y.id), "ko"));
+  let rk = 0, pv = null;
+  rows.forEach((r, i) => {
+    if (!r.ok) {
+      r.rank = 0;
+      return;
+    }
+    const key = r.avg + "/" + r.pts + "/" + r.r1;
+    if (key !== pv) {
+      rk = i + 1;
+      pv = key;
+    }
+    r.rank = rk;
+  });
+  return { ids, rows };
+}
 function goalRows(period) {
   const sids = recSids(period);
   const m = {};
@@ -7415,8 +7436,11 @@ function rxAllList(v) {
   }
   if (v === "win") {
     const per2 = seasonOf(S.winPer);
-    const { rows: rows2 } = winRows(per2);
-    return { t: `개인 승점 · ${per2} 시즌`, n: rows2.length, h: `<section class="gl rx-list">${rows2.map((r) => rxRow({ act: "winopen", id: r.id, rank: r.rank, name: esc(pname(r.id)), me: r.id === me, sub: `${r.n}경기 · 평균 ${r.avg.toFixed(1)}`, val: r.pts, unit: "점", open: S.winOpen === r.id, more: rxChips(r.days.slice().reverse().map((d) => `<span class="${d.rk === 1 ? "w1" : ""}">${rxMd(d.sid)} <b>${d.rk ? d.rk + "위" : "-"}</b> +${d.pt}</span>`)) })).join("")}</section>${ibm("경기일마다 내가 뛴 팀의 순위로 승점을 받음. 3팀 이상이면 1위 3점 · 2위 1점, 2팀이면 1위 3점. 승점이 같으면 1위 횟수, 평균 순. 이름을 누르면 날짜별 순위가 나옴.")}` };
+    const av = winBy() === "avg";
+    const { rows: rows2 } = av ? avgRows(per2) : winRows(per2);
+    const row = (r) => rxRow({ act: "winopen", id: r.id, rank: r.rank, name: esc(pname(r.id)), me: r.id === me, cls: av && !r.ok ? "zero" : "", sub: av ? `${r.n}경기 · 총 ${r.pts}점` : `${r.n}경기 · 경기당 ${r.avg.toFixed(2)}점`, val: av ? r.avg.toFixed(2) : r.pts, unit: "점", open: S.winOpen === r.id, more: rxChips(r.days.slice().reverse().map((d) => `<span class="${d.rk === 1 ? "w1" : ""}">${rxMd(d.sid)} <b>${d.rk ? d.rk + "위" : "-"}</b> +${d.pt}</span>`)) });
+    const A = av ? rows2.filter((r) => r.ok) : rows2, B = av ? rows2.filter((r) => !r.ok) : [];
+    return { t: `${av ? "경기당 평균 승점" : "개인 승점"} · ${per2} 시즌`, n: rows2.length, h: `<section class="gl rx-list">${A.map(row).join("")}${B.length ? `<div class="rx-sep">${WIN_MIN}경기 미만 · 순위 제외 ${B.length}명</div>${B.map(row).join("")}` : ""}</section>${ibm(`경기일마다 내가 뛴 팀의 순위로 승점을 받음. 3팀 이상이면 1위 3점 · 2위 1점, 2팀이면 1위 3점. ${av ? `경기당 평균 = 총 승점 ÷ 뛴 경기 수. ${WIN_MIN}경기 이상 뛰면 순위에 들어감. 평균이 같으면 총 승점, 1위 횟수 순.` : "승점이 같으면 1위 횟수, 평균 순."} 이름을 누르면 날짜별 순위가 나옴.`)}` };
   }
   if (v === "rate") {
     const per2 = seasonOf(S.winPer);
@@ -7474,10 +7498,20 @@ function viewWinRate() {
   const me = myPid();
   let h = `<div class="rx rx-v1">${rxHd("개인 승점", `${per} 시즌 · 경기 ${ids.length}회 · 1위 3점 · 2위 1점`, seasonSel(per, rankYears(), "winPer"))}`;
   if (!rows.length) return h + `<section class="gl rx-empty">이 기간에 끝난 경기가 없음.</section></div>`;
+  const by = winBy(), av = by === "avg";
+  const hist = (r) => rxHist(r.days.slice().reverse().map((d) => [d.sid, `${d.rk ? d.rk + "위" : "-"} <small>+${d.pt}</small>`, d.rk === 1]));
+  h += `<div class="seg rx-by" role="tablist" aria-label="승점 보기 방식">${[["pts", "총 승점"], ["avg", "경기당 평균"]].map(([k, l]) => `<button role="tab" data-act="winby" data-k="${k}" aria-selected="${by === k}">${l}</button>`).join("")}</div>`;
+  if (av) {
+    const R2 = avgRows(per).rows, ok = R2.filter((r) => r.ok);
+    const m = R2.find((r) => r.id === me);
+    h += ok.length ? rxPod(ok, (r) => r.avg.toFixed(2), "점") : `<section class="gl rx-empty">${WIN_MIN}경기 이상 뛴 사람이 아직 없음.</section>`;
+    if (m) h += rxMe("나의 경기당 평균", m.avg.toFixed(2), `점 · ${m.n}경기`, m.ok ? `${m.rank}위` : "-", m.avg / 3 * 100, m.ok ? `총 ${m.pts}점 · ${ok.length}명 중 ${m.rank}위` : `총 ${m.pts}점 · ${WIN_MIN}경기 이상 뛰면 순위에 들어감`, "", hist(m));
+    return h + rxAllBtn("win", rows.length) + "</div>";
+  }
   const mine = rows.find((r) => r.id === me);
   const top = Math.max(1, ...rows.map((r) => r.pts));
   h += rxPod(rows, (r) => r.pts, "승점");
-  if (mine) h += rxMe("나의 승점", mine.pts, `점 · ${mine.n}경기`, `${mine.rank}위`, mine.pts / top * 100, `3점 ${mine.c3}회 · 1점 ${mine.c1}회 · 0점 ${mine.c0}회 · 평균 ${mine.avg.toFixed(1)}`, "", rxHist(mine.days.slice().reverse().map((d) => [d.sid, `${d.rk ? d.rk + "위" : "-"} <small>+${d.pt}</small>`, d.rk === 1])));
+  if (mine) h += rxMe("나의 승점", mine.pts, `점 · ${mine.n}경기`, `${mine.rank}위`, mine.pts / top * 100, `경기당 평균 ${mine.avg.toFixed(2)}점 · 3점 ${mine.c3}회 · 1점 ${mine.c1}회 · 0점 ${mine.c0}회`, "", hist(mine));
   return h + rxAllBtn("win", rows.length) + "</div>";
 }
 function viewRateRank() {
@@ -15357,6 +15391,11 @@ ${ids.slice(0, 8).map(pname).join(", ")}${ids.length > 8 ? " …" : ""}
       break;
     case "goalopen":
       S.goalOpen = S.goalOpen === id ? null : id;
+      render();
+      break;
+    case "winby":
+      S.winBy = el.dataset.k === "avg" ? "avg" : "pts";
+      S.winOpen = null;
       render();
       break;
     case "winper":

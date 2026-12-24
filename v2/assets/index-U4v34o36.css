@@ -7203,3 +7203,7 @@ html body .mm .mm-board.mm-board>button.mm-pptag{position:static!important;grid-
 /* 0.6.141 밝은 테마 경기모드: 바탕을 밝은 카드색으로 (어두운 글씨가 묻히지 않게) · 스킨 테마 진행자 점수판도 검은 전광판 유지 */
 html.th-nw.th-nw.th-nw.th-xmas.th-np body .mm.mm{background:var(--surface)!important}
 html.th-sk.th-sk.th-sk.th-sk.th-sk.th-sk.th-sk.th-sk.th-sk.th-sk.th-sk.th-sk.th-xmas.th-np body .mm .mm-board.mm-board{background:#08090C!important}
+/* 0.6.142 개인 승점: 총 승점 / 경기당 평균 전환 */
+.rx-by{display:grid!important;grid-template-columns:1fr 1fr;margin:8px 0 0}
+html body .rx-by.rx-by.rx-by>button[aria-selected=true]{background:var(--accent)!important;color:var(--accent-ink)!important}
+html.th-nx body .rx-by.rx-by.rx-by>button[aria-selected=true]{background:#B92B34!important;color:#fff!important}
