@@ -190,7 +190,7 @@ function courtMs(s, c) {
 const recTeams = (n) => n >= 22 ? 4 : n >= 13 ? 3 : 2;
 const PAIRS = [["A", "B"], ["B", "C"], ["C", "A"]];
 const STAGES = [["apply", "신청"], ["captain", "주장"], ["draft", "드래프트"], ["trade", "밸런스 조정"], ["notice", "공지"], ["match", "경기"]];
-const APP_VERSION = "0.6.143";
+const APP_VERSION = "0.6.144";
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 };
 const PALETTE = CFG.colors || [{ name: "BLUE", color: "#1E46C8" }, { name: "BLACK", color: "#16181C" }, { name: "RED", color: "#D7263D" }, { name: "WHITE", color: "#F2F3F5" }, { name: "YELLOW", color: "#F5C518" }, { name: "GREEN", color: "#1E9E57" }];
 const NEUTRAL = { A: "#5B6573", B: "#8A939E", C: "#B3BAC4", D: "#4A5260" };
@@ -4813,6 +4813,7 @@ function viewSheet() {
   return h;
 }
 const CHANGELOG = [
+  ["0.6.144", "2026.12.24", ["신청 마감 전에 「신청 확정 · 팀·도우미로」나 「드래프트 방 열기」를 누르면 경고창을 먼저 띄우고, 확인하면 진행"]],
   ["0.6.143", "2026.12.24", ["신청 받는 중에는 「신청 확정 · 팀·도우미로」가 눌리지 않게 함 (먼저 끝내려면 「지금 마감」)", "홈에서 내 신청 카드가 두 번 나오고 찌그러지던 문제 수정", "스크롤할 때 홈·다가오는 경기·월간 일정 메뉴가 카드 글씨를 덮던 문제 수정", "마감 시각 전에 명단이 확정된 경기는 취소해도 3순위 불이익 없음"]],
   ["0.6.142", "2026.12.24", ["기록 → 개인 승점: 「총 승점 / 경기당 평균」 전환 추가 (평균 순위는 3경기 이상 뛴 사람만)", "나의 승점과 전체 순위에 경기당 평균 승점 함께 표시"]],
   ["0.6.141", "2026.12.23", ["경기모드: 「대진 선택 · 대진 변경」 버튼이 팀 카드에 가려지던 문제 수정 (점수판 맨 윗줄로)", "밝은 테마에서 경기모드 글씨가 어두운 바탕에 묻히던 문제 수정", "경기 시간이 끝나면 「일시정지」 없이 「경기 시간 종료」만 표시"]],
@@ -7895,7 +7896,7 @@ function nextBar(s, step) {
     if (s.stage === "apply") {
       chk(c.sel >= 3, `선발 ${c.sel}명`);
       chk(applyClosed(s), applyClosed(s) ? "신청 마감" : "신청 받는 중");
-      on = c.sel >= 3 && applyClosed(s);
+      on = c.sel >= 3;
       btn = 'data-act="gostage" data-v="captain"';
       label = "신청 확정 · 팀·도우미로";
       if (sStatus(s).k === "open") sec = '<button class="btn" data-act="closenow">지금 마감</button>';
@@ -9703,7 +9704,22 @@ async function stageBack(st) {
     window.scrollTo(0, 0);
   }
 }
+function earlyCloseOk(s) {
+  if (!s || s.stage !== "apply" || applyClosed(s)) return true;
+  const c = appCounts(s);
+  const soon = sStatus(s).k === "soon";
+  return confirm(`⚠️ 아직 신청 ${soon ? "시작 전" : "받는 중"}인 경기입니다.
+
+${fmtDate(s.date)}${s.no ? ` · ${s.no}회` : ""}
+${soon ? `신청 시작: ${fmtDT(s.applyOpen)}
+` : ""}${s.applyClose ? `신청 마감: ${fmtDT(s.applyClose)}
+` : ""}현재 신청: ${c.sel + c.wait}명${s.capacity ? ` / 정원 ${s.capacity}명` : ""}
+
+계속하면 지금 바로 신청이 마감되어 다른 회원이 더 신청할 수 없습니다.
+그래도 진행할까요?`);
+}
 async function freezeApps(s) {
+  if (!earlyCloseOk(s)) return false;
   if (!hasApps(s) || s.stage !== "apply") return true;
   const c = classify(s);
   const nn = c.rows.filter((r) => !r.pid).length;
@@ -13581,10 +13597,6 @@ document.addEventListener("click", async (e) => {
       break;
     case "gostage":
       if (!needAdmin() && el.dataset.v !== "trade") break;
-      if (el.dataset.v === "captain" && s?.stage === "apply" && !applyClosed(s)) {
-        toast(`아직 신청 받는 중${s.applyClose ? ` · 마감 ${fmtDT(s.applyClose)}` : ""}. 먼저 끝내려면 「지금 마감」을 누르기.`);
-        break;
-      }
       if (el.dataset.v === "captain" && !await freezeApps(s)) break;
       await setStage(el.dataset.v);
       break;
