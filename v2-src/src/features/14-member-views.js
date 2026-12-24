@@ -41,6 +41,7 @@ function sStatus(s) {
   if (s.room?.open && (s.draftStatus || 'ready') === 'ready') return { k: 'draft', label: '드래프트 준비' };
   if (s.draftStatus === 'done') return { k: 'draft', label: '팀 구성 중' };
   const o = s.applyOpen ? dt(s.applyOpen).getTime() : 0, c = s.applyClose ? dt(s.applyClose).getTime() : Infinity;
+  if (stageIdx(s.stage) > stageIdx('apply')) return { k: 'closed', label: '신청 마감' }; // 0.6.143 운영진이 명단을 확정한 경기는 마감 시각 전이어도 마감 (신청 버튼이 보이는데 눌러도 안 되던 상태 방지)
   if (now < o) return { k: 'soon', label: '신청 예정' };
   if (now < c) return { k: 'open', label: '신청 중' };
   return { k: 'closed', label: '신청 마감' };

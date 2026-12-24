@@ -136,7 +136,7 @@ function nextBar(s, step) { if (!S.admin) return ''; const ms = sessMatches(s.da
   let items = [], btn = '', label = '', on = true, sec = '';
   const chk = (ok, txt) => items.push([!!ok, txt]);
   if (step === 'apply') { const c = appCounts(s);
-    if (s.stage === 'apply') { chk(c.sel >= 3, `선발 ${c.sel}명`); chk(applyClosed(s), applyClosed(s) ? '신청 마감' : '신청 받는 중'); on = c.sel >= 3; btn = 'data-act="gostage" data-v="captain"'; label = '신청 확정 · 팀·도우미로';
+    if (s.stage === 'apply') { chk(c.sel >= 3, `선발 ${c.sel}명`); chk(applyClosed(s), applyClosed(s) ? '신청 마감' : '신청 받는 중'); on = c.sel >= 3 && applyClosed(s); btn = 'data-act="gostage" data-v="captain"'; label = '신청 확정 · 팀·도우미로';
       if (sStatus(s).k === 'open') sec = '<button class="btn" data-act="closenow">지금 마감</button>' }
     else { btn = go('captain'); label = '팀·도우미로' } }
   else if (step === 'captain') { const nOp = (s.ops || []).filter(p => p && S.players[p]).length, nCap = TK(s).filter(k => s.captains?.[k]).length; const pk = parkApps(s).length, pw = (s.parkWin || []).length;

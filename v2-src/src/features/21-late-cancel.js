@@ -29,7 +29,7 @@ async function cancelApp(sid, pid, key, byAdmin, force) {
   const wasSel = s.stage === 'apply' ? classify(s).sel.some(r => (key && r.k === key) || (pid && r.pid === pid)) : (s.applicants || []).includes(pid);
   // 대기자는 팀 구성과 상관없어서 마감·드래프트 뒤에도 언제든 대기를 취소할 수 있어요. 선발된 사람만 드래프트 뒤 앱 취소를 막아요.
   if (wasSel && ((s.draftStatus || 'ready') !== 'ready' || !['apply', 'captain'].includes(s.stage))) { toast(byAdmin ? '드래프트가 시작된 뒤에는 여기서 취소할 수 없음.' : '드래프트가 시작돼서 앱에서 취소할 수 없음. 운영진에게 알리기.'); return }
-  const penal = !force && closed && wasSel && pid;
+  const penal = !force && closed && wasSel && pid && (!s.applyClose || nowS() >= new Date(s.applyClose).getTime()); // 마감 시각 전에 명단이 확정된 경우는 불이익 없음
   const markCancel = () => { if (!force && !penal && pid) S.store.update(sp(sid), { [`cancels.${pid}`]: nowS(), [`cancelW.${pid}`]: wasSel ? null : true }).catch(() => { }) }; // 일반 취소 기록 — 선발·대기 모두 (신청 현황 표에 보임)
   if (force ? !confirm(`${pid ? pname(pid) + ' 님의 ' : '이름 입력 전 '}신청을 삭제할까요?\n주차·공당·물당 신청도 함께 취소되고, 마감 후 취소(3순위) 기록은 남지 않음.`) : !confirm(penal ? `${byAdmin ? pname(pid) + ' 님의 ' : ''}신청 마감 후 취소. 취소하면 다음 경기 신청 때 3순위가 됨. 그래도 취소할까요?` : '신청을 취소할까요?')) return;
   const qdel = Object.entries(S.q?.[sid] || {}).filter(([qi, d]) => (pid && d.pid === pid) || (key && 'q' + qi === key)).map(([qi]) => qi);

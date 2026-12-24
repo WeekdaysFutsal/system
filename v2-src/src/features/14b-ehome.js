@@ -85,7 +85,7 @@ ${canC && !w ? '<p class="np-warn">마감 후 취소 시 다음 경기 신청 �
     h += `<div class="eg-btns"><button class="gl" data-act="rosters" data-id="${sid}">전체 팀</button><button class="eg-cta" data-act="sub" data-v="match">${live ? '<i class="eg-dot"></i>LIVE' : '경기 현황'}</button></div>`;
     return h + (me && dbOn(s) && (d.drink || []).includes(me) ? `<section class="gl eg-menu">${eRow('dbopen', s.date, `물·음료 구입 ${s.drinkBuy?.[me]?.amt ? `${wn(+s.drinkBuy[me].amt)}원 등록됨` : '영수증 등록'}`)}</section>` : '') }
   // 4) 그 밖의 단계(신청 전·마감 후·드래프트 중·자동 신청 등): 기존 카드
-  const ab = applyBox(s, true, true); const act = homeAction(s, st, false);
+  const ab = applyBox(s, true, true); S.heroEx = ''; const act = ab && ['open', 'soon'].includes(st.k) ? '' : homeAction(s, st, false); // 신청 상태 카드는 한 번만
   return `${ab ? `<section class="gl eg-misc">${ab}</section>` : ''}${act && !act.includes('apbig') ? `<section class="gl eg-misc">${act}</section>` : ''}` }
 function eUpcoming(sid) { const ids = Object.keys(S.sessions).filter(id => id > sid && !S.sessions[id]?.practice && !isComplete(id)).sort().slice(0, 2);
   return (!ids.length ? '' : `<section class="eg-up" aria-label="다가오는 경기">${ids.map(id => { const x = S.sessions[id]; const [, m, d] = id.split('-'); const o = x.applyOpen ? new Date(x.applyOpen) : null;
