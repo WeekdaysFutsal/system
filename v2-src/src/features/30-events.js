@@ -80,7 +80,7 @@ document.addEventListener('click', async e => {
     case 'gorank': S.tab = 'results'; S.resv = 'win'; S.detail = null; render(); window.scrollTo(0, 0); break;
     case 'tab': S.dIn = null; if (S.fs) fsExit(); S.tab = el.dataset.v; if (S.admin && S.tab === 'run') { const r = runSid(); if (r) { S.sid = r; S.step = null; watchChat() } } S.openMatch = null; S.sheet = null; S.sel = null; S.sub = null; S.detail = null; render(); window.scrollTo(0, 0); break;
     case 'home': S.sid = null; S.step = null; watchChat(); render(); break;
-    case 'gostage': if (!needAdmin() && el.dataset.v !== 'trade') break; if (el.dataset.v === 'captain' && s?.stage === 'apply' && !applyClosed(s)) { toast(`아직 신청 받는 중${s.applyClose ? ` · 마감 ${fmtDT(s.applyClose)}` : ''}. 먼저 끝내려면 「지금 마감」을 누르기.`); break } if (el.dataset.v === 'captain' && !(await freezeApps(s))) break; await setStage(el.dataset.v); break;
+    case 'gostage': if (!needAdmin() && el.dataset.v !== 'trade') break; if (el.dataset.v === 'captain' && !(await freezeApps(s))) break; await setStage(el.dataset.v); break;
     case 'substopen': if (!needAdmin()) break; S.subst = { mode: 'member' }; S.sheet = { type: 'subst' }; render(); break;
     case 'substout': S.subst = { ...(S.subst || {}), out: id }; render(); break;
     case 'substmode': S.subst = { ...(S.subst || {}), mode: el.dataset.v }; render(); break;

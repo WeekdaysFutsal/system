@@ -129,7 +129,11 @@ async function stageBack(st) { const s = cur(); if (!s || !STAGE_BACK[st] || sta
   const clear = { ...bakPatch(s), draftStatus: 'ready', picks: [], pending: null, ladder: null, cardgame: null, order: [...TK(s)], room: null, teams: Object.fromEntries(KEYS.map(k => [k, { players: [], colorName: null }])), stage: st };
   if (st === 'apply') Object.assign(clear, { captains: { A: null, B: null, C: null }, captainTokens: { A: null, B: null, C: null } });
   if (await w(() => S.store.update(sp(s.date), clear), `${STAGE_BACK[st]}로 되돌림.`)) { if (S.adminJoin) delete S.adminJoin[s.date]; S.step = st; S.sheet = null; render(); window.scrollTo(0, 0) } }
+/* 0.6.144 신청 마감 전에 다음 단계(팀·도우미 · 드래프트 방)로 넘기면 신청이 바로 닫히므로 먼저 경고 */
+function earlyCloseOk(s) { if (!s || s.stage !== 'apply' || applyClosed(s)) return true; const c = appCounts(s); const soon = sStatus(s).k === 'soon';
+  return confirm(`⚠️ 아직 신청 ${soon ? '시작 전' : '받는 중'}인 경기입니다.\n\n${fmtDate(s.date)}${s.no ? ` · ${s.no}회` : ''}\n${soon ? `신청 시작: ${fmtDT(s.applyOpen)}\n` : ''}${s.applyClose ? `신청 마감: ${fmtDT(s.applyClose)}\n` : ''}현재 신청: ${c.sel + c.wait}명${s.capacity ? ` / 정원 ${s.capacity}명` : ''}\n\n계속하면 지금 바로 신청이 마감되어 다른 회원이 더 신청할 수 없습니다.\n그래도 진행할까요?`) }
 async function freezeApps(s) {
+  if (!earlyCloseOk(s)) return false;
   if (!hasApps(s) || s.stage !== 'apply') return true; const c = classify(s); const nn = c.rows.filter(r => !r.pid).length;
   if (nn && !confirm(`이름을 입력하지 않은 신청 ${nn}건은 드래프트 명단에서 빠짐. 계속할까요?`)) return false;
   return await w(() => S.store.update(sp(s.date), { applicants: c.sel.filter(r => r.pid).map(r => r.pid), waitlist: c.wait.filter(r => r.pid).map(r => r.pid) }));
