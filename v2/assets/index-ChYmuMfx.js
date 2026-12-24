@@ -190,7 +190,7 @@ function courtMs(s, c) {
 const recTeams = (n) => n >= 22 ? 4 : n >= 13 ? 3 : 2;
 const PAIRS = [["A", "B"], ["B", "C"], ["C", "A"]];
 const STAGES = [["apply", "신청"], ["captain", "주장"], ["draft", "드래프트"], ["trade", "밸런스 조정"], ["notice", "공지"], ["match", "경기"]];
-const APP_VERSION = "0.6.142";
+const APP_VERSION = "0.6.143";
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 };
 const PALETTE = CFG.colors || [{ name: "BLUE", color: "#1E46C8" }, { name: "BLACK", color: "#16181C" }, { name: "RED", color: "#D7263D" }, { name: "WHITE", color: "#F2F3F5" }, { name: "YELLOW", color: "#F5C518" }, { name: "GREEN", color: "#1E9E57" }];
 const NEUTRAL = { A: "#5B6573", B: "#8A939E", C: "#B3BAC4", D: "#4A5260" };
@@ -3518,7 +3518,10 @@ function render() {
   sheetAutoSync();
   {
     const tb = isDesk() && document.querySelector(".tabs");
-    document.documentElement.style.setProperty("--tabsb", (tb ? tb.getBoundingClientRect().bottom : document.querySelector(".appbar")?.offsetHeight || 0) + "px");
+    document.documentElement.style.setProperty("--tabsb", tb ? tb.getBoundingClientRect().bottom + "px" : (() => {
+      const ab = document.querySelector(".appbar");
+      return ab && ["sticky", "fixed"].includes(getComputedStyle(ab).position) ? ab.offsetHeight + "px" : "env(safe-area-inset-top, 0px)";
+    })());
   }
   if (S.flySnap) requestAnimationFrame(draftFly);
   if (S.slideDir) {
@@ -4810,6 +4813,7 @@ function viewSheet() {
   return h;
 }
 const CHANGELOG = [
+  ["0.6.143", "2026.12.24", ["신청 받는 중에는 「신청 확정 · 팀·도우미로」가 눌리지 않게 함 (먼저 끝내려면 「지금 마감」)", "홈에서 내 신청 카드가 두 번 나오고 찌그러지던 문제 수정", "스크롤할 때 홈·다가오는 경기·월간 일정 메뉴가 카드 글씨를 덮던 문제 수정", "마감 시각 전에 명단이 확정된 경기는 취소해도 3순위 불이익 없음"]],
   ["0.6.142", "2026.12.24", ["기록 → 개인 승점: 「총 승점 / 경기당 평균」 전환 추가 (평균 순위는 3경기 이상 뛴 사람만)", "나의 승점과 전체 순위에 경기당 평균 승점 함께 표시"]],
   ["0.6.141", "2026.12.23", ["경기모드: 「대진 선택 · 대진 변경」 버튼이 팀 카드에 가려지던 문제 수정 (점수판 맨 윗줄로)", "밝은 테마에서 경기모드 글씨가 어두운 바탕에 묻히던 문제 수정", "경기 시간이 끝나면 「일시정지」 없이 「경기 시간 종료」만 표시"]],
   ["0.6.140", "2026.12.23", ["경기모드 점수판: 휴대폰에서 시계가 두 줄로 넘어가던 문제 수정 (화면 폭에 맞춰 항상 한 줄), PC에서 시계가 팀 칸에 가려지던 문제 수정"]],
@@ -6162,6 +6166,7 @@ function sStatus(s) {
   if (s.room?.open && (s.draftStatus || "ready") === "ready") return { k: "draft", label: "드래프트 준비" };
   if (s.draftStatus === "done") return { k: "draft", label: "팀 구성 중" };
   const o = s.applyOpen ? dt(s.applyOpen).getTime() : 0, c = s.applyClose ? dt(s.applyClose).getTime() : Infinity;
+  if (stageIdx(s.stage) > stageIdx("apply")) return { k: "closed", label: "신청 마감" };
   if (now < o) return { k: "soon", label: "신청 예정" };
   if (now < c) return { k: "open", label: "신청 중" };
   return { k: "closed", label: "신청 마감" };
@@ -6720,7 +6725,8 @@ ${canC && !w2 ? '<p class="np-warn">마감 후 취소 시 다음 경기 신청 �
     return h + (me && dbOn(s) && (d.drink || []).includes(me) ? `<section class="gl eg-menu">${eRow("dbopen", s.date, `물·음료 구입 ${s.drinkBuy?.[me]?.amt ? `${wn(+s.drinkBuy[me].amt)}원 등록됨` : "영수증 등록"}`)}</section>` : "");
   }
   const ab = applyBox(s, true, true);
-  const act = homeAction(s, st, false);
+  S.heroEx = "";
+  const act = ab && ["open", "soon"].includes(st.k) ? "" : homeAction(s, st, false);
   return `${ab ? `<section class="gl eg-misc">${ab}</section>` : ""}${act && !act.includes("apbig") ? `<section class="gl eg-misc">${act}</section>` : ""}`;
 }
 function eKick(s, sid) {
@@ -7889,7 +7895,7 @@ function nextBar(s, step) {
     if (s.stage === "apply") {
       chk(c.sel >= 3, `선발 ${c.sel}명`);
       chk(applyClosed(s), applyClosed(s) ? "신청 마감" : "신청 받는 중");
-      on = c.sel >= 3;
+      on = c.sel >= 3 && applyClosed(s);
       btn = 'data-act="gostage" data-v="captain"';
       label = "신청 확정 · 팀·도우미로";
       if (sStatus(s).k === "open") sec = '<button class="btn" data-act="closenow">지금 마감</button>';
@@ -10267,7 +10273,7 @@ async function cancelApp(sid, pid, key, byAdmin, force) {
     toast(byAdmin ? "드래프트가 시작된 뒤에는 여기서 취소할 수 없음." : "드래프트가 시작돼서 앱에서 취소할 수 없음. 운영진에게 알리기.");
     return;
   }
-  const penal = !force && closed && wasSel && pid;
+  const penal = !force && closed && wasSel && pid && (!s.applyClose || nowS() >= new Date(s.applyClose).getTime());
   const markCancel = () => {
     if (!force && !penal && pid) S.store.update(sp(sid), { [`cancels.${pid}`]: nowS(), [`cancelW.${pid}`]: wasSel ? null : true }).catch(() => {
     });
@@ -13575,6 +13581,10 @@ document.addEventListener("click", async (e) => {
       break;
     case "gostage":
       if (!needAdmin() && el.dataset.v !== "trade") break;
+      if (el.dataset.v === "captain" && s?.stage === "apply" && !applyClosed(s)) {
+        toast(`아직 신청 받는 중${s.applyClose ? ` · 마감 ${fmtDT(s.applyClose)}` : ""}. 먼저 끝내려면 「지금 마감」을 누르기.`);
+        break;
+      }
       if (el.dataset.v === "captain" && !await freezeApps(s)) break;
       await setStage(el.dataset.v);
       break;
