@@ -190,7 +190,7 @@ function courtMs(s, c) {
 const recTeams = (n) => n >= 22 ? 4 : n >= 13 ? 3 : 2;
 const PAIRS = [["A", "B"], ["B", "C"], ["C", "A"]];
 const STAGES = [["apply", "신청"], ["captain", "주장"], ["draft", "드래프트"], ["trade", "밸런스 조정"], ["notice", "공지"], ["match", "경기"]];
-const APP_VERSION = "0.6.144";
+const APP_VERSION = "0.6.145";
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 };
 const PALETTE = CFG.colors || [{ name: "BLUE", color: "#1E46C8" }, { name: "BLACK", color: "#16181C" }, { name: "RED", color: "#D7263D" }, { name: "WHITE", color: "#F2F3F5" }, { name: "YELLOW", color: "#F5C518" }, { name: "GREEN", color: "#1E9E57" }];
 const NEUTRAL = { A: "#5B6573", B: "#8A939E", C: "#B3BAC4", D: "#4A5260" };
@@ -4813,6 +4813,7 @@ function viewSheet() {
   return h;
 }
 const CHANGELOG = [
+  ["0.6.145", "2026.12.24", ["신청 단계로 되돌린 경기에서 먼저 신청한 사람의 신청 시각과 순번이 안 보이던 문제 수정"]],
   ["0.6.144", "2026.12.24", ["신청 마감 전에 「신청 확정 · 팀·도우미로」나 「드래프트 방 열기」를 누르면 경고창을 먼저 띄우고, 확인하면 진행"]],
   ["0.6.143", "2026.12.24", ["신청 받는 중에는 「신청 확정 · 팀·도우미로」가 눌리지 않게 함 (먼저 끝내려면 「지금 마감」)", "홈에서 내 신청 카드가 두 번 나오고 찌그러지던 문제 수정", "스크롤할 때 홈·다가오는 경기·월간 일정 메뉴가 카드 글씨를 덮던 문제 수정", "마감 시각 전에 명단이 확정된 경기는 취소해도 3순위 불이익 없음"]],
   ["0.6.142", "2026.12.24", ["기록 → 개인 승점: 「총 승점 / 경기당 평균」 전환 추가 (평균 순위는 3경기 이상 뛴 사람만)", "나의 승점과 전체 순위에 경기당 평균 승점 함께 표시"]],
@@ -9259,7 +9260,8 @@ function ensureQueues() {
 function appsOf(s) {
   const qa = queueApps(s);
   if (qa.length) {
-    const base = Array.isArray(s.apps) ? s.apps : appsOf0(s);
+    const qp = new Set(qa.map((a) => a.pid).filter(Boolean));
+    const base = Array.isArray(s.apps) ? s.apps : appsOf0(s).filter((a) => !qp.has(a.pid));
     return appsOf0({ ...s, apps: [...base, ...qa] });
   }
   return appsOf0(s);
