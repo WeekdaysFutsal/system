@@ -97,6 +97,12 @@ function winRows(period) {
   const rows = Object.values(m).map(r => ({ ...r, avg: r.n ? r.pts / r.n : 0 }));
   rows.sort((x, y) => (y.pts - x.pts) || (y.r1 - x.r1) || (y.avg - x.avg) || pname(x.id).localeCompare(pname(y.id), 'ko'));
   let rk = 0, pv = null; rows.forEach((r, i) => { const key = r.pts + '/' + r.r1 + '/' + r.avg; if (key !== pv) { rk = i + 1; pv = key } r.rank = rk }); return { ids, rows } }
+/* 경기당 평균 승점 순위: 승점 ÷ 뛴 경기일. WIN_MIN 경기 미만은 순위에서 빼고 아래에 따로 보임 */
+const winBy = () => S.winBy === 'avg' ? 'avg' : 'pts';
+function avgRows(period) {
+  const { ids, rows: R } = winRows(period); const rows = R.map(r => ({ ...r, ok: r.n >= WIN_MIN }));
+  rows.sort((x, y) => (y.ok - x.ok) || (y.avg - x.avg) || (y.pts - x.pts) || (y.r1 - x.r1) || pname(x.id).localeCompare(pname(y.id), 'ko'));
+  let rk = 0, pv = null; rows.forEach((r, i) => { if (!r.ok) { r.rank = 0; return } const key = r.avg + '/' + r.pts + '/' + r.r1; if (key !== pv) { rk = i + 1; pv = key } r.rank = rk }); return { ids, rows } }
 /* 개인 득점 순위: 경기 기록의 골(자책골 제외) 합계. 경기 수 = 내 팀이 뛴 끝난 경기(게임) 수. 같으면 경기당 골이 높은 순 */
 function goalRows(period) {
   const sids = recSids(period); const m = {}; const g = id => m[id] ??= { id, g: 0, a: 0, n: 0, days: {} };

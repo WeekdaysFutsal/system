@@ -346,6 +346,7 @@ document.addEventListener('click', async e => {
     case 'rankmode': { if (!needAdmin()) break; const v = el.dataset.v === 'rate' ? 'rate' : 'pts'; if (v === rankMode()) break; const fl = { ...(S.meta?.flags || {}), rankMode: v }; S.meta = { ...(S.meta || {}), flags: fl }; S.winOpen = null; render(); await w(() => S.store.set('meta/flags', fl), v === 'rate' ? '개인 순위를 승률 방식으로 바꿈.' : '개인 순위를 승점 방식으로 바꿈.'); break }
     case 'goalper': S.goalPer = el.dataset.k; S.goalOpen = null; render(); break;
     case 'goalopen': S.goalOpen = S.goalOpen === id ? null : id; render(); break;
+    case 'winby': S.winBy = el.dataset.k === 'avg' ? 'avg' : 'pts'; S.winOpen = null; render(); break;
     case 'winper': S.winPer = el.dataset.k; S.winOpen = null; render(); break;
     case 'winopen': S.winOpen = S.winOpen === id ? null : id; render(); break;
     case 'staffsave': { const sid = S.sheet.sid; const res = await namesToIds(document.getElementById('se-res').value), opsLk = opsLocked(S.sessions[sid]), ops = opsLk ? null : await namesToIds(document.getElementById('se-ops').value); /* 0.6.119 마감 전에는 운영자를 이 저장으로 건드리지 않음 (취소한 운영자가 숨은 칸 값으로 되살아나던 문제) */

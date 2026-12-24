@@ -81,8 +81,10 @@ function rxAllBtn(v, n, label) { return `<button class="gl rx-pop rx-allbtn" dat
 function rxAllList(v) { const me = myPid();
   if (v === 'att') { const per = seasonOf(S.attPer); const { rows } = attRows(per, true); const pct = r => Math.round(r.rate * 100);
     return { t: `출석 현황 · ${per} 시즌`, n: rows.length, h: `<section class="gl rx-list">${rows.map(r => rxRow({ act: 'attopen', id: r.id, rank: r.n ? r.rank : 0, name: esc(pname(r.id)), me: r.id === me, cls: r.n ? '' : 'zero', tag: r.streak > 2 ? `<i class="rx-stk">${r.streak}연속</i>` : '', sub: rxBar(pct(r)), val: `${pct(r)}%`, unit: `${r.n}회`, open: S.attOpen === r.id, more: r.dates.length ? rxChips(r.dates.slice().reverse().map(id => `<span>${rxMd(id)}</span>`)) : '<small>출석한 경기가 없음.</small>' })).join('')}</section>${ibm('팀에 들어가 경기를 뛴 날을 출석으로 셈. 이름을 누르면 출석한 날짜가 나옴.')}` } }
-  if (v === 'win') { const per = seasonOf(S.winPer); const { rows } = winRows(per);
-    return { t: `개인 승점 · ${per} 시즌`, n: rows.length, h: `<section class="gl rx-list">${rows.map(r => rxRow({ act: 'winopen', id: r.id, rank: r.rank, name: esc(pname(r.id)), me: r.id === me, sub: `${r.n}경기 · 평균 ${r.avg.toFixed(1)}`, val: r.pts, unit: '점', open: S.winOpen === r.id, more: rxChips(r.days.slice().reverse().map(d => `<span class="${d.rk === 1 ? 'w1' : ''}">${rxMd(d.sid)} <b>${d.rk ? d.rk + '위' : '-'}</b> +${d.pt}</span>`)) })).join('')}</section>${ibm('경기일마다 내가 뛴 팀의 순위로 승점을 받음. 3팀 이상이면 1위 3점 · 2위 1점, 2팀이면 1위 3점. 승점이 같으면 1위 횟수, 평균 순. 이름을 누르면 날짜별 순위가 나옴.')}` } }
+  if (v === 'win') { const per = seasonOf(S.winPer); const av = winBy() === 'avg'; const { rows } = av ? avgRows(per) : winRows(per);
+    const row = r => rxRow({ act: 'winopen', id: r.id, rank: r.rank, name: esc(pname(r.id)), me: r.id === me, cls: av && !r.ok ? 'zero' : '', sub: av ? `${r.n}경기 · 총 ${r.pts}점` : `${r.n}경기 · 경기당 ${r.avg.toFixed(2)}점`, val: av ? r.avg.toFixed(2) : r.pts, unit: '점', open: S.winOpen === r.id, more: rxChips(r.days.slice().reverse().map(d => `<span class="${d.rk === 1 ? 'w1' : ''}">${rxMd(d.sid)} <b>${d.rk ? d.rk + '위' : '-'}</b> +${d.pt}</span>`)) });
+    const A = av ? rows.filter(r => r.ok) : rows, B = av ? rows.filter(r => !r.ok) : [];
+    return { t: `${av ? '경기당 평균 승점' : '개인 승점'} · ${per} 시즌`, n: rows.length, h: `<section class="gl rx-list">${A.map(row).join('')}${B.length ? `<div class="rx-sep">${WIN_MIN}경기 미만 · 순위 제외 ${B.length}명</div>${B.map(row).join('')}` : ''}</section>${ibm(`경기일마다 내가 뛴 팀의 순위로 승점을 받음. 3팀 이상이면 1위 3점 · 2위 1점, 2팀이면 1위 3점. ${av ? `경기당 평균 = 총 승점 ÷ 뛴 경기 수. ${WIN_MIN}경기 이상 뛰면 순위에 들어감. 평균이 같으면 총 승점, 1위 횟수 순.` : '승점이 같으면 1위 횟수, 평균 순.'} 이름을 누르면 날짜별 순위가 나옴.`)}` } }
   if (v === 'rate') { const per = seasonOf(S.winPer); const { rows } = rateRows(per); const pct = r => Math.round(r.rate * 100);
     const row = r => rxRow({ act: 'winopen', id: r.id, rank: r.ok ? r.rank : 0, name: esc(pname(r.id)), me: r.id === me, cls: r.ok ? '' : 'zero', sub: `${r.w} / ${r.n}경기`, val: `${pct(r)}%`, open: S.winOpen === r.id, more: rxChips(r.days.slice().reverse().map(d => `<span class="${d.rk === 1 ? 'w1' : ''}">${rxMd(d.sid)} <b>${d.rk ? d.rk + '위' : '-'}</b></span>`)) });
     const A = rows.filter(r => r.ok), B = rows.filter(r => !r.ok);
@@ -113,9 +115,15 @@ function viewAttendance() { const per = seasonOf(S.attPer); const { ids, rows, t
 function viewWinRate() { if (rankMode() === 'rate') return viewRateRank(); const per = seasonOf(S.winPer); const { ids, rows } = winRows(per); const me = myPid();
   let h = `<div class="rx rx-v1">${rxHd('개인 승점', `${per} 시즌 · 경기 ${ids.length}회 · 1위 3점 · 2위 1점`, seasonSel(per, rankYears(), 'winPer'))}`;
   if (!rows.length) return h + `<section class="gl rx-empty">이 기간에 끝난 경기가 없음.</section></div>`;
+  const by = winBy(), av = by === 'avg'; const hist = r => rxHist(r.days.slice().reverse().map(d => [d.sid, `${d.rk ? d.rk + '위' : '-'} <small>+${d.pt}</small>`, d.rk === 1]));
+  h += `<div class="seg rx-by" role="tablist" aria-label="승점 보기 방식">${[['pts', '총 승점'], ['avg', '경기당 평균']].map(([k, l]) => `<button role="tab" data-act="winby" data-k="${k}" aria-selected="${by === k}">${l}</button>`).join('')}</div>`;
+  if (av) { const R = avgRows(per).rows, ok = R.filter(r => r.ok); const m = R.find(r => r.id === me);
+    h += ok.length ? rxPod(ok, r => r.avg.toFixed(2), '점') : `<section class="gl rx-empty">${WIN_MIN}경기 이상 뛴 사람이 아직 없음.</section>`;
+    if (m) h += rxMe('나의 경기당 평균', m.avg.toFixed(2), `점 · ${m.n}경기`, m.ok ? `${m.rank}위` : '-', m.avg / 3 * 100, m.ok ? `총 ${m.pts}점 · ${ok.length}명 중 ${m.rank}위` : `총 ${m.pts}점 · ${WIN_MIN}경기 이상 뛰면 순위에 들어감`, '', hist(m));
+    return h + rxAllBtn('win', rows.length) + '</div>' }
   const mine = rows.find(r => r.id === me); const top = Math.max(1, ...rows.map(r => r.pts));
   h += rxPod(rows, r => r.pts, '승점');
-  if (mine) h += rxMe('나의 승점', mine.pts, `점 · ${mine.n}경기`, `${mine.rank}위`, mine.pts / top * 100, `3점 ${mine.c3}회 · 1점 ${mine.c1}회 · 0점 ${mine.c0}회 · 평균 ${mine.avg.toFixed(1)}`, '', rxHist(mine.days.slice().reverse().map(d => [d.sid, `${d.rk ? d.rk + '위' : '-'} <small>+${d.pt}</small>`, d.rk === 1])));
+  if (mine) h += rxMe('나의 승점', mine.pts, `점 · ${mine.n}경기`, `${mine.rank}위`, mine.pts / top * 100, `경기당 평균 ${mine.avg.toFixed(2)}점 · 3점 ${mine.c3}회 · 1점 ${mine.c1}회 · 0점 ${mine.c0}회`, '', hist(mine));
   return h + rxAllBtn('win', rows.length) + '</div>' }
 function viewRateRank() { const per = seasonOf(S.winPer); const { ids, rows } = rateRows(per); const me = myPid(); const pct = r => Math.round(r.rate * 100);
   let h = `<div class="rx rx-v1">${rxHd('개인 승률', `${per} 시즌 · 경기 ${ids.length}회 · 그날 1위 = 승`, seasonSel(per, rankYears(), 'winPer'))}`;
