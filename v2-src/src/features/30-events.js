@@ -404,6 +404,7 @@ document.addEventListener('click', async e => {
     case 'dutyboth': { if (!needAdmin()) break; const sid0 = id; dutySpin(sid0, 'ball', async b => { const bb = (S.sessions[sid0].duty?.ball || []).slice(); if (await w(() => S.store.update(sp(sid0), { 'duty.ball': b }))) dutyLog(sid0, 'ball', bb.length ? 'redraw' : 'draw', bb, b); const ss = S.sessions[sid0]; ss.duty = { ...(ss.duty || {}), ball: b };
       dutySpin(sid0, 'drink', dk => { const db0 = (S.sessions[sid0].duty?.drink || []).slice(); const tk = drinkAssign(S.sessions[sid0], dk); return w(() => S.store.update(sp(sid0), { 'duty.drink': dk, drinkTask: tk }), `공당: ${b.map(pname).join(', ')} · 물당: ${dk.map(pname).join(', ')}`).then(ok => { if (ok) dutyLog(sid0, 'drink', db0.length ? 'redraw' : 'draw', db0, dk, { task: tk }); return ok }) }) }); break }
     case 'presopen': S.presOpen = !S.presOpen; drawPres(); break;
+    case 'caph': S.sheet = { type: 'caph', id }; render(); break;
     case 'attp': S.sheet = { type: 'attp', id }; render(); break;
     case 'myfield': S.sheet = { type: 'myfield', k: el.dataset.k }; render(); break;
     case 'mypref': S.sheet = { type: 'mypref', k: el.dataset.k }; render(); break;

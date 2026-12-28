@@ -344,6 +344,7 @@ function viewSheet() {
   else if (sh.type === 'import') h += importSheet();
   else if (sh.type === 'attimp') h += attImpSheet();
   else if (sh.type === 'attp') h += attPersonSheet(sh.id);
+  else if (sh.type === 'caph') h += capSheet(sh.id);
   else if (sh.type === 'duty') h += dutySheet(sh.sid);
   else if (sh.type === 'park') h += parkSheet(sh.sid);
   else if (sh.type === 'drinkbuy') { h += drinkBuySheet(sh.sid) }
@@ -414,6 +415,7 @@ function viewSheet() {
   h += `<div class="row" style="margin-top:14px"><button class="btn" data-act="closesheet">닫기</button></div></div></div>`; return h;
 }
 const CHANGELOG = [
+  ['0.6.146', '2026.12.28', ['신청자 목록과 회원 정보에서 최근 주장한 날과 횟수를 볼 수 있음. 누르면 주장 이력(날짜·팀·순위)이 보임']],
   ['0.6.145', '2026.12.24', ['신청 단계로 되돌린 경기에서 먼저 신청한 사람의 신청 시각과 순번이 안 보이던 문제 수정']],
   ['0.6.144', '2026.12.24', ['신청 마감 전에 「신청 확정 · 팀·도우미로」나 「드래프트 방 열기」를 누르면 경고창을 먼저 띄우고, 확인하면 진행']],
   ['0.6.143', '2026.12.24', ['신청 받는 중에는 「신청 확정 · 팀·도우미로」가 눌리지 않게 함 (먼저 끝내려면 「지금 마감」)', '홈에서 내 신청 카드가 두 번 나오고 찌그러지던 문제 수정', '스크롤할 때 홈·다가오는 경기·월간 일정 메뉴가 카드 글씨를 덮던 문제 수정', '마감 시각 전에 명단이 확정된 경기는 취소해도 3순위 불이익 없음']],
