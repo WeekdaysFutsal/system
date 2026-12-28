@@ -190,7 +190,7 @@ function courtMs(s, c) {
 const recTeams = (n) => n >= 22 ? 4 : n >= 13 ? 3 : 2;
 const PAIRS = [["A", "B"], ["B", "C"], ["C", "A"]];
 const STAGES = [["apply", "신청"], ["captain", "주장"], ["draft", "드래프트"], ["trade", "밸런스 조정"], ["notice", "공지"], ["match", "경기"]];
-const APP_VERSION = "0.6.145";
+const APP_VERSION = "0.6.146";
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 };
 const PALETTE = CFG.colors || [{ name: "BLUE", color: "#1E46C8" }, { name: "BLACK", color: "#16181C" }, { name: "RED", color: "#D7263D" }, { name: "WHITE", color: "#F2F3F5" }, { name: "YELLOW", color: "#F5C518" }, { name: "GREEN", color: "#1E9E57" }];
 const NEUTRAL = { A: "#5B6573", B: "#8A939E", C: "#B3BAC4", D: "#4A5260" };
@@ -4680,6 +4680,7 @@ function viewSheet() {
   } else if (sh.type === "import") h += importSheet();
   else if (sh.type === "attimp") h += attImpSheet();
   else if (sh.type === "attp") h += attPersonSheet(sh.id);
+  else if (sh.type === "caph") h += capSheet(sh.id);
   else if (sh.type === "duty") h += dutySheet(sh.sid);
   else if (sh.type === "park") h += parkSheet(sh.sid);
   else if (sh.type === "drinkbuy") {
@@ -4813,6 +4814,7 @@ function viewSheet() {
   return h;
 }
 const CHANGELOG = [
+  ["0.6.146", "2026.12.28", ["신청자 목록과 회원 정보에서 최근 주장한 날과 횟수를 볼 수 있음. 누르면 주장 이력(날짜·팀·순위)이 보임"]],
   ["0.6.145", "2026.12.24", ["신청 단계로 되돌린 경기에서 먼저 신청한 사람의 신청 시각과 순번이 안 보이던 문제 수정"]],
   ["0.6.144", "2026.12.24", ["신청 마감 전에 「신청 확정 · 팀·도우미로」나 「드래프트 방 열기」를 누르면 경고창을 먼저 띄우고, 확인하면 진행"]],
   ["0.6.143", "2026.12.24", ["신청 받는 중에는 「신청 확정 · 팀·도우미로」가 눌리지 않게 함 (먼저 끝내려면 「지금 마감」)", "홈에서 내 신청 카드가 두 번 나오고 찌그러지던 문제 수정", "스크롤할 때 홈·다가오는 경기·월간 일정 메뉴가 카드 글씨를 덮던 문제 수정", "마감 시각 전에 명단이 확정된 경기는 취소해도 3순위 불이익 없음"]],
@@ -7127,6 +7129,39 @@ function attPersonSheet(id) {
     <div class="am-sub">${r.last ? `최근 출석 ${fmtDate(r.last)}` : "날짜가 있는 출석 기록이 없음"}${r.streak > 1 ? ` · 🔥 ${r.streak}경기 연속` : ""}${r.base ? ` · 이전 기록 ${r.base}회 포함` : ""}</div></div>
     ${r.dates.length ? `<b class="dk">참석한 경기 ${r.dates.length}회</b><div class="att-dates list">${r.dates.slice().reverse().map((d) => `<span>${md2(d)}</span>`).join("")}</div>` : ""}`;
 }
+function capMap() {
+  const t2 = today(), M2 = {};
+  Object.keys(S.sessions).sort().reverse().forEach((id) => {
+    const s = S.sessions[id];
+    if (!s || s.practice || id > t2 || !(s.stage === "match" || s.imported)) return;
+    KEYS.forEach((k) => {
+      const p = captainOf(s, k);
+      if (p) (M2[p] ?? (M2[p] = [])).push({ sid: id, k });
+    });
+  });
+  return M2;
+}
+const ymd = (d) => {
+  const [y, m, dd] = d.split("-");
+  return `${y.slice(2)}.${+m}.${+dd}`;
+};
+function capSheet(id) {
+  const L = capMap()[id] || [];
+  const last = L[0]?.sid;
+  const past = Object.keys(S.sessions).filter((d) => {
+    const s = S.sessions[d];
+    return d <= today() && !s.practice && (s.stage === "match" || s.imported) && attPids(s).includes(id);
+  });
+  const since = last ? past.filter((d) => d > last).length : 0;
+  return `<h4>${esc(pname(id))} 주장 이력</h4><div class="att-me"><div class="am-top"><span>주장</span><b>${L.length}<small>회 / 9월 22일 이후 참가 ${past.length}경기</small></b></div>
+    <div class="am-sub">${last ? `최근 주장 ${fmtDate(last)} · ${since ? `그 뒤 ${since}경기 참가` : "그 뒤 참가한 경기 없음"}` : "아직 주장을 맡은 기록이 없음"}</div></div>
+    ${L.length ? `<ul class="caph">${L.map(({ sid, k }) => {
+    const s = S.sessions[sid];
+    const r = isComplete(sid) ? standings(sid).find((x) => x.k === k)?.rank : 0;
+    return `<li><span class="caph-d"><b>${ymd(sid)}</b><small>${s.no ? s.no + "회 · " : ""}${esc((venueTxt(s) || "").replaceAll("용산 아이파크몰 ", ""))}</small></span>${tag(team(s, k))}<em>${r ? r === 1 ? "🏆 1위" : r + "위" : "-"}</em></li>`;
+  }).join("")}</ul>` : ""}
+    ${ibm("앱에서 팀을 확정한 경기만 셈 (2026년 9월 22일부터). 그 전 경기는 누가 주장이었는지 기록이 없음.")}`;
+}
 const WIN_MIN = 3;
 const APP_START = "2026-09-22";
 const curSeason = () => today().slice(0, 4);
@@ -7306,7 +7341,13 @@ function viewApplicants() {
   const off = [...late.map(([p0, t2]) => ({ pid: p0, t: t2, k: "late" })), ...S.admin ? canc.map(([p0, t2]) => ({ pid: p0, t: t2, k: "cancel" })) : []].filter((x) => S.players[x.pid]).sort((a, b) => a.t - b.t);
   const mine = rows.find((r) => r.pid && r.pid === me) || !frozen && myApp(s) && rows.find((r) => r.k === myApp(s).k);
   const myLine = mine ? `<div class="mypos ${mine.sel ? "in" : "wt"}">${mine.sel ? `✓ 나는 <b>선발</b>${base ? ` · ${TIER[mine.tier]}` : ""}${typeof mine.n === "number" ? ` · ${mine.n}번째 신청` : mine.auto ? " · 자동 신청" : ""}` : `⏳ 나는 <b>대기 ${mine.wn}번</b>${base ? ` · ${TIER[mine.tier]}` : ""}`}</div>` : "";
-  const tr = (r) => `<tr class="${r.sel ? "srow" : "wrow"} ${mine && r === mine ? "me" : ""}"><td class="num">${r.auto ? "자동" : r.n}</td><td class="nm"><b>${r.pid ? esc(pname(r.pid)) : '<i class="muted">이름 입력 대기</i>'}</b>${mine && r === mine ? '<i class="metag">나</i>' : ""}${!base && r.tier >= 3 ? `<button class="metag late" data-act="tierwhy" data-k="${esc(r.k)}" title="사유 보기">후순위</button>` : ""}</td><td class="num muted">${r.at ? fmtTSh(r.at) : "-"}</td>${base ? `<td><button class="tb ${tierCls(r.tier)} tbw" data-act="tierwhy" data-k="${esc(r.k)}" title="순위 사유 보기">${TIER[r.tier]}</button></td>` : ""}<td>${r.sel ? '<b class="ok">선발</b>' : `<b class="tw">대기 ${r.wn}</b>`}</td></tr>`;
+  const CM = capMap();
+  const capL = (r) => {
+    if (!r.pid) return "";
+    const L = CM[r.pid] || [];
+    return `<button class="capl${L.length ? "" : " no"}" data-act="caph" data-id="${r.pid}" aria-label="${esc(pname(r.pid))} 주장 이력 보기">${L.length ? `👑 ${rxMd(L[0].sid)} · ${L.length}회` : "주장 없음"}</button>`;
+  };
+  const tr = (r) => `<tr class="${r.sel ? "srow" : "wrow"} ${mine && r === mine ? "me" : ""}"><td class="num">${r.auto ? "자동" : r.n}</td><td class="nm"${r.pid ? ` data-act="caph" data-id="${r.pid}"` : ""}><b>${r.pid ? esc(pname(r.pid)) : '<i class="muted">이름 입력 대기</i>'}</b>${mine && r === mine ? '<i class="metag">나</i>' : ""}${!base && r.tier >= 3 ? `<button class="metag late" data-act="tierwhy" data-k="${esc(r.k)}" title="사유 보기">후순위</button>` : ""}${capL(r)}</td><td class="num muted">${r.at ? fmtTSh(r.at) : "-"}</td>${base ? `<td><button class="tb ${tierCls(r.tier)} tbw" data-act="tierwhy" data-k="${esc(r.k)}" title="순위 사유 보기">${TIER[r.tier]}</button></td>` : ""}<td>${r.sel ? '<b class="ok">선발</b>' : `<b class="tw">대기 ${r.wn}</b>`}</td></tr>`;
   const cols = base ? 5 : 4;
   return '<div class="apwrap">' + backbar("홈으로") + myLine + `<h2>신청 현황<small>신청 ${rows.length}${s.capacity ? " / " + s.capacity : ""}명 · 선발 ${rows.filter((r) => r.sel).length} · 대기 ${rows.filter((r) => !r.sel).length}</small></h2>
   <div class="vtog" role="group" aria-label="정렬"><button class="btn sm${byTime ? "" : " primary"}" data-act="apord" data-v="rank">순위순</button><button class="btn sm${byTime ? " primary" : ""}" data-act="apord" data-v="time">신청순</button><small>${byTime ? "신청이 들어온 순서대로 보임." : "선발 → 대기 순서로 보임."}</small></div><div class="panel sheetwrap"><table class="grid aptbl"><colgroup><col class="c-n"><col class="c-nm"><col class="c-t">${base ? '<col class="c-r">' : ""}<col class="c-s"></colgroup><thead><tr><th>신청순</th><th>이름</th><th>신청 시각</th>${base ? "<th>순위</th>" : ""}<th>상태</th></tr></thead><tbody>
@@ -7316,7 +7357,7 @@ function viewApplicants() {
   })() : `<tr><td colspan="${cols}" class="empty">아직 신청자가 없음.</td></tr>`}
   ${off.length ? `<tr class="offhd"><td colspan="${cols}">취소 ${off.length}명</td></tr>${off.map((x) => `<tr class="offrow"><td class="num">-</td><td class="nm">${esc(pname(x.pid))}${x.pid === me ? '<i class="metag">나</i>' : ""}</td><td class="num muted">${fmtTSh(x.t)}</td>${base ? "<td></td>" : ""}<td>${x.k === "late" ? '<b class="t3">마감 후 취소</b>' : s.cancelW?.[x.pid] ? '<b class="muted">대기 취소</b>' : '<b class="muted">취소</b>'}</td></tr>`).join("")}` : ""}
   </tbody></table></div>
-  ${ibm(`${base ? "순위: 0순위 구장 예약자(직접 신청한 경우) → 1순위 직전 용산 경기 미참여 → 2순위 그 외 선착순 → 3순위 직전 경기(구장 상관없이) 마감 후 취소자 → 4순위 게스트. 1순위는 다른 구장 경기를 따지지 않음. 같은 순위 안에서는 신청 순서대로 선발됨. " : "이 구장은 신청한 순서대로 선발하되, 직전 경기(구장 상관없이)에서 마감 후 취소한 사람은 뒤로, 게스트는 맨 뒤로 밀림. "}신청 시각은 서버에 도착한 시각. 취소한 시각은 이 버전부터 기록됨.`)}</div>`;
+  ${ibm(`${base ? "순위: 0순위 구장 예약자(직접 신청한 경우) → 1순위 직전 용산 경기 미참여 → 2순위 그 외 선착순 → 3순위 직전 경기(구장 상관없이) 마감 후 취소자 → 4순위 게스트. 1순위는 다른 구장 경기를 따지지 않음. 같은 순위 안에서는 신청 순서대로 선발됨. " : "이 구장은 신청한 순서대로 선발하되, 직전 경기(구장 상관없이)에서 마감 후 취소한 사람은 뒤로, 게스트는 맨 뒤로 밀림. "}이름 아래 👑는 가장 최근에 주장을 맡은 날과 지금까지 횟수이고, 누르면 이력이 보임. 신청 시각은 서버에 도착한 시각. 취소한 시각은 이 버전부터 기록됨.`)}</div>`;
 }
 function rxMd(id) {
   const [, mm, dd] = id.split("-");
@@ -10440,6 +10481,7 @@ addEventListener("resize", () => {
   S.fitT = setTimeout(fitAp, 120);
 });
 function vApplyTable(s) {
+  const CM = capMap();
   const ad = S.admin;
   const c = classify(s);
   const frozen = s.stage !== "apply";
@@ -10471,7 +10513,7 @@ function vApplyTable(s) {
   const dsum = `<div class="dcnt">${dline("ball", "⚽", "공당")}${dline("drink", "🥤", "물당")}</div><div class="panel dsum dsum-pc">${dlineP("ball", "⚽", "공당")}${dlineP("drink", "🥤", "물당")}</div>${stale.length ? `<div class="panel dsum">` : ""}${stale.length ? `<div class="dsum-row stale"><b>⚠️ 정리</b><span>신청자가 아닌 ${stale.map((p) => esc(pname(p))).join(", ")} 님의 주차·공당·물당 기록이 남아 있음.</span><span></span><button class="btn sm danger" data-act="stalefix">정리하기</button></div></div>` : ""}`;
   const betaNote = ad && !frozen && betaOn() ? `<div class="betatools"><button class="btn sm primary" data-act="kakaopaste">📷 카톡 투표 명단 반영</button>${Array.isArray(s.appOrder) && s.appOrder.length ? '<button class="btn sm" data-act="orderreset">↺ 실제 신청 순서로 되돌리기</button>' : ""}</div>${ibm(`🧪 베타테스트 기간이라 신청 순번을 바꿀 수 있음. ▲▼로 한 칸씩, #으로 원하는 자리로 옮김. 0~4순위 규칙은 그대로라 같은 순위 안에서만 옮겨짐. (설정에서 정식 오픈하면 잠김)`)}` : "";
   const vtog = ad && !frozen ? `<div class="vtog" role="group" aria-label="정렬"><button class="btn sm${byTime ? "" : " primary"}" data-act="aview" data-v="rank">순위순</button><button class="btn sm${byTime ? " primary" : ""}" data-act="aview" data-v="time">신청순</button><small>${byTime ? `신청이 들어온 순서대로 보임. 상태 칸에서 선발·대기를 확인하기.${betaOn() ? " (▲▼ 순번 변경은 순위순에서 할 수 있음)" : ""}` : "순위(0~4순위)에 따라 선발 → 대기 순으로 보임."}</small></div>` : "";
-  const h = dsum + (betaNote || vtog ? `<div class="aptools">${betaNote}${vtog}</div>` : "") + `<div class="panel sheetwrap apscroll"><table class="grid atbl"><thead><tr><th class="seq">No.</th><th>신청순</th><th class="stick">이름</th><th>순위</th><th>구분</th><th>신청 시각</th>${mvOn ? "<th>순번 변경</th>" : ""}<th>주차</th><th>공당</th><th>물당</th><th>상태</th><th>마감 후 취소</th>${ad ? "<th>관리</th>" : ""}</tr></thead><tbody>
+  const h = dsum + (betaNote || vtog ? `<div class="aptools">${betaNote}${vtog}</div>` : "") + `<div class="panel sheetwrap apscroll"><table class="grid atbl"><thead><tr><th class="seq">No.</th><th>신청순</th><th class="stick">이름</th><th>순위</th><th>구분</th><th>최근 주장</th><th>신청 시각</th>${mvOn ? "<th>순번 변경</th>" : ""}<th>주차</th><th>공당</th><th>물당</th><th>상태</th><th>마감 후 취소</th>${ad ? "<th>관리</th>" : ""}</tr></thead><tbody>
   ${rows.length ? rows.map((r, i) => {
     const pk = r.pid && s.park?.[r.pid]?.car;
     return `<tr class="${r.sel ? "" : "wrow"}"><td class="num seq">${i + 1}</td><td class="num">${r.auto ? "자동" : r.n}</td><td class="stick"><b>${r.pid ? esc(pname(r.pid)) : '<i class="nn">이름 입력 대기</i>'}</b>${r.pid && S.players[r.pid]?.guest ? `<button class="gedit-b" data-act="gedit" data-id="${r.pid}" title="게스트 정보 고치기" aria-label="${esc(pname(r.pid))} 게스트 정보 고치기">✏️</button>` : ""}${(() => {
@@ -10479,6 +10521,7 @@ function vApplyTable(s) {
       return k === "auto" ? "" : `<span class="src src-${k}">${t2}</span>`;
     })()}${!c.base && r.tier >= 3 ? `<button class="metag late" data-act="tierwhy" data-k="${esc(r.k)}" title="사유 보기">후순위</button>` : ""}</td><td>${tcell(r)}</td>
       <td class="muted">${r.auto ? roleOf(s, r.pid) + " (자동)" : r.pid ? roleOf(s, r.pid) || (late.has(r.pid) ? "지난 경기 마감 후 취소" : "") : ""}</td>
+      <td class="num">${r.pid ? `<button class="attcell" data-act="caph" data-id="${r.pid}" title="주장 이력 보기">${CM[r.pid] ? `<b>${rxMd(CM[r.pid][0].sid)}</b> · ${CM[r.pid].length}회` : '<span class="muted">없음</span>'}</button>` : ""}</td>
       <td class="num muted">${r.at ? fmtTS(r.at) : "-"}</td>
       ${mvOn ? `<td class="mv">${r.auto ? "" : `<button class="btn sm" data-act="appmove" data-k="${r.k}" data-d="-1" aria-label="위로">▲</button><button class="btn sm" data-act="appmove" data-k="${r.k}" data-d="1" aria-label="아래로">▼</button><button class="btn sm" data-act="appmoveto" data-k="${r.k}" aria-label="순번 입력">#</button>`}</td>` : ""}
       <td class="muted">${pk ? `🚗 ${esc(pk)}` : ""}</td>${["ball", "drink"].map((k) => {
@@ -10487,11 +10530,11 @@ function vApplyTable(s) {
     }).join("")}<td>${r.sel ? '<b class="ok">선발</b>' : `<b class="tw">대기 ${r.wn}</b>`}</td>
       <td class="num"><input type="checkbox" class="staffck" ${ad && closed && r.pid && !r.auto ? `data-in="latetoggle" data-id="${r.pid}"` : "disabled"} aria-label="마감 후 취소"></td>
       ${ad ? `<td class="acts">${r.pid && !r.auto ? `<button class="btn sm" data-act="p0toggle" data-id="${r.pid}">${(s.p0 || []).includes(r.pid) ? "예약자 해제" : "예약자"}</button>` : ""}${r.auto ? `<button class="btn sm" data-act="staffedit" data-id="${s.date}">변경</button>` : ""}${!r.pid ? `<button class="btn sm" data-act="appnameadmin" data-id="${r.k}">이름</button>` : ""}${closed && r.pid && !r.auto ? `<button class="btn sm danger" data-act="latecancel" data-id="${r.pid}">${r.sel ? "마감 후 취소" : "대기 취소"}</button>` : ""}${canRm && !r.auto ? `<button class="btn sm danger" data-act="apprm" data-id="${r.k}" data-pid="${r.pid || ""}" aria-label="삭제" title="신청 삭제 (3순위 기록 없음)">삭제</button>` : ""}</td>` : ""}</tr>`;
-  }).join("") : `<tr><td colspan="${11 + (mvOn ? 1 : 0) + (ad ? 1 : 0)}" class="empty">아직 신청자가 없음.</td></tr>`}${Object.entries(s.late || {}).filter(([, v]) => v).map(([pid, t2]) => `<tr class="lrow"><td class="num seq"></td><td class="num">-</td><td class="stick"><b>${esc(pname(pid))}</b></td><td></td><td class="muted">신청 마감 후 취소</td><td class="num muted">${fmtTS(t2)}</td>${mvOn ? "<td></td>" : ""}<td></td><td></td><td></td><td><b class="t3">취소</b></td><td class="num"><input type="checkbox" class="staffck" checked ${ad ? `data-in="lateuntoggle" data-id="${pid}"` : "disabled"} aria-label="마감 후 취소 해제"></td>${ad ? "<td></td>" : ""}</tr>`).join("")}${(() => {
+  }).join("") : `<tr><td colspan="${12 + (mvOn ? 1 : 0) + (ad ? 1 : 0)}" class="empty">아직 신청자가 없음.</td></tr>`}${Object.entries(s.late || {}).filter(([, v]) => v).map(([pid, t2]) => `<tr class="lrow"><td class="num seq"></td><td class="num">-</td><td class="stick"><b>${esc(pname(pid))}</b></td><td></td><td class="muted">신청 마감 후 취소</td><td></td><td class="num muted">${fmtTS(t2)}</td>${mvOn ? "<td></td>" : ""}<td></td><td></td><td></td><td><b class="t3">취소</b></td><td class="num"><input type="checkbox" class="staffck" checked ${ad ? `data-in="lateuntoggle" data-id="${pid}"` : "disabled"} aria-label="마감 후 취소 해제"></td>${ad ? "<td></td>" : ""}</tr>`).join("")}${(() => {
     const inL = new Set(rows.map((r) => r.pid).filter(Boolean));
     const cc = Object.entries(s.cancels || {}).filter(([p0, v]) => v && S.players[p0] && !inL.has(p0) && !s.late?.[p0]).sort((x, y) => x[1] - y[1]);
-    const cols = 11 + (mvOn ? 1 : 0) + (ad ? 1 : 0);
-    return cc.length ? `<tr class="offhd"><td colspan="${cols}">취소 ${cc.length}명 <small>신청했다가 취소한 사람 (선발·대기 모두)</small></td></tr>` + cc.map(([pid, t2]) => `<tr class="offrow"><td class="num seq"></td><td class="num">-</td><td class="stick">${esc(pname(pid))}</td><td></td><td class="muted">취소</td><td class="num muted">${fmtTS(t2)}</td>${mvOn ? "<td></td>" : ""}<td></td><td></td><td></td><td><b class="muted">${s.cancelW?.[pid] ? "대기 취소" : "취소"}</b></td><td></td>${ad ? "<td></td>" : ""}</tr>`).join("") : "";
+    const cols = 12 + (mvOn ? 1 : 0) + (ad ? 1 : 0);
+    return cc.length ? `<tr class="offhd"><td colspan="${cols}">취소 ${cc.length}명 <small>신청했다가 취소한 사람 (선발·대기 모두)</small></td></tr>` + cc.map(([pid, t2]) => `<tr class="offrow"><td class="num seq"></td><td class="num">-</td><td class="stick">${esc(pname(pid))}</td><td></td><td class="muted">취소</td><td></td><td class="num muted">${fmtTS(t2)}</td>${mvOn ? "<td></td>" : ""}<td></td><td></td><td></td><td><b class="muted">${s.cancelW?.[pid] ? "대기 취소" : "취소"}</b></td><td></td>${ad ? "<td></td>" : ""}</tr>`).join("") : "";
   })()}</tbody></table></div>`;
   const tip = ad && (canTier || canRm) ? `<p>🛠 운영진 도움말${ibm(`${canTier ? "순위 칸을 누르면 0~4순위를 직접 바꿀 수 있음(✎ 표시는 직접 바꾼 순위). " : ""}${canRm ? "“삭제”는 마감 후 취소(3순위) 기록 없이 명단에서 지움. 다음 경기 3순위로 남기려면 “마감 후 취소”를 쓰기." : ""}`)}</p>` : "";
   const prevB = c.base ? prevSessionId(s) : null;
@@ -12673,7 +12716,8 @@ function memberRows() {
   }
   const AT = {};
   attRows("all").rows.forEach((r) => AT[r.id] = r);
-  return Object.entries(S.players).map(([id, p]) => ({ att: AT[id]?.n || 0, attr: Math.round((AT[id]?.rate || 0) * 100), attLast: AT[id]?.last || "", id, name: p.name, status: mstatus(p), phone: S.contacts?.[id]?.phone || "", memo: S.contacts?.[id]?.memo || "", days: st[id]?.days || 0, g: st[id]?.g || 0, a: st[id]?.a || 0, last: last[id] || "", created: p.createdAt || 0 }));
+  const CM = capMap();
+  return Object.entries(S.players).map(([id, p]) => ({ att: AT[id]?.n || 0, attr: Math.round((AT[id]?.rate || 0) * 100), attLast: AT[id]?.last || "", caps: CM[id]?.length || 0, capLast: CM[id]?.[0].sid || "", id, name: p.name, status: mstatus(p), phone: S.contacts?.[id]?.phone || "", memo: S.contacts?.[id]?.memo || "", days: st[id]?.days || 0, g: st[id]?.g || 0, a: st[id]?.a || 0, last: last[id] || "", created: p.createdAt || 0 }));
 }
 const MCOLS = [
   ["name", "이름", (r) => r.name, "t"],
@@ -12686,7 +12730,8 @@ const MCOLS = [
   ["last", "최근 참가", (r) => r.last || "", "t"],
   ["att", "출석", (r) => r.att || 0, "n"],
   ["attr", "출석률", (r) => r.attr || 0, "n"],
-  ["attLast", "최근 출석", (r) => r.attLast || "", "t"]
+  ["attLast", "최근 출석", (r) => r.attLast || "", "t"],
+  ["capLast", "최근 주장", (r) => r.capLast || "", "t"]
 ];
 const mcol = (k) => MCOLS.find((c) => c[0] === k);
 function mApplyCols(rows) {
@@ -12750,6 +12795,7 @@ function mDetailSheet(id) {
     ${fd("메모", `<input class="inp" type="text" value="${esc(c.memo || "")}" placeholder="메모" data-in="mcell" data-id="${id}" data-f="memo">`)}
     ${fd("출석", `<button class="btn sm" data-act="attp" data-id="${id}">${r.att || 0}회 · 출석률 ${r.attr || 0}% ›</button>`)}
     ${fd("최근 출석", r.attLast ? r.attLast.replace(/-/g, ".") : "-")}
+    ${fd("주장", `<button class="btn sm" data-act="caph" data-id="${id}">${r.caps ? `${r.caps}회 · 최근 ${r.capLast.replace(/-/g, ".")}` : "이력 없음"} ›</button>`)}
   </div><div class="row" style="margin-top:14px"><button class="btn danger" data-act="mdel" data-id="${id}">회원 삭제</button></div>`;
 }
 function viewMembers() {
@@ -12801,14 +12847,14 @@ function viewMembers0() {
   const nsel = Object.values(S.msel || {}).filter(Boolean).length;
   if (nsel) h += `<div class="bulkbar"><b>${nsel}명 선택</b><button class="btn sm" data-act="mselclear">선택 해제</button><button class="btn sm danger" data-act="mbulkdel">선택 삭제</button></div>`;
   if (!rows.length) return h + `<div class="panel"><p class="empty">${q || fk.length ? "조건에 맞는 회원이 없음." : "회원이 없음. 회원 추가나 명단 붙여넣기로 등록하기."}</p></div>`;
-  h += `<div class="panel sheetwrap memwrap"><table class="grid"><thead><tr><th class="ck"><input type="checkbox" class="staffck" data-in="mselall" aria-label="모두 선택" ${rows.length && rows.every((r) => S.msel?.[r.id]) ? "checked" : ""}></th>${mTh("name", "stick")}${mTh("status")}${mTh("login")}${mTh("birth")}${mTh("phone")}${mTh("memo")}${mTh("att")}${mTh("attr")}${mTh("attLast")}<th>관리</th></tr></thead><tbody>
+  h += `<div class="panel sheetwrap memwrap"><table class="grid"><thead><tr><th class="ck"><input type="checkbox" class="staffck" data-in="mselall" aria-label="모두 선택" ${rows.length && rows.every((r) => S.msel?.[r.id]) ? "checked" : ""}></th>${mTh("name", "stick")}${mTh("status")}${mTh("login")}${mTh("birth")}${mTh("phone")}${mTh("memo")}${mTh("att")}${mTh("attr")}${mTh("attLast")}${mTh("capLast")}<th>관리</th></tr></thead><tbody>
   ${rows.map((r) => `<tr class="${S.msel?.[r.id] ? "msel" : ""} ${(MS[r.id] || 0) >= MISS_N ? "miss10" : ""}" ${(MS[r.id] || 0) >= MISS_N ? `title="${MS[r.id]}회 연속 불참"` : ""}><td class="ck"><input type="checkbox" class="staffck" data-in="msel" data-id="${r.id}" ${S.msel?.[r.id] ? "checked" : ""} aria-label="${esc(r.name)} 선택"></td><td class="stick"><div class="nmcell ${(MS[r.id] || 0) >= MISS_N ? "miss" : ""}"><input class="cell w-name" type="text" value="${esc(r.name)}" data-in="mcell" data-id="${r.id}" data-f="name" ${(MS[r.id] || 0) >= MISS_N ? `style="width:calc(${[...r.name].reduce((a, ch) => a + (/[가-힣]/.test(ch) ? 1.05 : 0.62), 0).toFixed(2)}em + 14px)"` : ""}>${(MS[r.id] || 0) >= MISS_N ? `<button type="button" class="misswarn" data-tip="${MS[r.id]}회 연속 불참" aria-label="${MS[r.id]}회 연속 불참" title="${MS[r.id]}회 연속 불참">⚠️</button>` : ""}</div></td>
     <td><select class="cell w-st st-${r.status}" data-in="mcell" data-id="${r.id}" data-f="status">${Object.entries(MSTAT).map(([k, n]) => `<option value="${k}" ${r.status === k ? "selected" : ""}>${n}</option>`).join("")}</select></td>
     <td>${S.authMap?.[r.id] ? `<span class="muted" style="font-size:12px">등록됨</span> <button class="btn sm" data-act="pinreset" data-id="${r.id}">초기화</button>` : '<span class="muted" style="font-size:12px">미등록</span>'}</td>
     <td><input class="cell w-num" type="text" inputmode="numeric" maxlength="8" value="${esc(S.contacts?.[r.id]?.birth || "")}" placeholder="-" data-in="mcell" data-id="${r.id}" data-f="birth" style="width:84px"></td>
     <td><div class="telcell"><input class="cell w-tel" type="tel" value="${esc(r.phone)}" placeholder="010-0000-0000" data-in="mcell" data-id="${r.id}" data-f="phone">${r.phone ? `<a class="tel" href="tel:${esc(r.phone.replace(/[^0-9+]/g, ""))}" aria-label="${esc(r.name)}에게 전화">📞</a>` : ""}</div></td>
     <td><input class="cell w-memo" type="text" value="${esc(r.memo)}" title="${esc(r.memo)}" placeholder="메모" data-in="mcell" data-id="${r.id}" data-f="memo"></td>
-    <td class="num"><button class="attcell" data-act="attp" data-id="${r.id}"><b>${r.att}</b>회</button></td><td class="num"><div class="att-rate sm"><div class="att-bar"><i style="width:${r.attr}%"></i></div><span>${r.attr}%</span></div></td><td class="num">${r.attLast ? r.attLast.slice(5).replace("-", ".") : "-"}</td>
+    <td class="num"><button class="attcell" data-act="attp" data-id="${r.id}"><b>${r.att}</b>회</button></td><td class="num"><div class="att-rate sm"><div class="att-bar"><i style="width:${r.attr}%"></i></div><span>${r.attr}%</span></div></td><td class="num">${r.attLast ? r.attLast.slice(5).replace("-", ".") : "-"}</td><td class="num"><button class="attcell" data-act="caph" data-id="${r.id}" title="주장 이력 보기">${r.caps ? `<b>${rxMd(r.capLast)}</b> · ${r.caps}회` : '<span class="muted">없음</span>'}</button></td>
     <td class="acts"><button class="btn sm danger" data-act="mdel" data-id="${r.id}">삭제</button></td></tr>`).join("")}</tbody></table></div>
   <div class="mlist">${rows.map((r) => {
     const ms = (MS[r.id] || 0) >= MISS_N;
@@ -15777,6 +15823,10 @@ ${ids.slice(0, 8).map(pname).join(", ")}${ids.length > 8 ? " …" : ""}
     case "presopen":
       S.presOpen = !S.presOpen;
       drawPres();
+      break;
+    case "caph":
+      S.sheet = { type: "caph", id };
+      render();
       break;
     case "attp":
       S.sheet = { type: "attp", id };
