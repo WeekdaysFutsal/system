@@ -183,7 +183,9 @@ ${P} .gl.eg-tile.on{box-shadow:inset 0 -3px 0 #2EE59D!important}` },
   --sk-lab:#38BDF8;--sk-pt:#7DD3FC;--sk-ink:#F2F4F8;--sk-mu:#A3AAB8;--sk-dd:#D4DCE8;
   --sk-on:#0E2533;--sk-on-bd:1px solid #38BDF8;--sk-on-ink:#7DD3FC;--sk-tck:#38BDF8;--sk-tck-ink:#04121A;--sk-dday:linear-gradient(180deg,#F5F7FA,#9EA7B5);--sk-dday-ink:#0D1017;
   --sk-disp:'Paperlogy','Pretendard',sans-serif;--sk-disp-w:800;--sk-disp-st:italic`,
-  extra: P => `${P} :is(.eg-big>.bc,.appbar .ttl b){background:linear-gradient(180deg,#FFFFFF 0%,#D5DCE6 44%,#8A93A3 52%,#EEF2F7 70%,#B5BDC9 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+  extra: P => `${P} :is(.eg-big>.bc,.appbar .ttl b){background:linear-gradient(180deg,#FFFFFF 0%,#D5DCE6 44%,#8A93A3 52%,#EEF2F7 70%,#B5BDC9 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;padding-right:.2em!important;margin-right:-.2em!important}
+${P} .eg-big>.bc:first-child{margin-right:-.1em!important}
+@media (max-width:379px){${P} .eg-big>.bc:first-child{font-size:50px!important}${P} .appbar .ttl b{font-size:12px!important}}
 ${P} .gl.eg-tile.on{box-shadow:inset 0 0 12px rgba(56,189,248,.25)!important}` },
 ];
 
