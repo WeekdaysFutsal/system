@@ -190,7 +190,7 @@ function courtMs(s, c) {
 const recTeams = (n) => n >= 22 ? 4 : n >= 13 ? 3 : 2;
 const PAIRS = [["A", "B"], ["B", "C"], ["C", "A"]];
 const STAGES = [["apply", "신청"], ["captain", "주장"], ["draft", "드래프트"], ["trade", "밸런스 조정"], ["notice", "공지"], ["match", "경기"]];
-const APP_VERSION = "0.6.150";
+const APP_VERSION = "0.6.151";
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 };
 const PALETTE = CFG.colors || [{ name: "BLUE", color: "#1E46C8" }, { name: "BLACK", color: "#16181C" }, { name: "RED", color: "#D7263D" }, { name: "WHITE", color: "#F2F3F5" }, { name: "YELLOW", color: "#F5C518" }, { name: "GREEN", color: "#1E9E57" }];
 const NEUTRAL = { A: "#5B6573", B: "#8A939E", C: "#B3BAC4", D: "#4A5260" };
@@ -3213,7 +3213,8 @@ function placeBubbles() {
       b.remove();
       return;
     }
-    const r = a.getBoundingClientRect();
+    let r = a.getBoundingClientRect();
+    if (!r.width && a.classList?.contains("hostbox")) r = document.querySelector(".dmroot .e-dhost")?.getBoundingClientRect() || r;
     if (!r.width) {
       b.style.display = "none";
       return;
@@ -3558,6 +3559,7 @@ function render() {
   const dmOn = !!document.querySelector(".dmroot, .homefit, .schfit");
   document.body.classList.toggle("dm-on", dmOn);
   document.body.classList.toggle("e-dm", !!document.querySelector(".dmroot .e-dbar"));
+  if (S.bubA?.length) placeBubbles();
   document.body.classList.toggle("hasmm", !!document.querySelector(".mmtab"));
   document.body.classList.toggle("pc1", isDesk() && !S.admin);
   {
@@ -4812,6 +4814,7 @@ function viewSheet() {
   return h;
 }
 const CHANGELOG = [
+  ["0.6.151", "2026.12.29", ["휴대폰 드래프트 방에서 운영진이 보낸 채팅이 말풍선으로 안 뜨던 문제를 고쳤어요. 위쪽 「운영진 입장」 아래에 떠요"]],
   ["0.6.150", "2026.12.29", ["「크롬플래시」 테마에서 홈 화면 날짜의 오른쪽 끝이 잘리던 문제를 고쳤어요", "화면이 좁은 휴대폰에서도 날짜와 D-day가 한 줄에 나와요"]],
   ["0.6.149", "2026.12.29", ["홈 화면의 「신청자 N명」 버튼이 신청 마감 뒤에도 경기가 끝날 때까지 그대로 보임. 신청하지 않은 사람에게도 보임", "신청이 확정된 뒤에도 홈 카드에 내 신청 순번과 순위가 계속 보임", "주차 추첨 뒤 홈 카드에 당첨·미당첨을 글자로 표시"]],
   ["0.6.148", "2026.12.29", ["신청 현황에서 주장 정보를 뺌 (운영모드에서만 보임)", "[운영진] 팀·도우미의 주장 칸을 누르면 신청자 전원의 최근 주장 날짜와 횟수가 보임. 주장을 안 해 본 사람, 맡은 지 오래된 사람 순", "[운영진] 신청 확정 전에도 주장 고르는 창에 현재 선발된 신청자가 나오도록 고침", "[운영진] 밝은 테마에서 아래쪽 단계 줄 글씨가 안 보이던 것을 고침"]],
