@@ -243,8 +243,8 @@ function vCaptain(s, only) {
       `<b class="hs-big ${nOp ? '' : 'muted'}">${xns(sid, 'ops', s.ops, '미지정')}</b>`);
   const nCap = TK(s).filter(k => s.captains?.[k]).length;
   const capCard = card(3, 'hc-cap', '주장', '카드를 눌러 팀마다 주장을 정함. 주장은 드래프트에서 팀 색과 선수를 고름', nCap === nT(s), `${nCap}/${nT(s)}`,
-    `<div class="capgrid${' n' + nT(s)}">${TK(s).map(k => { const c = s.captains?.[k]; return `<div class="capwrap"><button class="capcard ${c ? 'on' : ''}" data-act="capslot" data-k="${k}" ${ad ? '' : 'disabled'}><span class="cc-tag" style="background:${NEUTRAL[k]};color:${inkOn(NEUTRAL[k])}">${k}팀</span><b class="cc-name">${c ? esc(pname(c)) : '＋ 주장 선택'}</b></button>${ad && c ? xb(sid, 'cap:' + k, c) : ''}</div>` }).join('')}</div>`,
-    chips(TK(s).map(k => `<span><i>${k}팀</i>${s.captains?.[k] ? esc(pname(s.captains[k])) + (ad ? xb(sid, 'cap:' + k, s.captains[k]) : '') : '미정'}</span>`)));
+    `<div class="capgrid${' n' + nT(s)}">${TK(s).map(k => { const c = s.captains?.[k]; return `<div class="capwrap"><button class="capcard ${c ? 'on' : ''}" data-act="capslot" data-k="${k}" ${ad ? '' : 'disabled'}><span class="cc-tag" style="background:${NEUTRAL[k]};color:${inkOn(NEUTRAL[k])}">${k}팀</span><b class="cc-name">${c ? esc(pname(c)) : '＋ 주장 선택'}</b></button>${ad && c ? xb(sid, 'cap:' + k, c) : ''}</div>` }).join('')}</div>${S.admin ? capStatBox(s) : ''}`,
+    chips(TK(s).map(k => `<span><i>${k}팀</i>${s.captains?.[k] ? esc(pname(s.captains[k])) + (ad ? xb(sid, 'cap:' + k, s.captains[k]) : '') : '미정'}</span>`)) + (S.admin ? (({ L, no }) => L.length ? `<small class="hs-sub">신청자 현황 · 주장 경험 ${L.length - no}명, 없음 ${no}명</small>` : '')(capStat(s)) : ''));
   let h = teamCard + opsCard + capCard;
   if (S.admin) {
     const pa = parkApps(s), win = s.parkWin || []; const pN = parkN(s); const need = Math.min(pa.length, pN);
