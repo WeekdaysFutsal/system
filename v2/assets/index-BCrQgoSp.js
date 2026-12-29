@@ -190,7 +190,7 @@ function courtMs(s, c) {
 const recTeams = (n) => n >= 22 ? 4 : n >= 13 ? 3 : 2;
 const PAIRS = [["A", "B"], ["B", "C"], ["C", "A"]];
 const STAGES = [["apply", "신청"], ["captain", "주장"], ["draft", "드래프트"], ["trade", "밸런스 조정"], ["notice", "공지"], ["match", "경기"]];
-const APP_VERSION = "0.6.146";
+const APP_VERSION = "0.6.147";
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 };
 const PALETTE = CFG.colors || [{ name: "BLUE", color: "#1E46C8" }, { name: "BLACK", color: "#16181C" }, { name: "RED", color: "#D7263D" }, { name: "WHITE", color: "#F2F3F5" }, { name: "YELLOW", color: "#F5C518" }, { name: "GREEN", color: "#1E9E57" }];
 const NEUTRAL = { A: "#5B6573", B: "#8A939E", C: "#B3BAC4", D: "#4A5260" };
@@ -704,6 +704,7 @@ function markDark(root) {
 function bib(c) {
   return `<span class="bib" style="background:${c}"></span>`;
 }
+const CAPC = '<span class="capc" role="img" aria-label="주장">C</span>';
 function tag(t2) {
   return `<span class="teamtag" style="background:${t2.color};color:${inkOn(t2.color)}">${esc(t2.name)}</span>`;
 }
@@ -1718,24 +1719,20 @@ function fitFont(g, text, font, size, maxW) {
   }
   return s;
 }
-function crown(g, x, y, s) {
+function capMark(g, x, y, s) {
   g.save();
-  g.fillStyle = "#FFC61A";
-  g.strokeStyle = "#8A5A00";
-  g.lineWidth = 2;
-  g.beginPath();
-  g.moveTo(x, y + s * 0.78);
-  g.lineTo(x, y + s * 0.22);
-  g.lineTo(x + s * 0.27, y + s * 0.5);
-  g.lineTo(x + s * 0.5, y);
-  g.lineTo(x + s * 0.73, y + s * 0.5);
-  g.lineTo(x + s, y + s * 0.22);
-  g.lineTo(x + s, y + s * 0.78);
-  g.closePath();
+  rr(g, x, y, s, s, s * 0.24);
+  g.fillStyle = "#FFD21F";
   g.fill();
+  g.lineWidth = Math.max(1.5, s * 0.06);
+  g.strokeStyle = "#131C2B";
   g.stroke();
-  g.fillRect(x, y + s * 0.84, s, s * 0.16);
-  g.strokeRect(x, y + s * 0.84, s, s * 0.16);
+  g.fillStyle = "#131C2B";
+  g.font = `800 ${s * 0.74}px Pretendard, Arial, sans-serif`;
+  g.textAlign = "center";
+  g.textBaseline = "alphabetic";
+  const m = g.measureText("C");
+  g.fillText("C", x + s / 2, y + s / 2 + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2);
   g.restore();
 }
 function badge(g, img, cx, cy, r) {
@@ -2014,7 +2011,7 @@ async function drawPoster(s, theme, font) {
       g.fillText(nm, x0 + cwid / 2 - (j === 0 ? 18 : 0), y);
       if (j === 0 && captainOf(s, k) === pid) {
         const nw = g.measureText(nm).width;
-        crown(g, x0 + cwid / 2 - 18 + nw / 2 + 10, y - f * 0.78, f * 0.8);
+        capMark(g, x0 + cwid / 2 - 18 + nw / 2 + 10, y - f * 0.78, f * 0.8);
       }
     });
   });
@@ -2197,7 +2194,7 @@ function namesGrid(g, list, cap, x, y, w2, h, cols, font, ink, maxFs, top) {
     g.fillText(nm, cx - (pid === cap ? 16 : 0), cy);
     if (pid === cap) {
       const nw = g.measureText(nm).width;
-      crown(g, cx - 16 + nw / 2 + 8, cy - f * 0.55, f * 0.74);
+      capMark(g, cx - 16 + nw / 2 + 8, cy - f * 0.55, f * 0.74);
     }
   });
   g.textBaseline = "alphabetic";
@@ -3484,6 +3481,7 @@ function render() {
         o[id] = r;
       });
       S.rules = o;
+      fixCapRule();
       renderSoon();
     }, null, () => {
     });
@@ -3656,13 +3654,13 @@ function capStrip() {
   if (!cs) return "";
   const s = S.sessions[cs];
   const k = myTeam(s);
-  return `<button class="capstrip" data-act="gocap" data-id="${cs}">👑 ${fmtDate(cs)} 경기 <b>${esc(team(s, k).name)} 주장</b> · ${s.room?.open && s.draftStatus !== "done" ? s.draftStatus === "live" ? "드래프트 진행 중…" : "드래프트 대기 중…" : s.draftStatus === "done" ? "밸런스 조정 중" : "팀 선정 준비 중"} <span>팀 선정 화면 ›</span></button>`;
+  return `<button class="capstrip" data-act="gocap" data-id="${cs}">${CAPC} ${fmtDate(cs)} 경기 <b>${esc(team(s, k).name)} 주장</b> · ${s.room?.open && s.draftStatus !== "done" ? s.draftStatus === "live" ? "드래프트 진행 중…" : "드래프트 대기 중…" : s.draftStatus === "done" ? "밸런스 조정 중" : "팀 선정 준비 중"} <span>팀 선정 화면 ›</span></button>`;
 }
 function appbar() {
   S.sid ? S.sessions[S.sid] : null;
   return `<header class="appbar"><div class="in">${`<img src="${EMBLEM_SRC}" alt="홈으로" data-act="gohome" style="cursor:pointer">`}
   <div class="ttl" data-act="gohome" role="button" tabindex="0" aria-label="홈으로"><b>WD FUTSAL</b></div>
-  ${!S.dm && !S.admin && S.auth && mmOpenNow() ? `<button class="mmtop ${S.tab === "mm" ? "on" : ""}" data-act="mmtoggle" aria-label="${S.tab === "mm" ? "일반모드로 돌아가기" : "경기모드 열기"}"><span class="mmball">${XICO.mm}</span><b>${S.tab === "mm" ? "일반모드" : "경기모드"}</b>${liveAny() ? '<i class="mmlive"></i>' : ""}</button>` : ""}${!S.admin && installable() ? `<button class="instbtn" data-act="appinstall" aria-label="앱으로 설치" title="홈 화면에 앱으로 설치">📲<b>앱 설치</b></button>` : ""}${!S.admin && capSid() ? `<button class="capico" data-act="gocap" data-id="${capSid()}" aria-label="팀 드래프트 입장" title="팀 드래프트 입장">👑<b>드래프트</b></button>` : ""}${S.admin ? `<span class="np-ver" aria-label="앱 버전">v${APP_VERSION}</span><span class="hd-op" title="운영모드"><small>운영</small>${egToggle("opmode", true, "운영모드 끄기")}</span>${S.auth ? bellBtn() : ""}` : S.auth ? (() => {
+  ${!S.dm && !S.admin && S.auth && mmOpenNow() ? `<button class="mmtop ${S.tab === "mm" ? "on" : ""}" data-act="mmtoggle" aria-label="${S.tab === "mm" ? "일반모드로 돌아가기" : "경기모드 열기"}"><span class="mmball">${XICO.mm}</span><b>${S.tab === "mm" ? "일반모드" : "경기모드"}</b>${liveAny() ? '<i class="mmlive"></i>' : ""}</button>` : ""}${!S.admin && installable() ? `<button class="instbtn" data-act="appinstall" aria-label="앱으로 설치" title="홈 화면에 앱으로 설치">📲<b>앱 설치</b></button>` : ""}${!S.admin && capSid() ? `<button class="capico" data-act="gocap" data-id="${capSid()}" aria-label="팀 드래프트 입장" title="팀 드래프트 입장">${CAPC}<b>드래프트</b></button>` : ""}${S.admin ? `<span class="np-ver" aria-label="앱 버전">v${APP_VERSION}</span><span class="hd-op" title="운영모드"><small>운영</small>${egToggle("opmode", true, "운영모드 끄기")}</span>${S.auth ? bellBtn() : ""}` : S.auth ? (() => {
     (S.inbox || []).filter((x) => !x.read).length;
     return `<span class="np-ver" aria-label="앱 버전">v${APP_VERSION}</span>${canOp() ? `<span class="hd-op" title="운영모드"><small>운영</small>${egToggle("opmode", false, "운영모드 켜기")}</span>` : ""}${bellBtn()}`;
   })() : canOp() ? `<button class="opbtn" data-act="opmode">운영모드</button>` : ""}</div>${capStrip()}${mmReqGlobal()}</header>`;
@@ -3697,7 +3695,7 @@ function vMemberNotice(s) {
   const ids = s.applicants || [];
   const caps = KEYS.filter((k) => s.captains?.[k]);
   return `<h2>${fmtDate(s.date)} 경기</h2><div class="panel list2"><div><span>시간</span><b>${esc(s.time || "-")}</b></div><div><span>장소</span><b>${esc(venueTxt(s) || "-")}</b></div><div><span>진행 단계</span><b>${STAGES[stageIdx(s.stage)][1]}</b></div></div>
-  ${caps.length && canDraftView(s) ? `<h2>주장</h2><div class="panel list2">${caps.map((k) => `<div><span>${tag(team(s, k))}</span><b>👑 ${esc(pname(s.captains[k]))}</b></div>`).join("")}</div>` : ""}
+  ${caps.length && canDraftView(s) ? `<h2>주장</h2><div class="panel list2">${caps.map((k) => `<div><span>${tag(team(s, k))}</span><b>${CAPC} ${esc(pname(s.captains[k]))}</b></div>`).join("")}</div>` : ""}
   <h2>신청자<small>${ids.length}명</small></h2><div class="panel"><div class="chips">${byName(ids).map((id) => `<span class="chip ${id === myPid() ? "sel" : ""}">${esc(pname(id))}</span>`).join("") || '<span class="muted">아직 신청자가 없음.</span>'}</div></div>
   ${ibm(`드래프트가 시작되면 이 화면에서 실시간으로 볼 수 있음.`)}` + chatPanel();
 }
@@ -4284,7 +4282,7 @@ async function openRoom() {
 async function joinRoom(k) {
   const s = cur();
   if (myTeam(s) !== k) return;
-  if (await w(() => S.store.update(sp(S.sid), { [`room.${k}`]: { in: true, at: Date.now() } }))) sysChat(`👑 ${pname(s.captains[k])} 주장 입장`);
+  if (await w(() => S.store.update(sp(S.sid), { [`room.${k}`]: { in: true, at: Date.now() } }))) sysChat(`Ⓒ ${pname(s.captains[k])} 주장 입장`);
 }
 async function leaveRoom() {
   const s = cur();
@@ -4374,7 +4372,7 @@ async function draftStartPush(s) {
     if (!s?.date || s.draftPushAt) return;
     const pids = DRAFT_WATCH();
     if (!pids.length) return;
-    await queuePush({ type: "notice", title: "👑 드래프트 시작", body: `${fmtDate(s.date)} 경기 드래프트가 시작됨. (${TK(s).map((k) => team(s, k).name).join(" · ")})`, target: "pids", pids, sid: s.date });
+    await queuePush({ type: "notice", title: "Ⓒ 드래프트 시작", body: `${fmtDate(s.date)} 경기 드래프트가 시작됨. (${TK(s).map((k) => team(s, k).name).join(" · ")})`, target: "pids", pids, sid: s.date });
     await S.store.update(sp(s.date), { draftPushAt: Date.now() });
   } catch (e) {
     console.warn("draft push", e);
@@ -4386,14 +4384,14 @@ async function draftPickPush(n, last, picks) {
     const s = cur();
     const P = (picks || s.picks || []).slice(0, n).slice(n % 2 ? -1 : -2);
     if (!P.length) return;
-    await queuePush({ type: "notice", title: `👑 드래프트 ${n}순위까지`, body: P.map((x, i) => `${n - P.length + i + 1}순위 ${team(s, x.t).name}: ${pname(x.p)}`).join("\n") + (last ? "\n모든 선수 배치 완료 · 운영진 확정 대기" : ""), target: "pids", pids: [MASTER_PID], sid: s.date });
+    await queuePush({ type: "notice", title: `Ⓒ 드래프트 ${n}순위까지`, body: P.map((x, i) => `${n - P.length + i + 1}순위 ${team(s, x.t).name}: ${pname(x.p)}`).join("\n") + (last ? "\n모든 선수 배치 완료 · 운영진 확정 대기" : ""), target: "pids", pids: [MASTER_PID], sid: s.date });
   } catch (e) {
     console.warn("draft push", e);
   }
 }
 async function draftDonePush(s) {
   try {
-    await queuePush({ type: "notice", title: "👑 드래프트 완료 · 팀 결과", body: `${fmtDate(s.date)} 경기
+    await queuePush({ type: "notice", title: "Ⓒ 드래프트 완료 · 팀 결과", body: `${fmtDate(s.date)} 경기
 ` + TK(s).map((k) => `${team(s, k).name}: ${pickOrder(s, k).length ? [pname(s.captains?.[k]) + "(C)", ...pickOrder(s, k).map(pname)].join(", ") : pname(s.captains?.[k])}`).join("\n"), target: "pids", pids: [MASTER_PID], sid: s.date });
   } catch (e) {
     console.warn("draft push", e);
@@ -4484,7 +4482,7 @@ function myUid() {
 }
 function chatMsgs() {
   const uid = myUid();
-  return `<div class="msgs" aria-live="polite">${S.chat.length ? S.chat.map((m) => m.uid === "sys" ? `<div class="msg sys"><div class="b">${esc(m.text)}</div></div>` : `<div class="msg ${m.uid === uid ? "me" : ""}"><div class="n">${m.team ? "👑 " : m.admin ? "🛡️ " : ""}${esc(m.name)}${m.team ? ` (${esc(team(cur(), m.team).name)} 주장)` : m.admin && m.name !== "운영진" ? " (운영진)" : ""}<time>${new Date(m.at).toTimeString().slice(0, 5)}</time></div><div class="b">${esc(m.text)}</div></div>`).join("") : '<p class="empty">아직 메시지가 없음.</p>'}</div>`;
+  return `<div class="msgs" aria-live="polite">${S.chat.length ? S.chat.map((m) => m.uid === "sys" ? `<div class="msg sys"><div class="b">${esc(m.text)}</div></div>` : `<div class="msg ${m.uid === uid ? "me" : ""}"><div class="n">${m.team ? CAPC + " " : m.admin ? "🛡️ " : ""}${esc(m.name)}${m.team ? ` (${esc(team(cur(), m.team).name)} 주장)` : m.admin && m.name !== "운영진" ? " (운영진)" : ""}<time>${new Date(m.at).toTimeString().slice(0, 5)}</time></div><div class="b">${esc(m.text)}</div></div>`).join("") : '<p class="empty">아직 메시지가 없음.</p>'}</div>`;
 }
 function chatLines() {
   const uid = myUid();
@@ -4676,7 +4674,7 @@ function viewSheet() {
   else if (sh.type === "cappop") {
     const s = S.sessions[sh.sid];
     const k = myTeam(s);
-    h += `<div class="cappop"><div class="cp-crown">👑</div><h4>${esc(pname(myPid()))} 님, 주장으로 지정됨!</h4><p>${fmtDate(sh.sid)} ${esc(s.time || "")} 경기의 <b>${esc(team(s, k).name)}</b> 주장.<br>${s.room?.open ? s.draftStatus === "live" ? "드래프트 진행 중… 지금 입장하기." : "드래프트 대기 중… 지금 입장하기." : "운영진이 드래프트 방을 열면 팀원을 선정함."}</p><button class="btn primary block cta" data-act="gocap" data-id="${sh.sid}">팀 선정 화면으로 가기</button></div>`;
+    h += `<div class="cappop"><div class="cp-crown">${CAPC}</div><h4>${esc(pname(myPid()))} 님, 주장으로 지정됨!</h4><p>${fmtDate(sh.sid)} ${esc(s.time || "")} 경기의 <b>${esc(team(s, k).name)}</b> 주장.<br>${s.room?.open ? s.draftStatus === "live" ? "드래프트 진행 중… 지금 입장하기." : "드래프트 대기 중… 지금 입장하기." : "운영진이 드래프트 방을 열면 팀원을 선정함."}</p><button class="btn primary block cta" data-act="gocap" data-id="${sh.sid}">팀 선정 화면으로 가기</button></div>`;
   } else if (sh.type === "import") h += importSheet();
   else if (sh.type === "attimp") h += attImpSheet();
   else if (sh.type === "attp") h += attPersonSheet(sh.id);
@@ -4798,22 +4796,23 @@ function viewSheet() {
   else if (sh.type === "mbulk") h += `<h4>명단 붙여넣기${ib(`한 줄에 한 명씩 "이름 생년월일" 또는 "이름 연락처" 형식으로 붙여넣기(예: 김환석 890331, 나강일 90). 생년월일·연락처는 없어도 되고, 게스트는 이름 뒤에 (게)를 붙임. 이미 있는 이름은 정보만 보탬. 회원 명단에 있는 사람만 앱에 로그인할 수 있음.`)}</h4>
     <textarea id="mb-txt" class="inp" style="min-height:180px" placeholder="김민혁 010-1234-5678&#10;이도형 01023456789&#10;배기문(게)"></textarea><div class="row" style="margin-top:12px"><button class="btn primary" data-act="mbulkgo">등록</button></div>`;
   else if (sh.type === "capslot") {
-    const s = cur();
+    const s = cur(), CM = capMap();
     const taken = KEYS.filter((k) => k !== sh.k).map((k) => s.captains?.[k]);
-    h += `<h4>${esc(team(s, sh.k).name)} 주장</h4><p>신청자 중에서 고르기.</p><div class="pick">${byName(s.applicants || []).map((id) => `<button class="${s.captains?.[sh.k] === id ? "cur" : ""}" data-act="pickcap" data-id="${id}" ${taken.includes(id) ? "disabled" : ""}>${esc(pname(id))}</button>`).join("")}${s.captains?.[sh.k] ? '<button class="alt" data-act="pickcap" data-id="">선택 취소</button>' : ""}</div>`;
+    h += `<h4>${esc(team(s, sh.k).name)} 주장</h4><p>신청자 중에서 고르기. 이름 아래 C 표시는 최근 주장한 날과 횟수.</p><div class="pick cappick">${byName(s.applicants || []).map((id) => `<button class="${s.captains?.[sh.k] === id ? "cur" : ""}" data-act="pickcap" data-id="${id}" ${taken.includes(id) ? "disabled" : ""}>${esc(pname(id))}<small class="capl-s${CM[id] ? "" : " no"}">${capTxt(CM[id])}</small></button>`).join("")}${s.captains?.[sh.k] ? '<button class="alt" data-act="pickcap" data-id="">선택 취소</button>' : ""}</div>`;
   } else if (sh.type === "goal") {
     const m = M(sh.match);
     const s = S.sessions[m.session];
     const t2 = team(s, sh.team);
     const ps = teamPlayers(s, sh.team);
     const ci = clockInfo(m);
-    if (sh.step === "scorer") h += `<h4>${esc(t2.name)} 골! 누가 넣었나요?</h4><p>${esc(ci.label)} ${esc(ci.time)} 시점으로 기록됨.</p><div class="pick">${ps.map((id) => `<button data-act="pickscorer" data-id="${id}">${captainOf(s, sh.team) === id ? "👑 " : ""}${esc(pname(id))}</button>`).join("")}<button class="alt" data-act="pickscorer" data-id="">선수 미지정</button><button class="alt" data-act="pickog">상대 자책골</button></div>`;
+    if (sh.step === "scorer") h += `<h4>${esc(t2.name)} 골! 누가 넣었나요?</h4><p>${esc(ci.label)} ${esc(ci.time)} 시점으로 기록됨.</p><div class="pick">${ps.map((id) => `<button data-act="pickscorer" data-id="${id}">${captainOf(s, sh.team) === id ? CAPC + " " : ""}${esc(pname(id))}</button>`).join("")}<button class="alt" data-act="pickscorer" data-id="">선수 미지정</button><button class="alt" data-act="pickog">상대 자책골</button></div>`;
     else h += `<h4>도움은 누가 했나요?</h4><p>득점 ${esc(pname(sh.scorer))}</p><div class="pick">${ps.filter((id) => id !== sh.scorer).map((id) => `<button data-act="pickassist" data-id="${id}">${esc(pname(id))}</button>`).join("")}<button class="alt" data-act="pickassist" data-id="">도움 없음</button></div>`;
   }
   h += `<div class="row" style="margin-top:14px"><button class="btn" data-act="closesheet">닫기</button></div></div></div>`;
   return h;
 }
 const CHANGELOG = [
+  ["0.6.147", "2026.12.29", ["주장 표시를 왕관에서 노란 C 아이콘으로 모두 바꿈 (화면, 채팅, 알림, 공지 이미지)", "[운영진] 신청자 명단의 이름 바로 아래에 최근 주장한 날과 횟수를 표시. 누르면 주장 이력이 열림", "[운영진] 주장을 고르는 창에도 최근 주장한 날과 횟수를 표시"]],
   ["0.6.146", "2026.12.28", ["신청자 목록과 회원 정보에서 최근 주장한 날과 횟수를 볼 수 있음. 누르면 주장 이력(날짜·팀·순위)이 보임"]],
   ["0.6.145", "2026.12.24", ["신청 단계로 되돌린 경기에서 먼저 신청한 사람의 신청 시각과 순번이 안 보이던 문제 수정"]],
   ["0.6.144", "2026.12.24", ["신청 마감 전에 「신청 확정 · 팀·도우미로」나 「드래프트 방 열기」를 누르면 경고창을 먼저 띄우고, 확인하면 진행"]],
@@ -5166,7 +5165,7 @@ const CHANGELOG = [
   ["0.21.60", "2026.10.20", ["주차 추첨, 공당·물당, 신청자 관리, 달력 등 배경과 글씨색이 비슷해 잘 안 보이던 곳을 모두 찾아 글씨가 잘 보이게 고침 (특히 다크 모드)"]],
   ["0.21.57", "2026.10.19", ["신청 현황 명단에서 선발자와 대기자를 확실히 나눠 보여줌. 선발은 초록, 대기는 회색으로 표시하고 그 사이에 '여기까지 선발' 구분선을 넣음"]],
   ["0.21.56", "2026.10.19", ["홈 경기 카드의 '신청 현황 보기'를 노란 버튼으로 바꿔 더 눈에 띄게 함"]],
-  ["0.21.55", "2026.10.16", ["드래프트 중에도 아래 메뉴가 바뀌지 않고 항상 홈·일정·경기모드·경기결과·내 정보로 고정됨. 드래프트 방은 오른쪽 위 버튼으로 들어감 (주장 👑 드래프트, 참관자 👀 참관)"]],
+  ["0.21.55", "2026.10.16", ["드래프트 중에도 아래 메뉴가 바뀌지 않고 항상 홈·일정·경기모드·경기결과·내 정보로 고정됨. 드래프트 방은 오른쪽 위 버튼으로 들어감 (주장 Ⓒ 드래프트, 참관자 👀 참관)"]],
   ["0.21.54", "2026.10.16", ["차례가 넘어갈 때 축구공이 땅을 차고 포물선으로 날아가 다음 팀 카드 가운데에 착지한 뒤 다시 통통 튀도록 자연스럽게 바꿈", "드래프트 화면 위쪽의 단계·주장 정보 바를 없애고 그만큼 축구장과 카드를 여유롭게 배치함"]],
   ["0.21.53", "2026.10.16", ["차례 표시 NOW 대신, 차례인 팀 카드 위에서 축구공이 통통 튐. 차례가 넘어가면 공이 다음 팀으로 패스됨"]],
   ["0.21.52", "2026.10.16", ["드래프트 중 축구장 안의 검은 박스를 없애서 순번·선수 목록·선택 버튼이 축구장 위에 바로 보임"]],
@@ -5177,7 +5176,7 @@ const CHANGELOG = [
   ["0.21.47", "2026.10.16", ["PC 드래프트 화면에서 주장 카드에 들어간 선수 이름을 크게 키움. 유니폼 위로 넘쳐도 테두리 글씨라 잘 보임"]],
   ["0.21.46", "2026.10.16", ["드래프트 선수 아이콘을 머리 없는 반팔 유니폼 모양으로 단순하게 바꿈. 안 뽑힌 선수는 흰 유니폼, 뽑히면 팀색 유니폼", "이름이 길어도 잘리지 않게 글자 크기가 자동으로 맞춰짐"]],
   ["0.21.45", "2026.10.16", ["드래프트 선수 아이콘을 사람 상반신 모양으로 바꾸고, 뽑히면 팀색 훈련 조끼를 입음. 남은 인원에 맞춰 축구장을 꽉 채우는 크기로 보임", "확정된 지명 되돌리기는 운영진만 할 수 있음", "축구장 위에 운영진 박스를 주장 카드처럼 두고, 그 안에 되돌리기·확정·진행 메뉴 버튼을 몸", "마지막 선수가 배치돼도 자동으로 넘어가지 않고 그대로 멈춤. 운영진이 드래프트 확정을 눌러야 끝나요"]],
-  ["0.21.44", "2026.10.16", ["주장으로 지정되면 주장 코드 없이 내 이름으로 로그인만 해도 화면 위에 👑 드래프트 입장 버튼이 보임", "띄어쓰기 등으로 이름이 조금 달라도 같은 사람이면 주장으로 알아봄"]],
+  ["0.21.44", "2026.10.16", ["주장으로 지정되면 주장 코드 없이 내 이름으로 로그인만 해도 화면 위에 Ⓒ 드래프트 입장 버튼이 보임", "띄어쓰기 등으로 이름이 조금 달라도 같은 사람이면 주장으로 알아봄"]],
   ["0.21.43", "2026.10.16", ["드래프트 이름표가 사람 상체 모양으로 바뀌고 몸통에 이름이 적힘. 팀에 뽑히면 그 팀 색 조끼를 입은 모습으로 바뀜"]],
   ["0.21.42", "2026.10.16", ['[운영진] 회원 관리에 같은 이름 회원이 있으면 "한 사람으로 합치기"가 뜸. 신청·팀·경기 기록·골/도움·연락처·로그인 비밀번호까지 한 사람으로 합쳐짐', "앞으로는 띄어쓰기나 (게) 표시만 다른 이름도 같은 회원으로 찾아서 중복이 생기지 않음"]],
   ["0.21.41", "2026.10.16", ['[운영진] 드래프트가 끝난 뒤 "드래프트 다시하기"로 주장·팀 색은 그대로 두고 순번 정하기부터 다시 할 수 있음', "[운영진] 월간 일정표 화면을 팀 공지 화면과 같은 배치(왼쪽 입력·시안·글꼴, 오른쪽 미리보기)로 맞춤"]],
@@ -5309,7 +5308,7 @@ function bootBgs() {
   return out.slice(0, 5);
 }
 const VAPID_KEY = "BDpr-sq8atUkF4gE-k0-yr1mwfcGt3K1vr0ZWI4TDMSsJnPnrFYSm4N-KRS7W6gPQvYHTxCKe3IB8yeoVTANOXk";
-const NOTI_TYPES = [["open", "📢 신청 오픈", "신청이 열리면"], ["closing", "⏰ 마감 임박", "아직 신청 안 했을 때 마감 2시간 전"], ["promote", "🎉 대기 → 선발", "내가 선발로 올라갔을 때"], ["captain", "👑 주장 지정", "내가 주장이 됐을 때"], ["team", "📣 팀 발표", "드래프트가 끝나면 내 팀 안내"], ["day", "⚽ 경기 당일", "경기 날 낮 12시에 시간·구장 안내"], ["notice", "📝 운영진 공지", "운영진이 보내는 공지"]];
+const NOTI_TYPES = [["open", "📢 신청 오픈", "신청이 열리면"], ["closing", "⏰ 마감 임박", "아직 신청 안 했을 때 마감 2시간 전"], ["promote", "🎉 대기 → 선발", "내가 선발로 올라갔을 때"], ["captain", "Ⓒ 주장 지정", "내가 주장이 됐을 때"], ["team", "📣 팀 발표", "드래프트가 끝나면 내 팀 안내"], ["day", "⚽ 경기 당일", "경기 날 낮 12시에 시간·구장 안내"], ["notice", "📝 운영진 공지", "운영진이 보내는 공지"]];
 const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1;
 const isStandalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
 function pushSupport() {
@@ -5557,13 +5556,13 @@ document.addEventListener("visibilitychange", () => {
 });
 function inboxSheet() {
   const L = S.inbox || [];
-  const ico = { open: "📢", closing: "⏰", promote: "🎉", captain: "👑", team: "📣", day: "⚽", notice: "📝" };
+  const ico = { open: "📢", closing: "⏰", promote: "🎉", captain: CAPC, team: "📣", day: "⚽", notice: "📝" };
   const when = (t2) => {
     const d = new Date(t2);
     const diff = (Date.now() - t2) / 6e4;
     return diff < 1 ? "방금" : diff < 60 ? Math.floor(diff) + "분 전" : diff < 1440 ? Math.floor(diff / 60) + "시간 전" : `${d.getMonth() + 1}.${d.getDate()} ${p2(d.getHours())}:${p2(d.getMinutes())}`;
   };
-  return `<h4>🔔 받은 알림</h4>${L.length ? `<div class="inbox">${L.map((x) => `<div class="nti ${x.read ? "" : "new"}"><span class="nti-ico">${ico[x.type] || "🔔"}</span><div class="nti-b"><b>${esc(String(x.title || "").replace(/^[📢⏰🎉👑📣⚽📝]\s*/u, ""))}</b><p>${esc(x.body || "").replace(/\n/g, "<br>")}</p><small>${when(x.at || 0)}</small></div><button class="nti-del" data-act="ibdel" data-id="${x.id}" aria-label="이 알림 지우기">✕</button></div>`).join("")}</div>` : '<p class="empty">아직 받은 알림이 없음.</p>'}${L.length ? '<button class="btn sm danger" style="margin-top:10px" data-act="ibclear">모두 지우기</button>' : ""}${ibm(`최근 50개까지 보임. 휴대폰 알림을 켜지 않아도 여기에는 쌓임.`)}`;
+  return `<h4>🔔 받은 알림</h4>${L.length ? `<div class="inbox">${L.map((x) => `<div class="nti ${x.read ? "" : "new"}"><span class="nti-ico">${ico[x.type] || "🔔"}</span><div class="nti-b"><b>${esc(String(x.title || "").replace(/^[📢⏰🎉👑Ⓒ📣⚽📝]\s*/u, ""))}</b><p>${esc(x.body || "").replace(/\n/g, "<br>")}</p><small>${when(x.at || 0)}</small></div><button class="nti-del" data-act="ibdel" data-id="${x.id}" aria-label="이 알림 지우기">✕</button></div>`).join("")}</div>` : '<p class="empty">아직 받은 알림이 없음.</p>'}${L.length ? '<button class="btn sm danger" style="margin-top:10px" data-act="ibclear">모두 지우기</button>' : ""}${ibm(`최근 50개까지 보임. 휴대폰 알림을 켜지 않아도 여기에는 쌓임.`)}`;
 }
 async function markInboxRead() {
   const pid = myPid();
@@ -6435,7 +6434,7 @@ function capsLine(s) {
   const me = myPid();
   return `<div class="cap-tiles" style="--n:${ks.length}">${ks.map((k) => {
     const c = s.captains?.[k];
-    return `<div class="mdr-t cap-t ${c && c === me ? "mine" : ""}"><span class="mdr-h">${tag(team(s, k))}</span><span class="mdr-n">${c ? `<i class="${c === me ? "me" : ""}">👑 ${esc(pname(c))}</i>` : "<em>미정</em>"}</span></div>`;
+    return `<div class="mdr-t cap-t ${c && c === me ? "mine" : ""}"><span class="mdr-h">${tag(team(s, k))}</span><span class="mdr-n">${c ? `<i class="${c === me ? "me" : ""}">${CAPC} ${esc(pname(c))}</i>` : "<em>미정</em>"}</span></div>`;
   }).join("")}</div>`;
 }
 function calEvent(id) {
@@ -7145,6 +7144,10 @@ const ymd = (d) => {
   const [y, m, dd] = d.split("-");
   return `${y.slice(2)}.${+m}.${+dd}`;
 };
+const capTxt = (L) => L?.length ? `${CAPC} ${rxMd(L[0].sid)} · ${L.length}회` : "주장 없음";
+function capLine(id, CM) {
+  return id ? `<button class="capl${CM[id] ? "" : " no"}" data-act="caph" data-id="${id}" aria-label="${esc(pname(id))} 주장 이력 보기">${capTxt(CM[id])}</button>` : "";
+}
 function capSheet(id) {
   const L = capMap()[id] || [];
   const last = L[0]?.sid;
@@ -7342,11 +7345,7 @@ function viewApplicants() {
   const mine = rows.find((r) => r.pid && r.pid === me) || !frozen && myApp(s) && rows.find((r) => r.k === myApp(s).k);
   const myLine = mine ? `<div class="mypos ${mine.sel ? "in" : "wt"}">${mine.sel ? `✓ 나는 <b>선발</b>${base ? ` · ${TIER[mine.tier]}` : ""}${typeof mine.n === "number" ? ` · ${mine.n}번째 신청` : mine.auto ? " · 자동 신청" : ""}` : `⏳ 나는 <b>대기 ${mine.wn}번</b>${base ? ` · ${TIER[mine.tier]}` : ""}`}</div>` : "";
   const CM = capMap();
-  const capL = (r) => {
-    if (!r.pid) return "";
-    const L = CM[r.pid] || [];
-    return `<button class="capl${L.length ? "" : " no"}" data-act="caph" data-id="${r.pid}" aria-label="${esc(pname(r.pid))} 주장 이력 보기">${L.length ? `👑 ${rxMd(L[0].sid)} · ${L.length}회` : "주장 없음"}</button>`;
-  };
+  const capL = (r) => capLine(r.pid, CM);
   const tr = (r) => `<tr class="${r.sel ? "srow" : "wrow"} ${mine && r === mine ? "me" : ""}"><td class="num">${r.auto ? "자동" : r.n}</td><td class="nm"${r.pid ? ` data-act="caph" data-id="${r.pid}"` : ""}><b>${r.pid ? esc(pname(r.pid)) : '<i class="muted">이름 입력 대기</i>'}</b>${mine && r === mine ? '<i class="metag">나</i>' : ""}${!base && r.tier >= 3 ? `<button class="metag late" data-act="tierwhy" data-k="${esc(r.k)}" title="사유 보기">후순위</button>` : ""}${capL(r)}</td><td class="num muted">${r.at ? fmtTSh(r.at) : "-"}</td>${base ? `<td><button class="tb ${tierCls(r.tier)} tbw" data-act="tierwhy" data-k="${esc(r.k)}" title="순위 사유 보기">${TIER[r.tier]}</button></td>` : ""}<td>${r.sel ? '<b class="ok">선발</b>' : `<b class="tw">대기 ${r.wn}</b>`}</td></tr>`;
   const cols = base ? 5 : 4;
   return '<div class="apwrap">' + backbar("홈으로") + myLine + `<h2>신청 현황<small>신청 ${rows.length}${s.capacity ? " / " + s.capacity : ""}명 · 선발 ${rows.filter((r) => r.sel).length} · 대기 ${rows.filter((r) => !r.sel).length}</small></h2>
@@ -7357,7 +7356,7 @@ function viewApplicants() {
   })() : `<tr><td colspan="${cols}" class="empty">아직 신청자가 없음.</td></tr>`}
   ${off.length ? `<tr class="offhd"><td colspan="${cols}">취소 ${off.length}명</td></tr>${off.map((x) => `<tr class="offrow"><td class="num">-</td><td class="nm">${esc(pname(x.pid))}${x.pid === me ? '<i class="metag">나</i>' : ""}</td><td class="num muted">${fmtTSh(x.t)}</td>${base ? "<td></td>" : ""}<td>${x.k === "late" ? '<b class="t3">마감 후 취소</b>' : s.cancelW?.[x.pid] ? '<b class="muted">대기 취소</b>' : '<b class="muted">취소</b>'}</td></tr>`).join("")}` : ""}
   </tbody></table></div>
-  ${ibm(`${base ? "순위: 0순위 구장 예약자(직접 신청한 경우) → 1순위 직전 용산 경기 미참여 → 2순위 그 외 선착순 → 3순위 직전 경기(구장 상관없이) 마감 후 취소자 → 4순위 게스트. 1순위는 다른 구장 경기를 따지지 않음. 같은 순위 안에서는 신청 순서대로 선발됨. " : "이 구장은 신청한 순서대로 선발하되, 직전 경기(구장 상관없이)에서 마감 후 취소한 사람은 뒤로, 게스트는 맨 뒤로 밀림. "}이름 아래 👑는 가장 최근에 주장을 맡은 날과 지금까지 횟수이고, 누르면 이력이 보임. 신청 시각은 서버에 도착한 시각. 취소한 시각은 이 버전부터 기록됨.`)}</div>`;
+  ${ibm(`${base ? "순위: 0순위 구장 예약자(직접 신청한 경우) → 1순위 직전 용산 경기 미참여 → 2순위 그 외 선착순 → 3순위 직전 경기(구장 상관없이) 마감 후 취소자 → 4순위 게스트. 1순위는 다른 구장 경기를 따지지 않음. 같은 순위 안에서는 신청 순서대로 선발됨. " : "이 구장은 신청한 순서대로 선발하되, 직전 경기(구장 상관없이)에서 마감 후 취소한 사람은 뒤로, 게스트는 맨 뒤로 밀림. "}이름 아래 C 표시는 가장 최근에 주장을 맡은 날과 지금까지 횟수이고, 누르면 이력이 보임. 신청 시각은 서버에 도착한 시각. 취소한 시각은 이 버전부터 기록됨.`)}</div>`;
 }
 function rxMd(id) {
   const [, mm, dd] = id.split("-");
@@ -10513,15 +10512,14 @@ function vApplyTable(s) {
   const dsum = `<div class="dcnt">${dline("ball", "⚽", "공당")}${dline("drink", "🥤", "물당")}</div><div class="panel dsum dsum-pc">${dlineP("ball", "⚽", "공당")}${dlineP("drink", "🥤", "물당")}</div>${stale.length ? `<div class="panel dsum">` : ""}${stale.length ? `<div class="dsum-row stale"><b>⚠️ 정리</b><span>신청자가 아닌 ${stale.map((p) => esc(pname(p))).join(", ")} 님의 주차·공당·물당 기록이 남아 있음.</span><span></span><button class="btn sm danger" data-act="stalefix">정리하기</button></div></div>` : ""}`;
   const betaNote = ad && !frozen && betaOn() ? `<div class="betatools"><button class="btn sm primary" data-act="kakaopaste">📷 카톡 투표 명단 반영</button>${Array.isArray(s.appOrder) && s.appOrder.length ? '<button class="btn sm" data-act="orderreset">↺ 실제 신청 순서로 되돌리기</button>' : ""}</div>${ibm(`🧪 베타테스트 기간이라 신청 순번을 바꿀 수 있음. ▲▼로 한 칸씩, #으로 원하는 자리로 옮김. 0~4순위 규칙은 그대로라 같은 순위 안에서만 옮겨짐. (설정에서 정식 오픈하면 잠김)`)}` : "";
   const vtog = ad && !frozen ? `<div class="vtog" role="group" aria-label="정렬"><button class="btn sm${byTime ? "" : " primary"}" data-act="aview" data-v="rank">순위순</button><button class="btn sm${byTime ? " primary" : ""}" data-act="aview" data-v="time">신청순</button><small>${byTime ? `신청이 들어온 순서대로 보임. 상태 칸에서 선발·대기를 확인하기.${betaOn() ? " (▲▼ 순번 변경은 순위순에서 할 수 있음)" : ""}` : "순위(0~4순위)에 따라 선발 → 대기 순으로 보임."}</small></div>` : "";
-  const h = dsum + (betaNote || vtog ? `<div class="aptools">${betaNote}${vtog}</div>` : "") + `<div class="panel sheetwrap apscroll"><table class="grid atbl"><thead><tr><th class="seq">No.</th><th>신청순</th><th class="stick">이름</th><th>순위</th><th>구분</th><th>최근 주장</th><th>신청 시각</th>${mvOn ? "<th>순번 변경</th>" : ""}<th>주차</th><th>공당</th><th>물당</th><th>상태</th><th>마감 후 취소</th>${ad ? "<th>관리</th>" : ""}</tr></thead><tbody>
+  const h = dsum + (betaNote || vtog ? `<div class="aptools">${betaNote}${vtog}</div>` : "") + `<div class="panel sheetwrap apscroll"><table class="grid atbl"><thead><tr><th class="seq">No.</th><th>신청순</th><th class="stick">이름</th><th>순위</th><th>구분</th><th>신청 시각</th>${mvOn ? "<th>순번 변경</th>" : ""}<th>주차</th><th>공당</th><th>물당</th><th>상태</th><th>마감 후 취소</th>${ad ? "<th>관리</th>" : ""}</tr></thead><tbody>
   ${rows.length ? rows.map((r, i) => {
     const pk = r.pid && s.park?.[r.pid]?.car;
     return `<tr class="${r.sel ? "" : "wrow"}"><td class="num seq">${i + 1}</td><td class="num">${r.auto ? "자동" : r.n}</td><td class="stick"><b>${r.pid ? esc(pname(r.pid)) : '<i class="nn">이름 입력 대기</i>'}</b>${r.pid && S.players[r.pid]?.guest ? `<button class="gedit-b" data-act="gedit" data-id="${r.pid}" title="게스트 정보 고치기" aria-label="${esc(pname(r.pid))} 게스트 정보 고치기">✏️</button>` : ""}${(() => {
       const [k, t2] = appSrc(s, r);
       return k === "auto" ? "" : `<span class="src src-${k}">${t2}</span>`;
-    })()}${!c.base && r.tier >= 3 ? `<button class="metag late" data-act="tierwhy" data-k="${esc(r.k)}" title="사유 보기">후순위</button>` : ""}</td><td>${tcell(r)}</td>
+    })()}${!c.base && r.tier >= 3 ? `<button class="metag late" data-act="tierwhy" data-k="${esc(r.k)}" title="사유 보기">후순위</button>` : ""}${capLine(r.pid, CM)}</td><td>${tcell(r)}</td>
       <td class="muted">${r.auto ? roleOf(s, r.pid) + " (자동)" : r.pid ? roleOf(s, r.pid) || (late.has(r.pid) ? "지난 경기 마감 후 취소" : "") : ""}</td>
-      <td class="num">${r.pid ? `<button class="attcell" data-act="caph" data-id="${r.pid}" title="주장 이력 보기">${CM[r.pid] ? `<b>${rxMd(CM[r.pid][0].sid)}</b> · ${CM[r.pid].length}회` : '<span class="muted">없음</span>'}</button>` : ""}</td>
       <td class="num muted">${r.at ? fmtTS(r.at) : "-"}</td>
       ${mvOn ? `<td class="mv">${r.auto ? "" : `<button class="btn sm" data-act="appmove" data-k="${r.k}" data-d="-1" aria-label="위로">▲</button><button class="btn sm" data-act="appmove" data-k="${r.k}" data-d="1" aria-label="아래로">▼</button><button class="btn sm" data-act="appmoveto" data-k="${r.k}" aria-label="순번 입력">#</button>`}</td>` : ""}
       <td class="muted">${pk ? `🚗 ${esc(pk)}` : ""}</td>${["ball", "drink"].map((k) => {
@@ -10530,11 +10528,11 @@ function vApplyTable(s) {
     }).join("")}<td>${r.sel ? '<b class="ok">선발</b>' : `<b class="tw">대기 ${r.wn}</b>`}</td>
       <td class="num"><input type="checkbox" class="staffck" ${ad && closed && r.pid && !r.auto ? `data-in="latetoggle" data-id="${r.pid}"` : "disabled"} aria-label="마감 후 취소"></td>
       ${ad ? `<td class="acts">${r.pid && !r.auto ? `<button class="btn sm" data-act="p0toggle" data-id="${r.pid}">${(s.p0 || []).includes(r.pid) ? "예약자 해제" : "예약자"}</button>` : ""}${r.auto ? `<button class="btn sm" data-act="staffedit" data-id="${s.date}">변경</button>` : ""}${!r.pid ? `<button class="btn sm" data-act="appnameadmin" data-id="${r.k}">이름</button>` : ""}${closed && r.pid && !r.auto ? `<button class="btn sm danger" data-act="latecancel" data-id="${r.pid}">${r.sel ? "마감 후 취소" : "대기 취소"}</button>` : ""}${canRm && !r.auto ? `<button class="btn sm danger" data-act="apprm" data-id="${r.k}" data-pid="${r.pid || ""}" aria-label="삭제" title="신청 삭제 (3순위 기록 없음)">삭제</button>` : ""}</td>` : ""}</tr>`;
-  }).join("") : `<tr><td colspan="${12 + (mvOn ? 1 : 0) + (ad ? 1 : 0)}" class="empty">아직 신청자가 없음.</td></tr>`}${Object.entries(s.late || {}).filter(([, v]) => v).map(([pid, t2]) => `<tr class="lrow"><td class="num seq"></td><td class="num">-</td><td class="stick"><b>${esc(pname(pid))}</b></td><td></td><td class="muted">신청 마감 후 취소</td><td></td><td class="num muted">${fmtTS(t2)}</td>${mvOn ? "<td></td>" : ""}<td></td><td></td><td></td><td><b class="t3">취소</b></td><td class="num"><input type="checkbox" class="staffck" checked ${ad ? `data-in="lateuntoggle" data-id="${pid}"` : "disabled"} aria-label="마감 후 취소 해제"></td>${ad ? "<td></td>" : ""}</tr>`).join("")}${(() => {
+  }).join("") : `<tr><td colspan="${11 + (mvOn ? 1 : 0) + (ad ? 1 : 0)}" class="empty">아직 신청자가 없음.</td></tr>`}${Object.entries(s.late || {}).filter(([, v]) => v).map(([pid, t2]) => `<tr class="lrow"><td class="num seq"></td><td class="num">-</td><td class="stick"><b>${esc(pname(pid))}</b></td><td></td><td class="muted">신청 마감 후 취소</td><td class="num muted">${fmtTS(t2)}</td>${mvOn ? "<td></td>" : ""}<td></td><td></td><td></td><td><b class="t3">취소</b></td><td class="num"><input type="checkbox" class="staffck" checked ${ad ? `data-in="lateuntoggle" data-id="${pid}"` : "disabled"} aria-label="마감 후 취소 해제"></td>${ad ? "<td></td>" : ""}</tr>`).join("")}${(() => {
     const inL = new Set(rows.map((r) => r.pid).filter(Boolean));
     const cc = Object.entries(s.cancels || {}).filter(([p0, v]) => v && S.players[p0] && !inL.has(p0) && !s.late?.[p0]).sort((x, y) => x[1] - y[1]);
-    const cols = 12 + (mvOn ? 1 : 0) + (ad ? 1 : 0);
-    return cc.length ? `<tr class="offhd"><td colspan="${cols}">취소 ${cc.length}명 <small>신청했다가 취소한 사람 (선발·대기 모두)</small></td></tr>` + cc.map(([pid, t2]) => `<tr class="offrow"><td class="num seq"></td><td class="num">-</td><td class="stick">${esc(pname(pid))}</td><td></td><td class="muted">취소</td><td></td><td class="num muted">${fmtTS(t2)}</td>${mvOn ? "<td></td>" : ""}<td></td><td></td><td></td><td><b class="muted">${s.cancelW?.[pid] ? "대기 취소" : "취소"}</b></td><td></td>${ad ? "<td></td>" : ""}</tr>`).join("") : "";
+    const cols = 11 + (mvOn ? 1 : 0) + (ad ? 1 : 0);
+    return cc.length ? `<tr class="offhd"><td colspan="${cols}">취소 ${cc.length}명 <small>신청했다가 취소한 사람 (선발·대기 모두)</small></td></tr>` + cc.map(([pid, t2]) => `<tr class="offrow"><td class="num seq"></td><td class="num">-</td><td class="stick">${esc(pname(pid))}</td><td></td><td class="muted">취소</td><td class="num muted">${fmtTS(t2)}</td>${mvOn ? "<td></td>" : ""}<td></td><td></td><td></td><td><b class="muted">${s.cancelW?.[pid] ? "대기 취소" : "취소"}</b></td><td></td>${ad ? "<td></td>" : ""}</tr>`).join("") : "";
   })()}</tbody></table></div>`;
   const tip = ad && (canTier || canRm) ? `<p>🛠 운영진 도움말${ibm(`${canTier ? "순위 칸을 누르면 0~4순위를 직접 바꿀 수 있음(✎ 표시는 직접 바꾼 순위). " : ""}${canRm ? "“삭제”는 마감 후 취소(3순위) 기록 없이 명단에서 지움. 다음 경기 3순위로 남기려면 “마감 후 취소”를 쓰기." : ""}`)}</p>` : "";
   const prevB = c.base ? prevSessionId(s) : null;
@@ -11272,10 +11270,20 @@ const SYS_RULES = {
   sys_closing: { sys: "closing", ptype: "closing", kind: "event", event: "applyClose", offsetMin: -120, target: "unapplied", title: "⏰ 신청 마감 2시간 전", body: "{날짜} {시간} · {구장}\n아직 신청하지 않음." },
   sys_day: { sys: "day", ptype: "day", kind: "event", event: "match", offsetMin: -540, target: "sel", title: "⚽ 오늘 {시간} 경기가 있음", body: "{구장}\n공당 {공당} · 물당 {물당}" },
   sys_promote: { sys: "promote", ptype: "promote", kind: "trigger", trigger: "promote", title: "🎉 선발됨!", body: "{날짜} 경기 대기에서 선발로 올라감. 꼭 참석하기!" },
-  sys_captain: { sys: "captain", ptype: "captain", kind: "trigger", trigger: "captain", title: "👑 주장으로 지정됨", body: "{날짜} 경기 주장. 앱에서 드래프트에 참여하기." },
+  sys_captain: { sys: "captain", ptype: "captain", kind: "trigger", trigger: "captain", title: "Ⓒ 주장으로 지정됨", body: "{날짜} 경기 주장. 앱에서 드래프트에 참여하기." },
   sys_team: { sys: "team", ptype: "team", kind: "trigger", trigger: "team", title: "📣 팀 발표! 내 팀은 {팀}", body: "{날짜} 경기 · 주장 {주장}\n팀원 {팀원}" }
 };
 const TRIGGER_DESC = { promote: ["누군가 취소해서 대기에서 선발로 올라갔을 때", "올라간 회원 본인", "{날짜} {시간} {구장}"], captain: ["운영진이 주장으로 지정했을 때", "주장이 된 회원", "{날짜} {시간} {구장} {팀} {주장}"], team: ["드래프트가 끝났을 때", "각 팀원", "{날짜} {시간} {구장} {팀} {주장} {팀원}"] };
+async function fixCapRule() {
+  const t2 = S.rules?.sys_captain?.title;
+  if (!S.admin || S.capRuleFix || !t2?.includes("👑")) return;
+  S.capRuleFix = true;
+  try {
+    await S.store.update("pushRules/sys_captain", { title: t2.replaceAll("👑", "Ⓒ") });
+  } catch (e) {
+    console.warn(e);
+  }
+}
 async function seedSysRules() {
   if (S.sysSeeding || !S.rules || !S.admin) return;
   const miss = Object.keys(SYS_RULES).filter((id) => !S.rules[id]);

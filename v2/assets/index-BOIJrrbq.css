@@ -7208,8 +7208,8 @@ html.th-sk.th-sk.th-sk.th-sk.th-sk.th-sk.th-sk.th-sk.th-sk.th-sk.th-sk.th-sk.th-
 html body .rx-by.rx-by.rx-by>button[aria-selected=true]{background:var(--accent)!important;color:var(--accent-ink)!important}
 html.th-nx body .rx-by.rx-by.rx-by>button[aria-selected=true]{background:#B92B34!important;color:#fff!important}
 /* 주장 이력 */
-.aptbl button.capl{display:block;width:100%;margin:2px 0 -4px;padding:3px 0 5px;border:0;background:none;color:var(--ink);font:700 11px/1.3 var(--body);text-align:left;white-space:nowrap;letter-spacing:-.3px;cursor:pointer}
-.aptbl button.capl.no{color:var(--muted);font-weight:500}
+.aptbl button.capl,.atbl button.capl{display:block;width:100%;margin:2px 0 -4px;padding:3px 0 5px;border:0;background:none;color:var(--ink);font:700 11px/1.3 var(--body);text-align:left;white-space:nowrap;letter-spacing:-.3px;cursor:pointer}
+.aptbl button.capl.no,.atbl button.capl.no{color:var(--muted);font-weight:500}
 .caph{list-style:none;margin:0 0 12px;padding:0}
 .caph li{display:grid;grid-template-columns:minmax(0,1fr) auto 58px;align-items:center;gap:10px;padding:10px 2px;border-top:1px solid var(--line)}
 .caph li:first-child{border-top:0}
@@ -7219,3 +7219,9 @@ html.th-nx body .rx-by.rx-by.rx-by>button[aria-selected=true]{background:#B92B34
 @media (max-width:480px){table.grid.aptbl col.c-n{width:14%}table.grid.aptbl col.c-nm{width:26%}table.grid.aptbl col.c-t{width:26%}table.grid.aptbl col.c-r{width:16%}table.grid.aptbl col.c-s{width:18%}}
 @media (max-width:480px){table.grid.aptbl thead th:first-child{padding-left:2px;padding-right:0;overflow:visible;text-overflow:clip;letter-spacing:-.6px}}
 @media (min-width:1024px){.memwrap .attcell[data-act=caph]{padding:4px 7px;white-space:nowrap}.memwrap .attcell[data-act=caph] b{font-size:13px}.memwrap td:has(>.attcell[data-act=caph]){padding-left:4px;padding-right:4px}.memwrap .cell.w-memo{width:72px;min-width:0}}
+/* 주장 표시 C */
+html body .capc.capc.capc.capc{display:inline-flex!important;align-items:center;justify-content:center;flex:none;width:1.35em!important;height:1.35em!important;min-width:0!important;margin:0 .1em 0 0!important;padding:0!important;border:0!important;border-radius:.34em!important;background:#FFD21F!important;color:#131C2B!important;box-shadow:inset 0 0 0 1px rgba(19,28,43,.45);font:900 .9em/1 var(--body)!important;letter-spacing:0!important;text-shadow:none!important;opacity:1!important;vertical-align:0}
+html body .cp-crown .capc.capc.capc.capc{margin:0!important}
+.atbl button.capl{font-size:12px;margin:3px 0 -2px}
+.cappick .capl-s{display:block;margin-top:4px;font:700 11.5px/1.3 var(--body);color:inherit;white-space:nowrap}
+.cappick .capl-s.no{font-weight:500;opacity:.75}
