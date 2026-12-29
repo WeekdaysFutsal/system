@@ -33,7 +33,7 @@ function draftFly() { const snap = S.flySnap; S.flySnap = null; if (!snap || mat
 function liftBubbles() { let L = document.getElementById('bubLayer'); if (!L) { L = document.createElement('div'); L.id = 'bubLayer'; L.setAttribute('aria-live', 'polite'); document.body.appendChild(L) } L.innerHTML = ''; S.bubA = [];
   document.querySelectorAll('#app .bubble').forEach(b => { const a = b.parentElement; b.remove(); L.appendChild(b); S.bubA.push({ a, b }) }); placeBubbles() }
 function placeBubbles() { const vw = innerWidth, top0 = (document.querySelector('.appbar')?.offsetHeight || 0) + 4, placed = [];
-  (S.bubA || []).forEach(({ a, b }) => { if (!a.isConnected) { b.remove(); return } const r = a.getBoundingClientRect(); if (!r.width) { b.style.display = 'none'; return } b.style.display = '';
+  (S.bubA || []).forEach(({ a, b }) => { if (!a.isConnected) { b.remove(); return } let r = a.getBoundingClientRect(); if (!r.width && a.classList?.contains('hostbox')) r = document.querySelector('.dmroot .e-dhost')?.getBoundingClientRect() || r; /* 휴대폰 드래프트 방은 운영진 칸을 숨기므로 위쪽 「운영진 입장」 표시 아래에 띄움 */ if (!r.width) { b.style.display = 'none'; return } b.style.display = '';
     const w = b.offsetWidth, h = b.offsetHeight, cx = r.left + r.width / 2, left = Math.max(8, Math.min(vw - w - 8, cx - w / 2)); const toField = a.classList?.contains('hostbox') || !!a.closest?.('.tradehost'); let top = r.top - h - 10; const below = toField || top < top0; if (below) top = r.bottom + 10;
     for (let k = 0; k < 6; k++) { const hit = placed.find(q => left < q.l + q.w + 4 && left + w + 4 > q.l && top < q.t + q.h + 4 && top + h + 4 > q.t); if (!hit) break; top = below ? hit.t + hit.h + 6 : hit.t - h - 6 } placed.push({ l: left, t: top, w, h });
     b.classList.toggle('below', below); b.style.left = left + 'px'; b.style.top = top + 'px'; b.style.setProperty('--ax', Math.max(16, Math.min(w - 16, cx - left)) + 'px') }) }
@@ -121,7 +121,7 @@ function render() { { const t = S.sheet?.type; if (t === 'hcard') S.hcRet = null
   scheduleBubbles();
   saveNav(); vtBar(); fitRx();
   if (S.swAnim) { const tgt = document.querySelector('.homefit, .schfit, .dmroot') || document.querySelector('.wrap'); if (tgt) { tgt.classList.remove('sw-fromR', 'sw-fromL'); void tgt.offsetWidth; tgt.classList.add('sw-' + S.swAnim) } S.swAnim = '' }
-  const dmOn = !!document.querySelector('.dmroot, .homefit, .schfit'); document.body.classList.toggle('dm-on', dmOn); document.body.classList.toggle('e-dm', !!document.querySelector('.dmroot .e-dbar')); document.body.classList.toggle('hasmm', !!document.querySelector('.mmtab')); document.body.classList.toggle('pc1', isDesk() && !S.admin); /* PC 회원 화면: 세로 한 줄 */
+  const dmOn = !!document.querySelector('.dmroot, .homefit, .schfit'); document.body.classList.toggle('dm-on', dmOn); document.body.classList.toggle('e-dm', !!document.querySelector('.dmroot .e-dbar')); if (S.bubA?.length) placeBubbles(); /* 화면 배치가 정해진 뒤 말풍선 자리를 다시 맞춤 */ document.body.classList.toggle('hasmm', !!document.querySelector('.mmtab')); document.body.classList.toggle('pc1', isDesk() && !S.admin); /* PC 회원 화면: 세로 한 줄 */
   { const ab = document.querySelector('.appbar'); if (ab) document.documentElement.style.setProperty('--abh', ab.offsetHeight + 'px') }
   setNavb(); // 떠 있는 신청 바 위치 (아래 메뉴 바로 위)
   tick();
