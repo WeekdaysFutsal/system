@@ -7234,3 +7234,8 @@ html body .cp-crown .capc.capc.capc.capc{margin:0!important}
 /* 밝은 테마: 아래 단계 줄의 아직 안 끝난 항목 글씨가 흰색이라 안 보이던 것 */
 html.th-nw body .nb-left .nb-c.nb-c:not(.ok){color:#4B5565!important;background:#E3E7EE!important;border-color:#CBD2DD!important}
 html.th-nw body .hs-chips.hs-chips>span{background:rgba(17,24,39,.05);border-color:rgba(17,24,39,.14)}
+/* 홈 경기 카드: 신청자 목록 버튼 */
+.eg-aplast{display:flex;justify-content:flex-end;margin-top:10px}
+.eg-hero.eg-mcard:has(>.egm-body>.egm-team) .eg-aplast{grid-column:1/-1;margin:12px 0 0;position:relative;z-index:2}
+html.th-xmas.th-xmas body .eg-tile.info.off.off{opacity:1!important}
+html.th-xmas.th-xmas body .eg-tile.info.off.off :is(b,small,.eg-ti){color:var(--muted)!important;opacity:1!important}

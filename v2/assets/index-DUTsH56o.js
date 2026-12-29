@@ -190,7 +190,7 @@ function courtMs(s, c) {
 const recTeams = (n) => n >= 22 ? 4 : n >= 13 ? 3 : 2;
 const PAIRS = [["A", "B"], ["B", "C"], ["C", "A"]];
 const STAGES = [["apply", "신청"], ["captain", "주장"], ["draft", "드래프트"], ["trade", "밸런스 조정"], ["notice", "공지"], ["match", "경기"]];
-const APP_VERSION = "0.6.148";
+const APP_VERSION = "0.6.149";
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 };
 const PALETTE = CFG.colors || [{ name: "BLUE", color: "#1E46C8" }, { name: "BLACK", color: "#16181C" }, { name: "RED", color: "#D7263D" }, { name: "WHITE", color: "#F2F3F5" }, { name: "YELLOW", color: "#F5C518" }, { name: "GREEN", color: "#1E9E57" }];
 const NEUTRAL = { A: "#5B6573", B: "#8A939E", C: "#B3BAC4", D: "#4A5260" };
@@ -4812,6 +4812,7 @@ function viewSheet() {
   return h;
 }
 const CHANGELOG = [
+  ["0.6.149", "2026.12.29", ["홈 화면의 「신청자 N명」 버튼이 신청 마감 뒤에도 경기가 끝날 때까지 그대로 보임. 신청하지 않은 사람에게도 보임", "신청이 확정된 뒤에도 홈 카드에 내 신청 순번과 순위가 계속 보임", "주차 추첨 뒤 홈 카드에 당첨·미당첨을 글자로 표시"]],
   ["0.6.148", "2026.12.29", ["신청 현황에서 주장 정보를 뺌 (운영모드에서만 보임)", "[운영진] 팀·도우미의 주장 칸을 누르면 신청자 전원의 최근 주장 날짜와 횟수가 보임. 주장을 안 해 본 사람, 맡은 지 오래된 사람 순", "[운영진] 신청 확정 전에도 주장 고르는 창에 현재 선발된 신청자가 나오도록 고침", "[운영진] 밝은 테마에서 아래쪽 단계 줄 글씨가 안 보이던 것을 고침"]],
   ["0.6.147", "2026.12.29", ["주장 표시를 왕관에서 노란 C 아이콘으로 모두 바꿈 (화면, 채팅, 알림, 공지 이미지)", "[운영진] 신청자 명단의 이름 바로 아래에 최근 주장한 날과 횟수를 표시. 누르면 주장 이력이 열림", "[운영진] 주장을 고르는 창에도 최근 주장한 날과 횟수를 표시"]],
   ["0.6.146", "2026.12.28", ["신청자 목록과 회원 정보에서 최근 주장한 날과 횟수를 볼 수 있음. 누르면 주장 이력(날짜·팀·순위)이 보임"]],
@@ -6600,7 +6601,7 @@ function eExtraRows(s, sid) {
     const mine = s.park?.[me];
     const won = (s.parkWin || []).includes(me);
     if (s.parkDrawAt) {
-      if (mine?.car) h += eTile("", "", EG_RI.park, "주차", won ? "on" : "off");
+      if (mine?.car) h += eTile("", "", EG_RI.park, "주차", won ? "on" : "off", "", won ? "당첨" : participants(s).includes(me) ? "미당첨" : "추첨 제외");
     } else if (mine?.car) h += open ? eTile("parkcancel", s.date, EG_RI.park, "주차", "on", 'aria-pressed="true" aria-label="주차 신청 취소"') : eTile("", "", EG_RI.park, "주차", "on");
     else if (open) h += eTile("parkapply", s.date, EG_RI.park, "주차", "", 'aria-pressed="false" aria-label="주차 신청"');
   }
@@ -6633,7 +6634,14 @@ function eHero(s, sid, st, inner = "", o = {}) {
   const lab = o.lab || (isToday ? "TODAY" : "NEXT MATCH");
   return `<section class="gl eg-hero ${inner ? "eg-mcard" : ""} ${wx ? "has-wx" : ""}" aria-label="${isToday ? "오늘 경기" : "다음 경기"}">${wxLayer(wx)}${wx ? `<span class="eg-hero-tr">${wxChip(wx)}</span>` : ""}<span class="eg-lab">${lab}${s.no ? ` · ${s.no}회` : ""}</span>${big}<div class="eg-venue">${EG_PIN}<span><b>${esc(vMain)}</b>${vSub ? `<span>${esc(vSub)}</span>` : ""}</span></div>${inner ? `<div class="egm-body">${inner}</div>` : ""}</section>`;
 }
+function eListBtn(s, sid) {
+  return `<button class="eg-mini" data-act="applist" data-id="${sid}">신청자 <b class="tn">${appTotal(s)}</b>명 ›</button>`;
+}
 function eMatchBody(s, sid, st) {
+  const h = eMatchBody0(s, sid, st);
+  return ["soon", "done"].includes(st.k) || !appTotal(s) || h.includes('data-act="applist"') ? h : h + `<div class="eg-aplast">${eListBtn(s, sid)}</div>`;
+}
+function eMatchBody0(s, sid, st) {
   const me = myPid();
   const d = s.duty || {};
   if (["teams", "live"].includes(st.k) || s.draftStatus === "done" && st.k !== "done") {
@@ -6694,7 +6702,11 @@ function ePrev(before) {
 }
 const EG_RI = { ball: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m12 7.5 4 2.9-1.5 4.7h-5L8 10.4z"/><path d="M12 3v4.5M21 10l-5 .4M17.5 19.5l-3-4.4M6.5 19.5l3-4.4M3 10l5 .4"/></svg>', drink: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 2.5h5M10 2.5v3L7.5 9v11a1.5 1.5 0 0 0 1.5 1.5h6a1.5 1.5 0 0 0 1.5-1.5V9L14 5.5v-3"/><path d="M7.5 13h9"/></svg>', park: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M10 16.5v-9h3a2.75 2.75 0 0 1 0 5.5h-3"/></svg>' };
 function eState(s, sid, st) {
-  const a = applyState(s);
+  let a = applyState(s);
+  if (s.stage !== "apply" && ["in", "wait"].includes(a.k)) {
+    const r = classify(s).rows.find((x) => x.pid && x.pid === myPid());
+    if (r) a = { ...a, n: a.n || r.n, tier: r.tier, auto: !!r.auto };
+  }
   const c = appCounts(s);
   const cap = s.capacity || 0;
   if (st.k === "open" && !["in", "wait"].includes(a.k)) {
@@ -6708,7 +6720,7 @@ function eState(s, sid, st) {
     const w2 = a.k === "wait";
     const canC = st.k === "open" || w2 || (s.draftStatus || "ready") === "ready" && ["apply", "captain"].includes(s.stage) && st.k !== "done";
     const tier = a.tier != null && isBase(s) ? ` · <button class="tierlink" data-act="tierwhy">${TIER[a.tier]}</button>` : "";
-    return `<section class="gl eg-done ${w2 ? "wait" : ""}" aria-label="내 신청"><div class="eg-check" aria-hidden="true">${w2 ? `<span class="bc tn">${a.n}</span>` : '<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>'}</div><div class="eg-doneinfo"><span class="eg-st">${w2 ? "대기" : "선발"}</span><span class="tn">신청 ${a.n}번째${tier}</span><span>${st.k === "open" && s.applyClose ? `팀 발표 ${fmtDT(s.applyClose).replace(/ \d+:\d+$/, "")}` : w2 ? "자리가 나면 알림" : "팀 발표 대기"}</span></div><div class="eg-doneact"><button class="eg-mini" data-act="applist" data-id="${sid}">신청자 <b class="tn">${appTotal(s)}</b>명 ›</button>${canC ? `<button class="eg-mini danger" data-act="applycancel" data-id="${sid}">${w2 ? "대기 취소" : st.k === "open" ? "신청 취소" : "참가 취소"}</button>` : ""}</div></section>
+    return `<section class="gl eg-done ${w2 ? "wait" : ""}" aria-label="내 신청"><div class="eg-check" aria-hidden="true">${w2 ? `<span class="bc tn">${a.n}</span>` : '<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>'}</div><div class="eg-doneinfo"><span class="eg-st">${w2 ? "대기" : "선발"}</span><span class="tn">신청 ${a.n}번째${tier}</span><span>${st.k === "open" && s.applyClose ? `팀 발표 ${fmtDT(s.applyClose).replace(/ \d+:\d+$/, "")}` : w2 ? "자리가 나면 알림" : "팀 발표 대기"}</span></div><div class="eg-doneact">${eListBtn(s, sid)}${canC ? `<button class="eg-mini danger" data-act="applycancel" data-id="${sid}">${w2 ? "대기 취소" : st.k === "open" ? "신청 취소" : "참가 취소"}</button>` : ""}</div></section>
 ${canC && !w2 ? '<p class="np-warn">마감 후 취소 시 다음 경기 신청 순위 맨 뒤</p>' : ""}${eExtraRows(s, sid)}`;
   }
   if (["teams", "live"].includes(st.k) || s.draftStatus === "done" && st.k !== "done") {
