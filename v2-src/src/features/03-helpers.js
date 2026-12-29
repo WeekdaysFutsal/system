@@ -64,6 +64,8 @@ function markDark(root) { if (!root || root.nodeType !== 1) return; const els = 
 (() => { const go = () => { const app = document.getElementById('app'); if (!app) return setTimeout(go, 50); markDark(app);
   new MutationObserver(ms => { for (const m of ms) { if (m.type === 'attributes') markDark(m.target); else m.addedNodes.forEach(markDark) } }).observe(app, { childList: true, subtree: true, attributes: true, attributeFilter: ['style'] }) }; go() })();
 function bib(c) { return `<span class="bib" style="background:${c}"></span>` }
+/* 주장 표시: 캡틴 완장처럼 노란 바탕에 C */
+const CAPC = '<span class="capc" role="img" aria-label="주장">C</span>';
 function tag(t) { return `<span class="teamtag" style="background:${t.color};color:${inkOn(t.color)}">${esc(t.name)}</span>` }
 function timing(s) { const t = s?.timingV === 2 ? (s.timing || {}) : {}; return { ...DEF_TIMING, ...t, rest: 0 } } // 이전에 저장된 경기별 시간은 무시하고 새 기본값 사용
 function cur() { return S.sid ? S.sessions[S.sid] : null }

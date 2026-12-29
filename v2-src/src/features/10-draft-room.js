@@ -169,7 +169,7 @@ async function openRoom() {
     room: { open: true, ...Object.fromEntries(KEYS.map(k => [k, { in: !!s.room?.[k]?.in }])), admin: { in: true, name: S.me || '운영진', at: Date.now() } }, teams: Object.fromEntries(KEYS.map(k => [k, { players: [], colorName: null }])) }));
   if (ok) { sysChat('드래프트 대기 중… 주장님들 입장하기!'); S.step = 'draft'; render() }
 }
-async function joinRoom(k) { const s = cur(); if (myTeam(s) !== k) return; if (await w(() => S.store.update(sp(S.sid), { [`room.${k}`]: { in: true, at: Date.now() } }))) sysChat(`👑 ${pname(s.captains[k])} 주장 입장`) }
+async function joinRoom(k) { const s = cur(); if (myTeam(s) !== k) return; if (await w(() => S.store.update(sp(S.sid), { [`room.${k}`]: { in: true, at: Date.now() } }))) sysChat(`Ⓒ ${pname(s.captains[k])} 주장 입장`) }
 async function leaveRoom() {
   const s = cur(); const k = myTeam(s);
   if (k && s.room?.[k]?.in) { await w(() => S.store.update(sp(S.sid), { [`room.${k}`]: { in: false, at: Date.now() } })); sysChat(`${pname(s.captains[k])} 주장이 나감`) }
@@ -203,12 +203,12 @@ async function resetOrder() {
 // 드래프트가 시작되면(사다리로 순번이 정해지면) 마스터 쪽에 알림을 보내요. 같은 경기는 한 번만
 const DRAFT_WATCH = () => [MASTER_PID, Object.keys(S.players).find(id => nhash(S.players[id]?.name) === '1i6o2ep')].filter(Boolean);
 async function draftStartPush(s) { try { if (!s?.date || s.draftPushAt) return; const pids = DRAFT_WATCH(); if (!pids.length) return;
-  await queuePush({ type: 'notice', title: '👑 드래프트 시작', body: `${fmtDate(s.date)} 경기 드래프트가 시작됨. (${TK(s).map(k => team(s, k).name).join(' · ')})`, target: 'pids', pids, sid: s.date });
+  await queuePush({ type: 'notice', title: 'Ⓒ 드래프트 시작', body: `${fmtDate(s.date)} 경기 드래프트가 시작됨. (${TK(s).map(k => team(s, k).name).join(' · ')})`, target: 'pids', pids, sid: s.date });
   await S.store.update(sp(s.date), { draftPushAt: Date.now() }) } catch (e) { console.warn('draft push', e) } }
 // 마스터 계정에는 드래프트 진행도 알려요: 2명 뽑힐 때마다(마지막 홀수 1명 포함) · 드래프트 확정 뒤 팀 결과
 async function draftPickPush(n, last, picks) { try { if (n % 2 && !last) return; const s = cur(); const P = (picks || s.picks || []).slice(0, n).slice(n % 2 ? -1 : -2);
-  if (!P.length) return; await queuePush({ type: 'notice', title: `👑 드래프트 ${n}순위까지`, body: P.map((x, i) => `${n - P.length + i + 1}순위 ${team(s, x.t).name}: ${pname(x.p)}`).join('\n') + (last ? '\n모든 선수 배치 완료 · 운영진 확정 대기' : ''), target: 'pids', pids: [MASTER_PID], sid: s.date }) } catch (e) { console.warn('draft push', e) } }
-async function draftDonePush(s) { try { await queuePush({ type: 'notice', title: '👑 드래프트 완료 · 팀 결과', body: `${fmtDate(s.date)} 경기\n` + TK(s).map(k => `${team(s, k).name}: ${pickOrder(s, k).length ? [pname(s.captains?.[k]) + '(C)', ...pickOrder(s, k).map(pname)].join(', ') : pname(s.captains?.[k])}`).join('\n'), target: 'pids', pids: [MASTER_PID], sid: s.date }) } catch (e) { console.warn('draft push', e) } }
+  if (!P.length) return; await queuePush({ type: 'notice', title: `Ⓒ 드래프트 ${n}순위까지`, body: P.map((x, i) => `${n - P.length + i + 1}순위 ${team(s, x.t).name}: ${pname(x.p)}`).join('\n') + (last ? '\n모든 선수 배치 완료 · 운영진 확정 대기' : ''), target: 'pids', pids: [MASTER_PID], sid: s.date }) } catch (e) { console.warn('draft push', e) } }
+async function draftDonePush(s) { try { await queuePush({ type: 'notice', title: 'Ⓒ 드래프트 완료 · 팀 결과', body: `${fmtDate(s.date)} 경기\n` + TK(s).map(k => `${team(s, k).name}: ${pickOrder(s, k).length ? [pname(s.captains?.[k]) + '(C)', ...pickOrder(s, k).map(pname)].join(', ') : pname(s.captains?.[k])}`).join('\n'), target: 'pids', pids: [MASTER_PID], sid: s.date }) } catch (e) { console.warn('draft push', e) } }
 async function runLadder() {
   const s = cur(); if (!allPicked(s)) { toast('팀 색을 먼저 모두 정하기.'); return }
   if (joinedCount(s) < TK(s).length && !confirm('아직 모든 주장이 입장하지 않음. 그래도 사다리를 탈까요?')) return;
@@ -241,7 +241,7 @@ async function finishDraft() { if (!needAdmin()) return; const s = cur(); if (!a
 function myUid() { return load('uid', null) || (() => { const u = Math.random().toString(36).slice(2, 10); save('uid', u); return u })() }
 function chatMsgs() { const uid = myUid();
   return `<div class="msgs" aria-live="polite">${S.chat.length ? S.chat.map(m => m.uid === 'sys' ? `<div class="msg sys"><div class="b">${esc(m.text)}</div></div>` :
-    `<div class="msg ${m.uid === uid ? 'me' : ''}"><div class="n">${m.team ? '👑 ' : m.admin ? '🛡️ ' : ''}${esc(m.name)}${m.team ? ` (${esc(team(cur(), m.team).name)} 주장)` : m.admin && m.name !== '운영진' ? ' (운영진)' : ''}<time>${new Date(m.at).toTimeString().slice(0, 5)}</time></div><div class="b">${esc(m.text)}</div></div>`).join('') : '<p class="empty">아직 메시지가 없음.</p>'}</div>` }
+    `<div class="msg ${m.uid === uid ? 'me' : ''}"><div class="n">${m.team ? CAPC + ' ' : m.admin ? '🛡️ ' : ''}${esc(m.name)}${m.team ? ` (${esc(team(cur(), m.team).name)} 주장)` : m.admin && m.name !== '운영진' ? ' (운영진)' : ''}<time>${new Date(m.at).toTimeString().slice(0, 5)}</time></div><div class="b">${esc(m.text)}</div></div>`).join('') : '<p class="empty">아직 메시지가 없음.</p>'}</div>` }
 function chatLines() {
   const uid = myUid(); const c = cur(); const list = S.chat.slice(-60);
   if (!list.length) return '<p class="cl-empty">아직 메시지가 없음. 첫 메시지를 남겨 보기.</p>';
@@ -340,7 +340,7 @@ function viewSheet() {
   const sh = S.sheet; let h = `<div class="scrim" data-act="closesheet"><div class="sheet${sh.type === 'stltbl' ? ' wide' : ''}" role="dialog" aria-modal="true" data-stop><div class="grab"></div>`;
   if (sh.type === 'adminpin') h += `<h4>운영모드</h4><p>운영진 비밀번호를 입력하기.</p><div class="panel"><div class="field"><label for="ap-pin">비밀번호</label><input id="ap-pin" class="inp pin" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off" placeholder="••••"></div></div><div class="row" style="margin-top:12px"><button class="btn primary cta" data-act="adminpinok">운영모드 들어가기</button></div>`;
   else if (sh.type === 'cappop') { const s = S.sessions[sh.sid]; const k = myTeam(s);
-    h += `<div class="cappop"><div class="cp-crown">👑</div><h4>${esc(pname(myPid()))} 님, 주장으로 지정됨!</h4><p>${fmtDate(sh.sid)} ${esc(s.time || '')} 경기의 <b>${esc(team(s, k).name)}</b> 주장.<br>${s.room?.open ? (s.draftStatus === 'live' ? '드래프트 진행 중… 지금 입장하기.' : '드래프트 대기 중… 지금 입장하기.') : '운영진이 드래프트 방을 열면 팀원을 선정함.'}</p><button class="btn primary block cta" data-act="gocap" data-id="${sh.sid}">팀 선정 화면으로 가기</button></div>` }
+    h += `<div class="cappop"><div class="cp-crown">${CAPC}</div><h4>${esc(pname(myPid()))} 님, 주장으로 지정됨!</h4><p>${fmtDate(sh.sid)} ${esc(s.time || '')} 경기의 <b>${esc(team(s, k).name)}</b> 주장.<br>${s.room?.open ? (s.draftStatus === 'live' ? '드래프트 진행 중… 지금 입장하기.' : '드래프트 대기 중… 지금 입장하기.') : '운영진이 드래프트 방을 열면 팀원을 선정함.'}</p><button class="btn primary block cta" data-act="gocap" data-id="${sh.sid}">팀 선정 화면으로 가기</button></div>` }
   else if (sh.type === 'import') h += importSheet();
   else if (sh.type === 'attimp') h += attImpSheet();
   else if (sh.type === 'attp') h += attPersonSheet(sh.id);
@@ -407,14 +407,15 @@ function viewSheet() {
     <div class="field"><label>메모<input id="ma-memo" class="inp" type="text"></label></div></div><div class="row" style="margin-top:12px"><button class="btn primary" data-act="maddgo">추가</button></div>`;
   else if (sh.type === 'mbulk') h += `<h4>명단 붙여넣기${ib(`한 줄에 한 명씩 "이름 생년월일" 또는 "이름 연락처" 형식으로 붙여넣기(예: 김환석 890331, 나강일 90). 생년월일·연락처는 없어도 되고, 게스트는 이름 뒤에 (게)를 붙임. 이미 있는 이름은 정보만 보탬. 회원 명단에 있는 사람만 앱에 로그인할 수 있음.`)}</h4>
     <textarea id="mb-txt" class="inp" style="min-height:180px" placeholder="김민혁 010-1234-5678&#10;이도형 01023456789&#10;배기문(게)"></textarea><div class="row" style="margin-top:12px"><button class="btn primary" data-act="mbulkgo">등록</button></div>`;
-  else if (sh.type === 'capslot') { const s = cur(); const taken = KEYS.filter(k => k !== sh.k).map(k => s.captains?.[k]);
-    h += `<h4>${esc(team(s, sh.k).name)} 주장</h4><p>신청자 중에서 고르기.</p><div class="pick">${byName(s.applicants || []).map(id => `<button class="${s.captains?.[sh.k] === id ? 'cur' : ''}" data-act="pickcap" data-id="${id}" ${taken.includes(id) ? 'disabled' : ''}>${esc(pname(id))}</button>`).join('')}${s.captains?.[sh.k] ? '<button class="alt" data-act="pickcap" data-id="">선택 취소</button>' : ''}</div>` }
+  else if (sh.type === 'capslot') { const s = cur(), CM = capMap(); const taken = KEYS.filter(k => k !== sh.k).map(k => s.captains?.[k]);
+    h += `<h4>${esc(team(s, sh.k).name)} 주장</h4><p>신청자 중에서 고르기. 이름 아래 C 표시는 최근 주장한 날과 횟수.</p><div class="pick cappick">${byName(s.applicants || []).map(id => `<button class="${s.captains?.[sh.k] === id ? 'cur' : ''}" data-act="pickcap" data-id="${id}" ${taken.includes(id) ? 'disabled' : ''}>${esc(pname(id))}<small class="capl-s${CM[id] ? '' : ' no'}">${capTxt(CM[id])}</small></button>`).join('')}${s.captains?.[sh.k] ? '<button class="alt" data-act="pickcap" data-id="">선택 취소</button>' : ''}</div>` }
   else if (sh.type === 'goal') { const m = M(sh.match); const s = S.sessions[m.session]; const t = team(s, sh.team); const ps = teamPlayers(s, sh.team); const ci = clockInfo(m);
-    if (sh.step === 'scorer') h += `<h4>${esc(t.name)} 골! 누가 넣었나요?</h4><p>${esc(ci.label)} ${esc(ci.time)} 시점으로 기록됨.</p><div class="pick">${ps.map(id => `<button data-act="pickscorer" data-id="${id}">${captainOf(s, sh.team) === id ? '👑 ' : ''}${esc(pname(id))}</button>`).join('')}<button class="alt" data-act="pickscorer" data-id="">선수 미지정</button><button class="alt" data-act="pickog">상대 자책골</button></div>`;
+    if (sh.step === 'scorer') h += `<h4>${esc(t.name)} 골! 누가 넣었나요?</h4><p>${esc(ci.label)} ${esc(ci.time)} 시점으로 기록됨.</p><div class="pick">${ps.map(id => `<button data-act="pickscorer" data-id="${id}">${captainOf(s, sh.team) === id ? CAPC + ' ' : ''}${esc(pname(id))}</button>`).join('')}<button class="alt" data-act="pickscorer" data-id="">선수 미지정</button><button class="alt" data-act="pickog">상대 자책골</button></div>`;
     else h += `<h4>도움은 누가 했나요?</h4><p>득점 ${esc(pname(sh.scorer))}</p><div class="pick">${ps.filter(id => id !== sh.scorer).map(id => `<button data-act="pickassist" data-id="${id}">${esc(pname(id))}</button>`).join('')}<button class="alt" data-act="pickassist" data-id="">도움 없음</button></div>` }
   h += `<div class="row" style="margin-top:14px"><button class="btn" data-act="closesheet">닫기</button></div></div></div>`; return h;
 }
 const CHANGELOG = [
+  ['0.6.147', '2026.12.29', ['주장 표시를 왕관에서 노란 C 아이콘으로 모두 바꿈 (화면, 채팅, 알림, 공지 이미지)', '[운영진] 신청자 명단의 이름 바로 아래에 최근 주장한 날과 횟수를 표시. 누르면 주장 이력이 열림', '[운영진] 주장을 고르는 창에도 최근 주장한 날과 횟수를 표시']],
   ['0.6.146', '2026.12.28', ['신청자 목록과 회원 정보에서 최근 주장한 날과 횟수를 볼 수 있음. 누르면 주장 이력(날짜·팀·순위)이 보임']],
   ['0.6.145', '2026.12.24', ['신청 단계로 되돌린 경기에서 먼저 신청한 사람의 신청 시각과 순번이 안 보이던 문제 수정']],
   ['0.6.144', '2026.12.24', ['신청 마감 전에 「신청 확정 · 팀·도우미로」나 「드래프트 방 열기」를 누르면 경고창을 먼저 띄우고, 확인하면 진행']],
@@ -767,7 +768,7 @@ const CHANGELOG = [
   ['0.21.60', '2026.10.20', ['주차 추첨, 공당·물당, 신청자 관리, 달력 등 배경과 글씨색이 비슷해 잘 안 보이던 곳을 모두 찾아 글씨가 잘 보이게 고침 (특히 다크 모드)']],
   ['0.21.57', '2026.10.19', ['신청 현황 명단에서 선발자와 대기자를 확실히 나눠 보여줌. 선발은 초록, 대기는 회색으로 표시하고 그 사이에 \'여기까지 선발\' 구분선을 넣음']],
   ['0.21.56', '2026.10.19', ['홈 경기 카드의 \'신청 현황 보기\'를 노란 버튼으로 바꿔 더 눈에 띄게 함']],
-  ['0.21.55', '2026.10.16', ['드래프트 중에도 아래 메뉴가 바뀌지 않고 항상 홈·일정·경기모드·경기결과·내 정보로 고정됨. 드래프트 방은 오른쪽 위 버튼으로 들어감 (주장 👑 드래프트, 참관자 👀 참관)']],
+  ['0.21.55', '2026.10.16', ['드래프트 중에도 아래 메뉴가 바뀌지 않고 항상 홈·일정·경기모드·경기결과·내 정보로 고정됨. 드래프트 방은 오른쪽 위 버튼으로 들어감 (주장 Ⓒ 드래프트, 참관자 👀 참관)']],
   ['0.21.54', '2026.10.16', ['차례가 넘어갈 때 축구공이 땅을 차고 포물선으로 날아가 다음 팀 카드 가운데에 착지한 뒤 다시 통통 튀도록 자연스럽게 바꿈', '드래프트 화면 위쪽의 단계·주장 정보 바를 없애고 그만큼 축구장과 카드를 여유롭게 배치함']],
   ['0.21.53', '2026.10.16', ['차례 표시 NOW 대신, 차례인 팀 카드 위에서 축구공이 통통 튐. 차례가 넘어가면 공이 다음 팀으로 패스됨']],
   ['0.21.52', '2026.10.16', ['드래프트 중 축구장 안의 검은 박스를 없애서 순번·선수 목록·선택 버튼이 축구장 위에 바로 보임']],
@@ -778,7 +779,7 @@ const CHANGELOG = [
   ['0.21.47', '2026.10.16', ['PC 드래프트 화면에서 주장 카드에 들어간 선수 이름을 크게 키움. 유니폼 위로 넘쳐도 테두리 글씨라 잘 보임']],
   ['0.21.46', '2026.10.16', ['드래프트 선수 아이콘을 머리 없는 반팔 유니폼 모양으로 단순하게 바꿈. 안 뽑힌 선수는 흰 유니폼, 뽑히면 팀색 유니폼', '이름이 길어도 잘리지 않게 글자 크기가 자동으로 맞춰짐']],
   ['0.21.45', '2026.10.16', ['드래프트 선수 아이콘을 사람 상반신 모양으로 바꾸고, 뽑히면 팀색 훈련 조끼를 입음. 남은 인원에 맞춰 축구장을 꽉 채우는 크기로 보임', '확정된 지명 되돌리기는 운영진만 할 수 있음', '축구장 위에 운영진 박스를 주장 카드처럼 두고, 그 안에 되돌리기·확정·진행 메뉴 버튼을 몸', '마지막 선수가 배치돼도 자동으로 넘어가지 않고 그대로 멈춤. 운영진이 드래프트 확정을 눌러야 끝나요']],
-  ['0.21.44', '2026.10.16', ['주장으로 지정되면 주장 코드 없이 내 이름으로 로그인만 해도 화면 위에 👑 드래프트 입장 버튼이 보임', '띄어쓰기 등으로 이름이 조금 달라도 같은 사람이면 주장으로 알아봄']],
+  ['0.21.44', '2026.10.16', ['주장으로 지정되면 주장 코드 없이 내 이름으로 로그인만 해도 화면 위에 Ⓒ 드래프트 입장 버튼이 보임', '띄어쓰기 등으로 이름이 조금 달라도 같은 사람이면 주장으로 알아봄']],
   ['0.21.43', '2026.10.16', ['드래프트 이름표가 사람 상체 모양으로 바뀌고 몸통에 이름이 적힘. 팀에 뽑히면 그 팀 색 조끼를 입은 모습으로 바뀜']],
   ['0.21.42', '2026.10.16', ['[운영진] 회원 관리에 같은 이름 회원이 있으면 "한 사람으로 합치기"가 뜸. 신청·팀·경기 기록·골/도움·연락처·로그인 비밀번호까지 한 사람으로 합쳐짐', '앞으로는 띄어쓰기나 (게) 표시만 다른 이름도 같은 회원으로 찾아서 중복이 생기지 않음']],
   ['0.21.41', '2026.10.16', ['[운영진] 드래프트가 끝난 뒤 "드래프트 다시하기"로 주장·팀 색은 그대로 두고 순번 정하기부터 다시 할 수 있음', '[운영진] 월간 일정표 화면을 팀 공지 화면과 같은 배치(왼쪽 입력·시안·글꼴, 오른쪽 미리보기)로 맞춤']],

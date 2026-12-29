@@ -11,9 +11,11 @@ const SYS_RULES = {
   sys_closing: { sys: 'closing', ptype: 'closing', kind: 'event', event: 'applyClose', offsetMin: -120, target: 'unapplied', title: '⏰ 신청 마감 2시간 전', body: '{날짜} {시간} · {구장}\n아직 신청하지 않음.' },
   sys_day: { sys: 'day', ptype: 'day', kind: 'event', event: 'match', offsetMin: -540, target: 'sel', title: '⚽ 오늘 {시간} 경기가 있음', body: '{구장}\n공당 {공당} · 물당 {물당}' },
   sys_promote: { sys: 'promote', ptype: 'promote', kind: 'trigger', trigger: 'promote', title: '🎉 선발됨!', body: '{날짜} 경기 대기에서 선발로 올라감. 꼭 참석하기!' },
-  sys_captain: { sys: 'captain', ptype: 'captain', kind: 'trigger', trigger: 'captain', title: '👑 주장으로 지정됨', body: '{날짜} 경기 주장. 앱에서 드래프트에 참여하기.' },
+  sys_captain: { sys: 'captain', ptype: 'captain', kind: 'trigger', trigger: 'captain', title: 'Ⓒ 주장으로 지정됨', body: '{날짜} 경기 주장. 앱에서 드래프트에 참여하기.' },
   sys_team: { sys: 'team', ptype: 'team', kind: 'trigger', trigger: 'team', title: '📣 팀 발표! 내 팀은 {팀}', body: '{날짜} 경기 · 주장 {주장}\n팀원 {팀원}' } };
 const TRIGGER_DESC = { promote: ['누군가 취소해서 대기에서 선발로 올라갔을 때', '올라간 회원 본인', '{날짜} {시간} {구장}'], captain: ['운영진이 주장으로 지정했을 때', '주장이 된 회원', '{날짜} {시간} {구장} {팀} {주장}'], team: ['드래프트가 끝났을 때', '각 팀원', '{날짜} {시간} {구장} {팀} {주장} {팀원}'] };
+// 저장된 주장 지정 알림 제목의 왕관을 C로 한 번만 바꿈 (문구는 그대로)
+async function fixCapRule() { const t = S.rules?.sys_captain?.title; if (!S.admin || S.capRuleFix || !t?.includes('👑')) return; S.capRuleFix = true; try { await S.store.update('pushRules/sys_captain', { title: t.replaceAll('👑', 'Ⓒ') }) } catch (e) { console.warn(e) } }
 async function seedSysRules() { if (S.sysSeeding || !S.rules || !S.admin) return; const miss = Object.keys(SYS_RULES).filter(id => !S.rules[id]); if (!miss.length) return; S.sysSeeding = true;
   try { for (const id of miss) { const def = SYS_RULES[id]; const sentFor = {}; if (def.kind === 'event') Object.entries(S.sessions).forEach(([sid, x]) => { const n = x.notified || {}; if (n[def.sys]) sentFor[sid] = n[def.sys] });
       await S.store.set('pushRules/' + id, { ...def, on: true, sentFor, createdAt: 1 }) } } catch (e) { console.warn(e) } S.sysSeeding = false }

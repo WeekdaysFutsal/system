@@ -156,7 +156,7 @@ function draftSteps(s, act = '', extra = '') { const k = s.draftStatus === 'done
   return `<section class="mdraft"><div class="mdr-top">${k < 2 ? '<span class="dot"></span>' : ''}<b>${L[k][1]}</b>${act}</div>
     <ol class="mdr-steps">${L.map(([n], i) => `<li class="${i < k ? 'done' : i === k ? 'now' : ''}"><i></i><span>${n}</span></li>`).join('')}</ol>
     <p class="mdr-note">${note}</p>${extra}${dutyTiles(s)}</section>` }
-function capsLine(s) { if (!teamsPublic(s) && !canDraftView(s)) return ''; const ks = TK(s); if (!ks.some(k => s.captains?.[k])) return ''; const me = myPid(); return `<div class="cap-tiles" style="--n:${ks.length}">${ks.map(k => { const c = s.captains?.[k]; return `<div class="mdr-t cap-t ${c && c === me ? 'mine' : ''}"><span class="mdr-h">${tag(team(s, k))}</span><span class="mdr-n">${c ? `<i class="${c === me ? 'me' : ''}">👑 ${esc(pname(c))}</i>` : '<em>미정</em>'}</span></div>` }).join('')}</div>` }
+function capsLine(s) { if (!teamsPublic(s) && !canDraftView(s)) return ''; const ks = TK(s); if (!ks.some(k => s.captains?.[k])) return ''; const me = myPid(); return `<div class="cap-tiles" style="--n:${ks.length}">${ks.map(k => { const c = s.captains?.[k]; return `<div class="mdr-t cap-t ${c && c === me ? 'mine' : ''}"><span class="mdr-h">${tag(team(s, k))}</span><span class="mdr-n">${c ? `<i class="${c === me ? 'me' : ''}">${CAPC} ${esc(pname(c))}</i>` : '<em>미정</em>'}</span></div>` }).join('')}</div>` }
 
 function calEvent(id) { const s = S.sessions[id] || {}; const st = new Date(`${id}T${s.time || '21:00'}:00+09:00`), en = new Date(st.getTime() + 2 * 3600e3);
   const z = d => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, ''); const club = CFG.club?.short || 'WF';

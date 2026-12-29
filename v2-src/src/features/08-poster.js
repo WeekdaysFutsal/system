@@ -2,7 +2,7 @@
 let EMBLEM = null; function emblem() { if (EMBLEM) return Promise.resolve(EMBLEM); return new Promise(r => { const i = new Image(); i.onload = () => { EMBLEM = i; r(i) }; i.onerror = () => r(null); i.src = EMBLEM_SRC }) }
 function rr(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath() }
 function fitFont(g, text, font, size, maxW) { let s = size; g.font = font.replace('{s}', s); while (g.measureText(text).width > maxW && s > 10) { s -= 2; g.font = font.replace('{s}', s) } return s }
-function crown(g, x, y, s) { g.save(); g.fillStyle = '#FFC61A'; g.strokeStyle = '#8A5A00'; g.lineWidth = 2; g.beginPath(); g.moveTo(x, y + s * .78); g.lineTo(x, y + s * .22); g.lineTo(x + s * .27, y + s * .5); g.lineTo(x + s * .5, y); g.lineTo(x + s * .73, y + s * .5); g.lineTo(x + s, y + s * .22); g.lineTo(x + s, y + s * .78); g.closePath(); g.fill(); g.stroke(); g.fillRect(x, y + s * .84, s, s * .16); g.strokeRect(x, y + s * .84, s, s * .16); g.restore() }
+function capMark(g, x, y, s) { g.save(); rr(g, x, y, s, s, s * .24); g.fillStyle = '#FFD21F'; g.fill(); g.lineWidth = Math.max(1.5, s * .06); g.strokeStyle = '#131C2B'; g.stroke(); g.fillStyle = '#131C2B'; g.font = `800 ${s * .74}px Pretendard, Arial, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; const m = g.measureText('C'); g.fillText('C', x + s / 2, y + s / 2 + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2); g.restore() }
 function badge(g, img, cx, cy, r) { g.save(); g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.fillStyle = '#fff'; g.fill(); g.lineWidth = Math.max(2, r * .08); g.strokeStyle = '#000'; g.stroke(); if (img) { g.clip(); g.drawImage(img, cx - r * .92, cy - r * .92, r * 1.84, r * 1.84) } g.restore() }
 /* ───────── poster fonts (full Korean glyph sets) ───────── */
 const FONT_FILES = [
@@ -109,7 +109,7 @@ async function drawPoster(s, theme, font) {
     const nameCol = T.card === 'solid' ? ink : T.name; g.fillStyle = nameCol;
     const avail = bot - top - 190, step = Math.min(84, avail / rows), fs = Math.min(50, step * .66); g.textAlign = 'center';
     lists[i].forEach((pid, j) => { const nm = pname(pid); const y = top + 190 + step * j + step * .62; const f = fitFont(g, nm, `{s}px ${KR}`, fs, cwid - 70); g.fillText(nm, x0 + cwid / 2 - (j === 0 ? 18 : 0), y);
-      if (j === 0 && captainOf(s, k) === pid) { const nw = g.measureText(nm).width; crown(g, x0 + cwid / 2 - 18 + nw / 2 + 10, y - f * .78, f * .8) }
+      if (j === 0 && captainOf(s, k) === pid) { const nw = g.measureText(nm).width; capMark(g, x0 + cwid / 2 - 18 + nw / 2 + 10, y - f * .78, f * .8) }
       if (T.card !== 'solid' && j < lists[i].length - 1) { g.fillStyle = light ? '#EEF1F6' : 'rgba(127,140,170,.18)'; g.fillRect(x0 + 30, top + 190 + step * (j + 1), cwid - 60, 2); g.fillStyle = nameCol } });
   });
   // info bar
@@ -166,7 +166,7 @@ function alpha(h, a) { const p = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 
 function namesGrid(g, list, cap, x, y, w, h, cols, font, ink, maxFs, top) { const rows = Math.max(1, Math.ceil(list.length / cols)); const cw = w / cols, rh = Math.min(h / rows, maxFs * 1.7); const fs0 = Math.min(maxFs, rh * .62);
   g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = ink;
   list.forEach((pid, i) => { const r = Math.floor(i / cols), c = i % cols; const cx = x + cw * c + cw / 2, cy = y + rh * r + rh / 2 + (top ? 0 : (h - rh * rows) / 2); const nm = pname(pid); const f = fitFont(g, nm, font, fs0, cw - (pid === cap ? 46 : 14)); g.fillText(nm, cx - (pid === cap ? 16 : 0), cy);
-    if (pid === cap) { const nw = g.measureText(nm).width; crown(g, cx - 16 + nw / 2 + 8, cy - f * .55, f * .74) } });
+    if (pid === cap) { const nw = g.measureText(nm).width; capMark(g, cx - 16 + nw / 2 + 8, cy - f * .55, f * .74) } });
   g.textBaseline = 'alphabetic' }
 // 공지 이미지의 도우미 줄: 구장 예약 · 공당 · 물당(물품) · 주차(자리가 있을 때)
 function dutyList(s) { const ok = ids => (ids || []).filter(p => p && S.players[p]); return [['예약', ok(s.p0)], ['공당', ok(s.duty?.ball)], ['물당', ok(s.duty?.drink)], ...(parkN(s) ? [['주차', ok(s.parkWin)]] : [])] }
