@@ -190,7 +190,7 @@ function courtMs(s, c) {
 const recTeams = (n) => n >= 22 ? 4 : n >= 13 ? 3 : 2;
 const PAIRS = [["A", "B"], ["B", "C"], ["C", "A"]];
 const STAGES = [["apply", "신청"], ["captain", "주장"], ["draft", "드래프트"], ["trade", "밸런스 조정"], ["notice", "공지"], ["match", "경기"]];
-const APP_VERSION = "0.6.152";
+const APP_VERSION = "0.6.153";
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 };
 const PALETTE = CFG.colors || [{ name: "BLUE", color: "#1E46C8" }, { name: "BLACK", color: "#16181C" }, { name: "RED", color: "#D7263D" }, { name: "WHITE", color: "#F2F3F5" }, { name: "YELLOW", color: "#F5C518" }, { name: "GREEN", color: "#1E9E57" }];
 const NEUTRAL = { A: "#5B6573", B: "#8A939E", C: "#B3BAC4", D: "#4A5260" };
@@ -4815,6 +4815,7 @@ function viewSheet() {
   return h;
 }
 const CHANGELOG = [
+  ["0.6.153", "2026.12.30", ["기록 화면 위쪽 1~3위 카드: 색과 높이가 실제 순위를 따름. 공동 1위는 둘 다 금색으로 보임"]],
   ["0.6.152", "2026.12.30", ["휴대폰에서 알림이 차단돼 ON이 안 켜질 때, 내 휴대폰에 맞는 푸는 방법을 팝업으로 알려 줘요", "설정에서 허용하고 앱으로 돌아오면 알림이 자동으로 켜져요"]],
   ["0.6.151", "2026.12.29", ["휴대폰 드래프트 방에서 운영진이 보낸 채팅이 말풍선으로 안 뜨던 문제를 고쳤어요. 위쪽 「운영진 입장」 아래에 떠요"]],
   ["0.6.150", "2026.12.29", ["「크롬플래시」 테마에서 홈 화면 날짜의 오른쪽 끝이 잘리던 문제를 고쳤어요", "화면이 좁은 휴대폰에서도 날짜와 D-day가 한 줄에 나와요"]],
@@ -7435,7 +7436,8 @@ function rxPod(rows, val, unit, hide) {
   if (!hide && t2.length < 3) return "";
   const me = myPid();
   const c = (r, cls, rk) => hide ? `<div class="np-pc ${cls} np-q"><span class="np-card ${cls}"><b>?</b><small>${unit}</small></span><b>?</b><em class="bc tn">${rk}위</em></div>` : `<div class="np-pc ${cls} ${r.id === me ? "me" : ""}"><span class="np-card ${cls}"><b>${val(r)}</b><small>${unit}</small></span><b>${esc(pname(r.id))}</b><em class="bc tn">${r.rank}위</em></div>`;
-  return `<section class="np-pod" aria-label="1~3위">${c(t2[1], "s2", 2)}${c(t2[0], "s1", 1)}${c(t2[2], "s3", 3)}</section>`;
+  const sc = (i) => "s" + (hide ? i + 1 : t2[i].rank);
+  return `<section class="np-pod" aria-label="1~3위">${c(t2[1], sc(1), 2)}${c(t2[0], sc(0), 1)}${c(t2[2], sc(2), 3)}</section>`;
 }
 function rxChips(list) {
   return list.length ? `<div class="rx-chips">${list.join("")}</div>` : "";
