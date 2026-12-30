@@ -7,7 +7,7 @@ function pushSupport() { if (IS_ARTIFACT || !S.fbApp) return 'preview'; if (isIO
 async function fcm() { const M = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging.js'); if (!(await M.isSupported())) throw new Error('unsupported'); return M }
 async function pushEnable() { const sup = pushSupport(); if (sup !== 'ok') { toast(sup === 'ios-browser' ? '아이폰은 "홈 화면에 추가"한 앱에서만 알림을 받을 수 있음.' : '이 기기·브라우저는 알림을 지원하지 않음.'); return }
   const pid = myPid(); if (!pid) { toast('로그인한 뒤에 켤 수 있음.'); return }
-  const perm = await Notification.requestPermission(); if (perm !== 'granted') { toast('알림이 허용되지 않음. 폰 설정에서 이 앱의 알림을 허용하기.'); render(); return }
+  const perm = await Notification.requestPermission(); if (perm !== 'granted') { if (perm === 'denied' && !S.pushAsking) S.sheet = { type: 'notiblock' }; else toast('허용을 눌러야 알림이 켜짐.'); render(); return }
   try { const M = await fcm(); const reg = await navigator.serviceWorker.ready; const token = await M.getToken(M.getMessaging(S.fbApp), { vapidKey: VAPID_KEY, serviceWorkerRegistration: reg });
     if (!token) throw new Error('no token'); save('pushToken', token); save('pushOff', false);
     await S.store.set('pushTokens/' + token, { pid, at: Date.now(), ua: navigator.userAgent.slice(0, 120), ios: isIOS() });
@@ -33,11 +33,22 @@ function pushAutoAsk() { if (S.pushAsking || !myPid() || isTest() || isMaster() 
 document.addEventListener('pointerup', () => { if (S.npLoaded) pushAutoAsk() }, { passive: true });
 if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener?.('controllerchange', () => { PUSH_SYNCED = ''; setTimeout(() => pushResync(), 1500) }); // 앱 업데이트(서비스워커 교체) 뒤에도 알림 토큰을 다시 맞춤
 async function loadPrefs() { const pid = myPid(); if (!pid || S.npLoaded === pid) return; S.npLoaded = pid; try { S.np = (await S.store.get('notifPrefs/' + pid)) || null } catch { S.np = null } if (S.np && S.np.on !== false && NOTI_TYPES.some(([k]) => S.np[k] === false)) { S.np = { ...S.np, ...Object.fromEntries(NOTI_TYPES.map(([k]) => [k, true])) }; S.store.set('notifPrefs/' + pid, { ...S.np, at: Date.now() }).catch(() => { }) } /* 알림은 켜기·끄기만: 예전에 항목별로 꺼 둔 알림도 켜진 상태면 모두 받게 함 */ restoreUI(); render(); pushResync() }
+// 권한이 차단되면 앱이 허용 창을 다시 띄울 수 없으므로, 기기에 맞는 푸는 방법을 보여 줌
+const notiBlocked = () => pushSupport() === 'ok' && Notification.permission === 'denied';
+const NB_HOST = 'weekdaysfutsal.github.io';
+function notiSteps() { const os = devOS(), app = isStandalone(); const icon = ['홈 화면의 WD_FUTSAL 아이콘을 길게 누르기', '<b>ⓘ 앱 정보</b> › <b>알림</b> › <b>허용</b>'];
+  if (os === 'ios') return [[null, [['아이폰 <b>설정</b> 앱 열기'], ['<b>알림</b> › <b>WD_FUTSAL</b>'], ['<b>알림 허용</b> 켜기']]]];
+  if (os === 'sam') return [app && ['앱 알림 켜기', icon.map(x => [x])], [app ? '그래도 안 켜지면' : null, [['삼성 인터넷 앱 › 메뉴 <b>≡</b> › <b>설정</b>'], ['<b>사이트 및 다운로드</b> › <b>사이트 알림</b>'], ['오른쪽 위 <b>⋮</b> › <b>허용 또는 차단된 사이트</b>'], ['아래 주소를 <b>허용</b>으로 바꾸기', 1]]]].filter(Boolean);
+  if (os === 'chr') return [app && ['앱 알림 켜기', icon.map(x => [x])], [app ? '그래도 안 켜지면' : null, [['크롬 앱 › 메뉴 <b>⋮</b> › <b>설정</b>'], ['<b>사이트 설정</b> › <b>알림</b>'], ['차단됨 목록에서 아래 주소를 눌러 <b>허용</b>', 1]]]].filter(Boolean);
+  return [[null, [['주소창 왼쪽의 <b>사이트 정보</b> 아이콘 누르기'], ['<b>알림</b>을 <b>허용</b>으로 바꾸기'], ['화면 새로고침']]]] }
+function notiBlockSheet() { return `<div class="nbk"><h4>알림이 차단돼 있음</h4><p class="nbk-p">${devOS() ? '휴대폰' : '브라우저'} 설정에서 직접 허용해야 켜짐.</p>${notiSteps().map(([t, L]) => `${t ? `<h5>${t}</h5>` : ''}<ol>${L.map(([x, host]) => `<li><span>${x}${host ? `<code>${NB_HOST}</code>` : ''}</span></li>`).join('')}</ol>`).join('')}<p class="nbk-n">메뉴 이름은 기종에 따라 조금 다를 수 있음.</p><button class="btn primary block" data-act="notirecheck">허용했음 · 알림 켜기</button></div>` }
+// 설정에서 허용하고 앱으로 돌아오면 자동으로 켬
+document.addEventListener('visibilitychange', () => { if (!document.hidden && S.sheet?.type === 'notiblock' && typeof Notification !== 'undefined' && Notification.permission === 'granted') { S.sheet = null; pushEnable() } });
 function notiCard() { const sup = pushSupport(); const on = typeof Notification !== 'undefined' && Notification.permission === 'granted' && !!load('pushToken', null) && S.np?.on !== false;
   if (sup === 'preview') return `<div class="panel pad"><p class="note" style="margin:0">알림은 실제 앱 주소(GitHub)에서 켤 수 있음.</p></div>`;
   if (sup === 'ios-browser') return `<div class="panel pad"><b>📱 아이폰은 홈 화면 앱에서만 알림을 받을 수 있음</b><p class="note" style="margin:6px 0 0">사파리 아래 공유 버튼 → <b>홈 화면에 추가</b> → 홈 화면의 WD_FUTSAL 아이콘으로 열고, 여기서 알림을 켜기. (iOS 16.4 이상)</p></div>`;
   if (sup !== 'ok') return `<div class="panel pad"><p class="note" style="margin:0">이 기기·브라우저는 알림을 지원하지 않음. 크롬이나 홈 화면 앱으로 열기.</p></div>`;
-  return `<div class="panel pad e-prefs"><div class="e-pref"><span>알림${ib('신청 오픈, 선발, 팀 발표 등을 이 폰으로 알림')}</span>${egToggle(on ? 'pushoff' : 'pushon', on, '알림')}</div></div>` }
+  return `<div class="panel pad e-prefs"><div class="e-pref"><span>알림${ib('신청 오픈, 선발, 팀 발표 등을 이 폰으로 알림')}</span>${egToggle(on ? 'pushoff' : 'pushon', on, '알림')}</div>${notiBlocked() ? '<button class="nbk-go" data-act="notiblock"><span>휴대폰에서 차단돼 있음</span><b>푸는 방법 ›</b></button>'.replace('휴대폰', devOS() ? '휴대폰' : '브라우저') : ''}</div>` }
 // ON/OFF 토글 스위치
 function egToggle(act, on, label) { return `<button class="eg-tg ${on ? 'on' : ''}" data-act="${act}" role="switch" aria-checked="${!!on}" aria-label="${label}"><i aria-hidden="true"></i><span>${on ? 'ON' : 'OFF'}</span></button>` }
 function selSet(s0) { if (!s0) return new Set(); return new Set(s0.stage === 'apply' ? classify(s0).sel.map(r => r.pid).filter(Boolean) : (s0.applicants || [])) }

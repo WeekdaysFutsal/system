@@ -362,6 +362,7 @@ function viewSheet() {
   else if (sh.type === 'tierwhy') { const ss = S.sessions[sh.sid]; const c = ss && classify(ss); const r = c && c.rows.find(x => x.k === sh.k); h += !r ? '<h4>순위 사유</h4><p>신청 정보를 찾지 못함.</p>' : `<h4>${r.pid ? esc(pname(r.pid)) : '이름 입력 대기'} · ${c.base ? `<b class="${tierCls(r.tier)}">${TIER[r.tier]}</b>` : r.tier >= 3 ? '<b class="t3">후순위</b>' : '선착순'}</h4><p class="tier-why big">💡 ${esc(r.why)}</p><p class="muted">${r.sel ? '지금 선발.' : `지금 대기 ${r.wn}번.`}</p>${c.base ? `<details class="rules-d"><summary>순위 규칙 보기</summary><ul class="tier-rules">${[0, 1, 2, 3, 4].map(t => `<li><b class="${tierCls(t)}">${TIER[t]}</b> ${TIER_DESC[t]}</li>`).join('')}</ul><p class="muted">같은 순위 안에서는 신청 순서대로 선발됨.</p></details>` : ''}` }
   else if (sh.type === 'calpick') h += `<h4>📅 캘린더에 추가${ib(`${fmtDate(sh.id)} ${esc(S.sessions[sh.id]?.time || '')} 경기를 내 캘린더에 넣음. 경기 2시간 전에 알림이 옴.`)}</h4><div class="pick" style="grid-template-columns:1fr"><button data-act="calics" data-id="${sh.id}">🍎 아이폰·기본 캘린더 (일정 파일)</button><button data-act="calgoo" data-id="${sh.id}">📆 구글 캘린더</button></div>`;
   else if (sh.type === 'inbox') h += inboxSheet();
+  else if (sh.type === 'notiblock') h += notiBlockSheet();
   else if (sh.type === 'subst') h += substSheet();
   else if (sh.type === 'rule') h += ruleSheet();
   else if (sh.type === 'kakao') { const L = S.kk || null;
@@ -415,6 +416,7 @@ function viewSheet() {
   h += `<div class="row" style="margin-top:14px"><button class="btn" data-act="closesheet">닫기</button></div></div></div>`; return h;
 }
 const CHANGELOG = [
+  ['0.6.152', '2026.12.30', ['휴대폰에서 알림이 차단돼 ON이 안 켜질 때, 내 휴대폰에 맞는 푸는 방법을 팝업으로 알려 줘요', '설정에서 허용하고 앱으로 돌아오면 알림이 자동으로 켜져요']],
   ['0.6.151', '2026.12.29', ['휴대폰 드래프트 방에서 운영진이 보낸 채팅이 말풍선으로 안 뜨던 문제를 고쳤어요. 위쪽 「운영진 입장」 아래에 떠요']],
   ['0.6.150', '2026.12.29', ['「크롬플래시」 테마에서 홈 화면 날짜의 오른쪽 끝이 잘리던 문제를 고쳤어요', '화면이 좁은 휴대폰에서도 날짜와 D-day가 한 줄에 나와요']],
   ['0.6.149', '2026.12.29', ['홈 화면의 「신청자 N명」 버튼이 신청 마감 뒤에도 경기가 끝날 때까지 그대로 보임. 신청하지 않은 사람에게도 보임', '신청이 확정된 뒤에도 홈 카드에 내 신청 순번과 순위가 계속 보임', '주차 추첨 뒤 홈 카드에 당첨·미당첨을 글자로 표시']],
