@@ -7241,3 +7241,16 @@ html.th-nw body .hs-chips.hs-chips>span{background:rgba(17,24,39,.05);border-col
 .eg-hero.eg-mcard:has(>.egm-body>.egm-team) .eg-aplast{grid-column:1/-1;margin:12px 0 0;position:relative;z-index:2}
 html.th-xmas.th-xmas body .eg-tile.info.off.off{opacity:1!important}
 html.th-xmas.th-xmas body .eg-tile.info.off.off :is(b,small,.eg-ti){color:var(--muted)!important;opacity:1!important}
+/* 알림 차단 안내 팝업 */
+.nbk-p{margin:4px 0 16px;font-size:14px}
+.nbk h5{margin:18px 0 8px;font-size:14px;font-weight:800;color:var(--muted)}
+.nbk ol{list-style:none;counter-reset:n;margin:0;padding:0;border-top:1px solid var(--line)}
+.nbk li{counter-increment:n;display:flex;gap:12px;align-items:baseline;padding:12px 2px;border-bottom:1px solid var(--line);font-size:15px;line-height:1.5;color:var(--ink);word-break:keep-all}
+.nbk li::before{content:counter(n);flex:none;width:16px;font-weight:900;font-variant-numeric:tabular-nums}
+.nbk li b{font-weight:800}
+.nbk code{display:block;margin-top:4px;font:700 14px/1.4 ui-monospace,Menlo,Consolas,monospace;color:var(--ink);word-break:break-all;user-select:all}
+.nbk .nbk-n{margin:0!important;padding:12px 0 14px;font-size:12px;color:var(--muted)}
+.nbk .btn.block{width:100%;min-height:48px}
+.nbk-go{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:44px;margin-top:4px;padding:8px 0 0;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:inherit;font-size:13px;text-align:left;cursor:pointer}
+.nbk-go b{font-weight:800;white-space:nowrap}
+.sheet .e-pref>span:has(.ib,button){display:inline-flex;align-items:center;gap:4px;width:auto;white-space:nowrap}

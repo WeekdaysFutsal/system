@@ -190,7 +190,7 @@ function courtMs(s, c) {
 const recTeams = (n) => n >= 22 ? 4 : n >= 13 ? 3 : 2;
 const PAIRS = [["A", "B"], ["B", "C"], ["C", "A"]];
 const STAGES = [["apply", "신청"], ["captain", "주장"], ["draft", "드래프트"], ["trade", "밸런스 조정"], ["notice", "공지"], ["match", "경기"]];
-const APP_VERSION = "0.6.151";
+const APP_VERSION = "0.6.152";
 const DEF_TIMING = { h1: 360, gk: 3, h2: 360, rest: 0 };
 const PALETTE = CFG.colors || [{ name: "BLUE", color: "#1E46C8" }, { name: "BLACK", color: "#16181C" }, { name: "RED", color: "#D7263D" }, { name: "WHITE", color: "#F2F3F5" }, { name: "YELLOW", color: "#F5C518" }, { name: "GREEN", color: "#1E9E57" }];
 const NEUTRAL = { A: "#5B6573", B: "#8A939E", C: "#B3BAC4", D: "#4A5260" };
@@ -4724,6 +4724,7 @@ function viewSheet() {
     h += !r ? "<h4>순위 사유</h4><p>신청 정보를 찾지 못함.</p>" : `<h4>${r.pid ? esc(pname(r.pid)) : "이름 입력 대기"} · ${c.base ? `<b class="${tierCls(r.tier)}">${TIER[r.tier]}</b>` : r.tier >= 3 ? '<b class="t3">후순위</b>' : "선착순"}</h4><p class="tier-why big">💡 ${esc(r.why)}</p><p class="muted">${r.sel ? "지금 선발." : `지금 대기 ${r.wn}번.`}</p>${c.base ? `<details class="rules-d"><summary>순위 규칙 보기</summary><ul class="tier-rules">${[0, 1, 2, 3, 4].map((t2) => `<li><b class="${tierCls(t2)}">${TIER[t2]}</b> ${TIER_DESC[t2]}</li>`).join("")}</ul><p class="muted">같은 순위 안에서는 신청 순서대로 선발됨.</p></details>` : ""}`;
   } else if (sh.type === "calpick") h += `<h4>📅 캘린더에 추가${ib(`${fmtDate(sh.id)} ${esc(S.sessions[sh.id]?.time || "")} 경기를 내 캘린더에 넣음. 경기 2시간 전에 알림이 옴.`)}</h4><div class="pick" style="grid-template-columns:1fr"><button data-act="calics" data-id="${sh.id}">🍎 아이폰·기본 캘린더 (일정 파일)</button><button data-act="calgoo" data-id="${sh.id}">📆 구글 캘린더</button></div>`;
   else if (sh.type === "inbox") h += inboxSheet();
+  else if (sh.type === "notiblock") h += notiBlockSheet();
   else if (sh.type === "subst") h += substSheet();
   else if (sh.type === "rule") h += ruleSheet();
   else if (sh.type === "kakao") {
@@ -4814,6 +4815,7 @@ function viewSheet() {
   return h;
 }
 const CHANGELOG = [
+  ["0.6.152", "2026.12.30", ["휴대폰에서 알림이 차단돼 ON이 안 켜질 때, 내 휴대폰에 맞는 푸는 방법을 팝업으로 알려 줘요", "설정에서 허용하고 앱으로 돌아오면 알림이 자동으로 켜져요"]],
   ["0.6.151", "2026.12.29", ["휴대폰 드래프트 방에서 운영진이 보낸 채팅이 말풍선으로 안 뜨던 문제를 고쳤어요. 위쪽 「운영진 입장」 아래에 떠요"]],
   ["0.6.150", "2026.12.29", ["「크롬플래시」 테마에서 홈 화면 날짜의 오른쪽 끝이 잘리던 문제를 고쳤어요", "화면이 좁은 휴대폰에서도 날짜와 D-day가 한 줄에 나와요"]],
   ["0.6.149", "2026.12.29", ["홈 화면의 「신청자 N명」 버튼이 신청 마감 뒤에도 경기가 끝날 때까지 그대로 보임. 신청하지 않은 사람에게도 보임", "신청이 확정된 뒤에도 홈 카드에 내 신청 순번과 순위가 계속 보임", "주차 추첨 뒤 홈 카드에 당첨·미당첨을 글자로 표시"]],
@@ -5341,7 +5343,8 @@ async function pushEnable() {
   }
   const perm = await Notification.requestPermission();
   if (perm !== "granted") {
-    toast("알림이 허용되지 않음. 폰 설정에서 이 앱의 알림을 허용하기.");
+    if (perm === "denied" && !S.pushAsking) S.sheet = { type: "notiblock" };
+    else toast("허용을 눌러야 알림이 켜짐.");
     render();
     return;
   }
@@ -5493,13 +5496,32 @@ async function loadPrefs() {
   render();
   pushResync();
 }
+const notiBlocked = () => pushSupport() === "ok" && Notification.permission === "denied";
+const NB_HOST = "weekdaysfutsal.github.io";
+function notiSteps() {
+  const os = devOS(), app = isStandalone();
+  const icon = ["홈 화면의 WD_FUTSAL 아이콘을 길게 누르기", "<b>ⓘ 앱 정보</b> › <b>알림</b> › <b>허용</b>"];
+  if (os === "ios") return [[null, [["아이폰 <b>설정</b> 앱 열기"], ["<b>알림</b> › <b>WD_FUTSAL</b>"], ["<b>알림 허용</b> 켜기"]]]];
+  if (os === "sam") return [app && ["앱 알림 켜기", icon.map((x) => [x])], [app ? "그래도 안 켜지면" : null, [["삼성 인터넷 앱 › 메뉴 <b>≡</b> › <b>설정</b>"], ["<b>사이트 및 다운로드</b> › <b>사이트 알림</b>"], ["오른쪽 위 <b>⋮</b> › <b>허용 또는 차단된 사이트</b>"], ["아래 주소를 <b>허용</b>으로 바꾸기", 1]]]].filter(Boolean);
+  if (os === "chr") return [app && ["앱 알림 켜기", icon.map((x) => [x])], [app ? "그래도 안 켜지면" : null, [["크롬 앱 › 메뉴 <b>⋮</b> › <b>설정</b>"], ["<b>사이트 설정</b> › <b>알림</b>"], ["차단됨 목록에서 아래 주소를 눌러 <b>허용</b>", 1]]]].filter(Boolean);
+  return [[null, [["주소창 왼쪽의 <b>사이트 정보</b> 아이콘 누르기"], ["<b>알림</b>을 <b>허용</b>으로 바꾸기"], ["화면 새로고침"]]]];
+}
+function notiBlockSheet() {
+  return `<div class="nbk"><h4>알림이 차단돼 있음</h4><p class="nbk-p">${devOS() ? "휴대폰" : "브라우저"} 설정에서 직접 허용해야 켜짐.</p>${notiSteps().map(([t2, L]) => `${t2 ? `<h5>${t2}</h5>` : ""}<ol>${L.map(([x, host]) => `<li><span>${x}${host ? `<code>${NB_HOST}</code>` : ""}</span></li>`).join("")}</ol>`).join("")}<p class="nbk-n">메뉴 이름은 기종에 따라 조금 다를 수 있음.</p><button class="btn primary block" data-act="notirecheck">허용했음 · 알림 켜기</button></div>`;
+}
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && S.sheet?.type === "notiblock" && typeof Notification !== "undefined" && Notification.permission === "granted") {
+    S.sheet = null;
+    pushEnable();
+  }
+});
 function notiCard() {
   const sup = pushSupport();
   const on = typeof Notification !== "undefined" && Notification.permission === "granted" && !!load("pushToken", null) && S.np?.on !== false;
   if (sup === "preview") return `<div class="panel pad"><p class="note" style="margin:0">알림은 실제 앱 주소(GitHub)에서 켤 수 있음.</p></div>`;
   if (sup === "ios-browser") return `<div class="panel pad"><b>📱 아이폰은 홈 화면 앱에서만 알림을 받을 수 있음</b><p class="note" style="margin:6px 0 0">사파리 아래 공유 버튼 → <b>홈 화면에 추가</b> → 홈 화면의 WD_FUTSAL 아이콘으로 열고, 여기서 알림을 켜기. (iOS 16.4 이상)</p></div>`;
   if (sup !== "ok") return `<div class="panel pad"><p class="note" style="margin:0">이 기기·브라우저는 알림을 지원하지 않음. 크롬이나 홈 화면 앱으로 열기.</p></div>`;
-  return `<div class="panel pad e-prefs"><div class="e-pref"><span>알림${ib("신청 오픈, 선발, 팀 발표 등을 이 폰으로 알림")}</span>${egToggle(on ? "pushoff" : "pushon", on, "알림")}</div></div>`;
+  return `<div class="panel pad e-prefs"><div class="e-pref"><span>알림${ib("신청 오픈, 선발, 팀 발표 등을 이 폰으로 알림")}</span>${egToggle(on ? "pushoff" : "pushon", on, "알림")}</div>${notiBlocked() ? '<button class="nbk-go" data-act="notiblock"><span>휴대폰에서 차단돼 있음</span><b>푸는 방법 ›</b></button>'.replace("휴대폰", devOS() ? "휴대폰" : "브라우저") : ""}</div>`;
 }
 function egToggle(act, on, label) {
   return `<button class="eg-tg ${on ? "on" : ""}" data-act="${act}" role="switch" aria-checked="${!!on}" aria-label="${label}"><i aria-hidden="true"></i><span>${on ? "ON" : "OFF"}</span></button>`;
@@ -5995,6 +6017,7 @@ function myRecSheet() {
 function notiState() {
   const sup = pushSupport();
   if (sup !== "ok") return "안내";
+  if (notiBlocked()) return "차단됨";
   const on = typeof Notification !== "undefined" && Notification.permission === "granted" && !!load("pushToken", null) && S.np?.on !== false;
   return on ? "ON" : "OFF";
 }
@@ -13927,6 +13950,18 @@ document.addEventListener("click", async (e) => {
       }
       break;
     }
+    case "notiblock":
+      S.sheet = { type: "notiblock" };
+      render();
+      break;
+    case "notirecheck":
+      if (notiBlocked()) {
+        toast("아직 차단돼 있음. 허용한 뒤 앱을 완전히 닫았다가 다시 열기.");
+        break;
+      }
+      S.sheet = null;
+      await pushEnable();
+      break;
     case "inbox":
       S.sheet = { type: "inbox" };
       render();
