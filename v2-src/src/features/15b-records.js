@@ -13,7 +13,8 @@ function rxHist(list, title) { if (!list.length) return ''; return `<div class="
 function rxPod(rows, val, unit, hide) { const t = rows.filter(r => r.rank >= 1 && r.rank <= 3).slice(0, 3); if (!hide && t.length < 3) return ''; const me = myPid(); // hide: 회원에게 비공개면 1~3위를 ?로
   const c = (r, cls, rk) => hide ? `<div class="np-pc ${cls} np-q"><span class="np-card ${cls}"><b>?</b><small>${unit}</small></span><b>?</b><em class="bc tn">${rk}위</em></div>`
     : `<div class="np-pc ${cls} ${r.id === me ? 'me' : ''}"><span class="np-card ${cls}"><b>${val(r)}</b><small>${unit}</small></span><b>${esc(pname(r.id))}</b><em class="bc tn">${r.rank}위</em></div>`;
-  return `<section class="np-pod" aria-label="1~3위">${c(t[1], 's2', 2)}${c(t[0], 's1', 1)}${c(t[2], 's3', 3)}</section>` }
+  const sc = i => 's' + (hide ? i + 1 : t[i].rank); // 색·높이는 자리가 아니라 순위대로: 공동 1위는 둘 다 금색
+  return `<section class="np-pod" aria-label="1~3위">${c(t[1], sc(1), 2)}${c(t[0], sc(0), 1)}${c(t[2], sc(2), 3)}</section>` }
 // PC 2단: 왼쪽(시상대·내 기록) · 오른쪽(순위 목록). 모바일은 그대로 한 줄 (CSS display:contents)
 function rxCols(h) { const i0 = h.indexOf('<!--L-->'), i1 = h.indexOf('<section class="gl rx-list">'); if (i0 < 0 || i1 < 0) return h; const i2 = h.lastIndexOf('</section>') + 10;
   return h.slice(0, i0) + '<div class="rx-cols"><div class="rx-l">' + h.slice(i0 + 8, i1) + '</div><div class="rx-r">' + h.slice(i1, i2) + '</div></div>' + h.slice(i2) }
